@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "lint:css": "stylelint \"src/**/*.scss\"",
+    "lint:css:fix": "stylelint \"src/**/*.scss\" --fix"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -19,7 +21,13 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "sass": "^2.2.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
+    "stylelint": "^17.16.0",
+    "stylelint-config-recess-order": "^7.10.2",
+    "stylelint-config-standard-scss": "^17.0.0",
+    "stylelint-order": "^9.0.0",
     "typescript": "^5"
   },
   "packageManager": "pnpm@10.27.0",

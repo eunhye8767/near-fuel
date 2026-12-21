@@ -52,7 +52,7 @@
 - [x] `.env.local` 환경 변수 등록
 - [x] SCSS 설치 · `styles/` 폴더 구성
 - [x] Pretendard · 어그로 폰트 설정
-- [ ] Stylelint · Prettier · VS Code 설정
+- [x] Stylelint · Prettier · VS Code 설정
 - [ ] SVG 컴포넌트 설정
 
 ### 화면
@@ -201,6 +201,8 @@ pnpm add -D <패키지>      # 개발 의존성 추가
 | `pnpm build` | 프로덕션 빌드 |
 | `pnpm start` | 프로덕션 서버 실행 |
 | `pnpm lint` | ESLint 실행 |
+| `pnpm lint:css` | SCSS 검사 |
+| `pnpm lint:css:fix` | SCSS 자동 수정 · 속성 정렬 |
 
 </details>
 
@@ -241,9 +243,10 @@ Next.js 16 공식 최소 버전 기준, `package.json`의 `browserslist`에 적�
 <summary><b>SCSS</b></summary>
 
 ```
-pnpm add -D sass
+pnpm add -D sass@^1
 ```
 
+- 버전: Next.js 16 지원 범위인 1.x 사용
 - 전역 스타일: `layout.tsx`에서 `global.scss` 한 번만 import
 - 컴포넌트 스타일: 컴포넌트별 `.module.scss` 사용
 - 공통 함수 · mixin: 모듈 상단에 `@use 'abstracts' as *;` 선언
@@ -270,16 +273,34 @@ pnpm add -D sass
 </details>
 
 <details>
-<summary><b>Stylelint · Prettier</b> · 작성 예정</summary>
+<summary><b>Stylelint · Prettier</b></summary>
 
-- 작성 예정
+```
+pnpm add -D stylelint@^17 stylelint-config-standard-scss@^17 stylelint-config-recess-order stylelint-order
+pnpm add -D prettier eslint-config-prettier
+```
+
+- Stylelint: `stylelint.config.mjs`에서 SCSS 문법 · 속성 순서 검사
+- 블록 내부 순서: `@include` → `@extend` → 선언 → 중첩 규칙 → `@media`
+- Prettier: `.prettierrc`에서 들여쓰기 2칸 · 작은따옴표 지정
+- `eslint-config-prettier`: ESLint와 Prettier의 규칙 충돌 방지
+- Stylelint 버전: Node.js 24.12.0에서 지원하는 17 사용
 
 </details>
 
 <details>
-<summary><b>VS Code</b> · 작성 예정</summary>
+<summary><b>VS Code</b></summary>
 
-- 작성 예정
+- 권장 확장: `.vscode/extensions.json`에 등록
+- 저장 시 자동 적용: `.vscode/settings.json`에서 설정
+
+| 파일 | 저장 시 적용 |
+|------|------|
+| `ts` · `tsx` · `mjs` | ESLint 자동 수정 · Prettier 정리 |
+| `scss` | Stylelint 속성 정렬 · Prettier 정리 |
+
+- `somesass.workspace.loadPaths`: `src/styles` 기준 `@use` 경로 자동 완성
+- `liveSassCompile.settings.excludeList`: `src/` 하위 css · map 파일 생성 방지
 
 </details>
 
