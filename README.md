@@ -1,0 +1,440 @@
+# 내 주변 주유소
+
+> 제작 중인 개인 프로젝트입니다. 문서는 진행에 맞춰 업데이트됩니다. 초안 2026.12.21
+
+## 목차
+
+1. [기본 정보](#1-기본-정보)
+2. [작업 순서](#2-작업-순서)
+3. [주요 기능](#3-주요-기능)
+4. [작업 방식](#4-작업-방식)
+5. [폴더 구조](#5-폴더-구조)
+6. [세팅](#6-세팅)
+7. [환경 변수](#7-환경-변수)
+8. [외부 API](#8-외부-api)
+9. [화면 목록](#9-화면-목록)
+10. [동작 명세](#10-동작-명세)
+11. [코딩 컨벤션](#11-코딩-컨벤션)
+12. [커밋 컨벤션](#12-커밋-컨벤션)
+13. [배포](#13-배포)
+14. [검수 기기](#14-검수-기기)
+15. [트러블슈팅](#15-트러블슈팅)
+16. [확인 필요](#16-확인-필요)
+
+---
+
+## 1. 기본 정보
+
+- 서비스: 현재 위치 주변 최저가 주유소 · 전기 충전소 찾기
+- 구분: 개인 포트폴리오
+- 시안: [캔버스](https://claude.ai/artifact/XFeVoVBQqT6xpxMxYsCz2k)
+- 기술: Next.js 16 · React 19 · TypeScript · SCSS Modules · 카카오맵 · 오피넷 · 한국환경공단
+- 진행 상태: 제작 중
+- 배포 주소: 작성 예정
+- 스크린샷: 작성 예정
+
+---
+
+## 2. 작업 순서
+
+<details>
+<summary>작업 순서 보기</summary>
+
+### 준비
+- [x] 시안 확정
+- [x] 개발 환경 확정
+- [x] 카카오 · 오피넷 · 공공데이터포털 API 키 발급
+- [x] 카카오 JavaScript SDK 도메인에 localhost 등록
+
+### 세팅
+- [x] Next.js 프로젝트 생성
+- [x] GitHub 저장소 연결
+- [ ] `.env.local` 환경 변수 등록
+- [ ] SCSS 설치 · `styles/` 폴더 구성
+- [ ] Pretendard · 어그로 폰트 설정
+- [ ] Stylelint · Prettier · VS Code 설정
+- [ ] SVG 컴포넌트 설정
+
+### 화면
+- [ ] 시안에서 색 · 글자 · 간격 값 추출
+- [ ] 변수 · mixin 정리
+- [ ] Mock 데이터 기반 컴포넌트 마크업
+- [ ] 로딩 · 빈 화면 · 위치 권한 · 검색 결과 없음 상태 화면
+- [ ] PC 화면
+- [ ] 시안 대비 확인
+
+### 기능
+- [ ] 오피넷 · 환경공단 데이터 연결
+- [ ] 카카오맵 · 말풍선 · 주소 자동 변경
+- [ ] 위치 검색 · 더보기
+
+### 마무리
+- [ ] Vercel 배포
+- [ ] 카카오에 배포 주소 등록
+- [ ] 실기기 확인
+- [ ] README 스크린샷 · 배포 주소 추가
+
+</details>
+
+---
+
+## 3. 주요 기능
+
+- 최저가 주유소: 반경 1 · 2 · 3km 내 주유소 최저가순 표시 · 브랜드 필터
+- 전기 충전소: 충전 타입별 필터
+- 지도 · 목록 연동: 가격 말풍선 선택 시 해당 목록 카드 활성화
+- 위치 검색: 지하철역 · 건물 · 주소 검색 · 지도 이동 후 재검색
+- 길찾기: 카카오맵 연결
+- 상태별 화면: 로딩 · 빈 화면 · 위치 권한 차단 · 검색 결과 없음
+- 모바일 · PC 대응
+
+---
+
+## 4. 작업 방식
+
+- 화면: Mock 데이터로 마크업 완료 후 API 연결
+- API 호출: 브라우저 → Route Handler → 외부 API
+- API 키: 카카오 JavaScript 키를 제외하고 서버에만 보관
+- 스타일: SCSS Modules
+
+---
+
+## 5. 폴더 구조
+
+<details>
+<summary>폴더 구조 보기</summary>
+
+```
+near-fuel/
+├── README.md                 프로젝트 문서
+├── AGENTS.md                 Claude 프로젝트 지침
+├── package.json              패키지 · 명령어
+├── pnpm-lock.yaml            패키지 버전 고정
+├── next.config.ts            Next 설정
+├── tsconfig.json             TypeScript 설정 · 경로 별칭 @/*
+├── eslint.config.mjs         ESLint 설정
+├── public/                   정적 파일
+└── src/
+    ├── app/
+    │   ├── layout.tsx        루트 레이아웃
+    │   ├── page.tsx          메인 페이지
+    │   └── api/              ← 예정 · 외부 API 호출 Route Handler
+    ├── components/           ← 예정 · 화면 컴포넌트 · tsx · module.scss
+    ├── hooks/                ← 예정 · 위치 · 지도 훅
+    ├── lib/                  ← 예정 · API 호출 함수 · 좌표 변환
+    ├── types/                ← 예정 · API 응답 타입
+    ├── styles/               ← 예정 · SCSS 전체
+    │   ├── abstracts/        변수 · 함수 · mixin
+    │   ├── base/             color · fonts · typography
+    │   ├── components/       공통 컴포넌트 mixin
+    │   └── global.scss       리셋 · base 진입점
+    └── assets/               ← 예정 · 폰트 · 아이콘
+```
+
+</details>
+
+---
+
+## 6. 세팅
+
+<details>
+<summary><b>개발 환경</b></summary>
+
+| 항목 | 버전 |
+|------|------|
+| Node.js | 24.12.0 · Next 16 최소 20.9 |
+| pnpm | 10.27.0 |
+| Next.js | 16.5.3 · App Router · Turbopack |
+| React | 19.3.1 |
+| TypeScript | 5.9.3 |
+
+- pnpm 선택 사유: `package.json`에 없는 패키지의 import 차단
+
+</details>
+
+<details>
+<summary><b>Node · pnpm 설치</b></summary>
+
+```
+nvm install 24            # Node 설치
+brew install pnpm         # pnpm 설치
+node -v                   # Node 버전 확인
+pnpm -v                   # pnpm 버전 확인
+```
+
+- macOS 기준 · [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) · [Homebrew](https://brew.sh) 필요
+- nvm: Node 버전 관리 도구
+- Homebrew: macOS 패키지 관리 도구
+- 다른 OS: [Node](https://nodejs.org/en/download) · [pnpm](https://pnpm.io/installation) 공식 문서 참고
+
+</details>
+
+<details>
+<summary><b>프로젝트 생성</b></summary>
+
+```
+pnpm create next-app@16 . --ts --eslint --no-tailwind --app --src-dir --import-alias "@/*" --use-pnpm --yes
+```
+
+- `--no-tailwind`: SCSS Modules 사용
+- `--src-dir`: 작업 코드를 `src/`로 분리
+
+</details>
+
+<details>
+<summary><b>패키지 설치</b></summary>
+
+```
+pnpm install              # 전체 의존성 설치
+pnpm add <패키지>         # 패키지 추가
+pnpm add -D <패키지>      # 개발 의존성 추가
+```
+
+</details>
+
+<details>
+<summary><b>명령어</b></summary>
+
+| 명령어 | 설명 |
+|------|------|
+| `pnpm dev` | 개발 서버 실행 · http://localhost:3000 |
+| `pnpm build` | 프로덕션 빌드 |
+| `pnpm start` | 프로덕션 서버 실행 |
+| `pnpm lint` | ESLint 실행 |
+
+</details>
+
+<details>
+<summary><b>브라우저 지원</b></summary>
+
+Next 16 기본 지원 범위 기준
+
+| 구분 | 최소 버전 |
+|------|------|
+| PC | Chrome 111 · Edge 111 · Firefox 111 · Safari 16.4 |
+| Android | Chrome 111 |
+| iOS | Safari 16.4 |
+
+</details>
+
+<details>
+<summary><b>Next 설정</b></summary>
+
+| 설정 | 내용 |
+|------|------|
+| `cacheComponents` | `use cache`를 지정한 데이터만 캐시 |
+| `partialPrefetching` | 링크 이동 전 정적 영역만 프리페치 |
+
+</details>
+
+<details>
+<summary><b>CSS 처리</b></summary>
+
+- 벤더 프리픽스: Turbopack 내장 Lightning CSS가 처리
+- `postcss.config`: Lightning CSS 기본 처리로 생성 불필요
+- 미디어 쿼리: 범위 문법 `(width <= 768px)` 사용
+
+</details>
+
+<details>
+<summary><b>SCSS</b> · 작성 예정</summary>
+
+- 작성 예정
+
+</details>
+
+<details>
+<summary><b>폰트</b> · 작성 예정</summary>
+
+- 작성 예정
+
+</details>
+
+<details>
+<summary><b>Stylelint · Prettier</b> · 작성 예정</summary>
+
+- 작성 예정
+
+</details>
+
+<details>
+<summary><b>VS Code</b> · 작성 예정</summary>
+
+- 작성 예정
+
+</details>
+
+<details>
+<summary><b>SVG 컴포넌트</b> · 작성 예정</summary>
+
+- 작성 예정
+
+</details>
+
+---
+
+## 7. 환경 변수
+
+- 파일: git에서 제외된 `.env.local`
+
+| 이름 | 용도 | 공개 범위 |
+|------|------|------|
+| `NEXT_PUBLIC_KAKAO_MAP_KEY` | 카카오 JavaScript 키 · 지도 표시 | 브라우저 · 등록 도메인만 허용 |
+| `KAKAO_REST_KEY` | 카카오 REST API 키 · 위치 검색 | 서버 |
+| `OPINET_API_KEY` | 오피넷 · 주유소 가격 | 서버 |
+| `EV_API_KEY` | 한국환경공단 · 전기 충전소 | 서버 |
+
+---
+
+## 8. 외부 API
+
+| API | 용도 | 비고 |
+|------|------|------|
+| 카카오맵 | 지도 · 장소 검색 · 주소 변환 | 좌표계 WGS84 |
+| 오피넷 | 주유소 가격 | 좌표계 KATEC · WGS84 변환 필요 |
+| 한국환경공단 | 전기 충전소 | 공공데이터포털에서 키 발급 |
+
+### 오피넷 요청 · 응답
+
+- 작성 예정
+
+### 한국환경공단 요청 · 응답
+
+- 작성 예정
+
+---
+
+## 9. 화면 목록
+
+<details>
+<summary>화면 23개 보기</summary>
+
+### 주유소
+- [ ] 기본
+- [ ] 로딩
+- [ ] 목록 펼침
+- [ ] 반경 선택
+- [ ] 주유소 선택
+- [ ] 브랜드 선택
+- [ ] 빈 화면
+- [ ] 위치 권한 팝업
+- [ ] 위치 권한 없음
+
+### 전기
+- [ ] 기본
+- [ ] 충전 타입 선택
+- [ ] 빈 화면
+
+### 위치 검색
+- [ ] 검색 화면
+- [ ] 지하철역 검색
+- [ ] 건물 검색
+- [ ] 주소 검색
+- [ ] 결과 더보기
+- [ ] 검색 결과 없음
+- [ ] 검색 후
+- [ ] 지도 옮김
+
+### PC
+- [ ] 기본
+- [ ] 위치 검색 팝업
+- [ ] 위치 검색 팝업 · 결과 더보기
+
+</details>
+
+---
+
+## 10. 동작 명세
+
+<details>
+<summary>동작 명세 보기</summary>
+
+### 위치 값
+- 최초 진입 시 동일한 GPS 값 · 기준 값 2개 관리
+- 내 위치 버튼 선택 시 기준 값을 GPS 값으로 재설정
+
+### 거리 · 타이틀
+- 거리 기준: GPS 위치
+- 반경: 1 · 2 · 3km 중 기본 3km
+- 타이틀: 기본 "내 주변 3km" · 기준 위치 변경 시 "이 주변 3km"
+
+### 목록 갱신
+- 검색 위치 선택 · 새로고침 버튼 선택 시 갱신
+- 1시간 단위 자동 갱신
+- 지도 이동 후 주소는 정지 시 자동 변경
+- 지도 이동 후 목록은 "이 위치에서 다시 찾기" 선택 시 갱신
+
+### 필터
+- 주유소: 브랜드
+- 전기: DC콤보 · NACS · AC완속 · 차데모 충전 타입
+
+### 위치 검색
+- 카카오 키워드 · 주소 검색
+- 가까운 순 정렬
+- 도로명 · 지번 주소 함께 표시
+- 더보기 선택 시 15개 단위 추가
+- 마지막 페이지에서 더보기 버튼 숨김
+
+### 지도 말풍선
+- 겹침 여부와 관계없이 전체 표시
+- 선택한 말풍선 최상단 표시
+
+### 길찾기
+- 카카오맵 링크 연결
+- 출발지 GPS 위치 · 도착지 선택 주유소
+
+### 위치 권한
+- 차단 상태 최초 진입 시 안내 팝업
+- 팝업 닫은 뒤 안내 문구 · 주소 검색 버튼 표시
+
+</details>
+
+---
+
+## 11. 코딩 컨벤션
+
+- 작성 예정
+
+---
+
+## 12. 커밋 컨벤션
+
+- 형식: [Conventional Commits](https://www.conventionalcommits.org/ko/v1.0.0/) 기준 `타입: 제목`
+
+| 타입 | 용도 | 예시 |
+|------|------|------|
+| `feat` | 새 기능 | `feat: 주유소 목록 카드 추가` |
+| `fix` | 버그 수정 | `fix: 말풍선 겹침 수정` |
+| `docs` | 문서 | `docs: 폰트 설정 방법 추가` |
+| `style` | 동작 변화 없는 코드 포맷 | `style: SCSS 속성 정렬` |
+| `refactor` | 기능 변화 없는 리팩터링 | `refactor: 거리 계산 함수 분리` |
+| `chore` | 패키지 · 설정 | `chore: sass 설치` |
+
+---
+
+## 13. 배포
+
+- 작성 예정
+
+---
+
+## 14. 검수 기기
+
+- 작성 예정
+
+---
+
+## 15. 트러블슈팅
+
+- 작성 예정
+
+---
+
+## 16. 확인 필요
+
+- [ ] 휘발유 · 경유 등 유종 선택
+- [ ] 위치 권한이 없을 때 거리 기준 · 길찾기 출발지
+- [ ] 오피넷 반경 검색 응답에 주소 포함 여부
+- [ ] 검색어 최소 글자 수
+- [ ] 검색 결과 없음 문구 위치
+- [ ] GS칼텍스 로고 이미지
