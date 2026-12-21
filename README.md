@@ -264,8 +264,19 @@ Next.js 16 공식 최소 버전 기준, `package.json`의 `browserslist`에 적�
 <details>
 <summary><b>CSS 처리</b></summary>
 
-- 벤더 프리픽스: Turbopack 내장 Lightning CSS가 `browserslist` 기준으로 추가
-- `postcss.config`: Lightning CSS 기본 처리로 생성 불필요
+```
+pnpm add -D postcss autoprefixer postcss-logical
+```
+
+- 설정 파일: `postcss.config.mjs` · `next.config.ts`
+
+| 설정 | 결과 |
+|------|------|
+| `postcss-logical` | `margin-inline` → `margin-left` · `margin-right` |
+| `autoprefixer` | `browserslist` 기준 벤더 프리픽스 추가 |
+| `lightningCssFeatures` | `inset` → `top` · `right` · `bottom` · `left` |
+| `lightningCssFeatures` | `height <= 1000px` → `max-height: 1000px` |
+
 - 미디어 쿼리: `mq` mixin 사용
 
 </details>
@@ -320,7 +331,7 @@ pnpm add -D prettier eslint-config-prettier
 ```
 
 - Stylelint: `stylelint.config.mjs`에서 SCSS 문법 · 속성 순서 검사
-- 블록 내부 순서: `@include` → `@extend` → 선언 → 중첩 규칙 → `@media`
+- 블록 내부 순서: `@include` → `@extend` → 선언 → 중첩 규칙 → `@media` → 블록이 있는 `@include`
 - Prettier: `.prettierrc`에서 들여쓰기 2칸 · 작은따옴표 지정
 - `eslint-config-prettier`: ESLint와 Prettier의 규칙 충돌 방지
 - Stylelint 버전: Node.js 24.12.0에서 지원하는 17 사용
@@ -375,6 +386,16 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    lightningCssFeatures: {
+      include: [
+        // inset → top · right · bottom · left
+        'logical-properties',
+        // height <= 1000px → max-height: 1000px
+        'media-queries',
+      ],
+    },
+  },
   // SCSS @use 경로 기준
   sassOptions: {
     loadPaths: ['src/styles'],

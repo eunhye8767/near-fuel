@@ -1,4 +1,5 @@
 // src/components/ViewportHeight.tsx
+
 'use client';
 
 import { useEffect } from 'react';

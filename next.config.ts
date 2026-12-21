@@ -5,6 +5,16 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    lightningCssFeatures: {
+      include: [
+        // inset → top · right · bottom · left
+        'logical-properties',
+        // height <= 1000px → max-height: 1000px
+        'media-queries',
+      ],
+    },
+  },
   // SCSS @use 경로 기준
   sassOptions: {
     loadPaths: ['src/styles'],
