@@ -1,0 +1,13 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @keyframes refresh-line-spin { to { transform: rotate(360deg); } }
+    .refresh-line-spin { transform-origin: 12px 12px; }
+    @media (prefers-reduced-motion: no-preference) {
+      :is(a, button, svg):hover .refresh-line-spin { animation: refresh-line-spin 1s linear infinite; }
+    }
+  </style>
+  <g class="refresh-line-spin" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.7" />
+    <path d="M20 4v5h-5" />
+  </g>
+</svg>

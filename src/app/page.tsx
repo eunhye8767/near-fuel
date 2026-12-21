@@ -1,10 +1,16 @@
 import Image from 'next/image';
+import SvgIcon from '@/components/icon/SvgIcon';
 import styles from './page.module.css';
 
 export default function Home() {
   return (
     <div className={styles.page}>
       <main className={styles.main}>
+        {/* SVG 컴포넌트 테스트 */}
+        <SvgIcon name="search-line" size={48} className={styles.testIcon} />
+        <button type="button" aria-label="새로고침">
+          <SvgIcon name="refresh-line" motion />
+        </button>
         <Image
           className={styles.logo}
           src="/next.svg"

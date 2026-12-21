@@ -29,6 +29,10 @@
   padding: 120px 60px;
 }
 
+.testIcon {
+  color: #e11d48;
+}
+
 .intro {
   display: flex;
   flex-direction: column;

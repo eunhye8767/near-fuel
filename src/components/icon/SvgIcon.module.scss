@@ -1,0 +1,19 @@
+// src/components/icon/SvgIcon.module.scss
+
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+
+.svg {
+  @include mx.flex;
+  @include mx.size(calc(var(--size) * #{fn.rem(1)}));
+
+  &[data-no-shrink] {
+    flex-shrink: 0;
+  }
+
+  svg {
+    @include mx.size(100%);
+
+    display: block;
+  }
+}

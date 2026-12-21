@@ -9,9 +9,9 @@
 3. [주요 기능](#3-주요-기능)
 4. [작업 방식](#4-작업-방식)
 5. [폴더 구조](#5-폴더-구조)
-6. [세팅](#6-세팅)
+6. [외부 API](#6-외부-api)
 7. [환경 변수](#7-환경-변수)
-8. [외부 API](#8-외부-api)
+8. [세팅](#8-세팅)
 9. [화면 목록](#9-화면-목록)
 10. [동작 명세](#10-동작-명세)
 11. [코딩 컨벤션](#11-코딩-컨벤션)
@@ -53,7 +53,7 @@
 - [x] SCSS 설치 · `styles/` 폴더 구성
 - [x] Pretendard · 어그로 폰트 설정
 - [x] Stylelint · Prettier · VS Code 설정
-- [ ] SVG 컴포넌트 설정
+- [x] SVG 컴포넌트 설정
 
 ### 화면
 - [ ] 시안에서 색 · 글자 · 간격 값 추출
@@ -135,7 +135,38 @@ near-fuel/
 
 ---
 
-## 6. 세팅
+## 6. 외부 API
+
+| API | 용도 | 비고 |
+|------|------|------|
+| 카카오맵 | 지도 · 장소 검색 · 주소 변환 | 좌표계 WGS84 |
+| 오피넷 | 주유소 가격 | 좌표계 KATEC · WGS84 변환 필요 |
+| 한국환경공단 | 전기 충전소 | 공공데이터포털에서 키 발급 |
+
+### 오피넷 요청 · 응답
+
+- 작성 예정
+
+### 한국환경공단 요청 · 응답
+
+- 작성 예정
+
+---
+
+## 7. 환경 변수
+
+- 파일: git에서 제외된 `.env.local`
+
+| 이름 | 용도 | 공개 범위 |
+|------|------|------|
+| `NEXT_PUBLIC_KAKAO_MAP_KEY` | 카카오 JavaScript 키 · 지도 표시 | 브라우저 · 등록 도메인만 허용 |
+| `KAKAO_REST_KEY` | 카카오 REST API 키 · 위치 검색 | 서버 |
+| `OPINET_API_KEY` | 오피넷 · 주유소 가격 | 서버 |
+| `EV_API_KEY` | 한국환경공단 · 전기 충전소 | 서버 |
+
+---
+
+## 8. 세팅
 
 <details>
 <summary><b>개발 환경</b></summary>
@@ -249,11 +280,19 @@ pnpm add -D sass@^1
 - 버전: Next.js 16 지원 범위인 1.x 사용
 - 전역 스타일: `layout.tsx`에서 `global.scss` 한 번만 import
 - 컴포넌트 스타일: 컴포넌트별 `.module.scss` 사용
-- 공통 함수 · mixin: 모듈 상단에 `@use 'abstracts' as *;` 선언
 - 경로 기준: `next.config.ts`의 `sassOptions.loadPaths`에 `src/styles` 등록
-- 크기 단위: `rem(16)` 함수로 px 값을 rem으로 변환
+- 크기 단위: `fn.rem(16)`으로 px 값을 rem으로 변환
 - 화면 높이: `100dvh` 사용 · 미지원 브라우저는 `calc(var(--vh, 1vh) * 100)` 적용
-- 타이포: `@use 'base/typography' as typo;` 선언 후 `typo.style(16, 400)` 사용
+- 타이포: `typo.style(16, 400)` 사용
+- 불러오기: 모듈 상단에 아래 이름으로 선언
+
+| 용도 | 선언 | 사용 |
+|------|------|------|
+| mixin | `@use 'abstracts/mixins' as mx;` | `mx.flex` |
+| 변수 | `@use 'abstracts/variables' as v;` | `v.$변수명` |
+| 함수 | `@use 'abstracts/functions' as fn;` | `fn.rem(16)` |
+| 타이포 | `@use 'base/typography' as typo;` | `typo.style(16, 400)` |
+| 컬러 | `@use 'base/color' as color;` | `color.$변수명` |
 
 </details>
 
@@ -305,42 +344,205 @@ pnpm add -D prettier eslint-config-prettier
 </details>
 
 <details>
-<summary><b>SVG 컴포넌트</b> · 작성 예정</summary>
+<summary><b>SVG 컴포넌트</b></summary>
 
-- 작성 예정
+### 1. 패키지 설치
+
+```
+pnpm add -D @svgr/webpack@^8
+```
+
+- 선행 조건: SCSS 항목의 `sass` 설치 · `src/styles/abstracts`의 mixin · 함수
+- `@svgr/webpack`: svg 파일을 React 컴포넌트로 변환
+
+### 2. svg 파일 위치
+
+| 위치 | 용도 | svg 처리 |
+|------|------|------|
+| `src/assets/images/icon/` | 단색 아이콘 | 너비 · 높이 제거 · 색을 `currentColor`로 변환 · CSS `url()` 사용 불가 |
+| `src/assets/images/motion/` | 애니메이션 | 원본 유지 · 파일 내부 `<style>`에 애니메이션 선언 · CSS `url()` 사용 불가 |
+
+### 3. Next 설정
+
+<details>
+<summary><code>next.config.ts</code> 소스 보기</summary>
+
+```ts
+// next.config.ts
+
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  // SCSS @use 경로 기준
+  sassOptions: {
+    loadPaths: ['src/styles'],
+  },
+  // 폴더별 svg 변환 방식
+  turbopack: {
+    rules: {
+      // 아이콘 초기화, 크기 · 색은 CSS로 제어
+      '**/images/icon/*.svg': {
+        loaders: [
+          {
+            loader: '@svgr/webpack',
+            options: {
+              dimensions: false,
+              svgoConfig: {
+                plugins: [
+                  {
+                    name: 'preset-default',
+                    params: {
+                      overrides: {
+                        // 크기 조절 시 잘림 방지
+                        removeViewBox: false,
+                        convertColors: { currentColor: true },
+                        // 아이콘 간 id 충돌 방지
+                        cleanupIds: false,
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        ],
+        as: '*.js',
+      },
+      // 모션 svg, 초기화 제외
+      '**/images/motion/*.svg': {
+        loaders: [{ loader: '@svgr/webpack', options: { svgo: false } }],
+        as: '*.js',
+      },
+    },
+  },
+};
+
+export default nextConfig;
+```
 
 </details>
 
----
+### 4. 컴포넌트 생성
 
-## 7. 환경 변수
+<details>
+<summary><code>src/components/icon/SvgIcon.tsx</code> 소스 보기</summary>
 
-- 파일: git에서 제외된 `.env.local`
+```tsx
+// src/components/icon/SvgIcon.tsx
 
-| 이름 | 용도 | 공개 범위 |
+import type { CSSProperties, FC, HTMLAttributes, SVGProps } from 'react';
+import styles from './SvgIcon.module.scss';
+
+type SvgComponent = FC<SVGProps<SVGSVGElement>>;
+
+// 폴더 일괄 로드
+const ICONS = import.meta.glob<SvgComponent>('./*.svg', {
+  base: '../../assets/images/icon',
+  import: 'default',
+  eager: true,
+});
+const MOTIONS = import.meta.glob<SvgComponent>('./*.svg', {
+  base: '../../assets/images/motion',
+  import: 'default',
+  eager: true,
+});
+
+interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
+  // 파일명
+  name: string;
+  // 너비 · 높이 px
+  size?: number;
+  // motion 폴더 사용
+  motion?: boolean;
+  // flex 부모 안 크기 유지
+  noShrink?: boolean;
+  // 추가 클래스
+  className?: string;
+}
+
+export default function SvgIcon({
+  name,
+  size = 16,
+  motion = false,
+  noShrink = false,
+  className,
+  style,
+  ...props
+}: SvgIconProps) {
+  const Svg = (motion ? MOTIONS : ICONS)[`./${name}.svg`];
+
+  if (!Svg) {
+    // 파일명 오타 확인용
+    if (process.env.NODE_ENV === 'development') {
+      console.warn(`없는 아이콘: ${motion ? 'motion' : 'icon'}/${name}`);
+    }
+
+    return null;
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      {...props}
+      className={[styles.svg, className].filter(Boolean).join(' ')}
+      style={{ ...style, '--size': size } as CSSProperties}
+      data-no-shrink={noShrink ? '' : undefined}
+    >
+      <Svg />
+    </span>
+  );
+}
+```
+
+</details>
+
+### 5. 사용법
+
+| props | 기본값 | 설명 |
 |------|------|------|
-| `NEXT_PUBLIC_KAKAO_MAP_KEY` | 카카오 JavaScript 키 · 지도 표시 | 브라우저 · 등록 도메인만 허용 |
-| `KAKAO_REST_KEY` | 카카오 REST API 키 · 위치 검색 | 서버 |
-| `OPINET_API_KEY` | 오피넷 · 주유소 가격 | 서버 |
-| `EV_API_KEY` | 한국환경공단 · 전기 충전소 | 서버 |
+| `name` | 필수 | 확장자를 제외한 svg 파일명 |
+| `size` | `16` | 너비 · 높이 px |
+| `motion` | `false` | `motion/` 폴더의 svg 사용 |
+| `noShrink` | `false` | flex 부모 안에서 크기 유지 |
+| `className` | 없음 | 추가 클래스 |
 
----
+<details>
+<summary>사용 예시 보기</summary>
 
-## 8. 외부 API
+```tsx
+import SvgIcon from '@/components/icon/SvgIcon';
+import styles from './page.module.scss';
 
-| API | 용도 | 비고 |
-|------|------|------|
-| 카카오맵 | 지도 · 장소 검색 · 주소 변환 | 좌표계 WGS84 |
-| 오피넷 | 주유소 가격 | 좌표계 KATEC · WGS84 변환 필요 |
-| 한국환경공단 | 전기 충전소 | 공공데이터포털에서 키 발급 |
+export default function Page() {
+  return (
+    <>
+      {/* 기본 16px */}
+      <SvgIcon name="search-line" />
 
-### 오피넷 요청 · 응답
+      {/* 크기 지정 */}
+      <SvgIcon name="search-line" size={24} />
 
-- 작성 예정
+      {/* 상속받은 color 값으로 색 지정 */}
+      <SvgIcon name="search-line" className={styles.searchIcon} />
 
-### 한국환경공단 요청 · 응답
+      {/* flex 부모 안 크기 유지 */}
+      <SvgIcon name="search-line" noShrink />
 
-- 작성 예정
+      {/* 아이콘만 있는 버튼은 aria-label 필수 */}
+      <button type="button" aria-label="새로고침">
+        {/* 모션 */}
+        <SvgIcon name="refresh-line" motion />
+      </button>
+    </>
+  );
+}
+```
+
+</details>
+
+</details>
 
 ---
 

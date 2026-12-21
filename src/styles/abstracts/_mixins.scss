@@ -76,6 +76,12 @@
   }
 }
 
+// ---- size ----
+@mixin size($width, $height: $width) {
+  width: $width;
+  height: $height;
+}
+
 @mixin focus-ring(
   $color: 'primary',
   $radius: 'small',
@@ -287,25 +293,6 @@
 @mixin safe-area($sides: bottom, $base: 0px, $prop: padding) {
   @each $side in $sides {
     #{$prop}-#{$side}: calc(#{$base} + env(safe-area-inset-#{$side}, 0px));
-  }
-}
-
-// ---- svgr — 래퍼 크기 지정, 내부 SVG 가 그 크기를 채움 ----
-@mixin svgr($width, $height: $width, $shrink: false, $icon-color: null) {
-  @if $shrink {
-    flex-shrink: 0;
-  }
-
-  width: $width;
-  height: $height;
-
-  svg {
-    width: 100%;
-    height: 100%;
-
-    @if $icon-color {
-      color: $icon-color;
-    }
   }
 }
 
