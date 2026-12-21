@@ -1,0 +1,409 @@
+// src/app/guide/page.module.scss
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'base/typography' as typo;
+
+// 가이드 전용 색
+$-primary: #1a73e8;
+$-primary-bg: #e8f0fe;
+$-primary-hover: #f5f8fe;
+$-primary-badge: #1967d2;
+$-hold: #ca014e;
+$-deleted: #64748b;
+$-rate: #8fd4a8;
+$-gray: (
+  '0': #fff,
+  '1': #111,
+  '2': #333,
+  '3': #444,
+  '4': #666,
+  '5': #aaa,
+  '6': #ccc,
+  '7': #e0e0e0,
+  '8': #ebebeb,
+);
+$-surface: (
+  'track': #f5f5f5,
+  'hover': #fafafa,
+  'head': #d6d6d6,
+  'even': #fbfbfb,
+  'deleted': #f1f4f8,
+);
+
+// 상태 번호별 글자 · 배경
+$-status: (
+  '1': (
+    $-primary-badge,
+    $-primary-bg,
+  ),
+  '2': (
+    #2d6a4f,
+    #e3f2e8,
+  ),
+  '3': (
+    $-hold,
+    #fce4ec,
+  ),
+  '99': (
+    $-deleted,
+    #e8edf3,
+  ),
+);
+$-pad: fn.rem(16);
+$-header-height: fn.rem(54);
+
+// 구분 이동 메뉴 높이 + 아래 여백
+$-nav-height: fn.rem(80);
+
+.guide {
+  @include typo.style(14, 400, 1.2, normal, map.get($-gray, '2'));
+
+  // 하위 컴포넌트 공유용 색 변수
+  @each $step, $value in $-gray {
+    --guide-gray-#{$step}: #{$value};
+  }
+}
+
+.header {
+  @include mx.flex($align: center);
+
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: $-header-height;
+  padding: 0 fn.rem(24);
+  background: $-primary;
+}
+
+.title {
+  @include typo.style(18, 700, 1.2, -0.03em, map.get($-gray, '0'));
+}
+
+.main {
+  @include mx.flex($direction: column);
+
+  gap: fn.rem(32);
+  padding: fn.rem(24) fn.rem(24) fn.rem(64);
+}
+
+// ---- 전체 현황 ----
+.stats {
+  padding: $-pad;
+  border: 1px solid map.get($-gray, '7');
+  border-radius: fn.rem(10);
+}
+
+.counts {
+  @include mx.flex;
+
+  padding-bottom: $-pad;
+  border-bottom: 1px solid map.get($-gray, '7');
+}
+
+.count {
+  @include mx.flex($align: center, $justify: space-between, $wrap: wrap);
+
+  position: relative;
+  flex: 1;
+  gap: fn.rem(4) fn.rem(8);
+  min-width: 0;
+  padding: 0 $-pad;
+
+  &:first-child {
+    padding-left: 0;
+  }
+
+  &:last-child {
+    padding-right: 0;
+  }
+
+  // 칸 구분선, 위아래 여백까지 연장
+  &:not(:first-child)::before {
+    position: absolute;
+    top: -$-pad;
+    bottom: -$-pad;
+    left: 0;
+    width: 1px;
+    content: '';
+    background: map.get($-gray, '7');
+  }
+
+  dt {
+    color: map.get($-gray, '4');
+    white-space: nowrap;
+  }
+
+  dd {
+    font-size: fn.rem(16);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: map.get($-gray, '1');
+  }
+
+  &[data-type='total'] dd {
+    color: $-primary;
+  }
+
+  &[data-type='hold'] dd {
+    color: $-hold;
+  }
+
+  &[data-type='deleted'] dd {
+    color: $-deleted;
+  }
+}
+
+.rate {
+  @include mx.flex($align: center);
+
+  gap: fn.rem(12);
+  margin-top: $-pad;
+
+  label {
+    flex-shrink: 0;
+    font-weight: 600;
+    color: map.get($-gray, '3');
+  }
+
+  progress {
+    flex: 1;
+    min-width: 0;
+    height: fn.rem(8);
+    overflow: hidden;
+    appearance: none;
+    background: map.get($-surface, 'track');
+    border: 0;
+    border-radius: fn.rem(4);
+
+    &::-webkit-progress-bar {
+      background: transparent;
+    }
+
+    &::-webkit-progress-value {
+      background: $-primary;
+      border-radius: fn.rem(4);
+    }
+
+    &::-moz-progress-bar {
+      background: $-primary;
+      border-radius: fn.rem(4);
+    }
+  }
+
+  strong {
+    flex-shrink: 0;
+    min-width: fn.rem(36);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: $-primary;
+  }
+}
+
+// ---- 구분 이동 ----
+.nav {
+  @include mx.flex($align: center, $wrap: wrap);
+
+  position: sticky;
+  top: $-header-height;
+  z-index: 99;
+  gap: fn.rem(8);
+  padding: $-pad 0;
+  margin-bottom: $-pad;
+  background: map.get($-gray, '0');
+  border-bottom: 1px solid map.get($-gray, '8');
+
+  a {
+    @include mx.flex($align: center);
+
+    gap: fn.rem(4);
+    padding: fn.rem(6) fn.rem(12);
+    font-weight: 600;
+    background: map.get($-gray, '0');
+    border: 1px solid map.get($-gray, '7');
+    border-radius: fn.rem(4);
+
+    &::before {
+      color: map.get($-gray, '5');
+      content: '#';
+    }
+
+    @include mx.hover-only {
+      color: map.get($-gray, '1');
+      background: map.get($-surface, 'hover');
+      border-color: map.get($-gray, '6');
+
+      &::before {
+        color: $-primary;
+      }
+    }
+  }
+}
+
+// ---- 구분별 목록 ----
+.group {
+  overflow: hidden;
+  scroll-margin-top: calc(#{$-header-height} + #{$-nav-height});
+  border-radius: fn.rem(4);
+
+  & + & {
+    margin-top: $-pad;
+  }
+}
+
+.summary {
+  @include mx.flex($align: center, $wrap: wrap);
+
+  position: relative;
+  gap: fn.rem(4) fn.rem(12);
+  padding: fn.rem(10) fn.rem(39) fn.rem(10) fn.rem(12);
+  color: map.get($-gray, '5');
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+  background: map.get($-gray, '2');
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  // 부모 영역 밖 잘림 방지용 안쪽 포커스 선
+  &:focus-visible {
+    outline: 2px solid map.get($-gray, '0');
+    outline-offset: -4px;
+  }
+
+  &::after {
+    @include mx.size(fn.rem(7));
+
+    position: absolute;
+    top: calc(50% - #{fn.rem(3.5)});
+    right: fn.rem(16);
+    content: '';
+    border: solid map.get($-gray, '0');
+    border-width: 0 2px 2px 0;
+    transform: translateY(#{fn.rem(-2)}) rotate(45deg);
+  }
+
+  .group[open] > &::after {
+    transform: translateY(#{fn.rem(2)}) rotate(-135deg);
+  }
+
+  h2 {
+    flex: 1;
+    font-weight: 600;
+    color: map.get($-gray, '0');
+  }
+
+  strong {
+    font-weight: 700;
+    color: map.get($-gray, '0');
+
+    &[data-rate] {
+      color: $-rate;
+    }
+  }
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  min-width: fn.rem(1280);
+  table-layout: fixed;
+
+  th,
+  td {
+    padding: fn.rem(9) fn.rem(10);
+    vertical-align: middle;
+    border-right: 1px solid map.get($-gray, '8');
+    border-bottom: 1px solid map.get($-gray, '8');
+
+    &:last-child {
+      border-right: 0;
+    }
+  }
+
+  th {
+    font-weight: 600;
+    text-align: center;
+    background: map.get($-surface, 'head');
+  }
+
+  td {
+    word-break: break-all;
+  }
+
+  tbody tr {
+    &:nth-child(even) {
+      background: map.get($-surface, 'even');
+    }
+
+    &[data-deleted] {
+      color: map.get($-gray, '5');
+      text-decoration: line-through;
+      background: map.get($-surface, 'deleted');
+    }
+
+    &:not([data-deleted]) {
+      @include mx.hover-only {
+        background: $-primary-hover;
+      }
+    }
+  }
+}
+
+.center {
+  text-align: center;
+}
+
+.note {
+  @include mx.text-break;
+
+  color: map.get($-gray, '4');
+}
+
+.url {
+  @include mx.flex($align: center);
+
+  gap: fn.rem(6);
+
+  > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  > a {
+    color: map.get($-gray, '3');
+
+    @include mx.hover-only {
+      color: map.get($-gray, '1');
+    }
+  }
+
+  > span {
+    color: map.get($-gray, '5');
+  }
+}
+
+.badge {
+  display: inline-block;
+  min-width: fn.rem(40);
+  padding: 0 fn.rem(10);
+  font-size: fn.rem(12);
+  font-weight: 600;
+  line-height: fn.rem(20);
+  vertical-align: middle;
+  white-space: nowrap;
+  border-radius: fn.rem(10);
+
+  @each $status, $colors in $-status {
+    &[data-status='#{$status}'] {
+      color: list.nth($colors, 1);
+      background: list.nth($colors, 2);
+    }
+  }
+}
