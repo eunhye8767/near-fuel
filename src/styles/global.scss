@@ -54,6 +54,13 @@ a {
   text-decoration: none;
 }
 
+// iOS 자동 링크 스타일 초기화, 인라인 스타일 우선 적용 방지
+a[x-apple-data-detectors] {
+  font: inherit !important;
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
 img,
 svg,
 video,
