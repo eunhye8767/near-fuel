@@ -1,0 +1,320 @@
+// src/styles/abstracts/_mixins.scss
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:string';
+@use './functions' as fn;
+@use './variables' as v;
+@use '../base/color' as color;
+
+// ---- media query ----
+// 기본 media query
+@mixin mq($max: null, $min: null) {
+  @if $max and $min {
+    @media screen and (min-width: $min) and (max-width: $max) {
+      @content;
+    }
+  } @else if $max {
+    @media screen and (max-width: $max) {
+      @content;
+    }
+  } @else if $min {
+    @media screen and (min-width: $min) {
+      @content;
+    }
+  }
+}
+
+@mixin mq-height($max: null, $min: null) {
+  @if $max and $min {
+    @media screen and (min-height: $min) and (max-height: $max) {
+      @content;
+    }
+  } @else if $max {
+    @media screen and (max-height: $max) {
+      @content;
+    }
+  } @else if $min {
+    @media screen and (min-height: $min) {
+      @content;
+    }
+  }
+}
+
+// ---- 스크린 리더 전용 숨김 처리 ----
+@mixin sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  clip-path: inset(50%) !important;
+}
+
+// ---- flex ----
+@mixin flex(
+  $flex: flex,
+  $direction: row,
+  $align: stretch,
+  $justify: flex-start,
+  $wrap: nowrap,
+  $important: false
+) {
+  @if $important {
+    display: $flex !important;
+    flex-flow: $direction $wrap !important;
+    align-items: $align !important;
+    justify-content: $justify !important;
+  } @else {
+    display: $flex;
+    flex-flow: $direction $wrap;
+    align-items: $align;
+    justify-content: $justify;
+  }
+}
+
+@mixin focus-ring(
+  $color: 'primary',
+  $radius: 'small',
+  $offset: fn.rem(2),
+  $width: fn.rem(2)
+) {
+  outline: $width solid map.get(color.$border, $color);
+  outline-offset: $offset;
+  border-radius: map.get(v.$radius, $radius);
+}
+
+// ---- hover-only (호버 가능 장치에서만 적용) ----
+@mixin hover-only {
+  @media (any-hover: hover) and (any-pointer: fine) {
+    &:hover:not(:disabled, .is-disabled, .is-active, [aria-selected='true']) {
+      @content;
+    }
+  }
+}
+
+@mixin focus-active {
+  &:focus-visible,
+  &:active {
+    @content;
+  }
+}
+
+// ---- common-mouse-event (hover/focus-visible/active 공통 적용) ----
+@mixin common-mouse-event {
+  @include hover-only {
+    @content;
+  }
+
+  @include focus-active {
+    @content;
+  }
+}
+
+// ---- scrollbar-hidden ----
+// 스크롤 기능은 유지, 스크롤바만 숨김.
+@mixin scrollbar-hidden {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// ---- scrollbar (webkit) ----
+@mixin scrollbar(
+  $size: fn.rem(10),
+  $thumb-color: map.get(color.$element, 'gray'),
+  $track-color: map.get(color.$gray, '10'),
+  $thumb-min: map.get(v.$number, '8')
+) {
+  // 스크롤 끝 튕김 방지
+  overscroll-behavior: none;
+
+  &::-webkit-scrollbar {
+    width: $size;
+    height: $size;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    min-width: $thumb-min;
+    min-height: $thumb-min;
+    background: $thumb-color;
+    border-radius: map.get(v.$radius, 'max');
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $track-color;
+    border-radius: map.get(v.$radius, 'max');
+  }
+}
+
+// ---- scrollbar-gap — 스크롤 있을 때만 콘텐츠와 간격 ----
+// $side - left 세로 스크롤 | top 가로 스크롤
+@mixin scrollbar-gap(
+  $gap,
+  $size: fn.rem(10),
+  $side: left,
+  $thumb-min: map.get(v.$number, '8')
+) {
+  $-half: $size * 0.5;
+  $-corner: $-half + $gap;
+  $-radius: #{$-corner} #{$-half} #{$-half} #{$-corner} / #{$-half};
+
+  @if $side == top {
+    $-radius: #{$-half} / #{$-corner} #{$-corner} #{$-half} #{$-half};
+  } @else if $side != left {
+    @error 'Invalid scrollbar-gap side: #{$side}';
+  }
+
+  @include scrollbar($size: $size + $gap, $thumb-min: $thumb-min);
+
+  &::-webkit-scrollbar-thumb,
+  &::-webkit-scrollbar-track {
+    background-clip: padding-box;
+    border-#{$side}: $gap solid transparent;
+    border-radius: $-radius;
+  }
+}
+
+// --- ellipsis (1줄 말줄임) ---
+@mixin ellipsis-single {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// --- ellipsis (2줄 이상 말줄임) ---
+@mixin ellipsis-multi($ea: 2) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: $ea;
+  -webkit-box-orient: vertical;
+}
+
+// --- text-break — 입력 텍스트 줄바꿈 ---
+@mixin text-break {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+// --- img-fit ---
+@mixin img-fit($fit: contain, $pos: center) {
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: $fit;
+    object-position: $pos;
+  }
+}
+
+// ---- bg-image — assets/images 하위 경로만 전달 ----
+@mixin bg-image(
+  $path,
+  $repeat: no-repeat,
+  $pos: center,
+  $size: 100% auto,
+  $color: null
+) {
+  background-color: $color;
+  background-image: url('../../assets/images/#{$path}');
+  background-repeat: $repeat;
+  background-position: $pos;
+  background-size: $size;
+}
+
+// ---- clip-reveal — 그림자 포함 clip 펼침·접힘 keyframes ----
+// $from - bottom 아래에서 위 | right 오른쪽에서 왼쪽
+@mixin clip-reveal(
+  $open,
+  $close,
+  $from,
+  $shadow: map.get(v.$shadow, 'shadow1')
+) {
+  $-blur: list.nth($shadow, 3);
+  $-x: -(list.nth($shadow, 1) + $-blur);
+  $-y: -(list.nth($shadow, 2) + $-blur);
+  $-shown: inset(0 $-x $-y 0);
+  $-hidden: inset(100% $-x 0 0);
+
+  @if $from == 'right' {
+    $-hidden: inset(0 $-x $-y 100%);
+  }
+
+  @keyframes #{$open} {
+    from {
+      clip-path: $-hidden;
+    }
+
+    to {
+      clip-path: $-shown;
+    }
+  }
+
+  @keyframes #{$close} {
+    from {
+      clip-path: $-shown;
+    }
+
+    to {
+      clip-path: $-hidden;
+    }
+  }
+}
+
+// ---- mask-icon — assets/images 하위 경로만 전달. 색은 $color ----
+@mixin mask-icon(
+  $path,
+  $size,
+  $color: currentcolor,
+  $repeat: no-repeat,
+  $pos: center
+) {
+  width: $size;
+  height: $size;
+  background-color: $color;
+  mask-image: url('../../assets/images/#{$path}');
+  mask-repeat: $repeat;
+  mask-position: $pos;
+  mask-size: 100% 100%;
+}
+
+// ---- safe-area — 노치·홈 인디케이터 영역 확보 ----
+@mixin safe-area($sides: bottom, $base: 0px, $prop: padding) {
+  @each $side in $sides {
+    #{$prop}-#{$side}: calc(#{$base} + env(safe-area-inset-#{$side}, 0px));
+  }
+}
+
+// ---- svgr — 래퍼 크기 지정, 내부 SVG 가 그 크기를 채움 ----
+@mixin svgr($width, $height: $width, $shrink: false, $icon-color: null) {
+  @if $shrink {
+    flex-shrink: 0;
+  }
+
+  width: $width;
+  height: $height;
+
+  svg {
+    width: 100%;
+    height: 100%;
+
+    @if $icon-color {
+      color: $icon-color;
+    }
+  }
+}
+
+// 기준 셀렉터 앞 조상 상태 셀렉터 삽입
+@mixin ancestor($anchor, $state) {
+  $sel: #{&};
+  $i: string.index($sel, $anchor);
+
+  @at-root #{string.insert($sel, '#{$state} ', $i)} {
+    @content;
+  }
+}

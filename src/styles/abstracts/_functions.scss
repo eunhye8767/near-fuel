@@ -1,0 +1,20 @@
+// src/styles/abstracts/_functions.scss
+
+@use 'sass:map';
+@use 'sass:math';
+@use '../base/color' as color;
+
+// ---- px → rem — 루트 16px 기준 ----
+@function rem($px, $root: 16) {
+  @return math.div($px, $root) * 1rem;
+}
+
+// ---- 안전영역 인셋 — safe('bottom') → env(safe-area-inset-bottom) ----
+@function safe($side) {
+  @return env(safe-area-inset-#{$side});
+}
+
+// ---- 딤/오버레이 — dim(40) → gray-100 40% ----
+@function dim($level, $base: map.get(color.$gray, '100')) {
+  @return rgba($base, math.div($level, 100));
+}

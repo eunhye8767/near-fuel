@@ -27,7 +27,7 @@
 
 - 서비스: 현재 위치 주변 최저가 주유소 · 전기 충전소 찾기
 - 구분: 개인 포트폴리오
-- 시안: [캔버스](https://claude.ai/artifact/XFeVoVBQqT6xpxMxYsCz2k)
+- 기획 · 시안: [캔버스](https://claude.ai/artifact/XFeVoVBQqT6xpxMxYsCz2k) · Claude 활용
 - 기술: Next.js 16 · React 19 · TypeScript · SCSS Modules · 카카오맵 · 오피넷 · 한국환경공단
 - 진행 상태: 제작 중
 - 배포 주소: 작성 예정
@@ -49,9 +49,9 @@
 ### 세팅
 - [x] Next.js 프로젝트 생성
 - [x] GitHub 저장소 연결
-- [ ] `.env.local` 환경 변수 등록
-- [ ] SCSS 설치 · `styles/` 폴더 구성
-- [ ] Pretendard · 어그로 폰트 설정
+- [x] `.env.local` 환경 변수 등록
+- [x] SCSS 설치 · `styles/` 폴더 구성
+- [x] Pretendard · 어그로 폰트 설정
 - [ ] Stylelint · Prettier · VS Code 설정
 - [ ] SVG 컴포넌트 설정
 
@@ -119,16 +119,16 @@ near-fuel/
     │   ├── layout.tsx        루트 레이아웃
     │   ├── page.tsx          메인 페이지
     │   └── api/              ← 예정 · 외부 API 호출 Route Handler
-    ├── components/           ← 예정 · 화면 컴포넌트 · tsx · module.scss
-    ├── hooks/                ← 예정 · 위치 · 지도 훅
+    ├── components/           화면 컴포넌트 · tsx · module.scss
+    ├── hooks/                공통 · 위치 · 지도 훅
     ├── lib/                  ← 예정 · API 호출 함수 · 좌표 변환
     ├── types/                ← 예정 · API 응답 타입
-    ├── styles/               ← 예정 · SCSS 전체
+    ├── styles/               SCSS 전체
     │   ├── abstracts/        변수 · 함수 · mixin
     │   ├── base/             color · fonts · typography
-    │   ├── components/       공통 컴포넌트 mixin
+    │   ├── components/       ← 예정 · 공통 컴포넌트 mixin
     │   └── global.scss       리셋 · base 진입점
-    └── assets/               ← 예정 · 폰트 · 아이콘
+    └── assets/               폰트 · 아이콘
 ```
 
 </details>
@@ -207,13 +207,14 @@ pnpm add -D <패키지>      # 개발 의존성 추가
 <details>
 <summary><b>브라우저 지원</b></summary>
 
-Next 16 기본 지원 범위 기준
+Next.js 16 공식 최소 버전 기준, `package.json`의 `browserslist`에 적용
 
-| 구분 | 최소 버전 |
-|------|------|
-| PC | Chrome 111 · Edge 111 · Firefox 111 · Safari 16.4 |
-| Android | Chrome 111 |
-| iOS | Safari 16.4 |
+| 구분 | 최소 버전 | 비고 |
+|------|------|------|
+| PC | Chrome 111 · Edge 111 · Firefox 111 · Safari 16.4 | 2023.03 출시 · macOS Ventura 13.3 기본 탑재 |
+| Android | Chrome 111 | 2023.03 출시 · Galaxy S23 이상 · 2023.02 Android 13으로 출시 |
+| Android | 삼성 인터넷 22 | 2023.07 출시 · Galaxy S23 이상 · 2023.02 Android 13으로 출시 |
+| iOS | Safari 16.4 | 2023.03 출시 · iPhone 14 이상 · 2022.09 iOS 16으로 출시 |
 
 </details>
 
@@ -230,23 +231,41 @@ Next 16 기본 지원 범위 기준
 <details>
 <summary><b>CSS 처리</b></summary>
 
-- 벤더 프리픽스: Turbopack 내장 Lightning CSS가 처리
+- 벤더 프리픽스: Turbopack 내장 Lightning CSS가 `browserslist` 기준으로 추가
 - `postcss.config`: Lightning CSS 기본 처리로 생성 불필요
-- 미디어 쿼리: 범위 문법 `(width <= 768px)` 사용
+- 미디어 쿼리: `mq` mixin 사용
 
 </details>
 
 <details>
-<summary><b>SCSS</b> · 작성 예정</summary>
+<summary><b>SCSS</b></summary>
 
-- 작성 예정
+```
+pnpm add -D sass
+```
+
+- 전역 스타일: `layout.tsx`에서 `global.scss` 한 번만 import
+- 컴포넌트 스타일: 컴포넌트별 `.module.scss` 사용
+- 공통 함수 · mixin: 모듈 상단에 `@use 'abstracts' as *;` 선언
+- 경로 기준: `next.config.ts`의 `sassOptions.loadPaths`에 `src/styles` 등록
+- 크기 단위: `rem(16)` 함수로 px 값을 rem으로 변환
+- 화면 높이: `100dvh` 사용 · 미지원 브라우저는 `calc(var(--vh, 1vh) * 100)` 적용
+- 타이포: `@use 'base/typography' as typo;` 선언 후 `typo.style(16, 400)` 사용
 
 </details>
 
 <details>
-<summary><b>폰트</b> · 작성 예정</summary>
+<summary><b>폰트</b></summary>
 
-- 작성 예정
+- 방식: `next/font/local`로 `src/app/fonts.ts`에서 선언
+
+| 폰트 | 굵기 | 변수 |
+|------|------|------|
+| Pretendard | 100~900 | `--font-pretendard` |
+| 어그로 | 300 · 500 · 700 | `--font-aggro` |
+
+- 기본 폰트: Pretendard 16px · 굵기 400 · 줄 높이 1.5 · 자간 -0.04em · 색 #000
+- 어그로 적용: `typo.style(24, 700, $family: fonts.$family-aggro)` 사용
 
 </details>
 
@@ -405,7 +424,7 @@ Next 16 기본 지원 범위 기준
 |------|------|------|
 | `feat` | 새 기능 | `feat: 주유소 목록 카드 추가` |
 | `fix` | 버그 수정 | `fix: 말풍선 겹침 수정` |
-| `docs` | 문서 | `docs: 폰트 설정 방법 추가` |
+| `docs` | 문서 | `docs: SCSS 설정 방법 추가` |
 | `style` | 동작 변화 없는 코드 포맷 | `style: SCSS 속성 정렬` |
 | `refactor` | 기능 변화 없는 리팩터링 | `refactor: 거리 계산 함수 분리` |
 | `chore` | 패키지 · 설정 | `chore: sass 설치` |

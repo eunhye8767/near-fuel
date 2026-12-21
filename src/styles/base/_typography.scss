@@ -1,0 +1,29 @@
+// src/styles/base/_typography.scss
+// 타이포 단일 기준
+
+@use 'sass:math';
+@use 'sass:meta';
+@use '../abstracts/functions' as fn;
+@use './fonts' as fonts;
+
+@mixin style(
+  $size: 16,
+  $weight: 400,
+  $line-height: 1.5,
+  $tracking: -0.04em,
+  $color: null,
+  $family: fonts.$family
+) {
+  $font-size: $size;
+
+  @if meta.type-of($size) == 'number' and math.is-unitless($size) {
+    $font-size: fn.rem($size);
+  }
+
+  font-family: $family, system-ui, sans-serif;
+  font-size: $font-size;
+  font-weight: $weight;
+  line-height: $line-height;
+  color: $color;
+  letter-spacing: $tracking;
+}
