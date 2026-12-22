@@ -2,6 +2,8 @@
 // 전역 스타일
 
 @use 'base';
+@use 'sass:map';
+@use 'base/color' as color;
 @use 'base/fonts' as fonts;
 @use 'base/typography' as typo;
 @use 'abstracts/mixins' as mx;
@@ -26,12 +28,13 @@ html {
 }
 
 body {
-  @include typo.style($color: #000);
+  @include typo.body($color: map.get(color.$text, 'default'));
 
   // 모바일 주소창 높이 반영
   min-height: 100vh;
   min-height: calc(var(--vh, 1vh) * 100);
   min-height: 100dvh;
+  background: map.get(color.$surface, 'white');
 }
 
 h1,
@@ -111,6 +114,7 @@ textarea {
 input:autofill,
 select:autofill,
 textarea:autofill {
+  -webkit-text-fill-color: map.get(color.$text, 'default');
   transition: background-color 100000s;
 }
 

@@ -1,6 +1,7 @@
 // src/styles/base/_typography.scss
 // 타이포 단일 기준
 
+@use 'sass:map';
 @use 'sass:math';
 @use 'sass:meta';
 @use '../abstracts/functions' as fn;
@@ -26,4 +27,49 @@
   line-height: $line-height;
   color: $color;
   letter-spacing: $tracking;
+}
+
+// ---- body ----
+$body: (
+  'xs': 12,
+  's': 14,
+  'm': 16,
+  'l': 18,
+  'xl': 20,
+  'xxl': 22,
+);
+
+// ---- title ----
+$title: (
+  'xs': 22,
+  's': 26,
+  'm': 30,
+  'l': 34,
+  'xl': 38,
+);
+
+// 없는 크기 이름 빌드 오류 처리
+@function -size($scale, $name) {
+  @if not map.has-key($scale, $name) {
+    @error 'Unknown font size: #{$name}';
+  }
+
+  @return map.get($scale, $name);
+}
+
+// Pretendard 고정
+@mixin body($size: 'm', $weight: 400, $color: null) {
+  @include style(-size($body, $size), $weight, $color: $color);
+}
+
+// 어그로 고정
+@mixin title($size: 'm', $weight: 700, $color: null) {
+  @include style(
+    -size($title, $size),
+    $weight,
+    1.22,
+    -0.017em,
+    $color,
+    fonts.$family-aggro
+  );
 }

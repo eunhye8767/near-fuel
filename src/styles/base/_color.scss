@@ -1,1 +1,94 @@
 // src/styles/base/_color.scss
+
+@use 'sass:map';
+
+// ---- gray ----
+$gray: (
+  '0': #fff,
+  '10': #edeef3,
+  '20': #e9ecf1,
+  '30': #ced3de,
+  '40': #abb3c4,
+  '50': #8a94aa,
+  '60': #6a7690,
+  '70': #5a6b87,
+  '80': #455368,
+  '90': #1d232b,
+  '100': #000,
+);
+
+// ---- blue ----
+$blue: (
+  '10': #e8f0fe,
+  '20': #c9dcfc,
+  '30': #a9c8fa,
+  '40': #89b3f7,
+  '50': #699ef3,
+  '60': #4789ee,
+  '70': #1a73e8,
+  '80': #1662c6,
+  '90': #1351a4,
+  '100': #0f4184,
+);
+
+// ---- green ----
+$green: (
+  '10': #e3f5e5,
+  '20': #bfe7c3,
+  '30': #9dd7a4,
+  '40': #7cc787,
+  '50': #5cb56c,
+  '60': #3ba353,
+  '70': #13913c,
+  '80': #127b32,
+  '90': #106629,
+  '100': #0d5121,
+);
+
+// ---- border ----
+$border: (
+  'default': map.get($gray, '30'),
+  'light': map.get($gray, '10'),
+);
+
+// ---- text ----
+$text: (
+  'default': map.get($gray, '90'),
+  'sub': map.get($gray, '80'),
+  'muted': map.get($gray, '70'),
+  'caption': map.get($gray, '60'),
+  'white': map.get($gray, '0'),
+);
+
+// ---- surface ----
+$surface: (
+  'white': map.get($gray, '0'),
+  'page': map.get($gray, '20'),
+  'input': map.get($gray, '10'),
+  'dim': rgba(map.get($gray, '100'), 0.4),
+);
+
+// ---- marker ----
+$marker: (
+  'background': map.get($gray, '30'),
+  'text': map.get($gray, '80'),
+  'border': map.get($gray, '0'),
+  'selected-background': map.get($gray, '0'),
+  'selected-text': map.get($blue, '70'),
+  'selected-border': map.get($blue, '70'),
+  'logo-border': map.get($gray, '30'),
+  'location': map.get($blue, '70'),
+  'location-halo': radial-gradient(
+      circle,
+      rgba(map.get($blue, '70'), 0.3) 0%,
+      rgba(map.get($blue, '70'), 0.12) 50%,
+      rgba(map.get($blue, '70'), 0) 70%
+    ),
+  'location-heading': rgba(map.get($blue, '70'), 0.35),
+);
+
+// ---- theme ----
+$theme: (
+  'blue': map.get($blue, '70'),
+  'blue-light': map.get($blue, '10'),
+);

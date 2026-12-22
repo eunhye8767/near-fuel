@@ -1,1 +1,13 @@
 // src/styles/abstracts/_variables.scss
+
+@use './functions' as fn;
+
+// ---- radius ----
+$radius: (
+  'xs': fn.rem(4),
+  's': fn.rem(6),
+  'm': fn.rem(8),
+  'l': fn.rem(12),
+  'xl': fn.rem(16),
+  'full': fn.rem(1000),
+);

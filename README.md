@@ -295,7 +295,7 @@ pnpm add -D sass@^1
 - 경로 기준: `next.config.ts`의 `sassOptions.loadPaths`에 `src/styles` 등록
 - 크기 단위: `fn.rem(16)`으로 px 값을 rem으로 변환
 - 화면 높이: `100dvh` 사용 · 미지원 브라우저는 `calc(var(--vh, 1vh) * 100)` 적용
-- 타이포: `typo.style(16, 400)` 사용
+- 타이포: 본문 `typo.body('m')` · 제목 `typo.title('m')` 사용
 - 불러오기: 모듈 상단에 아래 이름으로 선언
 
 | 용도 | 선언 | 사용 |
@@ -303,7 +303,7 @@ pnpm add -D sass@^1
 | mixin | `@use 'abstracts/mixins' as mx;` | `mx.flex` |
 | 변수 | `@use 'abstracts/variables' as v;` | `v.$변수명` |
 | 함수 | `@use 'abstracts/functions' as fn;` | `fn.rem(16)` |
-| 타이포 | `@use 'base/typography' as typo;` | `typo.style(16, 400)` |
+| 타이포 | `@use 'base/typography' as typo;` | `typo.body('m')` |
 | 컬러 | `@use 'base/color' as color;` | `color.$변수명` |
 
 </details>
@@ -318,8 +318,8 @@ pnpm add -D sass@^1
 | Pretendard | 100~900 | `--font-pretendard` |
 | 어그로 | 300 · 500 · 700 | `--font-aggro` |
 
-- 기본 폰트: Pretendard 16px · 굵기 400 · 줄 높이 1.5 · 자간 -0.04em · 색 #000
-- 어그로 적용: `typo.style(24, 700, $family: fonts.$family-aggro)` 사용
+- 기본 폰트: Pretendard 16px · 굵기 400 · 줄 높이 1.5 · 자간 -0.04em · 색 #1d232b
+- 어그로 적용: `typo.title('m')` 사용
 
 </details>
 

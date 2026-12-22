@@ -82,15 +82,14 @@
   height: $height;
 }
 
+// 요소 border-radius 기준 외곽선
 @mixin focus-ring(
-  $color: 'primary',
-  $radius: 'small',
+  $color: map.get(color.$theme, 'blue'),
   $offset: fn.rem(2),
   $width: fn.rem(2)
 ) {
-  outline: $width solid map.get(color.$border, $color);
+  outline: $width solid $color;
   outline-offset: $offset;
-  border-radius: map.get(v.$radius, $radius);
 }
 
 // ---- hover-only (호버 가능 장치에서만 적용) ----
@@ -131,11 +130,15 @@
 }
 
 // ---- scrollbar (webkit) ----
+// scrollbar · scrollbar-gap 공용 기본값
+$-scrollbar-size: fn.rem(10);
+$-scrollbar-thumb-min: fn.rem(16);
+
 @mixin scrollbar(
-  $size: fn.rem(10),
-  $thumb-color: map.get(color.$element, 'gray'),
+  $size: $-scrollbar-size,
+  $thumb-color: map.get(color.$gray, '40'),
   $track-color: map.get(color.$gray, '10'),
-  $thumb-min: map.get(v.$number, '8')
+  $thumb-min: $-scrollbar-thumb-min
 ) {
   // 스크롤 끝 튕김 방지
   overscroll-behavior: none;
@@ -149,12 +152,12 @@
     min-width: $thumb-min;
     min-height: $thumb-min;
     background: $thumb-color;
-    border-radius: map.get(v.$radius, 'max');
+    border-radius: map.get(v.$radius, 'full');
   }
 
   &::-webkit-scrollbar-track {
     background: $track-color;
-    border-radius: map.get(v.$radius, 'max');
+    border-radius: map.get(v.$radius, 'full');
   }
 }
 
@@ -162,9 +165,9 @@
 // $side - left 세로 스크롤 | top 가로 스크롤
 @mixin scrollbar-gap(
   $gap,
-  $size: fn.rem(10),
+  $size: $-scrollbar-size,
   $side: left,
-  $thumb-min: map.get(v.$number, '8')
+  $thumb-min: $-scrollbar-thumb-min
 ) {
   $-half: $size * 0.5;
   $-corner: $-half + $gap;
@@ -235,12 +238,7 @@
 
 // ---- clip-reveal — 그림자 포함 clip 펼침·접힘 keyframes ----
 // $from - bottom 아래에서 위 | right 오른쪽에서 왼쪽
-@mixin clip-reveal(
-  $open,
-  $close,
-  $from,
-  $shadow: map.get(v.$shadow, 'shadow1')
-) {
+@mixin clip-reveal($open, $close, $from, $shadow) {
   $-blur: list.nth($shadow, 3);
   $-x: -(list.nth($shadow, 1) + $-blur);
   $-y: -(list.nth($shadow, 2) + $-blur);
