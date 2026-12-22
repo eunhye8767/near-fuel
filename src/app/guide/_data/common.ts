@@ -84,6 +84,14 @@ export const COMMON_ITEMS: CommonItem[] = [
   },
   {
     category: 'Component',
+    name: '오류',
+    detail: 'API 호출 실패',
+    url: '/guide/error',
+    status: 0,
+    note: '시안·문구 미정\n호출 제한 초과 포함',
+  },
+  {
+    category: 'Component',
     name: '얼럿',
     detail: '위치 권한',
     url: '/guide/alert',

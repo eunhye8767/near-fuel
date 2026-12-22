@@ -12,7 +12,9 @@ import {
   STATUS_LABEL,
   VIEW_TYPE_LABEL,
   calcStats,
+  type CommonItem,
   type IaItem,
+  type ScreenItem,
   type Status,
 } from './ia';
 import styles from './page.module.scss';
@@ -21,25 +23,37 @@ export const metadata: Metadata = {
   title: '화면산출물 | 내 주변 주유소',
 };
 
-interface Column {
+interface Column<T extends IaItem = IaItem> {
   label: string;
   // 미지정 시 남은 너비
   width?: string;
   className?: string;
-  render: (item: IaItem, num: number, prev?: IaItem) => ReactNode;
+  // 메서드 표기, 표별 항목 타입 허용
+  render(item: T, num: number, prev?: T): ReactNode;
 }
 
-interface Group {
+interface Group<T extends IaItem = IaItem> {
   title: string;
-  items: IaItem[];
-  columns: Column[];
+  items: T[];
+  columns: Column<T>[];
+}
+
+// 이전 행과 같은 값 시각적 숨김
+function hideRepeat(value: string, repeated: boolean) {
+  return repeated ? <span className="sr-only">{value}</span> : value;
 }
 
 function UrlCell({ item }: { item: IaItem }) {
   if (!item.url) return null;
 
   // 이름이 같은 줄 구분용
-  const label = [item.name, item.detail].filter(Boolean).join(' > ');
+  const label = (
+    'depth1' in item
+      ? [item.depth1, item.depth2, item.depth3]
+      : [item.name, item.detail]
+  )
+    .filter(Boolean)
+    .join(' > ');
 
   return (
     <div className={styles.url}>
@@ -75,18 +89,6 @@ const COLUMN = {
     className: styles.center,
     render: (_, num) => num,
   },
-  name: {
-    label: '이름',
-    width: '12.75%',
-    // 이전 행과 같은 이름 시각적 숨김
-    render: (item, _, prev) =>
-      prev?.name === item.name ? (
-        <span className="sr-only">{item.name}</span>
-      ) : (
-        item.name
-      ),
-  },
-  detail: { label: '상세', width: '12.75%', render: (item) => item.detail },
   url: {
     label: '경로',
     width: '27%',
@@ -117,42 +119,55 @@ const GROUPS: Group[] = [
       {
         label: '구분',
         width: '8.5%',
-        // 이전 행과 같은 구분 시각적 숨김
         render: (item, _, prev) =>
-          'category' in item &&
-          (prev && 'category' in prev && prev.category === item.category ? (
-            <span className="sr-only">{item.category}</span>
-          ) : (
-            item.category
-          )),
+          hideRepeat(item.category, prev?.category === item.category),
       },
-      COLUMN.name,
-      COLUMN.detail,
+      {
+        label: '이름',
+        width: '12.75%',
+        render: (item, _, prev) =>
+          hideRepeat(item.name, prev?.name === item.name),
+      },
+      { label: '상세', width: '12.75%', render: (item) => item.detail },
       COLUMN.url,
       COLUMN.status,
       COLUMN.completedAt,
       COLUMN.note,
     ],
-  },
+  } satisfies Group<CommonItem>,
   {
     title: '화면',
     items: SCREEN_ITEMS,
     columns: [
       COLUMN.num,
-      { ...COLUMN.name, label: '화면명' },
-      COLUMN.detail,
+      {
+        label: '1단계',
+        width: '8.5%',
+        render: (item, _, prev) =>
+          hideRepeat(item.depth1, prev?.depth1 === item.depth1),
+      },
+      {
+        label: '2단계',
+        width: '8.5%',
+        render: (item, _, prev) =>
+          hideRepeat(
+            item.depth2,
+            prev?.depth1 === item.depth1 && prev?.depth2 === item.depth2,
+          ),
+      },
+      { label: '3단계', width: '8.5%', render: (item) => item.depth3 },
       {
         label: '유형',
         width: '6%',
         className: styles.center,
-        render: (item) => 'viewType' in item && VIEW_TYPE_LABEL[item.viewType],
+        render: (item) => VIEW_TYPE_LABEL[item.viewType],
       },
       COLUMN.url,
       COLUMN.status,
       COLUMN.completedAt,
       COLUMN.note,
     ],
-  },
+  } satisfies Group<ScreenItem>,
 ];
 
 interface IaRowProps {
@@ -271,7 +286,7 @@ export default function GuidePage() {
                         <tbody>
                           {items.map((item, itemIndex) => (
                             <IaRow
-                              key={`${item.name}-${itemIndex}`}
+                              key={`${item.url}-${itemIndex}`}
                               item={item}
                               num={itemIndex + 1}
                               prev={items[itemIndex - 1]}

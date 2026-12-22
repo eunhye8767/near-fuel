@@ -9,8 +9,6 @@ export type ViewType = '' | 'm' | 'b';
 export type Status = 0 | 1 | 2 | 3 | 99;
 
 interface IaBase {
-  name: string;
-  detail?: string;
   url: string;
   status: Status;
   // YY-MM-DD
@@ -21,9 +19,14 @@ interface IaBase {
 
 export interface CommonItem extends IaBase {
   category: Category;
+  name: string;
+  detail?: string;
 }
 
 export interface ScreenItem extends IaBase {
+  depth1: string;
+  depth2: string;
+  depth3: string;
   viewType: ViewType;
 }
 
