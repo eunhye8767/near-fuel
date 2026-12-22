@@ -2,81 +2,175 @@
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import CopyButton, { CopyToast } from './_components/CopyButton';
+import GuideAccordion from './_components/GuideAccordion';
+import { COMMON_ITEMS } from './_data/common';
+import { SCREEN_ITEMS } from './_data/screens';
 import {
-  IA_GROUPS,
   STATUS,
   STATUS_LABEL,
   VIEW_TYPE_LABEL,
   calcStats,
   type IaItem,
+  type Status,
 } from './ia';
 import styles from './page.module.scss';
 
 export const metadata: Metadata = {
   title: '화면산출물 | 내 주변 주유소',
-  // 검색엔진 노출 제외
-  robots: { index: false, follow: false },
 };
 
-const COLUMNS = [
-  { label: '번호', width: '4%' },
-  { label: '화면 ID', width: '8.5%' },
-  { label: '화면명', width: '12.75%' },
-  { label: '내용', width: '12.75%' },
-  { label: '유형', width: '6%' },
-  { label: 'URL', width: '27%' },
-  { label: '상태', width: '6%' },
-  { label: '완료일자', width: '7%' },
-  { label: '비고', width: '16%' },
+interface Column {
+  label: string;
+  // 미지정 시 남은 너비
+  width?: string;
+  className?: string;
+  render: (item: IaItem, num: number, prev?: IaItem) => ReactNode;
+}
+
+interface Group {
+  title: string;
+  items: IaItem[];
+  columns: Column[];
+}
+
+function UrlCell({ item }: { item: IaItem }) {
+  if (!item.url) return null;
+
+  // 이름이 같은 줄 구분용
+  const label = [item.name, item.detail].filter(Boolean).join(' > ');
+
+  return (
+    <div className={styles.url}>
+      {item.status === STATUS.done ? (
+        <Link href={item.url} target="_blank" prefetch={false}>
+          {item.url}
+        </Link>
+      ) : (
+        <span>{item.url}</span>
+      )}
+      <CopyButton
+        label={label}
+        url={item.url}
+        disabled={item.status === STATUS.deleted}
+      />
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: Status }) {
+  if (status === STATUS.ready) return null;
+
+  return (
+    <span className={styles.badge} data-status={status}>
+      {STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+// 표 공통 열 정의
+const COLUMN = {
+  num: {
+    label: 'No',
+    width: '4%',
+    className: styles.center,
+    render: (_, num) => num,
+  },
+  name: {
+    label: '이름',
+    width: '12.75%',
+    // 이전 행과 같은 이름 시각적 숨김
+    render: (item, _, prev) =>
+      prev?.name === item.name ? (
+        <span className="sr-only">{item.name}</span>
+      ) : (
+        item.name
+      ),
+  },
+  detail: { label: '상세', width: '12.75%', render: (item) => item.detail },
+  url: {
+    label: '경로',
+    width: '27%',
+    render: (item) => <UrlCell item={item} />,
+  },
+  status: {
+    label: '상태',
+    width: '6%',
+    className: styles.center,
+    render: (item) => <StatusBadge status={item.status} />,
+  },
+  completedAt: {
+    label: '완료일',
+    width: '7%',
+    className: styles.center,
+    render: (item) => item.completedAt,
+  },
+  note: { label: '비고', className: styles.note, render: (item) => item.note },
+} satisfies Record<string, Column>;
+
+// 구분별 표 정의
+const GROUPS: Group[] = [
+  {
+    title: '공통',
+    items: COMMON_ITEMS,
+    columns: [
+      COLUMN.num,
+      {
+        label: '구분',
+        width: '8.5%',
+        render: (item) => 'category' in item && item.category,
+      },
+      COLUMN.name,
+      COLUMN.detail,
+      COLUMN.url,
+      COLUMN.status,
+      COLUMN.completedAt,
+      COLUMN.note,
+    ],
+  },
+  {
+    title: '화면',
+    items: SCREEN_ITEMS,
+    columns: [
+      COLUMN.num,
+      { ...COLUMN.name, label: '화면명' },
+      COLUMN.detail,
+      {
+        label: '유형',
+        width: '6%',
+        className: styles.center,
+        render: (item) => 'viewType' in item && VIEW_TYPE_LABEL[item.viewType],
+      },
+      COLUMN.url,
+      COLUMN.status,
+      COLUMN.completedAt,
+      COLUMN.note,
+    ],
+  },
 ];
 
 interface IaRowProps {
   item: IaItem;
   num: number;
+  prev?: IaItem;
+  columns: Column[];
 }
 
-function IaRow({ item, num }: IaRowProps) {
-  const isDeleted = item.status === STATUS.deleted;
-  // 화면명이 같은 줄 구분용
-  const label = [item.id, item.name, item.detail].filter(Boolean).join(' > ');
-
+function IaRow({ item, num, prev, columns }: IaRowProps) {
   return (
-    <tr data-deleted={isDeleted ? '' : undefined}>
-      <td className={styles.center}>{num}</td>
-      <td>{item.id}</td>
-      <td>{item.name}</td>
-      <td>{item.detail}</td>
-      <td className={styles.center}>{VIEW_TYPE_LABEL[item.viewType]}</td>
-      <td>
-        {item.url && (
-          <div className={styles.url}>
-            {item.status === STATUS.done ? (
-              <Link href={item.url} target="_blank" prefetch={false}>
-                {item.url}
-              </Link>
-            ) : (
-              <span>{item.url}</span>
-            )}
-            <CopyButton label={label} url={item.url} disabled={isDeleted} />
-          </div>
-        )}
-      </td>
-      <td className={styles.center}>
-        {item.status !== STATUS.ready && (
-          <span className={styles.badge} data-status={item.status}>
-            {STATUS_LABEL[item.status]}
-          </span>
-        )}
-      </td>
-      <td className={styles.center}>{item.completedAt}</td>
-      <td className={styles.note}>{item.note}</td>
+    <tr data-deleted={item.status === STATUS.deleted ? '' : undefined}>
+      {columns.map(({ label, className, render }) => (
+        <td key={label} className={className}>
+          {render(item, num, prev)}
+        </td>
+      ))}
     </tr>
   );
 }
 
 export default function GuidePage() {
-  const stats = calcStats(IA_GROUPS.flatMap((group) => group.items));
+  const stats = calcStats(GROUPS.flatMap((group) => group.items));
   const counts = [
     { type: 'total', label: '전체', value: stats.total },
     { type: 'ready', label: '대기', value: stats.ready },
@@ -113,72 +207,77 @@ export default function GuidePage() {
         </section>
 
         <CopyToast>
-          <section aria-label="화면 목록">
+          <section aria-label="구분별 목록">
             <nav className={styles.nav} aria-label="구분 이동">
-              {IA_GROUPS.map(({ title }, index) => (
+              {GROUPS.map(({ title }, index) => (
                 <a key={title} href={`#group-${index + 1}`}>
                   {title}
                 </a>
               ))}
             </nav>
 
-            {IA_GROUPS.map(({ title, items }, index) => {
+            {GROUPS.map(({ title, items, columns }, index) => {
               const groupStats = calcStats(items);
 
               return (
-                <details
+                <div
                   key={title}
                   id={`group-${index + 1}`}
                   className={styles.group}
-                  open
                 >
-                  <summary className={styles.summary}>
-                    <h2>{title}</h2>
-                    <span>
-                      전체 <strong>{groupStats.total}</strong>
-                    </span>
-                    <span>
-                      완료 <strong>{groupStats.done}</strong>
-                    </span>
-                    {groupStats.hold > 0 && (
-                      <span>
-                        보류 <strong>{groupStats.hold}</strong>
-                      </span>
-                    )}
-                    {groupStats.deleted > 0 && (
-                      <span>
-                        삭제 <strong>{groupStats.deleted}</strong>
-                      </span>
-                    )}
-                    <span>
-                      진척률 <strong data-rate="">{groupStats.rate}%</strong>
-                    </span>
-                  </summary>
-
-                  <div className={styles.scroll}>
-                    <table className={styles.table}>
-                      <caption className="sr-only">{title} 목록</caption>
-                      <thead>
-                        <tr>
-                          {COLUMNS.map(({ label, width }) => (
-                            <th key={label} scope="col" style={{ width }}>
-                              {label}
-                            </th>
+                  <GuideAccordion
+                    title={title}
+                    meta={
+                      <>
+                        <span>
+                          전체 <strong>{groupStats.total}</strong>
+                        </span>
+                        <span>
+                          완료 <strong>{groupStats.done}</strong>
+                        </span>
+                        {groupStats.hold > 0 && (
+                          <span>
+                            보류 <strong>{groupStats.hold}</strong>
+                          </span>
+                        )}
+                        {groupStats.deleted > 0 && (
+                          <span>
+                            삭제 <strong>{groupStats.deleted}</strong>
+                          </span>
+                        )}
+                        <span>
+                          진척률{' '}
+                          <strong data-rate="">{groupStats.rate}%</strong>
+                        </span>
+                      </>
+                    }
+                  >
+                    <div className={styles.scroll}>
+                      <table className={styles.table}>
+                        <thead>
+                          <tr>
+                            {columns.map(({ label, width }) => (
+                              <th key={label} scope="col" style={{ width }}>
+                                {label}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {items.map((item, itemIndex) => (
+                            <IaRow
+                              key={`${item.name}-${itemIndex}`}
+                              item={item}
+                              num={itemIndex + 1}
+                              prev={items[itemIndex - 1]}
+                              columns={columns}
+                            />
                           ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {items.map((item, itemIndex) => (
-                          <IaRow
-                            key={`${item.id}-${itemIndex}`}
-                            item={item}
-                            num={itemIndex + 1}
-                          />
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </details>
+                        </tbody>
+                      </table>
+                    </div>
+                  </GuideAccordion>
+                </div>
               );
             })}
           </section>

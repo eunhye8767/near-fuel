@@ -1,16 +1,16 @@
 // src/app/guide/ia.ts
 
+export type Category = 'Foundation' | 'Component';
+
 // 공란 페이지 | m 모달 | b 바텀시트
 export type ViewType = '' | 'm' | 'b';
 
 // 0 대기 | 1 진행 | 2 완료 | 3 보류 | 99 삭제
 export type Status = 0 | 1 | 2 | 3 | 99;
 
-export interface IaItem {
-  id: string;
+interface IaBase {
   name: string;
   detail?: string;
-  viewType: ViewType;
   url: string;
   status: Status;
   // YY-MM-DD
@@ -19,10 +19,15 @@ export interface IaItem {
   note?: string;
 }
 
-export interface IaGroup {
-  title: string;
-  items: IaItem[];
+export interface CommonItem extends IaBase {
+  category: Category;
 }
+
+export interface ScreenItem extends IaBase {
+  viewType: ViewType;
+}
+
+export type IaItem = CommonItem | ScreenItem;
 
 export const STATUS = {
   ready: 0,
@@ -45,35 +50,6 @@ export const VIEW_TYPE_LABEL: Record<ViewType, string> = {
   m: '모달',
   b: '바텀시트',
 };
-
-export const IA_GROUPS: IaGroup[] = [
-  {
-    title: '공통',
-    items: [
-      {
-        id: 'Common',
-        name: '공통 컴포넌트',
-        detail: '타이포그래피',
-        viewType: '',
-        url: '/guide/common',
-        status: 0,
-      },
-    ],
-  },
-  {
-    title: '화면',
-    items: [
-      {
-        id: 'Main',
-        name: '메인',
-        detail: '주유소 탭',
-        viewType: '',
-        url: '/',
-        status: 0,
-      },
-    ],
-  },
-];
 
 export function calcStats(items: IaItem[]) {
   const count = (status: Status) =>

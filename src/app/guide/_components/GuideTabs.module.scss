@@ -1,0 +1,45 @@
+// src/app/guide/_components/GuideTabs.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$-active: map.get(color.$theme, 'blue');
+
+.list {
+  @include mx.flex;
+
+  gap: fn.rem(8);
+  padding-bottom: var(--guide-spacing);
+  margin-bottom: var(--guide-spacing);
+  border-bottom: 1px solid map.get(color.$border, 'default');
+}
+
+.tab {
+  @include typo.body('m', 700, map.get(color.$text, 'caption'));
+  @include mx.focus-ring;
+
+  padding: fn.rem(8) fn.rem(24);
+  background: map.get(color.$surface, 'white');
+  border: 1px solid map.get(color.$border, 'default');
+  border-radius: map.get(v.$radius, 's');
+
+  &[aria-selected='true'] {
+    color: map.get(color.$text, 'white');
+    background: $-active;
+    border-color: $-active;
+  }
+
+  @include mx.hover-only {
+    color: map.get(color.$text, 'default');
+  }
+}
+
+.panel {
+  @include mx.flex($direction: column);
+
+  gap: var(--guide-spacing);
+}

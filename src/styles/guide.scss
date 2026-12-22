@@ -1,0 +1,43 @@
+// src/styles/guide.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$tokens: (
+  'primitive': (
+    'gray': color.$gray,
+    'blue': color.$blue,
+    'green': color.$green,
+  ),
+  'semantic': (
+    'border': color.$border,
+    'text': color.$text,
+    'surface': color.$surface,
+    'marker': color.$marker,
+    'theme': color.$theme,
+  ),
+  'typo': (
+    'body': typo.$body,
+    'title': typo.$title,
+  ),
+);
+
+:root {
+  --guide-spacing: #{fn.rem(16)};
+
+  @each $group, $maps in $tokens {
+    --guide-#{$group}: #{map.keys($maps)};
+
+    @each $name, $map in $maps {
+      --guide-#{$group}-#{$name}: #{map.keys($map)};
+
+      @if $group != 'typo' {
+        @each $key, $value in $map {
+          --guide-#{$group}-#{$name}-#{$key}: '#{$value}';
+        }
+      }
+    }
+  }
+}

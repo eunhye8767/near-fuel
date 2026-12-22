@@ -85,11 +85,15 @@
 // 요소 border-radius 기준 외곽선
 @mixin focus-ring(
   $color: map.get(color.$theme, 'blue'),
-  $offset: fn.rem(2),
+  $offset: 2px,
   $width: fn.rem(2)
 ) {
-  outline: $width solid $color;
-  outline-offset: $offset;
+  &:focus-visible {
+    outline: $width solid $color;
+    outline-offset: $offset;
+
+    @content;
+  }
 }
 
 // ---- hover-only (호버 가능 장치에서만 적용) ----
@@ -158,6 +162,11 @@ $-scrollbar-thumb-min: fn.rem(16);
   &::-webkit-scrollbar-track {
     background: $track-color;
     border-radius: map.get(v.$radius, 'full');
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-color: $thumb-color $track-color;
+    scrollbar-width: thin;
   }
 }
 
