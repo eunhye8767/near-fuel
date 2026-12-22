@@ -119,7 +119,14 @@ const GROUPS: Group[] = [
       {
         label: '구분',
         width: '8.5%',
-        render: (item) => 'category' in item && item.category,
+        // 이전 행과 같은 구분 시각적 숨김
+        render: (item, _, prev) =>
+          'category' in item &&
+          (prev && 'category' in prev && prev.category === item.category ? (
+            <span className="sr-only">{item.category}</span>
+          ) : (
+            item.category
+          )),
       },
       COLUMN.name,
       COLUMN.detail,
