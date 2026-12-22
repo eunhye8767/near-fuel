@@ -60,8 +60,6 @@ function UrlCell({ item }: { item: IaItem }) {
 }
 
 function StatusBadge({ status }: { status: Status }) {
-  if (status === STATUS.ready) return null;
-
   return (
     <span className={styles.badge} data-status={status}>
       {STATUS_LABEL[status]}

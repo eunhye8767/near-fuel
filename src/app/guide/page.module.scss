@@ -33,6 +33,10 @@ $-surface: (
   'deleted': #f1f4f8,
 );
 $-status: (
+  '0': (
+    map.get($-gray, '4'),
+    map.get($-gray, '8'),
+  ),
   '1': (
     $-primary-badge,
     $-primary-bg,
