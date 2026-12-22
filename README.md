@@ -56,8 +56,6 @@
 - [x] SVG 컴포넌트 설정
 
 ### 화면
-- [ ] 시안에서 색 · 글자 · 간격 값 추출
-- [ ] 변수 · mixin 정리
 - [ ] Mock 데이터 기반 컴포넌트 마크업
 - [ ] 로딩 · 빈 화면 · 위치 권한 · 검색 결과 없음 상태 화면
 - [ ] PC 화면
@@ -119,6 +117,7 @@ near-fuel/
     ├── app/
     │   ├── layout.tsx        루트 레이아웃
     │   ├── page.tsx          메인 페이지
+    │   ├── guide/            화면산출물
     │   └── api/              ← 예정 · 외부 API 호출 Route Handler
     ├── components/           화면 컴포넌트 · tsx · module.scss
     ├── hooks/                공통 · 위치 · 지도 훅
@@ -128,7 +127,8 @@ near-fuel/
     │   ├── abstracts/        변수 · 함수 · mixin
     │   ├── base/             color · fonts · typography
     │   ├── components/       ← 예정 · 공통 컴포넌트 mixin
-    │   └── global.scss       리셋 · base 진입점
+    │   ├── global.scss       리셋 · base 진입점
+    │   └── guide.scss        가이드 전용 스타일
     └── assets/               폰트 · 아이콘
 ```
 
@@ -291,6 +291,7 @@ pnpm add -D sass@^1
 
 - 버전: Next.js 16 지원 범위인 1.x 사용
 - 전역 스타일: `layout.tsx`에서 `global.scss` 한 번만 import
+- 가이드 스타일: `guide/layout.tsx`에서 `guide.scss` 추가 import
 - 컴포넌트 스타일: 컴포넌트별 `.module.scss` 사용
 - 경로 기준: `next.config.ts`의 `sassOptions.loadPaths`에 `src/styles` 등록
 - 크기 단위: `fn.rem(16)`으로 px 값을 rem으로 변환
@@ -690,7 +691,13 @@ export default function Page() {
 
 ## 15. 트러블슈팅
 
-- 작성 예정
+### Sass 값 tsx 전달
+- 문제: Next.js 16 기본 번들러 Turbopack에서 CSS Modules의 `:export` 미지원
+- 해결: `guide.scss`에서 Sass 맵을 CSS 변수로 출력 · tsx에서 `getComputedStyle`로 조회
+
+### 가이드 컬러 값 표기
+- 문제: 프로덕션 빌드의 CSS 압축으로 컬러 값이 `_color.scss`와 다르게 표시 · `rgba(0, 0, 0, 0.4)` → `#0006`
+- 해결: `guide.scss`에서 값을 `'#{$value}'` 문자열로 출력해 압축 제외 · `useGuideTokens.ts`에서 `slice(1, -1)`로 따옴표 제거
 
 ---
 
