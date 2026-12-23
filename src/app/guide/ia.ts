@@ -1,6 +1,6 @@
 // src/app/guide/ia.ts
 
-export type Category = 'Foundation' | 'Component';
+export type Category = 'Component';
 
 // 공란 페이지 | m 모달 | b 바텀시트
 export type ViewType = '' | 'm' | 'b';
