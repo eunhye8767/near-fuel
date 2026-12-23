@@ -10,7 +10,11 @@ const ELLIPSIS_WIDTH = '10rem';
 const meta = preview.meta({
   title: 'Components/TextButton',
   component: TextButton,
-  args: { icon: 'my-location-line', children: '현재 위치로 찾기' },
+  args: {
+    disabled: false,
+    icon: 'my-location-line',
+    children: '현재 위치로 찾기',
+  },
   argTypes: {
     icon: { control: 'select', options: ICON_NAMES },
     target: { control: 'inline-radio', options: ['_self', '_blank'] },

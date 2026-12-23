@@ -11,7 +11,7 @@ const ELLIPSIS_WIDTH = '10rem';
 const meta = preview.meta({
   title: 'Components/Button',
   component: Button,
-  args: { children: '닫기' },
+  args: { disabled: false, children: '닫기' },
   argTypes: {
     variant: { control: 'inline-radio', options: ['default', 'primary'] },
     icon: { control: 'select', options: ICON_NAMES },

@@ -8,6 +8,7 @@ const meta = preview.meta({
   title: 'Components/TileButton',
   component: TileButton,
   args: {
+    disabled: false,
     icon: 'send-line',
     children: '길찾기',
     href: 'https://map.kakao.com/',

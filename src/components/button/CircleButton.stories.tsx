@@ -7,7 +7,13 @@ import CircleButton from './CircleButton';
 const meta = preview.meta({
   title: 'Components/CircleButton',
   component: CircleButton,
-  args: { icon: 'my-location-line', 'aria-label': '현재 위치로 이동' },
+  args: {
+    disabled: false,
+    bordered: false,
+    spinOnClick: false,
+    icon: 'my-location-line',
+    'aria-label': '현재 위치로 이동',
+  },
   argTypes: {
     icon: { control: 'select', options: ICON_NAMES },
     target: { control: 'inline-radio', options: ['_self', '_blank'] },

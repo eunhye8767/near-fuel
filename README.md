@@ -2142,6 +2142,7 @@ addons.setConfig({
 - 위치: 컴포넌트 파일 옆 `[컴포넌트명].stories.tsx`
 - Foundation 위치: 컴포넌트가 없어 `src/stories/foundation/`에 작성
 - 사이드바 분류: `Foundation`, `Components`, `Pages`
+- boolean 옵션은 모두 `meta.args` 기본값 `false`
 
 <details>
 <summary><code>src/stories/foundation/guide.scss</code> 소스 보기</summary>
