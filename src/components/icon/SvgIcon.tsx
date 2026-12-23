@@ -5,6 +5,9 @@ import styles from './SvgIcon.module.scss';
 
 type SvgComponent = FC<SVGProps<SVGSVGElement>>;
 
+// fn.rem 루트 기준 px
+const REM_ROOT = 16;
+
 // 폴더 일괄 로드
 const ICONS = import.meta.glob<SvgComponent>('./*.svg', {
   base: '../../assets/images/icon',
@@ -20,7 +23,7 @@ const MOTIONS = import.meta.glob<SvgComponent>('./*.svg', {
 interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
   // 파일명
   name: string;
-  // 너비, 높이 px
+  // 너비, 높이 px, 없으면 상속받은 --svg-icon-size
   size?: number;
   // motion 폴더 사용
   motion?: boolean;
@@ -32,7 +35,7 @@ interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
 
 export default function SvgIcon({
   name,
-  size = 16,
+  size,
   motion = false,
   noShrink = false,
   className,
@@ -55,7 +58,14 @@ export default function SvgIcon({
       aria-hidden="true"
       {...props}
       className={[styles.svg, className].filter(Boolean).join(' ')}
-      style={{ ...style, '--size': size } as CSSProperties}
+      style={
+        size === undefined
+          ? style
+          : ({
+              ...style,
+              '--svg-icon-size': `${size / REM_ROOT}rem`,
+            } as CSSProperties)
+      }
       data-no-shrink={noShrink ? '' : undefined}
     >
       <Svg />

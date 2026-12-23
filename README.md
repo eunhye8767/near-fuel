@@ -118,6 +118,9 @@ near-fuel/
 ├── stylelint.config.mjs      Stylelint 설정
 ├── .prettierrc               Prettier 설정
 ├── .gitignore                git 제외 목록
+├── docs/
+│   ├── design/               시안 내보내기 파일
+│   └── instructions/         작업 지시문
 └── src/
     ├── app/
     │   ├── layout.tsx        루트 레이아웃
@@ -555,6 +558,7 @@ import '@/styles/global.scss';
 - 크기 단위: `fn.rem(16)`으로 px 값을 rem으로 변환
 - 화면 높이: `100dvh` 사용, 미지원 브라우저는 `calc(var(--vh, 1vh) * 100)` 적용
 - 타이포: 본문 `typo.body('m')`, 제목 `typo.title('m')` 사용
+- 굵기: `typo.$font-weight`의 regular 400, medium 500, semibold 600, bold 700을 `typo.body('m', 'semibold')`처럼 이름으로 지정
 - 불러오기: 모듈 상단에 아래 이름으로 선언
 
 | 용도 | 선언 | 사용 |
@@ -869,7 +873,7 @@ fieldset {
 // ---- hover-only (호버 가능 장치에서만 적용) ----
 @mixin hover-only {
   @media (any-hover: hover) and (any-pointer: fine) {
-    &:hover:not(:disabled, .is-disabled, .is-active, [aria-selected='true']) {
+    &:hover:not(:disabled) {
       @content;
     }
   }
@@ -1240,7 +1244,7 @@ $family-aggro: var(--font-aggro);
 
 @mixin style(
   $size: 16,
-  $weight: 400,
+  $weight: 'regular',
   $line-height: 1.5,
   $tracking: -0.04em,
   $color: null,
@@ -1254,7 +1258,7 @@ $family-aggro: var(--font-aggro);
 
   font-family: $family, system-ui, sans-serif;
   font-size: $font-size;
-  font-weight: $weight;
+  font-weight: -token($font-weight, $weight);
   line-height: $line-height;
   color: $color;
   letter-spacing: $tracking;
@@ -1279,24 +1283,33 @@ $title: (
   'xl': 38,
 );
 
-// 없는 크기 이름 빌드 오류 처리
-@function -size($scale, $name) {
+// ---- weight ----
+// Pretendard 기준
+$font-weight: (
+  'regular': 400,
+  'medium': 500,
+  'semibold': 600,
+  'bold': 700,
+);
+
+// 없는 토큰 이름 빌드 오류 처리
+@function -token($scale, $name) {
   @if not map.has-key($scale, $name) {
-    @error 'Unknown font size: #{$name}';
+    @error 'Unknown typography token: #{$name}';
   }
 
   @return map.get($scale, $name);
 }
 
 // Pretendard 고정
-@mixin body($size: 'm', $weight: 400, $color: null) {
-  @include style(-size($body, $size), $weight, $color: $color);
+@mixin body($size: 'm', $weight: 'regular', $color: null) {
+  @include style(-token($body, $size), $weight, $color: $color);
 }
 
 // 어그로 고정
-@mixin title($size: 'm', $weight: 700, $color: null) {
+@mixin title($size: 'm', $weight: 'bold', $color: null) {
   @include style(
-    -size($title, $size),
+    -token($title, $size),
     $weight,
     1.22,
     -0.017em,
@@ -1631,7 +1644,7 @@ pnpm add -D @svgr/webpack@^8
 
 | 위치 | 용도 | svg 처리 |
 |------|------|------|
-| `src/assets/images/icon/` | 단색 아이콘 | 너비, 높이 제거, 색을 `currentColor`로 변환, CSS `url()` 사용 불가 |
+| `src/assets/images/icon/` | 단색 아이콘 | 원본 그대로 이동, 너비와 높이 제거, svg 태그의 class와 style 제거, 색을 `currentColor`로 변환, CSS `url()` 사용 불가 |
 | `src/assets/images/motion/` | 애니메이션 | 원본 유지, 파일 내부 `<style>`에 애니메이션 선언, CSS `url()` 사용 불가 |
 
 ### 3. Next 설정
@@ -1675,6 +1688,11 @@ const nextConfig: NextConfig = {
                       },
                     },
                   },
+                  // svg 태그의 class, style 제거
+                  {
+                    name: 'removeAttrs',
+                    params: { attrs: 'svg:(class|style)' },
+                  },
                 ],
               },
             },
@@ -1709,6 +1727,9 @@ import styles from './SvgIcon.module.scss';
 
 type SvgComponent = FC<SVGProps<SVGSVGElement>>;
 
+// fn.rem 루트 기준 px
+const REM_ROOT = 16;
+
 // 폴더 일괄 로드
 const ICONS = import.meta.glob<SvgComponent>('./*.svg', {
   base: '../../assets/images/icon',
@@ -1724,7 +1745,7 @@ const MOTIONS = import.meta.glob<SvgComponent>('./*.svg', {
 interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
   // 파일명
   name: string;
-  // 너비, 높이 px
+  // 너비, 높이 px, 없으면 상속받은 --svg-icon-size
   size?: number;
   // motion 폴더 사용
   motion?: boolean;
@@ -1736,7 +1757,7 @@ interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
 
 export default function SvgIcon({
   name,
-  size = 16,
+  size,
   motion = false,
   noShrink = false,
   className,
@@ -1759,7 +1780,14 @@ export default function SvgIcon({
       aria-hidden="true"
       {...props}
       className={[styles.svg, className].filter(Boolean).join(' ')}
-      style={{ ...style, '--size': size } as CSSProperties}
+      style={
+        size === undefined
+          ? style
+          : ({
+              ...style,
+              '--svg-icon-size': `${size / REM_ROOT}rem`,
+            } as CSSProperties)
+      }
       data-no-shrink={noShrink ? '' : undefined}
     >
       <Svg />
@@ -1781,7 +1809,9 @@ export default function SvgIcon({
 
 .svg {
   @include mx.flex;
-  @include mx.size(calc(var(--size) * #{fn.rem(1)}));
+
+  // 부모에서 상속, 없으면 16px
+  @include mx.size(var(--svg-icon-size, #{fn.rem(16)}));
 
   &[data-no-shrink] {
     flex-shrink: 0;
@@ -1802,7 +1832,7 @@ export default function SvgIcon({
 | props | 기본값 | 설명 |
 |------|------|------|
 | `name` | 필수 | 확장자를 제외한 svg 파일명 |
-| `size` | `16` | 너비, 높이 px |
+| `size` | 없음 | 너비, 높이 px, 지정하지 않으면 상속받은 `--svg-icon-size` 또는 16px |
 | `motion` | `false` | `motion/` 폴더의 svg 사용 |
 | `noShrink` | `false` | flex 부모 안에서 크기 유지 |
 | `className` | 없음 | 추가 클래스 |
@@ -1822,6 +1852,11 @@ export default function Page() {
 
       {/* 크기 지정 */}
       <SvgIcon name="search-line" size={24} />
+
+      {/* 부모 CSS에 선언한 --svg-icon-size 상속 */}
+      <div className={styles.toolbar}>
+        <SvgIcon name="search-line" />
+      </div>
 
       {/* 상속받은 color 값으로 색 지정 */}
       <SvgIcon name="search-line" className={styles.searchIcon} />
@@ -2000,6 +2035,8 @@ export default defineMain({
                     },
                   },
                 },
+                // svg 태그의 class, style 제거
+                { name: 'removeAttrs', params: { attrs: 'svg:(class|style)' } },
               ],
             },
           },
@@ -2133,6 +2170,7 @@ $tokens: (
   'typo': (
     'body': typo.$body,
     'title': typo.$title,
+    'weight': typo.$font-weight,
   ),
 );
 
@@ -2292,7 +2330,7 @@ $-swatch-size: fn.rem(96);
 
 .sub-title {
   @include mx.flex($align: center);
-  @include typo.body('l', 700);
+  @include typo.body('l', 'bold');
 
   gap: fn.rem(12);
   text-transform: capitalize;
@@ -2341,7 +2379,7 @@ $-swatch-size: fn.rem(96);
 }
 
 .key {
-  @include typo.body('s', 700);
+  @include typo.body('s', 'bold');
 
   overflow-wrap: anywhere;
 }
@@ -2394,6 +2432,27 @@ function TypoList({ id }: { id: string }) {
   );
 }
 
+function WeightList() {
+  const scale = useGuideTokens('--guide-typo');
+
+  return (
+    <ul>
+      {(scale.weight ?? []).map(([weight]) => (
+        <li key={weight} className={styles.item}>
+          <p className={styles.label}>
+            <code>{`typo.body('m', '${weight}')`}</code>
+          </p>
+          <div className={styles.sample} data-weight={weight}>
+            {SAMPLES.map((sample) => (
+              <p key={sample}>{sample}</p>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const meta = preview.meta({
   title: 'Foundation/Typography',
 });
@@ -2404,6 +2463,10 @@ export const Body = meta.story({
 
 export const Title = meta.story({
   render: () => <TypoList id="title" />,
+});
+
+export const Weight = meta.story({
+  render: () => <WeightList />,
 });
 ```
 
@@ -2433,23 +2496,33 @@ export const Title = meta.story({
 
 .label {
   @include mx.flex($direction: column);
-  @include typo.body('s', 700);
+  @include typo.body('s', 'bold');
 
   flex-shrink: 0;
   gap: fn.rem(4);
   width: fn.rem(200);
 }
 
+// 크기 토큰, 같은 이름의 mixin이 있는 map만
 @each $name, $map in meta.module-variables('typo') {
-  $sizes: map.keys($map);
+  @if meta.mixin-exists($name, 'typo') {
+    $sizes: map.keys($map);
 
-  @for $index from 1 through list.length($sizes) {
-    [data-typo='#{$name}'] > :nth-last-child(#{$index}) > .sample {
-      @include meta.apply(
-        meta.get-mixin($name, 'typo'),
-        list.nth($sizes, $index)
-      );
+    @for $index from 1 through list.length($sizes) {
+      [data-typo='#{$name}'] > :nth-last-child(#{$index}) > .sample {
+        @include meta.apply(
+          meta.get-mixin($name, 'typo'),
+          list.nth($sizes, $index)
+        );
+      }
     }
+  }
+}
+
+// 굵기 토큰
+@each $name, $value in typo.$font-weight {
+  [data-weight='#{$name}'] {
+    @include typo.body('m', $name);
   }
 }
 ```
@@ -2549,7 +2622,35 @@ PC: 같은 스토리를 PC 화면 너비로 확인
 
 ## 11. 코딩 컨벤션
 
-- 작성 예정
+### CSS 변수 이름
+- 형식: --컴포넌트-상태-대상-속성, 최대 4단어
+- 컴포넌트: 컴포넌트 이름을 소문자로 붙여 한 단어
+- 상태: hover, active, disabled, selected 등, 없으면 생략
+- 대상: text, icon, bg, border 등, 컴포넌트 자체면 생략
+- 속성: color, size, gap, radius 등
+- 선언 위치: 컴포넌트 최상위
+- 커스텀: 추가 클래스에서 변수 값만 변경
+
+| 컴포넌트 | 첫 칸 | 컴포넌트 | 첫 칸 |
+|---|---|---|---|
+| Button | button | StationItem | stationitem |
+| TextButton | textbutton | Skeleton | skeleton |
+| CircleButton | circlebutton | Empty | empty |
+| TileButton | tilebutton | Error | error |
+| Tab | tab | Alert | alert |
+| FilterChip | filterchip | ListPanel | listpanel |
+| RadiusSelect | radiusselect | Search | search |
+| PageTitle | pagetitle | Map | map |
+| UpdateInfo | updateinfo | | |
+
+| 종류 | 예시 |
+|---|---|
+| 크기 | --button-height, --button-icon-size |
+| 간격 | --button-gap, --button-padding-x |
+| 모양 | --button-radius |
+| 색 | --button-text-color, --button-border-color |
+| 상태 색 | --button-hover-border-color, --button-disabled-text-color |
+| 동작 | --button-active-scale |
 
 ---
 

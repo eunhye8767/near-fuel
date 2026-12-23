@@ -5,7 +5,9 @@
 
 .svg {
   @include mx.flex;
-  @include mx.size(calc(var(--size) * #{fn.rem(1)}));
+
+  // 부모에서 상속, 없으면 16px
+  @include mx.size(var(--svg-icon-size, #{fn.rem(16)}));
 
   &[data-no-shrink] {
     flex-shrink: 0;

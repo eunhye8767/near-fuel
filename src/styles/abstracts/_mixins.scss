@@ -99,7 +99,7 @@
 // ---- hover-only (호버 가능 장치에서만 적용) ----
 @mixin hover-only {
   @media (any-hover: hover) and (any-pointer: fine) {
-    &:hover:not(:disabled, .is-disabled, .is-active, [aria-selected='true']) {
+    &:hover:not(:disabled) {
       @content;
     }
   }

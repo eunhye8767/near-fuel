@@ -33,6 +33,27 @@ function TypoList({ id }: { id: string }) {
   );
 }
 
+function WeightList() {
+  const scale = useGuideTokens('--guide-typo');
+
+  return (
+    <ul>
+      {(scale.weight ?? []).map(([weight]) => (
+        <li key={weight} className={styles.item}>
+          <p className={styles.label}>
+            <code>{`typo.body('m', '${weight}')`}</code>
+          </p>
+          <div className={styles.sample} data-weight={weight}>
+            {SAMPLES.map((sample) => (
+              <p key={sample}>{sample}</p>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const meta = preview.meta({
   title: 'Foundation/Typography',
 });
@@ -43,4 +64,8 @@ export const Body = meta.story({
 
 export const Title = meta.story({
   render: () => <TypoList id="title" />,
+});
+
+export const Weight = meta.story({
+  render: () => <WeightList />,
 });

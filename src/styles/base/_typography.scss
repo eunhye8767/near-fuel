@@ -9,7 +9,7 @@
 
 @mixin style(
   $size: 16,
-  $weight: 400,
+  $weight: 'regular',
   $line-height: 1.5,
   $tracking: -0.04em,
   $color: null,
@@ -23,7 +23,7 @@
 
   font-family: $family, system-ui, sans-serif;
   font-size: $font-size;
-  font-weight: $weight;
+  font-weight: -token($font-weight, $weight);
   line-height: $line-height;
   color: $color;
   letter-spacing: $tracking;
@@ -48,24 +48,33 @@ $title: (
   'xl': 38,
 );
 
-// 없는 크기 이름 빌드 오류 처리
-@function -size($scale, $name) {
+// ---- weight ----
+// Pretendard 기준
+$font-weight: (
+  'regular': 400,
+  'medium': 500,
+  'semibold': 600,
+  'bold': 700,
+);
+
+// 없는 토큰 이름 빌드 오류 처리
+@function -token($scale, $name) {
   @if not map.has-key($scale, $name) {
-    @error 'Unknown font size: #{$name}';
+    @error 'Unknown typography token: #{$name}';
   }
 
   @return map.get($scale, $name);
 }
 
 // Pretendard 고정
-@mixin body($size: 'm', $weight: 400, $color: null) {
-  @include style(-size($body, $size), $weight, $color: $color);
+@mixin body($size: 'm', $weight: 'regular', $color: null) {
+  @include style(-token($body, $size), $weight, $color: $color);
 }
 
 // 어그로 고정
-@mixin title($size: 'm', $weight: 700, $color: null) {
+@mixin title($size: 'm', $weight: 'bold', $color: null) {
   @include style(
-    -size($title, $size),
+    -token($title, $size),
     $weight,
     1.22,
     -0.017em,

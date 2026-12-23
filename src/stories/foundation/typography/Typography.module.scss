@@ -18,22 +18,32 @@
 
 .label {
   @include mx.flex($direction: column);
-  @include typo.body('s', 700);
+  @include typo.body('s', 'bold');
 
   flex-shrink: 0;
   gap: fn.rem(4);
   width: fn.rem(200);
 }
 
+// 크기 토큰, 같은 이름의 mixin이 있는 map만
 @each $name, $map in meta.module-variables('typo') {
-  $sizes: map.keys($map);
+  @if meta.mixin-exists($name, 'typo') {
+    $sizes: map.keys($map);
 
-  @for $index from 1 through list.length($sizes) {
-    [data-typo='#{$name}'] > :nth-last-child(#{$index}) > .sample {
-      @include meta.apply(
-        meta.get-mixin($name, 'typo'),
-        list.nth($sizes, $index)
-      );
+    @for $index from 1 through list.length($sizes) {
+      [data-typo='#{$name}'] > :nth-last-child(#{$index}) > .sample {
+        @include meta.apply(
+          meta.get-mixin($name, 'typo'),
+          list.nth($sizes, $index)
+        );
+      }
     }
+  }
+}
+
+// 굵기 토큰
+@each $name, $value in typo.$font-weight {
+  [data-weight='#{$name}'] {
+    @include typo.body('m', $name);
   }
 }

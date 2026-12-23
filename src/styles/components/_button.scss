@@ -1,0 +1,24 @@
+// src/styles/components/_button.scss
+
+@use '../abstracts/mixins' as mx;
+
+$-transition: 0.2s;
+
+// 버튼 공통 테두리, 포커스 외곽선, 상태 전환
+@mixin base {
+  @include mx.focus-ring;
+
+  border: 1px solid transparent;
+  transition:
+    color $-transition,
+    background-color $-transition,
+    border-color $-transition,
+    transform $-transition;
+}
+
+// hover-only와 같은 우선순위, 뒤에 선언해 누름 상태 우선
+@mixin pressed {
+  &:active:not(:disabled) {
+    @content;
+  }
+}

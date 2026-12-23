@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
                       },
                     },
                   },
+                  // svg 태그의 class, style 제거
+                  {
+                    name: 'removeAttrs',
+                    params: { attrs: 'svg:(class|style)' },
+                  },
                 ],
               },
             },
