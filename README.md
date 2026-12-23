@@ -592,6 +592,7 @@ pnpm create storybook@latest --type nextjs --builder vite --features a11y --no-d
 - esbuild 빌드 스크립트: 설치 과정에서 `pnpm-workspace.yaml`의 `allowBuilds`에 자동 등록
 - 설치 후 정리: 예제 스토리 `src/stories/` 삭제, `eslint-plugin-storybook` 제거
 - `eslint.config.mjs`: 설치 시 추가된 `eslint-plugin-storybook` 설정 삭제
+- `.storybook/preview.tsx` 삭제, [`preview.ts`](#storybook-preview) 생성
 - 정리 사유: 예제 스토리와 ESLint 플러그인은 설치 옵션으로 끌 수 없음
 
 ### 2. 패키지 추가
@@ -673,6 +674,7 @@ export default defineMain({
 - SVG, Sass 경로: `next.config.ts` 값이 적용되지 않아 같은 값 작성, 변경 시 함께 수정
 - `resolve.tsconfigPaths`: Storybook에서 경로 별칭 `@/` 사용
 
+<a id="storybook-preview"></a>
 <details>
 <summary><code>.storybook/preview.ts</code> 소스 보기</summary>
 
