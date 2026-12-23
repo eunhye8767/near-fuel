@@ -1,0 +1,42 @@
+// src/stories/placeholder/Placeholder.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+.placeholder {
+  @include mx.flex($direction: column);
+
+  gap: fn.rem(16);
+}
+
+.name {
+  @include typo.body('xl', 700);
+}
+
+.info {
+  @include mx.flex($direction: column);
+
+  gap: fn.rem(8);
+}
+
+.row {
+  @include mx.flex;
+
+  gap: fn.rem(16);
+}
+
+.term {
+  @include typo.body('s', 700);
+
+  flex-shrink: 0;
+  width: fn.rem(48);
+}
+
+// 비고 줄바꿈 유지
+.desc {
+  @include typo.body('s', $color: map.get(color.$text, 'sub'));
+  @include mx.text-break;
+}
