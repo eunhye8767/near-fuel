@@ -1,4 +1,4 @@
-// src/app/guide/_components/useGuideTokens.ts
+// src/stories/foundation/useGuideTokens.ts
 
 import { useSyncExternalStore } from 'react';
 
@@ -17,7 +17,7 @@ function readList(style: CSSStyleDeclaration, name: string) {
     .filter(Boolean);
 }
 
-// 출처 styles/guide.scss
+// 출처 stories/foundation/guide.scss
 function readTokens(prefix: string): Tokens {
   const style = getComputedStyle(document.documentElement);
 

@@ -1,8 +1,8 @@
-// src/app/guide/color/Color.stories.tsx
+// src/stories/foundation/color/Color.stories.tsx
 
 import preview from '../../../../.storybook/preview';
-import '@/styles/guide.scss';
-import useGuideTokens from '../_components/useGuideTokens';
+import '@/stories/foundation/guide.scss';
+import useGuideTokens from '@/stories/foundation/useGuideTokens';
 import styles from './Color.module.scss';
 
 function ColorList({ prefix }: { prefix: string }) {

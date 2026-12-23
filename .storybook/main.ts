@@ -13,7 +13,6 @@ export default defineMain({
     // 11.1.0 버그로 문서의 exclude 대신 excludeFiles 사용
     options: { image: { excludeFiles: ['**/images/{icon,motion}/*.svg'] } },
   },
-  staticDirs: ['../public'],
   viteFinal(config) {
     return mergeConfig(config, {
       // tsconfig.json @/ 경로

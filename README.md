@@ -106,18 +106,22 @@
 ```
 near-fuel/
 ├── README.md                 프로젝트 문서
-├── AGENTS.md                 Claude 프로젝트 지침
+├── AGENTS.md                 Next.js 자동 생성 에이전트 지침
 ├── package.json              패키지, 명령어
 ├── pnpm-lock.yaml            패키지 버전 고정
 ├── next.config.ts            Next 설정
 ├── tsconfig.json             TypeScript 설정, 경로 별칭 @/*
 ├── eslint.config.mjs         ESLint 설정
-├── public/                   정적 파일
+├── .storybook/               Storybook 설정
+├── .vscode/                  VS Code 권장 확장, 저장 시 자동 적용
+├── pnpm-workspace.yaml       pnpm 빌드 스크립트 허용
+├── stylelint.config.mjs      Stylelint 설정
+├── .prettierrc               Prettier 설정
+├── .gitignore                git 제외 목록
 └── src/
     ├── app/
     │   ├── layout.tsx        루트 레이아웃
     │   ├── page.tsx          메인 페이지
-    │   ├── guide/            화면산출물
     │   └── api/              ← 예정, 외부 API 호출 Route Handler
     ├── components/           화면 컴포넌트, tsx, module.scss
     ├── hooks/                공통, 위치, 지도 훅
@@ -127,8 +131,8 @@ near-fuel/
     │   ├── abstracts/        변수, 함수, mixin
     │   ├── base/             color, fonts, typography
     │   ├── components/       ← 예정, 공통 컴포넌트 mixin
-    │   ├── global.scss       리셋, base 진입점
-    │   └── guide.scss        가이드 전용 스타일
+    │   └── global.scss       리셋, base 진입점
+    ├── stories/              Storybook 전용 스토리
     └── assets/               폰트, 아이콘
 ```
 
@@ -219,6 +223,103 @@ pnpm create next-app@16 . --ts --eslint --no-tailwind --app --src-dir --import-a
 - `--no-tailwind`: SCSS Modules 사용
 - `--src-dir`: 작업 코드를 `src/`로 분리
 
+<details>
+<summary><code>tsconfig.json</code> 소스 보기</summary>
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}
+```
+
+</details>
+
+<details>
+<summary><code>.gitignore</code> 소스 보기</summary>
+
+```gitignore
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# claude code
+/.claude/
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+*storybook.log
+storybook-static
+```
+
+</details>
+
 </details>
 
 <details>
@@ -229,6 +330,79 @@ pnpm install              # 전체 의존성 설치
 pnpm add <패키지>         # 패키지 추가
 pnpm add -D <패키지>      # 개발 의존성 추가
 ```
+
+<details>
+<summary><code>package.json</code> 소스 보기</summary>
+
+```json
+{
+  "name": "near-fuel",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "lint:css": "stylelint \"src/**/*.scss\"",
+    "lint:css:fix": "stylelint \"src/**/*.scss\" --fix",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.1.0",
+    "@storybook/nextjs-vite": "^11.1.0",
+    "@svgr/plugin-svgo": "^8.1.0",
+    "@svgr/webpack": "^8.1.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
+    "storybook": "^11.1.0",
+    "storybook-addon-pseudo-states": "^11.1.0",
+    "stylelint": "^17.16.0",
+    "stylelint-config-recess-order": "^7.10.2",
+    "stylelint-config-standard-scss": "^17.0.0",
+    "stylelint-order": "^9.0.0",
+    "typescript": "^5",
+    "vite": "^8.4.5",
+    "vite-plugin-svgr": "^5.2.0"
+  },
+  "packageManager": "pnpm@10.27.0",
+  "browserslist": [
+    "chrome 111",
+    "edge 111",
+    "firefox 111",
+    "safari 16.4",
+    "ios_saf 16.4",
+    "samsung 22"
+  ]
+}
+```
+
+</details>
+
+<details>
+<summary><code>pnpm-workspace.yaml</code> 소스 보기</summary>
+
+```yaml
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
+allowBuilds:
+  esbuild: true
+```
+
+</details>
 
 </details>
 
@@ -310,6 +484,42 @@ export const metadata: Metadata = {
 | `partialPrefetching` | 링크 이동 전 정적 영역만 프리페치 |
 | `formatDetection` | iOS에서 전화번호, 날짜, 주소, 이메일, URL 자동 링크 방지 |
 
+<details>
+<summary><code>src/app/layout.tsx</code> 소스 보기</summary>
+
+```tsx
+import type { Metadata } from 'next';
+import ViewportHeight from '@/components/ViewportHeight';
+import { aggro, pretendard } from './fonts';
+import '@/styles/global.scss';
+
+export const metadata: Metadata = {
+  title: '내 주변 주유소',
+  description: '현재 위치 주변 최저가 주유소, 전기 충전소 찾기',
+  // iOS 자동 링크 방지
+  formatDetection: {
+    telephone: false,
+    date: false,
+    address: false,
+    email: false,
+    url: false,
+  },
+};
+
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+  return (
+    <html lang="ko" className={`${pretendard.variable} ${aggro.variable}`}>
+      <body>
+        <ViewportHeight />
+        {children}
+      </body>
+    </html>
+  );
+}
+```
+
+</details>
+
 </details>
 
 <details>
@@ -338,14 +548,8 @@ import '@/styles/global.scss';
 </body>
 ```
 
-```tsx
-// src/app/guide/layout.tsx
-import '@/styles/guide.scss';
-```
-
 - 버전: Next.js 16 지원 범위인 1.x 사용
 - 전역 스타일: `layout.tsx`에서 `global.scss` 한 번만 import
-- 가이드 스타일: `guide/layout.tsx`에서 `guide.scss` 추가 import
 - 컴포넌트 스타일: 컴포넌트별 `.module.scss` 사용
 - 경로 기준: `next.config.ts`의 `sassOptions.loadPaths`에 `src/styles` 등록
 - 크기 단위: `fn.rem(16)`으로 px 값을 rem으로 변환
@@ -360,6 +564,749 @@ import '@/styles/guide.scss';
 | 함수 | `@use 'abstracts/functions' as fn;` | `fn.rem(16)` |
 | 타이포 | `@use 'base/typography' as typo;` | `typo.body('m')` |
 | 컬러 | `@use 'base/color' as color;` | `color.$변수명` |
+
+<details>
+<summary><code>src/styles/global.scss</code> 소스 보기</summary>
+
+```scss
+// src/styles/global.scss
+// 전역 스타일
+
+@use 'base';
+@use 'sass:map';
+@use 'base/color' as color;
+@use 'base/fonts' as fonts;
+@use 'base/typography' as typo;
+@use 'abstracts/mixins' as mx;
+
+$-field-tags: 'button', 'input', 'select', 'textarea';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  text-size-adjust: 100%;
+  font-family: fonts.$family;
+  line-height: 1.5;
+
+  // 터치 하이라이트 제거
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @include typo.body($color: map.get(color.$text, 'default'));
+
+  // 모바일 주소창 높이 반영
+  min-height: 100vh;
+  min-height: calc(var(--vh, 1vh) * 100);
+  min-height: 100dvh;
+  background: map.get(color.$surface, 'white');
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+// iOS 자동 링크 스타일 초기화, 인라인 스타일 우선 적용 방지
+a[x-apple-data-detectors] {
+  font: inherit !important;
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+@each $tag in $-field-tags {
+  #{$tag} {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    appearance: none;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+// iOS 포커스 시 확대 방지
+@supports (-webkit-touch-callout: none) {
+  @each $tag in $-field-tags {
+    #{$tag} {
+      font-size: max(16px, 1em);
+    }
+  }
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+textarea {
+  resize: vertical;
+}
+
+// 자동완성 노란 배경 제거
+input:autofill,
+select:autofill,
+textarea:autofill {
+  -webkit-text-fill-color: map.get(color.$text, 'default');
+  transition: background-color 100000s;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    font-weight: inherit;
+    text-align: left;
+  }
+}
+
+fieldset {
+  border: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  @include mx.sr-only;
+}
+
+// body 스크롤 고정
+.scroll-lock {
+  position: fixed;
+  top: calc(var(--scroll-y, 0px) * -1);
+  width: 100%;
+  padding-right: var(--scrollbar-w, 0);
+  overflow: hidden;
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/styles/abstracts/index.scss</code> 소스 보기</summary>
+
+```scss
+// src/styles/abstracts/index.scss
+
+@forward './variables';
+@forward './functions';
+@forward './mixins';
+```
+
+</details>
+
+<details>
+<summary><code>src/styles/abstracts/_functions.scss</code> 소스 보기</summary>
+
+```scss
+// src/styles/abstracts/_functions.scss
+
+@use 'sass:map';
+@use 'sass:math';
+@use '../base/color' as color;
+
+// ---- px → rem — 루트 16px 기준 ----
+@function rem($px, $root: 16) {
+  @return math.div($px, $root) * 1rem;
+}
+
+// ---- 안전영역 인셋 — safe('bottom') → env(safe-area-inset-bottom) ----
+@function safe($side) {
+  @return env(safe-area-inset-#{$side});
+}
+
+// ---- 딤/오버레이 — dim(40) → gray-100 40% ----
+@function dim($level, $base: map.get(color.$gray, '100')) {
+  @return rgba($base, math.div($level, 100));
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/styles/abstracts/_mixins.scss</code> 소스 보기</summary>
+
+```scss
+// src/styles/abstracts/_mixins.scss
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:string';
+@use './functions' as fn;
+@use './variables' as v;
+@use '../base/color' as color;
+
+// ---- media query ----
+// 기본 media query
+@mixin mq($max: null, $min: null) {
+  @if $max and $min {
+    @media screen and (min-width: $min) and (max-width: $max) {
+      @content;
+    }
+  } @else if $max {
+    @media screen and (max-width: $max) {
+      @content;
+    }
+  } @else if $min {
+    @media screen and (min-width: $min) {
+      @content;
+    }
+  }
+}
+
+@mixin mq-height($max: null, $min: null) {
+  @if $max and $min {
+    @media screen and (min-height: $min) and (max-height: $max) {
+      @content;
+    }
+  } @else if $max {
+    @media screen and (max-height: $max) {
+      @content;
+    }
+  } @else if $min {
+    @media screen and (min-height: $min) {
+      @content;
+    }
+  }
+}
+
+// ---- 스크린 리더 전용 숨김 처리 ----
+@mixin sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+}
+
+// ---- flex ----
+@mixin flex(
+  $flex: flex,
+  $direction: row,
+  $align: stretch,
+  $justify: flex-start,
+  $wrap: nowrap,
+  $important: false
+) {
+  @if $important {
+    display: $flex !important;
+    flex-flow: $direction $wrap !important;
+    align-items: $align !important;
+    justify-content: $justify !important;
+  } @else {
+    display: $flex;
+    flex-flow: $direction $wrap;
+    align-items: $align;
+    justify-content: $justify;
+  }
+}
+
+// ---- size ----
+@mixin size($width, $height: $width) {
+  width: $width;
+  height: $height;
+}
+
+// 요소 border-radius 기준 외곽선
+@mixin focus-ring(
+  $color: map.get(color.$theme, 'blue'),
+  $offset: 2px,
+  $width: fn.rem(2)
+) {
+  &:focus-visible {
+    outline: $width solid $color;
+    outline-offset: $offset;
+
+    @content;
+  }
+}
+
+// ---- hover-only (호버 가능 장치에서만 적용) ----
+@mixin hover-only {
+  @media (any-hover: hover) and (any-pointer: fine) {
+    &:hover:not(:disabled, .is-disabled, .is-active, [aria-selected='true']) {
+      @content;
+    }
+  }
+}
+
+@mixin focus-active {
+  &:focus-visible,
+  &:active {
+    @content;
+  }
+}
+
+// ---- common-mouse-event (hover/focus-visible/active 공통 적용) ----
+@mixin common-mouse-event {
+  @include hover-only {
+    @content;
+  }
+
+  @include focus-active {
+    @content;
+  }
+}
+
+// ---- scrollbar-hidden ----
+// 스크롤 기능은 유지, 스크롤바만 숨김.
+@mixin scrollbar-hidden {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// ---- scrollbar (webkit) ----
+// $gap - 콘텐츠와 스크롤바 사이 간격
+// $side - $gap 위치, left 세로 스크롤 | top 가로 스크롤
+@mixin scrollbar(
+  $size: fn.rem(10),
+  $thumb-color: map.get(color.$gray, '40'),
+  $track-color: map.get(color.$gray, '10'),
+  $thumb-min: fn.rem(30),
+  $gap: 0,
+  $side: left
+) {
+  // 스크롤 끝 튕김 방지
+  overscroll-behavior: none;
+
+  &::-webkit-scrollbar {
+    @include size($size + $gap);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    min-width: $thumb-min;
+    min-height: $thumb-min;
+    background: $thumb-color;
+    border-radius: map.get(v.$radius, 'full');
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $track-color;
+    border-radius: map.get(v.$radius, 'full');
+  }
+
+  @if $gap > 0 {
+    $-half: $size * 0.5;
+    $-corner: $-half + $gap;
+    $-radius: #{$-corner} #{$-half} #{$-half} #{$-corner} / #{$-half};
+
+    @if $side == top {
+      $-radius: #{$-half} / #{$-corner} #{$-corner} #{$-half} #{$-half};
+    } @else if $side != left {
+      @error 'Invalid scrollbar side: #{$side}';
+    }
+
+    &::-webkit-scrollbar-thumb,
+    &::-webkit-scrollbar-track {
+      background-clip: padding-box;
+      border-#{$side}: $gap solid transparent;
+      border-radius: $-radius;
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-color: $thumb-color $track-color;
+    scrollbar-width: thin;
+  }
+}
+
+// --- ellipsis (1줄 말줄임) ---
+@mixin ellipsis-single {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// --- ellipsis (2줄 이상 말줄임) ---
+@mixin ellipsis-multi($ea: 2) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: $ea;
+  -webkit-box-orient: vertical;
+}
+
+// --- text-break — 입력 텍스트 줄바꿈 ---
+@mixin text-break {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+// --- img-fit ---
+@mixin img-fit($fit: contain, $pos: center) {
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: $fit;
+    object-position: $pos;
+  }
+}
+
+// ---- bg-image — assets/images 하위 경로만 전달 ----
+@mixin bg-image(
+  $path,
+  $repeat: no-repeat,
+  $pos: center,
+  $size: 100% auto,
+  $color: null
+) {
+  background-color: $color;
+  background-image: url('../../assets/images/#{$path}');
+  background-repeat: $repeat;
+  background-position: $pos;
+  background-size: $size;
+}
+
+// ---- clip-reveal — 그림자 포함 clip 펼침, 접힘 keyframes ----
+// $from - bottom 아래에서 위 | right 오른쪽에서 왼쪽
+@mixin clip-reveal($open, $close, $from, $shadow) {
+  $-blur: list.nth($shadow, 3);
+  $-x: -(list.nth($shadow, 1) + $-blur);
+  $-y: -(list.nth($shadow, 2) + $-blur);
+  $-shown: inset(0 $-x $-y 0);
+  $-hidden: inset(100% $-x 0 0);
+
+  @if $from == 'right' {
+    $-hidden: inset(0 $-x $-y 100%);
+  }
+
+  @keyframes #{$open} {
+    from {
+      clip-path: $-hidden;
+    }
+
+    to {
+      clip-path: $-shown;
+    }
+  }
+
+  @keyframes #{$close} {
+    from {
+      clip-path: $-shown;
+    }
+
+    to {
+      clip-path: $-hidden;
+    }
+  }
+}
+
+// ---- mask-icon — assets/images 하위 경로만 전달. 색은 $color ----
+@mixin mask-icon(
+  $path,
+  $size,
+  $color: currentcolor,
+  $repeat: no-repeat,
+  $pos: center
+) {
+  width: $size;
+  height: $size;
+  background-color: $color;
+  mask-image: url('../../assets/images/#{$path}');
+  mask-repeat: $repeat;
+  mask-position: $pos;
+  mask-size: 100% 100%;
+}
+
+// ---- safe-area — 노치, 홈 인디케이터 영역 확보 ----
+@mixin safe-area($sides: bottom, $base: 0px, $prop: padding) {
+  @each $side in $sides {
+    #{$prop}-#{$side}: calc(#{$base} + env(safe-area-inset-#{$side}, 0px));
+  }
+}
+
+// 기준 셀렉터 앞 조상 상태 셀렉터 삽입
+@mixin ancestor($anchor, $state) {
+  $sel: #{&};
+  $i: string.index($sel, $anchor);
+
+  @at-root #{string.insert($sel, '#{$state} ', $i)} {
+    @content;
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/styles/abstracts/_variables.scss</code> 소스 보기</summary>
+
+```scss
+// src/styles/abstracts/_variables.scss
+
+@use './functions' as fn;
+
+// ---- radius ----
+$radius: (
+  'xs': fn.rem(4),
+  's': fn.rem(6),
+  'm': fn.rem(8),
+  'l': fn.rem(12),
+  'xl': fn.rem(16),
+  'full': fn.rem(1000),
+);
+```
+
+</details>
+
+<details>
+<summary><code>src/styles/base/index.scss</code> 소스 보기</summary>
+
+```scss
+// src/styles/base/index.scss
+
+@forward './color';
+@forward './fonts';
+@forward './typography';
+```
+
+</details>
+
+<details>
+<summary><code>src/styles/base/_color.scss</code> 소스 보기</summary>
+
+```scss
+// src/styles/base/_color.scss
+
+@use 'sass:map';
+
+// ---- gray ----
+$gray: (
+  '0': #fff,
+  '10': #edeef3,
+  '20': #e9ecf1,
+  '30': #ced3de,
+  '40': #abb3c4,
+  '50': #8a94aa,
+  '60': #6a7690,
+  '70': #5a6b87,
+  '80': #455368,
+  '90': #1d232b,
+  '100': #000,
+);
+
+// ---- blue ----
+$blue: (
+  '10': #e8f0fe,
+  '20': #c9dcfc,
+  '30': #a9c8fa,
+  '40': #89b3f7,
+  '50': #699ef3,
+  '60': #4789ee,
+  '70': #1a73e8,
+  '80': #1662c6,
+  '90': #1351a4,
+  '100': #0f4184,
+);
+
+// ---- green ----
+$green: (
+  '10': #e3f5e5,
+  '20': #bfe7c3,
+  '30': #9dd7a4,
+  '40': #7cc787,
+  '50': #5cb56c,
+  '60': #3ba353,
+  '70': #13913c,
+  '80': #127b32,
+  '90': #106629,
+  '100': #0d5121,
+);
+
+// ---- border ----
+$border: (
+  'default': map.get($gray, '30'),
+  'light': map.get($gray, '10'),
+);
+
+// ---- text ----
+$text: (
+  'default': map.get($gray, '90'),
+  'sub': map.get($gray, '80'),
+  'muted': map.get($gray, '70'),
+  'caption': map.get($gray, '60'),
+  'white': map.get($gray, '0'),
+);
+
+// ---- surface ----
+$surface: (
+  'white': map.get($gray, '0'),
+  'page': map.get($gray, '20'),
+  'input': map.get($gray, '10'),
+  'dim': rgba(map.get($gray, '100'), 0.4),
+);
+
+// ---- marker ----
+$marker: (
+  'background': map.get($gray, '30'),
+  'text': map.get($gray, '80'),
+  'border': map.get($gray, '0'),
+  'selected-background': map.get($gray, '0'),
+  'selected-text': map.get($blue, '70'),
+  'selected-border': map.get($blue, '70'),
+  'logo-border': map.get($gray, '30'),
+  'location': map.get($blue, '70'),
+  'location-halo': radial-gradient(
+      circle,
+      rgba(map.get($blue, '70'), 0.3) 0%,
+      rgba(map.get($blue, '70'), 0.12) 50%,
+      rgba(map.get($blue, '70'), 0) 70%
+    ),
+  'location-heading': rgba(map.get($blue, '70'), 0.35),
+);
+
+// ---- theme ----
+$theme: (
+  'blue': map.get($blue, '70'),
+  'blue-light': map.get($blue, '10'),
+);
+```
+
+</details>
+
+<details>
+<summary><code>src/styles/base/_fonts.scss</code> 소스 보기</summary>
+
+```scss
+// src/styles/base/_fonts.scss
+
+// @font-face 는 app/fonts.ts 에서 생성
+$family: var(--font-pretendard);
+$family-aggro: var(--font-aggro);
+```
+
+</details>
+
+<details>
+<summary><code>src/styles/base/_typography.scss</code> 소스 보기</summary>
+
+```scss
+// src/styles/base/_typography.scss
+// 타이포 단일 기준
+
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use '../abstracts/functions' as fn;
+@use './fonts' as fonts;
+
+@mixin style(
+  $size: 16,
+  $weight: 400,
+  $line-height: 1.5,
+  $tracking: -0.04em,
+  $color: null,
+  $family: fonts.$family
+) {
+  $font-size: $size;
+
+  @if meta.type-of($size) == 'number' and math.is-unitless($size) {
+    $font-size: fn.rem($size);
+  }
+
+  font-family: $family, system-ui, sans-serif;
+  font-size: $font-size;
+  font-weight: $weight;
+  line-height: $line-height;
+  color: $color;
+  letter-spacing: $tracking;
+}
+
+// ---- body ----
+$body: (
+  'xs': 12,
+  's': 14,
+  'm': 16,
+  'l': 18,
+  'xl': 20,
+  'xxl': 22,
+);
+
+// ---- title ----
+$title: (
+  'xs': 22,
+  's': 26,
+  'm': 30,
+  'l': 34,
+  'xl': 38,
+);
+
+// 없는 크기 이름 빌드 오류 처리
+@function -size($scale, $name) {
+  @if not map.has-key($scale, $name) {
+    @error 'Unknown font size: #{$name}';
+  }
+
+  @return map.get($scale, $name);
+}
+
+// Pretendard 고정
+@mixin body($size: 'm', $weight: 400, $color: null) {
+  @include style(-size($body, $size), $weight, $color: $color);
+}
+
+// 어그로 고정
+@mixin title($size: 'm', $weight: 700, $color: null) {
+  @include style(
+    -size($title, $size),
+    $weight,
+    1.22,
+    -0.017em,
+    $color,
+    fonts.$family-aggro
+  );
+}
+```
+
+</details>
 
 <details>
 <summary><code>src/components/ViewportHeight.tsx</code> 소스 보기</summary>
@@ -407,6 +1354,8 @@ export default function ViewportHeight() {
 
 - 기본 폰트: Pretendard 16px, 굵기 400, 줄 높이 1.5, 자간 -0.04em, 색 #1d232b
 - 어그로 적용: `typo.title('m')` 사용
+- Pretendard 파일: [GitHub 릴리스 v1.3.9](https://github.com/orioncactus/pretendard/releases/tag/v1.3.9)의 `Pretendard-1.3.9.zip`에서 `public/static/Pretendard-*.otf` 9개를 `src/assets/fonts/`에 저장
+- 어그로 파일: [산돌구름 SB 어그로](https://www.sandollcloud.com/free-font/16929/SB-AggroOTF)에서 OTF 3종을 받아 `SB_AggroOTF_L.otf`, `SB_AggroOTF_M.otf`, `SB_AggroOTF_B.otf`로 이름 변경 후 `src/assets/fonts/`에 저장
 
 ```tsx
 // src/app/layout.tsx
@@ -456,47 +1405,7 @@ export const aggro = localFont({
 <details>
 <summary><b>CSS 처리</b></summary>
 
-```
-pnpm add -D postcss autoprefixer postcss-logical
-```
-
-- 설정 파일: `postcss.config.mjs`, `next.config.ts`
-
-```js
-// postcss.config.mjs
-
-const config = {
-  plugins: {
-    // inline, block, inset 속성의 left, right, top, bottom 변환
-    'postcss-logical': {},
-    // browserslist 기준 벤더 프리픽스 추가
-    autoprefixer: {},
-  },
-};
-
-export default config;
-```
-
-```ts
-// next.config.ts
-experimental: {
-  lightningCssFeatures: {
-    include: [
-      // inset → top, right, bottom, left
-      'logical-properties',
-      // height <= 1000px → max-height: 1000px
-      'media-queries',
-    ],
-  },
-},
-```
-
-| 설정 | 결과 |
-|------|------|
-| `postcss-logical` | `margin-inline` → `margin-left`, `margin-right` |
-| `autoprefixer` | `browserslist` 기준 벤더 프리픽스 추가 |
-| `lightningCssFeatures` | `inset` → `top`, `right`, `bottom`, `left` |
-| `lightningCssFeatures` | `height <= 1000px` → `max-height: 1000px` |
+- `browserslist` 기준 Lightning CSS 자동 변환, 별도 설정 없음
 
 </details>
 
@@ -738,16 +1647,6 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: {
-    lightningCssFeatures: {
-      include: [
-        // inset → top, right, bottom, left
-        'logical-properties',
-        // height <= 1000px → max-height: 1000px
-        'media-queries',
-      ],
-    },
-  },
   // SCSS @use 경로 기준
   sassOptions: {
     loadPaths: ['src/styles'],
@@ -945,6 +1844,76 @@ export default function Page() {
 </details>
 
 <details>
+<summary><b>훅</b></summary>
+
+- 용도: 모달이 열린 동안 body 스크롤 고정, 닫힘 시 기존 스크롤 위치 복원
+- 고정 스타일: `global.scss`의 `.scroll-lock`
+- 모달 중첩: 열린 모달 수를 기준으로 마지막 모달이 닫힐 때 해제
+- 사용법: 모달 컴포넌트에서 열림 상태 값을 인수로 전달
+
+```tsx
+import { useScrollLock } from '@/hooks/useScrollLock';
+
+useScrollLock(open);
+```
+
+<details>
+<summary><code>src/hooks/useScrollLock.ts</code> 소스 보기</summary>
+
+```ts
+// src/hooks/useScrollLock.ts
+
+import { useEffect } from 'react';
+
+const LOCK_CLASS = 'scroll-lock';
+
+// 동시에 열린 모달 수
+let lockCount = 0;
+let savedScrollY = 0;
+
+function lockScroll() {
+  lockCount += 1;
+  if (lockCount > 1) return;
+
+  const { body, documentElement: root } = document;
+  // 화면 밀림 보정용 스크롤바 폭
+  const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
+
+  savedScrollY = window.scrollY;
+  root.style.setProperty('--scroll-y', `${savedScrollY}px`);
+  root.style.setProperty('--scrollbar-w', `${scrollbarWidth}px`);
+  body.classList.add(LOCK_CLASS);
+}
+
+function unlockScroll() {
+  lockCount -= 1;
+  if (lockCount > 0) return;
+
+  const { body, documentElement: root } = document;
+
+  body.classList.remove(LOCK_CLASS);
+  root.style.removeProperty('--scroll-y');
+  root.style.removeProperty('--scrollbar-w');
+  // 고정 해제 후 기존 스크롤 위치 복원
+  window.scrollTo(0, savedScrollY);
+}
+
+export function useScrollLock(open: boolean) {
+  useEffect(() => {
+    if (!open) return;
+
+    lockScroll();
+
+    return () => unlockScroll();
+  }, [open]);
+}
+```
+
+</details>
+
+</details>
+
+<details>
 <summary><b>Storybook</b></summary>
 
 ### 1. 설치
@@ -974,11 +1943,11 @@ pnpm create storybook@latest --type nextjs --builder vite --features a11y --no-d
 
 ```
 pnpm exec storybook add storybook-addon-pseudo-states
-pnpm add -D vite@^8 vite-plugin-svgr @svgr/plugin-svgo
+pnpm add -D vite@^8.4.5 vite-plugin-svgr @svgr/plugin-svgo
 ```
 
 - `storybook-addon-pseudo-states`: hover, focus 상태 확인
-- `vite`: `latest` 대신 `^8`로 버전 고정
+- `vite`: `latest` 대신 `^8.4.5`로 버전 고정
 - `vite-plugin-svgr`: svg를 React 컴포넌트로 변환
 - `@svgr/plugin-svgo`: 아이콘 svg 최적화
 
@@ -1003,7 +1972,6 @@ export default defineMain({
     // 11.1.0 버그로 문서의 exclude 대신 excludeFiles 사용
     options: { image: { excludeFiles: ['**/images/{icon,motion}/*.svg'] } },
   },
-  staticDirs: ['../public'],
   viteFinal(config) {
     return mergeConfig(config, {
       // tsconfig.json @/ 경로
@@ -1135,7 +2103,358 @@ addons.setConfig({
 ### 4. 스토리 작성
 
 - 위치: 컴포넌트 파일 옆 `[컴포넌트명].stories.tsx`
+- Foundation 위치: 컴포넌트가 없어 `src/stories/foundation/`에 작성
 - 사이드바 분류: `Foundation`, `Components`, `Pages`
+
+<details>
+<summary><code>src/stories/foundation/guide.scss</code> 소스 보기</summary>
+
+```scss
+// src/stories/foundation/guide.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$tokens: (
+  'primitive': (
+    'gray': color.$gray,
+    'blue': color.$blue,
+    'green': color.$green,
+  ),
+  'semantic': (
+    'border': color.$border,
+    'text': color.$text,
+    'surface': color.$surface,
+    'marker': color.$marker,
+    'theme': color.$theme,
+  ),
+  'typo': (
+    'body': typo.$body,
+    'title': typo.$title,
+  ),
+);
+
+:root {
+  --guide-spacing: #{fn.rem(16)};
+
+  @each $group, $maps in $tokens {
+    --guide-#{$group}: #{map.keys($maps)};
+
+    @each $name, $map in $maps {
+      --guide-#{$group}-#{$name}: #{map.keys($map)};
+
+      @if $group != 'typo' {
+        @each $key, $value in $map {
+          --guide-#{$group}-#{$name}-#{$key}: '#{$value}';
+        }
+      }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/stories/foundation/useGuideTokens.ts</code> 소스 보기</summary>
+
+```ts
+// src/stories/foundation/useGuideTokens.ts
+
+import { useSyncExternalStore } from 'react';
+
+type Tokens = Record<string, [string, string][]>;
+
+const EMPTY: Tokens = {};
+
+// 토큰 목록 캐시
+const cache = new Map<string, Tokens>();
+
+function readList(style: CSSStyleDeclaration, name: string) {
+  return style
+    .getPropertyValue(name)
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+// 출처 stories/foundation/guide.scss
+function readTokens(prefix: string): Tokens {
+  const style = getComputedStyle(document.documentElement);
+
+  return Object.fromEntries(
+    readList(style, prefix).map((name) => [
+      name,
+      readList(style, `${prefix}-${name}`).map((key): [string, string] => [
+        key,
+        // 따옴표 제거
+        style.getPropertyValue(`${prefix}-${name}-${key}`).trim().slice(1, -1),
+      ]),
+    ]),
+  );
+}
+
+// 런타임 변경 없음
+const subscribe = () => () => {};
+
+export default function useGuideTokens(prefix: string) {
+  const getSnapshot = () => {
+    if (!cache.has(prefix)) cache.set(prefix, readTokens(prefix));
+
+    return cache.get(prefix) ?? EMPTY;
+  };
+
+  return useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/stories/foundation/color/Color.stories.tsx</code> 소스 보기</summary>
+
+```tsx
+// src/stories/foundation/color/Color.stories.tsx
+
+import preview from '../../../../.storybook/preview';
+import '@/stories/foundation/guide.scss';
+import useGuideTokens from '@/stories/foundation/useGuideTokens';
+import styles from './Color.module.scss';
+
+function ColorList({ prefix }: { prefix: string }) {
+  const colors = useGuideTokens(prefix);
+
+  return (
+    <div className={styles.sections}>
+      {Object.entries(colors).map(([name, keys]) => (
+        <section key={name} className={styles.section}>
+          <h2 className={styles['sub-title']}>{name}</h2>
+          <ul className={styles.swatches} data-color={name}>
+            {keys.map(([key, value]) => (
+              <li key={key} className={styles.swatch}>
+                <span className={styles.chip} aria-hidden="true" />
+                <strong className={styles.key}>{key}</strong>
+                <code className={styles.value}>{value}</code>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+const meta = preview.meta({
+  title: 'Foundation/Color',
+});
+
+export const Primitive = meta.story({
+  render: () => <ColorList prefix="--guide-primitive" />,
+});
+
+export const Semantic = meta.story({
+  render: () => <ColorList prefix="--guide-semantic" />,
+});
+```
+
+</details>
+
+<details>
+<summary><code>src/stories/foundation/color/Color.module.scss</code> 소스 보기</summary>
+
+```scss
+// src/stories/foundation/color/Color.module.scss
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$-swatch-size: fn.rem(96);
+
+.sections {
+  @include mx.flex($direction: column);
+
+  gap: var(--guide-spacing);
+}
+
+.section {
+  @include mx.flex($direction: column);
+
+  gap: var(--guide-spacing);
+}
+
+.sub-title {
+  @include mx.flex($align: center);
+  @include typo.body('l', 700);
+
+  gap: fn.rem(12);
+  text-transform: capitalize;
+
+  &::before {
+    @include mx.size(fn.rem(16), fn.rem(2));
+
+    flex-shrink: 0;
+    content: '';
+    background: currentcolor;
+  }
+}
+
+.swatches {
+  @include mx.flex;
+  @include mx.scrollbar($gap: fn.rem(8), $side: top);
+
+  gap: fn.rem(12);
+  overflow-x: auto;
+}
+
+.swatch {
+  @include mx.flex($direction: column);
+
+  flex-shrink: 0;
+  gap: fn.rem(4);
+  width: $-swatch-size;
+}
+
+.chip {
+  @include mx.size($-swatch-size);
+
+  margin-bottom: fn.rem(4);
+  border: 1px solid map.get(color.$border, 'default');
+  border-radius: map.get(v.$radius, 'm');
+}
+
+@each $name, $map in meta.module-variables('color') {
+  $values: map.values($map);
+
+  @for $index from 1 through list.length($values) {
+    [data-color='#{$name}'] > :nth-child(#{$index}) > .chip {
+      background: list.nth($values, $index);
+    }
+  }
+}
+
+.key {
+  @include typo.body('s', 700);
+
+  overflow-wrap: anywhere;
+}
+
+.value {
+  @include typo.body('xs', $color: map.get(color.$text, 'caption'));
+
+  overflow-wrap: anywhere;
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/stories/foundation/typography/Typography.stories.tsx</code> 소스 보기</summary>
+
+```tsx
+// src/stories/foundation/typography/Typography.stories.tsx
+
+import preview from '../../../../.storybook/preview';
+import '@/stories/foundation/guide.scss';
+import useGuideTokens from '@/stories/foundation/useGuideTokens';
+import styles from './Typography.module.scss';
+
+const SAMPLES = [
+  '가나다라마바사아자차카타파하',
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  '1234567890',
+];
+
+function TypoList({ id }: { id: string }) {
+  const scale = useGuideTokens('--guide-typo');
+
+  return (
+    <ul data-typo={id}>
+      {/* 큰 크기부터 노출 */}
+      {[...(scale[id] ?? [])].reverse().map(([size]) => (
+        <li key={size} className={styles.item}>
+          <p className={styles.label}>
+            <code>{`typo.${id}('${size}')`}</code>
+          </p>
+          <div className={styles.sample}>
+            {SAMPLES.map((sample) => (
+              <p key={sample}>{sample}</p>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const meta = preview.meta({
+  title: 'Foundation/Typography',
+});
+
+export const Body = meta.story({
+  render: () => <TypoList id="body" />,
+});
+
+export const Title = meta.story({
+  render: () => <TypoList id="title" />,
+});
+```
+
+</details>
+
+<details>
+<summary><code>src/stories/foundation/typography/Typography.module.scss</code> 소스 보기</summary>
+
+```scss
+// src/stories/foundation/typography/Typography.module.scss
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+.item {
+  @include mx.flex($align: center);
+
+  gap: fn.rem(24);
+  padding: fn.rem(16) 0;
+  border-bottom: 1px solid map.get(color.$border, 'light');
+}
+
+.label {
+  @include mx.flex($direction: column);
+  @include typo.body('s', 700);
+
+  flex-shrink: 0;
+  gap: fn.rem(4);
+  width: fn.rem(200);
+}
+
+@each $name, $map in meta.module-variables('typo') {
+  $sizes: map.keys($map);
+
+  @for $index from 1 through list.length($sizes) {
+    [data-typo='#{$name}'] > :nth-last-child(#{$index}) > .sample {
+      @include meta.apply(
+        meta.get-mixin($name, 'typo'),
+        list.nth($sizes, $index)
+      );
+    }
+  }
+}
+```
+
+</details>
 
 </details>
 
@@ -1267,7 +2586,7 @@ addons.setConfig({
 - 문제: Next.js 16 기본 번들러 Turbopack에서 CSS Modules의 `:export` 미지원
 - 해결: `guide.scss`에서 Sass 맵을 CSS 변수로 출력, tsx에서 `getComputedStyle`로 조회
 
-### 가이드 컬러 값 표기
+### Foundation 컬러 값 표기
 - 문제: 프로덕션 빌드의 CSS 압축으로 컬러 값이 `_color.scss`와 다르게 표시, `rgba(0, 0, 0, 0.4)` → `#0006`
 - 해결: `guide.scss`에서 값을 `'#{$value}'` 문자열로 출력해 압축 제외, `useGuideTokens.ts`에서 `slice(1, -1)`로 따옴표 제거
 

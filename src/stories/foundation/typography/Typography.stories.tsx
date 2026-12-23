@@ -1,8 +1,8 @@
-// src/app/guide/typography/Typography.stories.tsx
+// src/stories/foundation/typography/Typography.stories.tsx
 
 import preview from '../../../../.storybook/preview';
-import '@/styles/guide.scss';
-import useGuideTokens from '../_components/useGuideTokens';
+import '@/stories/foundation/guide.scss';
+import useGuideTokens from '@/stories/foundation/useGuideTokens';
 import styles from './Typography.module.scss';
 
 const SAMPLES = [
