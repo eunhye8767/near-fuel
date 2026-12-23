@@ -35,7 +35,7 @@ $-swatch-size: fn.rem(96);
 
 .swatches {
   @include mx.flex;
-  @include mx.scrollbar-gap(fn.rem(8), $side: top);
+  @include mx.scrollbar($gap: fn.rem(8), $side: top);
 
   gap: fn.rem(12);
   overflow-x: auto;

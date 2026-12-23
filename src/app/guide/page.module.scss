@@ -250,7 +250,7 @@ $-nav-height: fn.rem(80);
 }
 
 .scroll {
-  @include mx.scrollbar-gap(fn.rem(8), $side: top);
+  @include mx.scrollbar($gap: fn.rem(8), $side: top);
 
   overflow-x: auto;
 }

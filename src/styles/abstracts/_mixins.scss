@@ -134,22 +134,21 @@
 }
 
 // ---- scrollbar (webkit) ----
-// scrollbar, scrollbar-gap 공용 기본값
-$-scrollbar-size: fn.rem(10);
-$-scrollbar-thumb-min: fn.rem(16);
-
+// $gap - 콘텐츠와 스크롤바 사이 간격
+// $side - $gap 위치, left 세로 스크롤 | top 가로 스크롤
 @mixin scrollbar(
-  $size: $-scrollbar-size,
+  $size: fn.rem(10),
   $thumb-color: map.get(color.$gray, '40'),
   $track-color: map.get(color.$gray, '10'),
-  $thumb-min: $-scrollbar-thumb-min
+  $thumb-min: fn.rem(30),
+  $gap: 0,
+  $side: left
 ) {
   // 스크롤 끝 튕김 방지
   overscroll-behavior: none;
 
   &::-webkit-scrollbar {
-    width: $size;
-    height: $size;
+    @include size($size + $gap);
   }
 
   &::-webkit-scrollbar-thumb {
@@ -164,37 +163,28 @@ $-scrollbar-thumb-min: fn.rem(16);
     border-radius: map.get(v.$radius, 'full');
   }
 
+  @if $gap > 0 {
+    $-half: $size * 0.5;
+    $-corner: $-half + $gap;
+    $-radius: #{$-corner} #{$-half} #{$-half} #{$-corner} / #{$-half};
+
+    @if $side == top {
+      $-radius: #{$-half} / #{$-corner} #{$-corner} #{$-half} #{$-half};
+    } @else if $side != left {
+      @error 'Invalid scrollbar side: #{$side}';
+    }
+
+    &::-webkit-scrollbar-thumb,
+    &::-webkit-scrollbar-track {
+      background-clip: padding-box;
+      border-#{$side}: $gap solid transparent;
+      border-radius: $-radius;
+    }
+  }
+
   @supports not selector(::-webkit-scrollbar) {
     scrollbar-color: $thumb-color $track-color;
     scrollbar-width: thin;
-  }
-}
-
-// ---- scrollbar-gap — 스크롤 있을 때만 콘텐츠와 간격 ----
-// $side - left 세로 스크롤 | top 가로 스크롤
-@mixin scrollbar-gap(
-  $gap,
-  $size: $-scrollbar-size,
-  $side: left,
-  $thumb-min: $-scrollbar-thumb-min
-) {
-  $-half: $size * 0.5;
-  $-corner: $-half + $gap;
-  $-radius: #{$-corner} #{$-half} #{$-half} #{$-corner} / #{$-half};
-
-  @if $side == top {
-    $-radius: #{$-half} / #{$-corner} #{$-corner} #{$-half} #{$-half};
-  } @else if $side != left {
-    @error 'Invalid scrollbar-gap side: #{$side}';
-  }
-
-  @include scrollbar($size: $size + $gap, $thumb-min: $thumb-min);
-
-  &::-webkit-scrollbar-thumb,
-  &::-webkit-scrollbar-track {
-    background-clip: padding-box;
-    border-#{$side}: $gap solid transparent;
-    border-radius: $-radius;
   }
 }
 
