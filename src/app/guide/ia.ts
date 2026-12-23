@@ -62,7 +62,7 @@ export function calcStats(items: IaItem[]) {
   const done = count(STATUS.done);
   const hold = count(STATUS.hold);
   const deleted = count(STATUS.deleted);
-  // 보류 · 삭제는 진척률 모수에서 제외
+  // 보류, 삭제는 진척률 계산에서 제외
   const target = total - hold - deleted;
 
   return {

@@ -20,7 +20,7 @@ const MOTIONS = import.meta.glob<SvgComponent>('./*.svg', {
 interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
   // 파일명
   name: string;
-  // 너비 · 높이 px
+  // 너비, 높이 px
   size?: number;
   // motion 폴더 사용
   motion?: boolean;

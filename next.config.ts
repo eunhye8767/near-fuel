@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   experimental: {
     lightningCssFeatures: {
       include: [
-        // inset → top · right · bottom · left
+        // inset → top, right, bottom, left
         'logical-properties',
         // height <= 1000px → max-height: 1000px
         'media-queries',
@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
   // 폴더별 svg 변환 방식
   turbopack: {
     rules: {
-      // 아이콘 초기화, 크기 · 색은 CSS로 제어
+      // 아이콘 초기화, 크기와 색은 CSS로 제어
       '**/images/icon/*.svg': {
         loaders: [
           {

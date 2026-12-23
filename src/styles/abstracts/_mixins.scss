@@ -134,7 +134,7 @@
 }
 
 // ---- scrollbar (webkit) ----
-// scrollbar · scrollbar-gap 공용 기본값
+// scrollbar, scrollbar-gap 공용 기본값
 $-scrollbar-size: fn.rem(10);
 $-scrollbar-thumb-min: fn.rem(16);
 
@@ -245,7 +245,7 @@ $-scrollbar-thumb-min: fn.rem(16);
   background-size: $size;
 }
 
-// ---- clip-reveal — 그림자 포함 clip 펼침·접힘 keyframes ----
+// ---- clip-reveal — 그림자 포함 clip 펼침, 접힘 keyframes ----
 // $from - bottom 아래에서 위 | right 오른쪽에서 왼쪽
 @mixin clip-reveal($open, $close, $from, $shadow) {
   $-blur: list.nth($shadow, 3);
@@ -296,7 +296,7 @@ $-scrollbar-thumb-min: fn.rem(16);
   mask-size: 100% 100%;
 }
 
-// ---- safe-area — 노치·홈 인디케이터 영역 확보 ----
+// ---- safe-area — 노치, 홈 인디케이터 영역 확보 ----
 @mixin safe-area($sides: bottom, $base: 0px, $prop: padding) {
   @each $side in $sides {
     #{$prop}-#{$side}: calc(#{$base} + env(safe-area-inset-#{$side}, 0px));

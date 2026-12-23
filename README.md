@@ -25,10 +25,10 @@
 
 ## 1. 기본 정보
 
-- 서비스: 현재 위치 주변 최저가 주유소 · 전기 충전소 찾기
+- 서비스: 현재 위치 주변 최저가 주유소, 전기 충전소 찾기
 - 구분: 개인 포트폴리오
-- 기획 · 시안: [캔버스](https://claude.ai/artifact/XFeVoVBQqT6xpxMxYsCz2k) · Claude 활용
-- 기술: Next.js 16 · React 19 · TypeScript · SCSS Modules · 카카오맵 · 오피넷 · 한국환경공단
+- 기획, 시안: [캔버스](https://claude.ai/artifact/XFeVoVBQqT6xpxMxYsCz2k), Claude 활용
+- 기술: Next.js 16, React 19, TypeScript, SCSS Modules, 카카오맵, 오피넷, 한국환경공단
 - 진행 상태: 제작 중
 - 배포 주소: 작성 예정
 - 스크린샷: 작성 예정
@@ -43,35 +43,35 @@
 ### 준비
 - [x] 시안 확정
 - [x] 개발 환경 확정
-- [x] 카카오 · 오피넷 · 공공데이터포털 API 키 발급
+- [x] 카카오, 오피넷, 공공데이터포털 API 키 발급
 - [x] 카카오 JavaScript SDK 도메인에 localhost 등록
 
 ### 세팅
 - [x] Next.js 프로젝트 생성
 - [x] GitHub 저장소 연결
 - [x] `.env.local` 환경 변수 등록
-- [x] SCSS 설치 · `styles/` 폴더 구성
-- [x] Pretendard · 어그로 폰트 설정
-- [x] Stylelint · Prettier · VS Code 설정
+- [x] SCSS 설치, `styles/` 폴더 구성
+- [x] Pretendard, 어그로 폰트 설정
+- [x] Stylelint, Prettier, VS Code 설정
 - [x] SVG 컴포넌트 설정
 
 ### 화면
 - [ ] Mock 데이터 기반 컴포넌트 마크업
-- [ ] 로딩 · 빈 화면 · 위치 권한 · 검색 결과 없음 상태 화면
+- [ ] 로딩, 빈 화면, 위치 권한, 검색 결과 없음 상태 화면
 - [ ] PC 화면
 - [ ] 시안 대비 확인
 
 ### 기능
-- [ ] 오피넷 · 환경공단 데이터 연결
-- [ ] 카카오맵 · 말풍선 · 주소 자동 변경
-- [ ] 위치 검색 · 더보기
+- [ ] 오피넷, 환경공단 데이터 연결
+- [ ] 카카오맵, 말풍선, 주소 자동 변경
+- [ ] 위치 검색, 더보기
 
 ### 마무리
 - [ ] Vercel 배포
 - [ ] 카카오에 배포 주소 등록
-- [ ] SEO 설정 · 공유 이미지 · sitemap · robots · 대표 주소
+- [ ] SEO 설정, 공유 이미지, sitemap, robots, 대표 주소
 - [ ] 실기기 확인
-- [ ] README 스크린샷 · 배포 주소 추가
+- [ ] README 스크린샷, 배포 주소 추가
 
 </details>
 
@@ -79,13 +79,13 @@
 
 ## 3. 주요 기능
 
-- 최저가 주유소: 반경 1 · 2 · 3km 내 주유소 최저가순 표시 · 브랜드 필터
+- 최저가 주유소: 반경 1, 2, 3km 내 주유소 최저가순 표시, 브랜드 필터
 - 전기 충전소: 충전 타입별 필터
-- 지도 · 목록 연동: 가격 말풍선 선택 시 해당 목록 카드 활성화
-- 위치 검색: 지하철역 · 건물 · 주소 검색 · 지도 이동 후 재검색
+- 지도, 목록 연동: 가격 말풍선 선택 시 해당 목록 카드 활성화
+- 위치 검색: 지하철역, 건물, 주소 검색, 지도 이동 후 재검색
 - 길찾기: 카카오맵 연결
-- 상태별 화면: 로딩 · 빈 화면 · 위치 권한 차단 · 검색 결과 없음
-- 모바일 · PC 대응
+- 상태별 화면: 로딩, 빈 화면, 위치 권한 차단, 검색 결과 없음
+- 모바일, PC 대응
 
 ---
 
@@ -107,10 +107,10 @@
 near-fuel/
 ├── README.md                 프로젝트 문서
 ├── AGENTS.md                 Claude 프로젝트 지침
-├── package.json              패키지 · 명령어
+├── package.json              패키지, 명령어
 ├── pnpm-lock.yaml            패키지 버전 고정
 ├── next.config.ts            Next 설정
-├── tsconfig.json             TypeScript 설정 · 경로 별칭 @/*
+├── tsconfig.json             TypeScript 설정, 경로 별칭 @/*
 ├── eslint.config.mjs         ESLint 설정
 ├── public/                   정적 파일
 └── src/
@@ -118,18 +118,18 @@ near-fuel/
     │   ├── layout.tsx        루트 레이아웃
     │   ├── page.tsx          메인 페이지
     │   ├── guide/            화면산출물
-    │   └── api/              ← 예정 · 외부 API 호출 Route Handler
-    ├── components/           화면 컴포넌트 · tsx · module.scss
-    ├── hooks/                공통 · 위치 · 지도 훅
-    ├── lib/                  ← 예정 · API 호출 함수 · 좌표 변환
-    ├── types/                ← 예정 · API 응답 타입
+    │   └── api/              ← 예정, 외부 API 호출 Route Handler
+    ├── components/           화면 컴포넌트, tsx, module.scss
+    ├── hooks/                공통, 위치, 지도 훅
+    ├── lib/                  ← 예정, API 호출 함수, 좌표 변환
+    ├── types/                ← 예정, API 응답 타입
     ├── styles/               SCSS 전체
-    │   ├── abstracts/        변수 · 함수 · mixin
-    │   ├── base/             color · fonts · typography
-    │   ├── components/       ← 예정 · 공통 컴포넌트 mixin
-    │   ├── global.scss       리셋 · base 진입점
+    │   ├── abstracts/        변수, 함수, mixin
+    │   ├── base/             color, fonts, typography
+    │   ├── components/       ← 예정, 공통 컴포넌트 mixin
+    │   ├── global.scss       리셋, base 진입점
     │   └── guide.scss        가이드 전용 스타일
-    └── assets/               폰트 · 아이콘
+    └── assets/               폰트, 아이콘
 ```
 
 </details>
@@ -140,15 +140,15 @@ near-fuel/
 
 | API | 용도 | 비고 |
 |------|------|------|
-| 카카오맵 | 지도 · 장소 검색 · 주소 변환 | 좌표계 WGS84 |
-| 오피넷 | 주유소 가격 | 좌표계 KATEC · WGS84 변환 필요 |
+| 카카오맵 | 지도, 장소 검색, 주소 변환 | 좌표계 WGS84 |
+| 오피넷 | 주유소 가격 | 좌표계 KATEC, WGS84 변환 필요 |
 | 한국환경공단 | 전기 충전소 | 공공데이터포털에서 키 발급 |
 
-### 오피넷 요청 · 응답
+### 오피넷 요청, 응답
 
 - 작성 예정
 
-### 한국환경공단 요청 · 응답
+### 한국환경공단 요청, 응답
 
 - 작성 예정
 
@@ -160,10 +160,10 @@ near-fuel/
 
 | 이름 | 용도 | 공개 범위 |
 |------|------|------|
-| `NEXT_PUBLIC_KAKAO_MAP_KEY` | 카카오 JavaScript 키 · 지도 표시 | 브라우저 · 등록 도메인만 허용 |
-| `KAKAO_REST_KEY` | 카카오 REST API 키 · 위치 검색 | 서버 |
-| `OPINET_API_KEY` | 오피넷 · 주유소 가격 | 서버 |
-| `EV_API_KEY` | 한국환경공단 · 전기 충전소 | 서버 |
+| `NEXT_PUBLIC_KAKAO_MAP_KEY` | 카카오 JavaScript 키, 지도 표시 | 브라우저, 등록 도메인만 허용 |
+| `KAKAO_REST_KEY` | 카카오 REST API 키, 위치 검색 | 서버 |
+| `OPINET_API_KEY` | 오피넷, 주유소 가격 | 서버 |
+| `EV_API_KEY` | 한국환경공단, 전기 충전소 | 서버 |
 
 ---
 
@@ -174,9 +174,9 @@ near-fuel/
 
 | 항목 | 버전 |
 |------|------|
-| Node.js | 24.12.0 · Next 16 최소 20.9 |
+| Node.js | 24.12.0, Next 16 최소 20.9 |
 | pnpm | 10.27.0 |
-| Next.js | 16.5.3 · App Router · Turbopack |
+| Next.js | 16.5.3, App Router, Turbopack |
 | React | 19.3.1 |
 | TypeScript | 5.9.3 |
 
@@ -185,7 +185,7 @@ near-fuel/
 </details>
 
 <details>
-<summary><b>Node · pnpm 설치</b></summary>
+<summary><b>Node, pnpm 설치</b></summary>
 
 ```
 nvm install 24            # Node 설치
@@ -194,10 +194,10 @@ node -v                   # Node 버전 확인
 pnpm -v                   # pnpm 버전 확인
 ```
 
-- macOS 기준 · [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) · [Homebrew](https://brew.sh) 필요
+- macOS 기준, [nvm](https://github.com/nvm-sh/nvm#installing-and-updating), [Homebrew](https://brew.sh) 필요
 - nvm: Node 버전 관리 도구
 - Homebrew: macOS 패키지 관리 도구
-- 다른 OS: [Node](https://nodejs.org/en/download) · [pnpm](https://pnpm.io/installation) 공식 문서 참고
+- 다른 OS: [Node](https://nodejs.org/en/download), [pnpm](https://pnpm.io/installation) 공식 문서 참고
 
 </details>
 
@@ -229,12 +229,12 @@ pnpm add -D <패키지>      # 개발 의존성 추가
 
 | 명령어 | 설명 |
 |------|------|
-| `pnpm dev` | 개발 서버 실행 · http://localhost:3000 |
+| `pnpm dev` | 개발 서버 실행, http://localhost:3000 |
 | `pnpm build` | 프로덕션 빌드 |
 | `pnpm start` | 프로덕션 서버 실행 |
 | `pnpm lint` | ESLint 실행 |
 | `pnpm lint:css` | SCSS 검사 |
-| `pnpm lint:css:fix` | SCSS 자동 수정 · 속성 정렬 |
+| `pnpm lint:css:fix` | SCSS 자동 수정, 속성 정렬 |
 
 </details>
 
@@ -245,10 +245,10 @@ Next.js 16 공식 최소 버전 기준, `package.json`의 `browserslist`에 적�
 
 | 구분 | 최소 버전 | 비고 |
 |------|------|------|
-| PC | Chrome 111 · Edge 111 · Firefox 111 · Safari 16.4 | 2023.03 출시 · macOS Ventura 13.3 기본 탑재 |
-| Android | Chrome 111 | 2023.03 출시 · Galaxy S23 이상 · 2023.02 Android 13으로 출시 |
-| Android | 삼성 인터넷 22 | 2023.07 출시 · Galaxy S23 이상 · 2023.02 Android 13으로 출시 |
-| iOS | Safari 16.4 | 2023.03 출시 · iPhone 14 이상 · 2022.09 iOS 16으로 출시 |
+| PC | Chrome 111, Edge 111, Firefox 111, Safari 16.4 | 2023.03 출시, macOS Ventura 13.3 기본 탑재 |
+| Android | Chrome 111 | 2023.03 출시, Galaxy S23 이상, 2023.02 Android 13으로 출시 |
+| Android | 삼성 인터넷 22 | 2023.07 출시, Galaxy S23 이상, 2023.02 Android 13으로 출시 |
+| iOS | Safari 16.4 | 2023.03 출시, iPhone 14 이상, 2022.09 iOS 16으로 출시 |
 
 </details>
 
@@ -269,13 +269,13 @@ Next.js 16 공식 최소 버전 기준, `package.json`의 `browserslist`에 적�
 pnpm add -D postcss autoprefixer postcss-logical
 ```
 
-- 설정 파일: `postcss.config.mjs` · `next.config.ts`
+- 설정 파일: `postcss.config.mjs`, `next.config.ts`
 
 | 설정 | 결과 |
 |------|------|
-| `postcss-logical` | `margin-inline` → `margin-left` · `margin-right` |
+| `postcss-logical` | `margin-inline` → `margin-left`, `margin-right` |
 | `autoprefixer` | `browserslist` 기준 벤더 프리픽스 추가 |
-| `lightningCssFeatures` | `inset` → `top` · `right` · `bottom` · `left` |
+| `lightningCssFeatures` | `inset` → `top`, `right`, `bottom`, `left` |
 | `lightningCssFeatures` | `height <= 1000px` → `max-height: 1000px` |
 
 - 미디어 쿼리: `mq` mixin 사용
@@ -295,8 +295,8 @@ pnpm add -D sass@^1
 - 컴포넌트 스타일: 컴포넌트별 `.module.scss` 사용
 - 경로 기준: `next.config.ts`의 `sassOptions.loadPaths`에 `src/styles` 등록
 - 크기 단위: `fn.rem(16)`으로 px 값을 rem으로 변환
-- 화면 높이: `100dvh` 사용 · 미지원 브라우저는 `calc(var(--vh, 1vh) * 100)` 적용
-- 타이포: 본문 `typo.body('m')` · 제목 `typo.title('m')` 사용
+- 화면 높이: `100dvh` 사용, 미지원 브라우저는 `calc(var(--vh, 1vh) * 100)` 적용
+- 타이포: 본문 `typo.body('m')`, 제목 `typo.title('m')` 사용
 - 불러오기: 모듈 상단에 아래 이름으로 선언
 
 | 용도 | 선언 | 사용 |
@@ -317,24 +317,24 @@ pnpm add -D sass@^1
 | 폰트 | 굵기 | 변수 |
 |------|------|------|
 | Pretendard | 100~900 | `--font-pretendard` |
-| 어그로 | 300 · 500 · 700 | `--font-aggro` |
+| 어그로 | 300, 500, 700 | `--font-aggro` |
 
-- 기본 폰트: Pretendard 16px · 굵기 400 · 줄 높이 1.5 · 자간 -0.04em · 색 #1d232b
+- 기본 폰트: Pretendard 16px, 굵기 400, 줄 높이 1.5, 자간 -0.04em, 색 #1d232b
 - 어그로 적용: `typo.title('m')` 사용
 
 </details>
 
 <details>
-<summary><b>Stylelint · Prettier</b></summary>
+<summary><b>Stylelint, Prettier</b></summary>
 
 ```
 pnpm add -D stylelint@^17 stylelint-config-standard-scss@^17 stylelint-config-recess-order stylelint-order
 pnpm add -D prettier eslint-config-prettier
 ```
 
-- Stylelint: `stylelint.config.mjs`에서 SCSS 문법 · 속성 순서 검사
+- Stylelint: `stylelint.config.mjs`에서 SCSS 문법, 속성 순서 검사
 - 블록 내부 순서: `@include` → `@extend` → 선언 → 중첩 규칙 → `@media` → 블록이 있는 `@include`
-- Prettier: `.prettierrc`에서 들여쓰기 2칸 · 작은따옴표 지정
+- Prettier: `.prettierrc`에서 들여쓰기 2칸, 작은따옴표 지정
 - `eslint-config-prettier`: ESLint와 Prettier의 규칙 충돌 방지
 - Stylelint 버전: Node.js 24.12.0에서 지원하는 17 사용
 
@@ -348,11 +348,11 @@ pnpm add -D prettier eslint-config-prettier
 
 | 파일 | 저장 시 적용 |
 |------|------|
-| `ts` · `tsx` · `mjs` | ESLint 자동 수정 · Prettier 정리 |
-| `scss` | Stylelint 속성 정렬 · Prettier 정리 |
+| `ts`, `tsx`, `mjs` | ESLint 자동 수정, Prettier 정리 |
+| `scss` | Stylelint 속성 정렬, Prettier 정리 |
 
 - `somesass.workspace.loadPaths`: `src/styles` 기준 `@use` 경로 자동 완성
-- `liveSassCompile.settings.excludeList`: `src/` 하위 css · map 파일 생성 방지
+- `liveSassCompile.settings.excludeList`: `src/` 하위 css, map 파일 생성 방지
 
 </details>
 
@@ -365,15 +365,15 @@ pnpm add -D prettier eslint-config-prettier
 pnpm add -D @svgr/webpack@^8
 ```
 
-- 선행 조건: SCSS 항목의 `sass` 설치 · `src/styles/abstracts`의 mixin · 함수
+- 선행 조건: SCSS 항목의 `sass` 설치, `src/styles/abstracts`의 mixin, 함수
 - `@svgr/webpack`: svg 파일을 React 컴포넌트로 변환
 
 ### 2. svg 파일 위치
 
 | 위치 | 용도 | svg 처리 |
 |------|------|------|
-| `src/assets/images/icon/` | 단색 아이콘 | 너비 · 높이 제거 · 색을 `currentColor`로 변환 · CSS `url()` 사용 불가 |
-| `src/assets/images/motion/` | 애니메이션 | 원본 유지 · 파일 내부 `<style>`에 애니메이션 선언 · CSS `url()` 사용 불가 |
+| `src/assets/images/icon/` | 단색 아이콘 | 너비, 높이 제거, 색을 `currentColor`로 변환, CSS `url()` 사용 불가 |
+| `src/assets/images/motion/` | 애니메이션 | 원본 유지, 파일 내부 `<style>`에 애니메이션 선언, CSS `url()` 사용 불가 |
 
 ### 3. Next 설정
 
@@ -391,7 +391,7 @@ const nextConfig: NextConfig = {
   experimental: {
     lightningCssFeatures: {
       include: [
-        // inset → top · right · bottom · left
+        // inset → top, right, bottom, left
         'logical-properties',
         // height <= 1000px → max-height: 1000px
         'media-queries',
@@ -405,7 +405,7 @@ const nextConfig: NextConfig = {
   // 폴더별 svg 변환 방식
   turbopack: {
     rules: {
-      // 아이콘 초기화, 크기 · 색은 CSS로 제어
+      // 아이콘 초기화, 크기와 색은 CSS로 제어
       '**/images/icon/*.svg': {
         loaders: [
           {
@@ -475,7 +475,7 @@ const MOTIONS = import.meta.glob<SvgComponent>('./*.svg', {
 interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
   // 파일명
   name: string;
-  // 너비 · 높이 px
+  // 너비, 높이 px
   size?: number;
   // motion 폴더 사용
   motion?: boolean;
@@ -526,7 +526,7 @@ export default function SvgIcon({
 | props | 기본값 | 설명 |
 |------|------|------|
 | `name` | 필수 | 확장자를 제외한 svg 파일명 |
-| `size` | `16` | 너비 · 높이 px |
+| `size` | `16` | 너비, 높이 px |
 | `motion` | `false` | `motion/` 폴더의 svg 사용 |
 | `noShrink` | `false` | flex 부모 안에서 크기 유지 |
 | `className` | 없음 | 추가 클래스 |
@@ -603,7 +603,7 @@ export default function Page() {
 ### PC
 - [ ] 기본
 - [ ] 위치 검색 팝업
-- [ ] 위치 검색 팝업 · 결과 더보기
+- [ ] 위치 검색 팝업, 결과 더보기
 
 </details>
 
@@ -615,28 +615,28 @@ export default function Page() {
 <summary>동작 명세 보기</summary>
 
 ### 위치 값
-- 최초 진입 시 동일한 GPS 값 · 기준 값 2개 관리
+- 최초 진입 시 동일한 GPS 값, 기준 값 2개 관리
 - 내 위치 버튼 선택 시 기준 값을 GPS 값으로 재설정
 
-### 거리 · 타이틀
+### 거리, 타이틀
 - 거리 기준: GPS 위치
-- 반경: 1 · 2 · 3km 중 기본 3km
-- 타이틀: 기본 "내 주변 3km" · 기준 위치 변경 시 "이 주변 3km"
+- 반경: 1, 2, 3km 중 기본 3km
+- 타이틀: 기본 "내 주변 3km", 기준 위치 변경 시 "이 주변 3km"
 
 ### 목록 갱신
-- 검색 위치 선택 · 새로고침 버튼 선택 시 갱신
+- 검색 위치 선택, 새로고침 버튼 선택 시 갱신
 - 1시간 단위 자동 갱신
 - 지도 이동 후 주소는 정지 시 자동 변경
 - 지도 이동 후 목록은 "이 위치에서 다시 찾기" 선택 시 갱신
 
 ### 필터
 - 주유소: 브랜드
-- 전기: DC콤보 · NACS · AC완속 · 차데모 충전 타입
+- 전기: DC콤보, NACS, AC완속, 차데모 충전 타입
 
 ### 위치 검색
-- 카카오 키워드 · 주소 검색
+- 카카오 키워드, 주소 검색
 - 가까운 순 정렬
-- 도로명 · 지번 주소 함께 표시
+- 도로명, 지번 주소 함께 표시
 - 더보기 선택 시 15개 단위 추가
 - 마지막 페이지에서 더보기 버튼 숨김
 
@@ -646,11 +646,11 @@ export default function Page() {
 
 ### 길찾기
 - 카카오맵 링크 연결
-- 출발지 GPS 위치 · 도착지 선택 주유소
+- 출발지 GPS 위치, 도착지 선택 주유소
 
 ### 위치 권한
 - 차단 상태 최초 진입 시 안내 팝업
-- 팝업 닫은 뒤 안내 문구 · 주소 검색 버튼 표시
+- 팝업 닫은 뒤 안내 문구, 주소 검색 버튼 표시
 
 </details>
 
@@ -673,7 +673,7 @@ export default function Page() {
 | `docs` | 문서 | `docs: SCSS 설정 방법 추가` |
 | `style` | 동작 변화 없는 코드 포맷 | `style: SCSS 속성 정렬` |
 | `refactor` | 기능 변화 없는 리팩터링 | `refactor: 거리 계산 함수 분리` |
-| `chore` | 패키지 · 설정 | `chore: sass 설치` |
+| `chore` | 패키지, 설정 | `chore: sass 설치` |
 
 ---
 
@@ -693,18 +693,18 @@ export default function Page() {
 
 ### Sass 값 tsx 전달
 - 문제: Next.js 16 기본 번들러 Turbopack에서 CSS Modules의 `:export` 미지원
-- 해결: `guide.scss`에서 Sass 맵을 CSS 변수로 출력 · tsx에서 `getComputedStyle`로 조회
+- 해결: `guide.scss`에서 Sass 맵을 CSS 변수로 출력, tsx에서 `getComputedStyle`로 조회
 
 ### 가이드 컬러 값 표기
-- 문제: 프로덕션 빌드의 CSS 압축으로 컬러 값이 `_color.scss`와 다르게 표시 · `rgba(0, 0, 0, 0.4)` → `#0006`
-- 해결: `guide.scss`에서 값을 `'#{$value}'` 문자열로 출력해 압축 제외 · `useGuideTokens.ts`에서 `slice(1, -1)`로 따옴표 제거
+- 문제: 프로덕션 빌드의 CSS 압축으로 컬러 값이 `_color.scss`와 다르게 표시, `rgba(0, 0, 0, 0.4)` → `#0006`
+- 해결: `guide.scss`에서 값을 `'#{$value}'` 문자열로 출력해 압축 제외, `useGuideTokens.ts`에서 `slice(1, -1)`로 따옴표 제거
 
 ---
 
 ## 16. 확인 필요
 
-- [ ] 휘발유 · 경유 등 유종 선택
-- [ ] 위치 권한이 없을 때 거리 기준 · 길찾기 출발지
+- [ ] 휘발유, 경유 등 유종 선택
+- [ ] 위치 권한이 없을 때 거리 기준, 길찾기 출발지
 - [ ] 오피넷 반경 검색 응답에 주소 포함 여부
 - [ ] 검색어 최소 글자 수
 - [ ] 검색 결과 없음 문구 위치

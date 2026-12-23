@@ -28,7 +28,7 @@ export const SCREEN_ITEMS: ScreenItem[] = [
     viewType: '',
     url: '/?state=selected',
     status: 0,
-    note: '마커·목록 아이템 선택 연동\n전기 탭 동일',
+    note: '마커, 목록 아이템 선택 연동\n전기 탭 동일',
   },
   {
     depth1: '메인',
@@ -53,7 +53,7 @@ export const SCREEN_ITEMS: ScreenItem[] = [
     viewType: '',
     url: '/?state=error',
     status: 0,
-    note: '시안·문구 미정\nAPI 호출 실패, 호출 제한 초과\n전기 탭 동일',
+    note: '시안, 문구 미정\nAPI 호출 실패, 호출 제한 초과\n전기 탭 동일',
   },
   {
     depth1: '메인',

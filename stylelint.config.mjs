@@ -23,7 +23,7 @@ const config = {
     'selector-id-pattern': null,
     'no-descending-specificity': null,
 
-    // CSS Modules의 :global · :local 오탐 방지
+    // CSS Modules의 :global, :local 오탐 방지
     'selector-pseudo-class-no-unknown': [
       true,
       { ignorePseudoClasses: ['global', 'local'] },
