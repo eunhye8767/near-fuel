@@ -235,6 +235,8 @@ pnpm add -D <패키지>      # 개발 의존성 추가
 | `pnpm lint` | ESLint 실행 |
 | `pnpm lint:css` | SCSS 검사 |
 | `pnpm lint:css:fix` | SCSS 자동 수정, 속성 정렬 |
+| `pnpm storybook` | Storybook 실행, http://localhost:6006 |
+| `pnpm build-storybook` | Storybook 정적 빌드 |
 
 </details>
 
@@ -567,6 +569,157 @@ export default function Page() {
 
 </details>
 
+<details>
+<summary><b>Storybook</b></summary>
+
+### 1. 설치
+
+```
+pnpm create storybook@latest --type nextjs --builder vite --features a11y --no-dev
+```
+
+- 프레임워크: `@storybook/nextjs-vite`
+- `--features`: 설치할 기능 선택
+
+| 기능 | 내용 | 설치 |
+|------|------|------|
+| `a11y` | 접근성 검사 | 설치 |
+| `docs` | 컴포넌트별 설명 페이지 자동 생성 | 미설치 |
+| `test` | Vitest 기반 스토리 테스트 | 미설치 |
+| `onboarding` | 첫 실행 사용 안내 | 미설치 |
+| `ai` | AI 도구 연동 설정 | 미설치 |
+
+- esbuild 빌드 스크립트: 설치 과정에서 `pnpm-workspace.yaml`의 `allowBuilds`에 자동 등록
+- 설치 후 정리: 예제 스토리 `src/stories/` 삭제, `eslint-plugin-storybook` 제거
+- `eslint.config.mjs`: 설치 시 추가된 `eslint-plugin-storybook` 설정 삭제
+- 정리 사유: 예제 스토리와 ESLint 플러그인은 설치 옵션으로 끌 수 없음
+
+### 2. 패키지 추가
+
+```
+pnpm exec storybook add storybook-addon-pseudo-states
+pnpm add -D vite@^8 vite-plugin-svgr @svgr/plugin-svgo
+```
+
+- `storybook-addon-pseudo-states`: hover, focus 상태 확인
+- `vite`: `latest` 대신 `^8`로 버전 고정
+- `vite-plugin-svgr`: svg를 React 컴포넌트로 변환
+- `@svgr/plugin-svgo`: 아이콘 svg 최적화
+
+### 3. 설정
+
+<details>
+<summary><code>.storybook/main.ts</code> 소스 보기</summary>
+
+```ts
+// .storybook/main.ts
+
+import { defineMain } from '@storybook/nextjs-vite/node';
+import { mergeConfig } from 'vite';
+import svgr from 'vite-plugin-svgr';
+
+export default defineMain({
+  stories: ['../src/**/*.stories.tsx'],
+  addons: ['storybook-addon-pseudo-states', '@storybook/addon-a11y'],
+  framework: {
+    name: '@storybook/nextjs-vite',
+    // icon, motion 폴더 svg는 이미지 처리에서 제외, svgr로 변환
+    // 11.1.0 버그로 문서의 exclude 대신 excludeFiles 사용
+    options: { image: { excludeFiles: ['**/images/{icon,motion}/*.svg'] } },
+  },
+  staticDirs: ['../public'],
+  viteFinal(config) {
+    return mergeConfig(config, {
+      // tsconfig.json @/ 경로
+      resolve: { tsconfigPaths: true },
+      // next.config.ts sassOptions와 동일한 @use 경로 기준
+      css: { preprocessorOptions: { scss: { loadPaths: ['src/styles'] } } },
+      // next.config.ts turbopack.rules와 동일한 폴더별 svg 변환
+      plugins: [
+        // 아이콘 초기화, 크기와 색은 CSS로 제어
+        svgr({
+          include: '**/images/icon/*.svg',
+          svgrOptions: {
+            plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
+            dimensions: false,
+            svgoConfig: {
+              plugins: [
+                {
+                  name: 'preset-default',
+                  params: {
+                    overrides: {
+                      // 크기 조절 시 잘림 방지
+                      removeViewBox: false,
+                      convertColors: { currentColor: true },
+                      // 아이콘 간 id 충돌 방지
+                      cleanupIds: false,
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        }),
+        // 모션 svg, 초기화 제외
+        svgr({ include: '**/images/motion/*.svg' }),
+      ],
+    });
+  },
+});
+```
+
+</details>
+
+- SVG, Sass 경로: `next.config.ts` 값이 적용되지 않아 같은 값 작성, 변경 시 함께 수정
+- `resolve.tsconfigPaths`: Storybook에서 경로 별칭 `@/` 사용
+
+<details>
+<summary><code>.storybook/preview.ts</code> 소스 보기</summary>
+
+```ts
+// .storybook/preview.ts
+
+import addonA11y from '@storybook/addon-a11y';
+import { definePreview } from '@storybook/nextjs-vite';
+import storybookAddonPseudoStates from 'storybook-addon-pseudo-states';
+import { aggro, pretendard } from '../src/app/fonts';
+import '../src/styles/global.scss';
+
+export default definePreview({
+  addons: [storybookAddonPseudoStates(), addonA11y()],
+  parameters: {
+    // next/navigation App Router 기준
+    nextjs: { appDirectory: true },
+    options: {
+      // 사이드바 분류 순서
+      storySort: { order: ['Foundation', 'Components', 'Pages'] },
+    },
+    controls: {
+      matchers: {
+        color: /(background|color)$/i,
+        date: /Date$/i,
+      },
+    },
+  },
+  // layout.tsx html 폰트 변수 클래스
+  beforeAll() {
+    document.documentElement.classList.add(pretendard.variable, aggro.variable);
+  },
+});
+```
+
+</details>
+
+- 전역 스타일, 폰트: `global.scss`, `fonts.ts` import 후 폰트 변수 클래스를 `<html>`에 추가
+- import 경로: `.storybook/`이 `tsconfig.json` include 범위 밖이라 상대 경로 사용
+
+### 4. 스토리 작성
+
+- 위치: 컴포넌트 파일 옆 `[컴포넌트명].stories.tsx`
+- 사이드바 분류: `Foundation`, `Components`, `Pages`
+
+</details>
+
 ---
 
 ## 9. 화면 목록
@@ -698,6 +851,10 @@ export default function Page() {
 ### 가이드 컬러 값 표기
 - 문제: 프로덕션 빌드의 CSS 압축으로 컬러 값이 `_color.scss`와 다르게 표시, `rgba(0, 0, 0, 0.4)` → `#0006`
 - 해결: `guide.scss`에서 값을 `'#{$value}'` 문자열로 출력해 압축 제외, `useGuideTokens.ts`에서 `slice(1, -1)`로 따옴표 제거
+
+### Storybook svg 변환
+- 문제: `@storybook/nextjs-vite` 11.1.0에서 `image.exclude` 옵션 미적용으로 아이콘 svg가 `next/image`로 처리
+- 해결: `main.ts`에서 플러그인 내부 옵션명 `excludeFiles` 사용
 
 ---
 

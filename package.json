@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "lint:css": "stylelint \"src/**/*.scss\"",
-    "lint:css:fix": "stylelint \"src/**/*.scss\" --fix"
+    "lint:css:fix": "stylelint \"src/**/*.scss\" --fix",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -16,6 +18,9 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@storybook/addon-a11y": "^11.1.0",
+    "@storybook/nextjs-vite": "^11.1.0",
+    "@svgr/plugin-svgo": "^8.1.0",
     "@svgr/webpack": "^8.1.0",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -28,11 +33,15 @@
     "postcss-logical": "^9.0.2",
     "prettier": "^3.10.3",
     "sass": "^1.109.0",
+    "storybook": "^11.1.0",
+    "storybook-addon-pseudo-states": "^11.1.0",
     "stylelint": "^17.16.0",
     "stylelint-config-recess-order": "^7.10.2",
     "stylelint-config-standard-scss": "^17.0.0",
     "stylelint-order": "^9.0.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.4.5",
+    "vite-plugin-svgr": "^5.2.0"
   },
   "packageManager": "pnpm@10.27.0",
   "browserslist": [
