@@ -165,6 +165,14 @@ near-fuel/
 | `OPINET_API_KEY` | 오피넷, 주유소 가격 | 서버 |
 | `EV_API_KEY` | 한국환경공단, 전기 충전소 | 서버 |
 
+```
+# .env.local
+NEXT_PUBLIC_KAKAO_MAP_KEY=카카오 JavaScript 키
+KAKAO_REST_KEY=카카오 REST API 키
+OPINET_API_KEY=오피넷 API 키
+EV_API_KEY=한국환경공단 API 키
+```
+
 ---
 
 ## 8. 세팅
@@ -252,35 +260,55 @@ Next.js 16 공식 최소 버전 기준, `package.json`의 `browserslist`에 적�
 | Android | 삼성 인터넷 22 | 2023.07 출시, Galaxy S23 이상, 2023.02 Android 13으로 출시 |
 | iOS | Safari 16.4 | 2023.03 출시, iPhone 14 이상, 2022.09 iOS 16으로 출시 |
 
+```jsonc
+// package.json
+"browserslist": [
+  "chrome 111",
+  "edge 111",
+  "firefox 111",
+  "safari 16.4",
+  "ios_saf 16.4",
+  "samsung 22"
+]
+```
+
 </details>
 
 <details>
 <summary><b>Next 설정</b></summary>
 
+```ts
+// next.config.ts
+
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+};
+
+export default nextConfig;
+```
+
+```ts
+// src/app/layout.tsx
+export const metadata: Metadata = {
+  // iOS 자동 링크 방지
+  formatDetection: {
+    telephone: false,
+    date: false,
+    address: false,
+    email: false,
+    url: false,
+  },
+};
+```
+
 | 설정 | 내용 |
 |------|------|
 | `cacheComponents` | `use cache`를 지정한 데이터만 캐시 |
 | `partialPrefetching` | 링크 이동 전 정적 영역만 프리페치 |
-
-</details>
-
-<details>
-<summary><b>CSS 처리</b></summary>
-
-```
-pnpm add -D postcss autoprefixer postcss-logical
-```
-
-- 설정 파일: `postcss.config.mjs`, `next.config.ts`
-
-| 설정 | 결과 |
-|------|------|
-| `postcss-logical` | `margin-inline` → `margin-left`, `margin-right` |
-| `autoprefixer` | `browserslist` 기준 벤더 프리픽스 추가 |
-| `lightningCssFeatures` | `inset` → `top`, `right`, `bottom`, `left` |
-| `lightningCssFeatures` | `height <= 1000px` → `max-height: 1000px` |
-
-- 미디어 쿼리: `mq` mixin 사용
+| `formatDetection` | iOS에서 전화번호, 날짜, 주소, 이메일, URL 자동 링크 방지 |
 
 </details>
 
@@ -289,6 +317,30 @@ pnpm add -D postcss autoprefixer postcss-logical
 
 ```
 pnpm add -D sass@^1
+```
+
+```ts
+// next.config.ts
+// SCSS @use 경로 기준
+sassOptions: {
+  loadPaths: ['src/styles'],
+},
+```
+
+```tsx
+// src/app/layout.tsx
+import ViewportHeight from '@/components/ViewportHeight';
+import '@/styles/global.scss';
+
+<body>
+  <ViewportHeight />
+  {children}
+</body>
+```
+
+```tsx
+// src/app/guide/layout.tsx
+import '@/styles/guide.scss';
 ```
 
 - 버전: Next.js 16 지원 범위인 1.x 사용
@@ -309,6 +361,38 @@ pnpm add -D sass@^1
 | 타이포 | `@use 'base/typography' as typo;` | `typo.body('m')` |
 | 컬러 | `@use 'base/color' as color;` | `color.$변수명` |
 
+<details>
+<summary><code>src/components/ViewportHeight.tsx</code> 소스 보기</summary>
+
+```tsx
+// src/components/ViewportHeight.tsx
+
+'use client';
+
+import { useEffect } from 'react';
+
+// dvh 미지원 브라우저 주소창 오차 보정용 --vh 노출
+export default function ViewportHeight() {
+  useEffect(() => {
+    const setVh = () => {
+      document.documentElement.style.setProperty(
+        '--vh',
+        `${window.innerHeight * 0.01}px`,
+      );
+    };
+
+    setVh();
+    window.addEventListener('resize', setVh);
+
+    return () => window.removeEventListener('resize', setVh);
+  }, []);
+
+  return null;
+}
+```
+
+</details>
+
 </details>
 
 <details>
@@ -324,6 +408,96 @@ pnpm add -D sass@^1
 - 기본 폰트: Pretendard 16px, 굵기 400, 줄 높이 1.5, 자간 -0.04em, 색 #1d232b
 - 어그로 적용: `typo.title('m')` 사용
 
+```tsx
+// src/app/layout.tsx
+import { aggro, pretendard } from './fonts';
+
+<html lang="ko" className={`${pretendard.variable} ${aggro.variable}`}>
+```
+
+<details>
+<summary><code>src/app/fonts.ts</code> 소스 보기</summary>
+
+```ts
+import localFont from 'next/font/local';
+
+export const pretendard = localFont({
+  src: [
+    { path: '../assets/fonts/Pretendard-Thin.otf', weight: '100' },
+    { path: '../assets/fonts/Pretendard-ExtraLight.otf', weight: '200' },
+    { path: '../assets/fonts/Pretendard-Light.otf', weight: '300' },
+    { path: '../assets/fonts/Pretendard-Regular.otf', weight: '400' },
+    { path: '../assets/fonts/Pretendard-Medium.otf', weight: '500' },
+    { path: '../assets/fonts/Pretendard-SemiBold.otf', weight: '600' },
+    { path: '../assets/fonts/Pretendard-Bold.otf', weight: '700' },
+    { path: '../assets/fonts/Pretendard-ExtraBold.otf', weight: '800' },
+    { path: '../assets/fonts/Pretendard-Black.otf', weight: '900' },
+  ],
+  variable: '--font-pretendard',
+  // 사용 굵기만 다운로드
+  preload: false,
+});
+
+export const aggro = localFont({
+  src: [
+    { path: '../assets/fonts/SB_AggroOTF_L.otf', weight: '300' },
+    { path: '../assets/fonts/SB_AggroOTF_M.otf', weight: '500' },
+    { path: '../assets/fonts/SB_AggroOTF_B.otf', weight: '700' },
+  ],
+  variable: '--font-aggro',
+  preload: false,
+});
+```
+
+</details>
+
+</details>
+
+<details>
+<summary><b>CSS 처리</b></summary>
+
+```
+pnpm add -D postcss autoprefixer postcss-logical
+```
+
+- 설정 파일: `postcss.config.mjs`, `next.config.ts`
+
+```js
+// postcss.config.mjs
+
+const config = {
+  plugins: {
+    // inline, block, inset 속성의 left, right, top, bottom 변환
+    'postcss-logical': {},
+    // browserslist 기준 벤더 프리픽스 추가
+    autoprefixer: {},
+  },
+};
+
+export default config;
+```
+
+```ts
+// next.config.ts
+experimental: {
+  lightningCssFeatures: {
+    include: [
+      // inset → top, right, bottom, left
+      'logical-properties',
+      // height <= 1000px → max-height: 1000px
+      'media-queries',
+    ],
+  },
+},
+```
+
+| 설정 | 결과 |
+|------|------|
+| `postcss-logical` | `margin-inline` → `margin-left`, `margin-right` |
+| `autoprefixer` | `browserslist` 기준 벤더 프리픽스 추가 |
+| `lightningCssFeatures` | `inset` → `top`, `right`, `bottom`, `left` |
+| `lightningCssFeatures` | `height <= 1000px` → `max-height: 1000px` |
+
 </details>
 
 <details>
@@ -334,11 +508,107 @@ pnpm add -D stylelint@^17 stylelint-config-standard-scss@^17 stylelint-config-re
 pnpm add -D prettier eslint-config-prettier
 ```
 
+```jsonc
+// package.json
+"scripts": {
+  "lint:css": "stylelint \"src/**/*.scss\"",
+  "lint:css:fix": "stylelint \"src/**/*.scss\" --fix"
+}
+```
+
 - Stylelint: `stylelint.config.mjs`에서 SCSS 문법, 속성 순서 검사
 - 블록 내부 순서: `@include` → `@extend` → 선언 → 중첩 규칙 → `@media` → 블록이 있는 `@include`
 - Prettier: `.prettierrc`에서 들여쓰기 2칸, 작은따옴표 지정
 - `eslint-config-prettier`: ESLint와 Prettier의 규칙 충돌 방지
 - Stylelint 버전: Node.js 24.12.0에서 지원하는 17 사용
+
+<details>
+<summary><code>stylelint.config.mjs</code> 소스 보기</summary>
+
+```js
+/** @type {import('stylelint').Config} */
+const config = {
+  extends: ['stylelint-config-standard-scss', 'stylelint-config-recess-order'],
+
+  plugins: ['stylelint-order'],
+
+  rules: {
+    // 블록 내부 순서: @include → @extend → 선언 → 중첩 규칙 → @media → 블록이 있는 @include
+    'order/order': [
+      { type: 'at-rule', name: 'include', hasBlock: false },
+      { type: 'at-rule', name: 'extend', hasBlock: false },
+      'declarations',
+      'rules',
+      { type: 'at-rule', name: 'media' },
+      // 미디어 쿼리 mixin이 기본 값보다 앞에 정렬되는 문제 방지
+      { type: 'at-rule', name: 'include', hasBlock: true },
+    ],
+
+    // 저장 시 max-height → height <= 변환 방지
+    'media-feature-range-notation': null,
+
+    'selector-class-pattern': null,
+    'selector-id-pattern': null,
+    'no-descending-specificity': null,
+
+    // CSS Modules의 :global, :local 오탐 방지
+    'selector-pseudo-class-no-unknown': [
+      true,
+      { ignorePseudoClasses: ['global', 'local'] },
+    ],
+
+    // 줄바꿈된 변수 선언 오탐 방지
+    'scss/dollar-variable-colon-space-after': null,
+  },
+
+  ignoreFiles: ['**/node_modules/**', '.next/**', 'public/**'],
+};
+
+export default config;
+```
+
+</details>
+
+<details>
+<summary><code>.prettierrc</code> 소스 보기</summary>
+
+```json
+{
+  "tabWidth": 2,
+  "useTabs": false,
+  "singleQuote": true
+}
+```
+
+</details>
+
+<details>
+<summary><code>eslint.config.mjs</code> 소스 보기</summary>
+
+```js
+import { defineConfig, globalIgnores } from 'eslint/config';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
+import prettier from 'eslint-config-prettier/flat';
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  prettier,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    '.next/**',
+    'out/**',
+    'build/**',
+    'next-env.d.ts',
+  ]),
+]);
+
+export default eslintConfig;
+```
+
+</details>
 
 </details>
 
@@ -355,6 +625,84 @@ pnpm add -D prettier eslint-config-prettier
 
 - `somesass.workspace.loadPaths`: `src/styles` 기준 `@use` 경로 자동 완성
 - `liveSassCompile.settings.excludeList`: `src/` 하위 css, map 파일 생성 방지
+
+<details>
+<summary><code>.vscode/extensions.json</code> 소스 보기</summary>
+
+```json
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "stylelint.vscode-stylelint",
+    "somewhatstationery.some-sass"
+  ]
+}
+```
+
+</details>
+
+<details>
+<summary><code>.vscode/settings.json</code> 소스 보기</summary>
+
+```jsonc
+{
+  // 저장 시 자동 수정
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "always",
+    "source.fixAll.stylelint": "always"
+  },
+  "[scss]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+
+  // Stylelint
+  "stylelint.enable": true,
+  "stylelint.validate": ["scss"],
+  "stylelint.packageManager": "pnpm",
+
+  // Sass 자동 완성 경로
+  "somesass.workspace.loadPaths": ["src/styles"],
+
+  // Live Sass Compiler의 css, map 생성 방지
+  "liveSassCompile.settings.excludeList": [
+    "/**/node_modules/**",
+    "/.vscode/**",
+    "/src/**"
+  ],
+
+  // Next.js TypeScript 플러그인
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+
+  // 같은 이름 파일의 탭 구분
+  "workbench.editor.customLabels.patterns": {
+    "**/app/**/page.tsx": "${dirname(1)}/${dirname} - page.tsx",
+    "**/app/**/layout.tsx": "${dirname(1)}/${dirname} - layout.tsx",
+    "**/app/**/loading.tsx": "${dirname(1)}/${dirname} - loading.tsx",
+    "**/app/**/error.tsx": "${dirname(1)}/${dirname} - error.tsx",
+    "**/app/**/not-found.tsx": "${dirname(1)}/${dirname} - not-found.tsx",
+    "**/app/**/template.tsx": "${dirname(1)}/${dirname} - template.tsx",
+    "**/app/**/default.tsx": "${dirname(1)}/${dirname} - default.tsx",
+    "**/app/**/route.ts": "${dirname(1)}/${dirname} - route.ts"
+  }
+}
+```
+
+</details>
 
 </details>
 
@@ -523,6 +871,33 @@ export default function SvgIcon({
 
 </details>
 
+<details>
+<summary><code>src/components/icon/SvgIcon.module.scss</code> 소스 보기</summary>
+
+```scss
+// src/components/icon/SvgIcon.module.scss
+
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+
+.svg {
+  @include mx.flex;
+  @include mx.size(calc(var(--size) * #{fn.rem(1)}));
+
+  &[data-no-shrink] {
+    flex-shrink: 0;
+  }
+
+  svg {
+    @include mx.size(100%);
+
+    display: block;
+  }
+}
+```
+
+</details>
+
 ### 5. 사용법
 
 | props | 기본값 | 설명 |
@@ -669,10 +1044,10 @@ export default defineMain({
 });
 ```
 
-</details>
-
 - SVG, Sass 경로: `next.config.ts` 값이 적용되지 않아 같은 값 작성, 변경 시 함께 수정
 - `resolve.tsconfigPaths`: Storybook에서 경로 별칭 `@/` 사용
+
+</details>
 
 <a id="storybook-preview"></a>
 <details>
@@ -710,10 +1085,52 @@ export default definePreview({
 });
 ```
 
+- 전역 스타일, 폰트: `global.scss`, `fonts.ts` import 후 폰트 변수 클래스를 `<html>`에 추가
+- `../src/` 상대 경로: `.storybook/` 폴더 파일에서는 `@/` 사용 불가
+
 </details>
 
-- 전역 스타일, 폰트: `global.scss`, `fonts.ts` import 후 폰트 변수 클래스를 `<html>`에 추가
-- import 경로: `.storybook/`이 `tsconfig.json` include 범위 밖이라 상대 경로 사용
+<details>
+<summary><code>.storybook/manager.ts</code> 소스 보기</summary>
+
+```ts
+// .storybook/manager.ts
+
+import { addons } from 'storybook/manager-api';
+
+addons.setConfig({
+  layoutCustomisations: {
+    // Foundation 스토리 패널 숨김
+    showPanel: (state, defaultValue) =>
+      state.storyId?.startsWith('foundation-') ? false : defaultValue,
+  },
+});
+```
+
+- 패널: Foundation 스토리는 컨트롤 입력이 없어 하단 패널 숨김
+- 적용: `manager.ts` 수정 후 `pnpm storybook` 재실행
+- 다른 스토리 숨김: 숨길 스토리 id 앞부분을 `HIDE_PANEL` 배열에 추가
+- 스토리 id: `title`을 소문자로 바꾸고 `/`를 `-`로 연결한 값, `Components/Button`은 `components-button`
+
+```ts
+// .storybook/manager.ts
+
+import { addons } from 'storybook/manager-api';
+
+// 패널 숨김 스토리 id 앞부분
+const HIDE_PANEL = ['foundation-', 'components-button--'];
+
+addons.setConfig({
+  layoutCustomisations: {
+    showPanel: (state, defaultValue) =>
+      HIDE_PANEL.some((id) => state.storyId?.startsWith(id))
+        ? false
+        : defaultValue,
+  },
+});
+```
+
+</details>
 
 ### 4. 스토리 작성
 
