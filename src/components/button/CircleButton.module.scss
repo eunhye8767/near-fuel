@@ -7,82 +7,46 @@
 @use 'base/color' as color;
 @use 'components/button';
 
-.circle-button {
-  @include mx.flex(flex, row, center, center);
-  @include mx.size(var(--circlebutton-size));
-  @include button.base;
+$base: (
+  'size': fn.rem(48),
+  'radius': map.get(v.$radius, 'full'),
+  'icon-size': fn.rem(24),
+  'icon-color': map.get(color.$gray, '90'),
+  'bg-color': map.get(color.$surface, 'white'),
+  'hover-bg-color': map.get(color.$gray, '10'),
+  'hover-icon-color': map.get(color.$gray, '100'),
+  'active-bg-color': map.get(color.$gray, '20'),
+  'active-icon-color': map.get(color.$gray, '100'),
+);
+$variants: (
+  'bordered': (
+    'border-color': map.get(color.$gray, '30'),
+    'icon-color': map.get(color.$gray, '80'),
+    'hover-border-color': map.get(color.$gray, '40'),
+    'hover-icon-color': map.get(color.$gray, '90'),
+    'active-border-color': map.get(color.$gray, '50'),
+    'disabled-border-color': map.get(color.$gray, '20'),
+  ),
+);
 
-  --circlebutton-size: #{fn.rem(48)};
-  --circlebutton-radius: #{map.get(v.$radius, 'full')};
-  --circlebutton-icon-size: #{fn.rem(24)};
-  --circlebutton-icon-color: #{map.get(color.$gray, '90')};
-  --circlebutton-bg-color: #{map.get(color.$surface, 'white')};
-  --circlebutton-hover-icon-color: #{map.get(color.$gray, '100')};
-  --circlebutton-active-icon-color: #{map.get(color.$gray, '100')};
-  --circlebutton-disabled-icon-color: #{map.get(color.$gray, '40')};
-  --circlebutton-spin-duration: 0.8s;
-  --circlebutton-spin-easing: cubic-bezier(0.22, 1, 0.36, 1);
-  --svg-icon-size: var(--circlebutton-icon-size);
+@layer components {
+  .circle-button {
+    @include mx.flex(flex, row, center, center);
+    @include mx.size(var(--circlebutton-size));
+    @include button.base;
+    @include button.vars('circlebutton', $base);
+    @include button.states('circlebutton', 'icon');
+    @include button.spin('circlebutton');
 
-  flex-shrink: 0;
-  color: var(--circlebutton-icon-color);
-  background: var(--circlebutton-bg-color);
-  border-color: var(--circlebutton-border-color, transparent);
-  border-radius: var(--circlebutton-radius);
+    --svg-icon-size: var(--circlebutton-icon-size);
 
-  &:disabled {
-    color: var(
-      --circlebutton-disabled-icon-color,
-      var(--circlebutton-icon-color)
-    );
-    border-color: var(
-      --circlebutton-disabled-border-color,
-      var(--circlebutton-border-color, transparent)
-    );
-  }
+    flex-shrink: 0;
+    border-radius: var(--circlebutton-radius);
 
-  // 테두리 있음
-  &[data-bordered] {
-    --circlebutton-border-color: #{map.get(color.$gray, '30')};
-    --circlebutton-icon-color: #{map.get(color.$gray, '80')};
-    --circlebutton-hover-border-color: #{map.get(color.$gray, '40')};
-    --circlebutton-hover-icon-color: #{map.get(color.$gray, '90')};
-    --circlebutton-active-border-color: #{map.get(color.$gray, '50')};
-    --circlebutton-disabled-border-color: #{map.get(color.$gray, '20')};
-  }
-
-  @include mx.hover-only {
-    color: var(--circlebutton-hover-icon-color, var(--circlebutton-icon-color));
-    border-color: var(
-      --circlebutton-hover-border-color,
-      var(--circlebutton-border-color, transparent)
-    );
-  }
-
-  @include button.pressed {
-    color: var(
-      --circlebutton-active-icon-color,
-      var(--circlebutton-icon-color)
-    );
-    border-color: var(
-      --circlebutton-active-border-color,
-      var(--circlebutton-border-color, transparent)
-    );
-  }
-}
-
-// 클릭 시 아이콘 1회 회전, 동작 줄이기 설정 시 생략
-.icon {
-  @media (prefers-reduced-motion: no-preference) {
-    &[data-spin] {
-      animation: spin var(--circlebutton-spin-duration)
-        var(--circlebutton-spin-easing);
+    &[data-bordered] {
+      @each $key, $value in map.get($variants, 'bordered') {
+        --circlebutton-#{$key}: #{$value};
+      }
     }
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
   }
 }

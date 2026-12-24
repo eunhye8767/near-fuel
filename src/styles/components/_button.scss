@@ -1,13 +1,22 @@
 // src/styles/components/_button.scss
 
+@use 'sass:map';
 @use '../abstracts/mixins' as mx;
+@use '../base/color' as color;
 
 $-transition: 0.2s;
+$-defaults: (
+  'icon-color': currentcolor,
+  'border-color': transparent,
+  'bg-color': transparent,
+  'disabled-icon-color': map.get(color.$gray, '40'),
+);
 
-// 버튼 공통 테두리, 포커스 외곽선, 상태 전환
 @mixin base {
   @include mx.focus-ring;
 
+  text-decoration: none;
+  cursor: pointer;
   border: 1px solid transparent;
   transition:
     color $-transition,
@@ -16,9 +25,95 @@ $-transition: 0.2s;
     transform $-transition;
 }
 
-// hover-only와 같은 우선순위, 뒤에 선언해 누름 상태 우선
+@mixin vars($name, $values) {
+  @each $key, $value in map.merge($-defaults, $values) {
+    --#{$name}-#{$key}: #{$value};
+  }
+}
+
 @mixin pressed {
   &:active:not(:disabled) {
     @content;
+  }
+}
+
+@mixin -state-color($name, $state, $target) {
+  color: var(
+    --#{$name}-#{$state}-#{$target}-color,
+    var(--#{$name}-#{$target}-color)
+  );
+}
+
+@mixin -state-surface($name, $state) {
+  background-color: var(
+    --#{$name}-#{$state}-bg-color,
+    var(--#{$name}-bg-color)
+  );
+  border-color: var(
+    --#{$name}-#{$state}-border-color,
+    var(--#{$name}-border-color)
+  );
+}
+
+@mixin states($name, $target: 'text') {
+  @if $target == 'text' {
+    --#{$name}-disabled-text-color: #{map.get(color.$gray, '40')};
+  }
+
+  color: var(--#{$name}-#{$target}-color);
+  background-color: var(--#{$name}-bg-color);
+  border-color: var(--#{$name}-border-color);
+
+  &:disabled {
+    @include -state-surface($name, 'disabled');
+
+    cursor: default;
+
+    @if $target == 'icon' {
+      color: var(--#{$name}-disabled-icon-color);
+    } @else {
+      @include -state-color($name, 'disabled', $target);
+
+      --#{$name}-current-icon-color: var(--#{$name}-disabled-icon-color);
+    }
+  }
+
+  @include mx.hover-only {
+    @include -state-color($name, 'hover', $target);
+    @include -state-surface($name, 'hover');
+  }
+
+  @include pressed {
+    @include -state-color($name, 'active', $target);
+    @include -state-surface($name, 'active');
+  }
+}
+
+@mixin parts($name) {
+  .icon {
+    color: var(--#{$name}-current-icon-color, var(--#{$name}-icon-color));
+  }
+
+  .text {
+    @include mx.ellipsis-single;
+
+    min-width: 0;
+  }
+}
+
+@mixin spin($name) {
+  --#{$name}-spin-duration: 0.8s;
+  --#{$name}-spin-easing: cubic-bezier(0.22, 1, 0.36, 1);
+
+  @at-root .icon.is-playing {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: spin var(--#{$name}-spin-duration) var(--#{$name}-spin-easing);
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 }

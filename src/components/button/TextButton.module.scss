@@ -7,48 +7,30 @@
 @use 'base/typography' as typo;
 @use 'components/button';
 
-.text-button {
-  @include mx.flex($align: center);
-  @include typo.style(var(--textbutton-font-size), 'semibold');
-  @include button.base;
+$base: (
+  'min-height': fn.rem(44),
+  'gap': fn.rem(6),
+  'font-size': fn.rem(map.get(typo.$body, 'm')),
+  'icon-size': fn.rem(20),
+  'text-color': map.get(color.$blue, '70'),
+  'hover-text-color': map.get(color.$blue, '80'),
+  'active-text-color': map.get(color.$blue, '90'),
+);
 
-  --textbutton-min-height: #{fn.rem(44)};
-  --textbutton-gap: #{fn.rem(6)};
-  --textbutton-font-size: #{fn.rem(map.get(typo.$body, 'm'))};
-  --textbutton-icon-size: #{fn.rem(20)};
-  --textbutton-icon-color: currentcolor;
-  --textbutton-text-color: #{map.get(color.$blue, '70')};
-  --textbutton-hover-text-color: #{map.get(color.$blue, '80')};
-  --textbutton-active-text-color: #{map.get(color.$blue, '90')};
-  --textbutton-disabled-text-color: #{map.get(color.$gray, '40')};
-  --svg-icon-size: var(--textbutton-icon-size);
+@layer components {
+  @include button.parts('textbutton');
 
-  gap: var(--textbutton-gap);
-  max-width: 100%;
-  min-height: var(--textbutton-min-height);
-  color: var(--textbutton-text-color);
+  .text-button {
+    @include mx.flex($align: center);
+    @include typo.style(var(--textbutton-font-size), 'semibold');
+    @include button.base;
+    @include button.vars('textbutton', $base);
+    @include button.states('textbutton');
 
-  &:disabled {
-    color: var(--textbutton-disabled-text-color, var(--textbutton-text-color));
+    --svg-icon-size: var(--textbutton-icon-size);
+
+    gap: var(--textbutton-gap);
+    max-width: 100%;
+    min-height: var(--textbutton-min-height);
   }
-
-  @include mx.hover-only {
-    color: var(--textbutton-hover-text-color, var(--textbutton-text-color));
-  }
-
-  @include button.pressed {
-    color: var(--textbutton-active-text-color, var(--textbutton-text-color));
-  }
-}
-
-// 아이콘 색
-.icon {
-  color: var(--textbutton-icon-color);
-}
-
-// 글자 1줄 말줄임
-.text {
-  @include mx.ellipsis-single;
-
-  min-width: 0;
 }

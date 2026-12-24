@@ -7,6 +7,7 @@ import CircleButton from './CircleButton';
 const meta = preview.meta({
   title: 'Components/CircleButton',
   component: CircleButton,
+  parameters: { layout: 'centered' },
   args: {
     disabled: false,
     bordered: false,
@@ -20,13 +21,10 @@ const meta = preview.meta({
   },
 });
 
+// 현재 위치로 이동
 export const Default = meta.story();
 
-export const Bordered = meta.story({
-  args: { bordered: true, icon: 'refresh-line', 'aria-label': '가격 새로고침' },
-});
-
-// 클릭 시 아이콘 회전
+// 가격 새로고침, 클릭 시 아이콘 회전
 export const Refresh = meta.story({
   args: {
     bordered: true,

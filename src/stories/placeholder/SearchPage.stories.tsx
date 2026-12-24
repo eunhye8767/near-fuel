@@ -7,6 +7,7 @@ import Placeholder from './Placeholder';
 const meta = preview.meta({
   title: 'Pages/Search',
   component: Placeholder,
+  parameters: { layout: 'fullscreen' },
 });
 
 export const Default = meta.story({ args: PAGES.Search.Default });

@@ -8,53 +8,39 @@
 @use 'base/typography' as typo;
 @use 'components/button';
 
-.tile-button {
-  @include mx.flex(flex, column, center, center);
-  @include mx.size(var(--tilebutton-size));
-  @include typo.style(var(--tilebutton-font-size), 'semibold');
-  @include button.base;
+$base: (
+  'size': fn.rem(72),
+  'radius': map.get(v.$radius, 'l'),
+  'gap': fn.rem(4),
+  'font-size': fn.rem(map.get(typo.$body, 'm')),
+  'icon-size': fn.rem(24),
+  'text-color': map.get(color.$gray, '80'),
+  'bg-color': map.get(color.$gray, '10'),
+  'hover-bg-color': fn.dim(50, map.get(color.$gray, '10')),
+  'hover-text-color': map.get(color.$gray, '90'),
+  'active-bg-color': fn.dim(50, map.get(color.$gray, '10')),
+  'active-text-color': map.get(color.$gray, '100'),
+);
 
-  --tilebutton-size: #{fn.rem(72)};
-  --tilebutton-radius: #{map.get(v.$radius, 'l')};
-  --tilebutton-gap: #{fn.rem(4)};
-  --tilebutton-font-size: #{fn.rem(map.get(typo.$body, 'm'))};
-  --tilebutton-icon-size: #{fn.rem(24)};
-  --tilebutton-icon-color: currentcolor;
-  --tilebutton-text-color: #{map.get(color.$gray, '80')};
-  --tilebutton-bg-color: #{map.get(color.$gray, '10')};
-  --tilebutton-hover-text-color: #{map.get(color.$gray, '90')};
-  --tilebutton-active-text-color: #{map.get(color.$gray, '100')};
-  --tilebutton-disabled-text-color: #{map.get(color.$gray, '40')};
-  --svg-icon-size: var(--tilebutton-icon-size);
+@layer components {
+  @include button.parts('tilebutton');
 
-  flex-shrink: 0;
-  gap: var(--tilebutton-gap);
-  color: var(--tilebutton-text-color);
-  background: var(--tilebutton-bg-color);
-  border-radius: var(--tilebutton-radius);
+  .tile-button {
+    @include mx.flex(flex, column, center, center);
+    @include mx.size(var(--tilebutton-size));
+    @include typo.style(var(--tilebutton-font-size), 'semibold');
+    @include button.base;
+    @include button.vars('tilebutton', $base);
+    @include button.states('tilebutton');
 
-  &:disabled {
-    color: var(--tilebutton-disabled-text-color, var(--tilebutton-text-color));
+    --svg-icon-size: var(--tilebutton-icon-size);
+
+    flex-shrink: 0;
+    gap: var(--tilebutton-gap);
+    border-radius: var(--tilebutton-radius);
   }
 
-  @include mx.hover-only {
-    color: var(--tilebutton-hover-text-color, var(--tilebutton-text-color));
+  .text {
+    max-width: 100%;
   }
-
-  @include button.pressed {
-    color: var(--tilebutton-active-text-color, var(--tilebutton-text-color));
-  }
-}
-
-// 아이콘 색
-.icon {
-  color: var(--tilebutton-icon-color);
-}
-
-// 글자 1줄 말줄임, 세로 배치에서 너비 제한
-.text {
-  @include mx.ellipsis-single;
-
-  min-width: 0;
-  max-width: 100%;
 }

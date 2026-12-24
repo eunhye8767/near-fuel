@@ -10,6 +10,7 @@ const ELLIPSIS_WIDTH = '10rem';
 const meta = preview.meta({
   title: 'Components/TextButton',
   component: TextButton,
+  parameters: { layout: 'centered' },
   args: {
     disabled: false,
     icon: 'my-location-line',

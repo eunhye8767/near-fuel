@@ -28,7 +28,7 @@ export default function CircleButton({
   className,
   ...props
 }: CircleButtonProps) {
-  // 아이콘 key, 바뀌면 회전 처음부터 다시 시작
+  // 아이콘 key, 변경 시 회전 재시작
   const [spinCount, setSpinCount] = useState(0);
 
   const handleClick = (
@@ -48,8 +48,10 @@ export default function CircleButton({
       <SvgIcon
         key={spinCount}
         name={icon}
-        className={styles.icon}
-        data-spin={spinCount > 0 ? '' : undefined}
+        noShrink
+        className={[styles.icon, spinCount > 0 && styles['is-playing']]
+          .filter(Boolean)
+          .join(' ')}
       />
     </ButtonBase>
   );

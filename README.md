@@ -442,146 +442,149 @@ EV_API_KEY=한국환경공단 API 키
    @use 'base/fonts' as fonts;
    @use 'base/typography' as typo;
    @use 'abstracts/mixins' as mx;
+   @layer reset, components;
 
    $-field-tags: 'button', 'input', 'select', 'textarea';
 
-   *,
-   *::before,
-   *::after {
-     box-sizing: border-box;
-     padding: 0;
-     margin: 0;
-   }
-
-   html {
-     text-size-adjust: 100%;
-     font-family: fonts.$family;
-     line-height: 1.5;
-
-     // 터치 하이라이트 제거
-     -webkit-tap-highlight-color: transparent;
-   }
-
-   body {
-     @include typo.body($color: map.get(color.$text, 'default'));
-
-     // 모바일 주소창 높이 반영
-     min-height: 100vh;
-     min-height: calc(var(--vh, 1vh) * 100);
-     min-height: 100dvh;
-     background: map.get(color.$surface, 'white');
-   }
-
-   h1,
-   h2,
-   h3,
-   h4,
-   h5,
-   h6 {
-     font-size: inherit;
-     font-weight: inherit;
-   }
-
-   ul,
-   ol {
-     list-style: none;
-   }
-
-   a {
-     color: inherit;
-     text-decoration: none;
-   }
-
-   // iOS 자동 링크 스타일 초기화, 인라인 스타일 우선 적용 방지
-   a[x-apple-data-detectors] {
-     font: inherit !important;
-     color: inherit !important;
-     text-decoration: none !important;
-   }
-
-   img,
-   svg,
-   video,
-   canvas {
-     display: block;
-     max-width: 100%;
-   }
-
-   img,
-   video {
-     height: auto;
-   }
-
-   @each $tag in $-field-tags {
-     #{$tag} {
-       font: inherit;
-       color: inherit;
-       letter-spacing: inherit;
-       appearance: none;
-       background: none;
-       border: 0;
-       border-radius: 0;
+   @layer reset {
+     *,
+     *::before,
+     *::after {
+       box-sizing: border-box;
+       padding: 0;
+       margin: 0;
      }
-   }
 
-   // iOS 포커스 시 확대 방지
-   @supports (-webkit-touch-callout: none) {
+     html {
+       text-size-adjust: 100%;
+       font-family: fonts.$family;
+       line-height: 1.5;
+
+       // 터치 하이라이트 제거
+       -webkit-tap-highlight-color: transparent;
+     }
+
+     body {
+       @include typo.body($color: map.get(color.$text, 'default'));
+
+       // 모바일 주소창 높이 반영
+       min-height: 100vh;
+       min-height: calc(var(--vh, 1vh) * 100);
+       min-height: 100dvh;
+       background: map.get(color.$surface, 'white');
+     }
+
+     h1,
+     h2,
+     h3,
+     h4,
+     h5,
+     h6 {
+       font-size: inherit;
+       font-weight: inherit;
+     }
+
+     ul,
+     ol {
+       list-style: none;
+     }
+
+     a {
+       color: inherit;
+       text-decoration: none;
+     }
+
+     // iOS 자동 링크 스타일 초기화, 인라인 스타일 우선 적용 방지
+     a[x-apple-data-detectors] {
+       font: inherit !important;
+       color: inherit !important;
+       text-decoration: none !important;
+     }
+
+     img,
+     svg,
+     video,
+     canvas {
+       display: block;
+       max-width: 100%;
+     }
+
+     img,
+     video {
+       height: auto;
+     }
+
      @each $tag in $-field-tags {
        #{$tag} {
-         font-size: max(16px, 1em);
+         font: inherit;
+         color: inherit;
+         letter-spacing: inherit;
+         appearance: none;
+         background: none;
+         border: 0;
+         border-radius: 0;
        }
      }
-   }
 
-   button {
-     cursor: pointer;
-   }
-
-   button:disabled {
-     cursor: default;
-   }
-
-   textarea {
-     resize: vertical;
-   }
-
-   // 자동완성 노란 배경 제거
-   input:autofill,
-   select:autofill,
-   textarea:autofill {
-     -webkit-text-fill-color: map.get(color.$text, 'default');
-     transition: background-color 100000s;
-   }
-
-   table {
-     width: 100%;
-     border-collapse: collapse;
-
-     th {
-       font-weight: inherit;
-       text-align: left;
+     // iOS 포커스 시 확대 방지
+     @supports (-webkit-touch-callout: none) {
+       @each $tag in $-field-tags {
+         #{$tag} {
+           font-size: max(16px, 1em);
+         }
+       }
      }
-   }
 
-   fieldset {
-     border: 0;
-   }
+     button {
+       cursor: pointer;
+     }
 
-   [hidden] {
-     display: none !important;
-   }
+     button:disabled {
+       cursor: default;
+     }
 
-   .sr-only {
-     @include mx.sr-only;
-   }
+     textarea {
+       resize: vertical;
+     }
 
-   // body 스크롤 고정
-   .scroll-lock {
-     position: fixed;
-     top: calc(var(--scroll-y, 0px) * -1);
-     width: 100%;
-     padding-right: var(--scrollbar-w, 0);
-     overflow: hidden;
+     // 자동완성 노란 배경 제거
+     input:autofill,
+     select:autofill,
+     textarea:autofill {
+       -webkit-text-fill-color: map.get(color.$text, 'default');
+       transition: background-color 100000s;
+     }
+
+     table {
+       width: 100%;
+       border-collapse: collapse;
+
+       th {
+         font-weight: inherit;
+         text-align: left;
+       }
+     }
+
+     fieldset {
+       border: 0;
+     }
+
+     [hidden] {
+       display: none !important;
+     }
+
+     .sr-only {
+       @include mx.sr-only;
+     }
+
+     // body 스크롤 고정
+     .scroll-lock {
+       position: fixed;
+       top: calc(var(--scroll-y, 0px) * -1);
+       width: 100%;
+       padding-right: var(--scrollbar-w, 0);
+       overflow: hidden;
+     }
    }
    ```
 
@@ -1081,20 +1084,22 @@ EV_API_KEY=한국환경공단 API 키
    @use 'abstracts/functions' as fn;
    @use 'abstracts/mixins' as mx;
 
-   .svg {
-     @include mx.flex;
+   @layer components {
+     .svg {
+       @include mx.flex;
 
-     // 부모에서 상속, 없으면 16px
-     @include mx.size(var(--svg-icon-size, #{fn.rem(16)}));
+       // 부모에서 상속, 없으면 16px
+       @include mx.size(var(--svg-icon-size, #{fn.rem(16)}));
 
-     &[data-no-shrink] {
-       flex-shrink: 0;
-     }
+       &[data-no-shrink] {
+         flex-shrink: 0;
+       }
 
-     svg {
-       @include mx.size(100%);
+       svg {
+         @include mx.size(100%);
 
-       display: block;
+         display: block;
+       }
      }
    }
    ```
@@ -1435,6 +1440,8 @@ EV_API_KEY=한국환경공단 API 키
   - Foundation 위치: 컴포넌트가 없어 `src/stories/foundation/`에 작성
   - 사이드바 분류: `Foundation`, `Components`, `Pages`
   - boolean 옵션은 모두 `meta.args` 기본값 `false`
+  - 기본값: 선택형 옵션과 boolean은 컴포넌트 기본값과 같은 값을 `meta.args`에 지정, 입력형 문자열은 제외
+  - layout: Components는 centered, Pages는 fullscreen, Foundation은 기본값 padded
 
     <details>
     <summary>8.15.4.1. 기본 컴포넌트 예시 보기</summary>
@@ -1631,6 +1638,28 @@ EV_API_KEY=한국환경공단 API 키
 | 색 | --button-text-color, --button-border-color |
 | 상태 색 | --button-hover-border-color, --button-disabled-text-color |
 | 동작 | --button-active-scale |
+
+### 11.2. 옵션·상태 표시
+| 구분 | 방식 | 예 |
+|---|---|---|
+| 옵션, props로 정해지는 값 | data 속성 | data-variant="primary", data-size="s", data-shape="capsule", data-bordered, data-no-shrink |
+| 동작으로 바뀌는 상태 | is- 클래스 | is-playing, is-opened, is-selected, is-active |
+| 바깥에서 하는 커스텀 | className | 사용하는 곳의 추가 클래스, 최상위에만 전달 |
+
+- data 속성은 기본값이 아닐 때만 출력, boolean은 true일 때만 출력
+- 셀렉터: 컴포넌트 클래스 하나 + data 속성, 상태 클래스는 대상 클래스와 결합, 예: .button[data-size='s'], .icon.is-playing
+
+### 11.3. CSS layer
+| layer | 순서 | 대상 |
+|---|---|---|
+| reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
+| components | 2 | 버튼 4종, SvgIcon 등 미리 만들어 두는 공통 컴포넌트 |
+| layer 밖 | 최우선 | 화면 스타일, 사용하는 곳의 커스텀 클래스, 스토리 전용 클래스 |
+
+- 순서 선언: @layer reset, components;는 global.scss 맨 위에 한 번만 작성
+- @font-face: layer 밖에 유지
+- 컴포넌트 .module.scss: @use, map, 변수는 layer 밖, 스타일 규칙은 @layer components { } 안에 작성
+- 스토리 전용 .module.scss: layer 밖에 작성
 
 ---
 

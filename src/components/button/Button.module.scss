@@ -8,78 +8,95 @@
 @use 'base/typography' as typo;
 @use 'components/button';
 
-.button {
-  @include mx.flex(flex, row, center, center);
-  @include typo.style(var(--button-font-size), 'semibold');
-  @include button.base;
+$base: (
+  'height': fn.rem(48),
+  'padding-x': fn.rem(20),
+  'gap': fn.rem(6),
+  'radius': map.get(v.$radius, 's'),
+  'font-size': fn.rem(map.get(typo.$body, 'm')),
+  'icon-size': fn.rem(20),
+  'text-color': map.get(color.$gray, '90'),
+  'border-color': map.get(color.$gray, '30'),
+  'bg-color': map.get(color.$surface, 'white'),
+  'hover-border-color': map.get(color.$gray, '40'),
+  'active-border-color': map.get(color.$gray, '50'),
+  'disabled-border-color': map.get(color.$gray, '20'),
+);
+$sizes: (
+  's': (
+    'height': fn.rem(40),
+    'padding-x': fn.rem(16),
+    'icon-size': fn.rem(18),
+  ),
+);
+$variants: (
+  'primary': (
+    'text-color': map.get(color.$blue, '70'),
+    'border-color': map.get(color.$blue, '70'),
+    'hover-text-color': map.get(color.$blue, '80'),
+    'hover-border-color': map.get(color.$blue, '80'),
+    'active-text-color': map.get(color.$blue, '90'),
+    'active-border-color': map.get(color.$blue, '90'),
+  ),
+  'primaryText': (
+    'text-color': map.get(color.$blue, '70'),
+    'hover-text-color': map.get(color.$blue, '80'),
+    'active-text-color': map.get(color.$blue, '90'),
+  ),
+);
+$shapes: (
+  'capsule': (
+    'radius': map.get(v.$radius, 'full'),
+  ),
+);
 
-  --button-height: #{fn.rem(48)};
-  --button-padding-x: #{fn.rem(20)};
-  --button-gap: #{fn.rem(6)};
-  --button-radius: #{map.get(v.$radius, 'm')};
-  --button-font-size: #{fn.rem(map.get(typo.$body, 'm'))};
-  --button-icon-size: #{fn.rem(20)};
-  --button-icon-color: currentcolor;
-  --button-text-color: #{map.get(color.$gray, '90')};
-  --button-border-color: #{map.get(color.$gray, '30')};
-  --button-bg-color: #{map.get(color.$surface, 'white')};
-  --button-hover-border-color: #{map.get(color.$gray, '40')};
-  --button-active-border-color: #{map.get(color.$gray, '50')};
-  --button-disabled-text-color: #{map.get(color.$gray, '40')};
-  --button-disabled-border-color: #{map.get(color.$gray, '20')};
-  --svg-icon-size: var(--button-icon-size);
+@layer components {
+  @include button.parts('button');
 
-  gap: var(--button-gap);
-  max-width: 100%;
-  height: var(--button-height);
-  padding: 0 var(--button-padding-x);
-  color: var(--button-text-color);
-  background: var(--button-bg-color);
-  border-color: var(--button-border-color);
-  border-radius: var(--button-radius);
+  .button {
+    @include mx.flex(flex, row, center, center);
+    @include typo.style(var(--button-font-size), 'semibold');
+    @include button.base;
+    @include button.vars('button', $base);
+    @include button.states('button');
+    @include button.spin('button');
 
-  &:disabled {
-    color: var(--button-disabled-text-color, var(--button-text-color));
-    border-color: var(
-      --button-disabled-border-color,
-      var(--button-border-color)
-    );
-  }
+    --svg-icon-size: var(--button-icon-size);
 
-  @include mx.hover-only {
-    color: var(--button-hover-text-color, var(--button-text-color));
-    border-color: var(--button-hover-border-color, var(--button-border-color));
-  }
+    gap: var(--button-gap);
+    max-width: 100%;
+    height: var(--button-height);
+    padding: 0 var(--button-padding-x);
+    border-radius: var(--button-radius);
 
-  @include button.pressed {
-    color: var(--button-active-text-color, var(--button-text-color));
-    border-color: var(--button-active-border-color, var(--button-border-color));
+    &[data-variant='primary'] {
+      @each $key, $value in map.get($variants, 'primary') {
+        --button-#{$key}: #{$value};
+      }
+    }
 
-    // 동작 줄이기 설정 시 크기 변화 생략
-    @media (prefers-reduced-motion: no-preference) {
-      transform: scale(var(--button-active-scale, 1));
+    &[data-variant='primaryText'] {
+      @each $key, $value in map.get($variants, 'primaryText') {
+        --button-#{$key}: #{$value};
+      }
+    }
+
+    &[data-size='s'] {
+      @each $key, $value in map.get($sizes, 's') {
+        --button-#{$key}: #{$value};
+      }
+    }
+
+    &[data-shape='capsule'] {
+      @each $key, $value in map.get($shapes, 'capsule') {
+        --button-#{$key}: #{$value};
+      }
+    }
+
+    @include button.pressed {
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(var(--button-active-scale, 1));
+      }
     }
   }
-}
-
-// 강조 파란색
-.primary {
-  --button-text-color: #{map.get(color.$blue, '70')};
-  --button-border-color: #{map.get(color.$blue, '70')};
-  --button-hover-text-color: #{map.get(color.$blue, '80')};
-  --button-hover-border-color: #{map.get(color.$blue, '80')};
-  --button-active-text-color: #{map.get(color.$blue, '90')};
-  --button-active-border-color: #{map.get(color.$blue, '90')};
-}
-
-// 아이콘 색
-.icon {
-  color: var(--button-icon-color);
-}
-
-// 글자 1줄 말줄임
-.text {
-  @include mx.ellipsis-single;
-
-  min-width: 0;
 }

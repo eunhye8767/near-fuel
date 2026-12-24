@@ -3,19 +3,21 @@
 @use 'abstracts/functions' as fn;
 @use 'abstracts/mixins' as mx;
 
-.svg {
-  @include mx.flex;
+@layer components {
+  .svg {
+    @include mx.flex;
 
-  // 부모에서 상속, 없으면 16px
-  @include mx.size(var(--svg-icon-size, #{fn.rem(16)}));
+    // 부모에서 상속, 없으면 16px
+    @include mx.size(var(--svg-icon-size, #{fn.rem(16)}));
 
-  &[data-no-shrink] {
-    flex-shrink: 0;
-  }
+    &[data-no-shrink] {
+      flex-shrink: 0;
+    }
 
-  svg {
-    @include mx.size(100%);
+    svg {
+      @include mx.size(100%);
 
-    display: block;
+      display: block;
+    }
   }
 }

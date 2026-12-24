@@ -7,6 +7,7 @@ import TileButton from './TileButton';
 const meta = preview.meta({
   title: 'Components/TileButton',
   component: TileButton,
+  parameters: { layout: 'centered' },
   args: {
     disabled: false,
     icon: 'send-line',
