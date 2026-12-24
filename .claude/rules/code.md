@@ -54,7 +54,7 @@
   - `inline-flex` 사용 금지.
   - 같은 값 중복 작성 금지. 너비 · 높이가 같으면 `mx.size(fn.rem(48))` 사용.
   - 새 스타일 작성 전 `_mixins.scss`에 같은 역할의 mixin 유무 확인.
-  - 셀렉터는 단일 클래스 사용. `:where()` 금지.
+  - 셀렉터는 README "11. 코딩 컨벤션"의 옵션, 상태 표시 기준 준수. `:where()` 금지.
   - 한 컴포넌트에서만 쓰는 스타일은 mixin 없이 해당 `.module.scss`에 작성.
 - CSS 변수 이름: README "11. 코딩 컨벤션"의 CSS 변수 이름 규칙 준수
 - 스토리 작성 시 README Storybook 스토리 작성 기준 준수
