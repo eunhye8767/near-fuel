@@ -17,7 +17,7 @@ $base: (
   'active-text-color': map.get(color.$blue, '90'),
 );
 
-@layer components {
+@layer ui {
   @include button.parts('textbutton');
 
   .text-button {

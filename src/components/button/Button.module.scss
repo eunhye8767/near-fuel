@@ -50,7 +50,7 @@ $shapes: (
   ),
 );
 
-@layer components {
+@layer ui {
   @include button.parts('button');
 
   .button {

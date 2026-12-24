@@ -3,7 +3,7 @@
 @use 'abstracts/functions' as fn;
 @use 'abstracts/mixins' as mx;
 
-@layer components {
+@layer ui {
   .svg {
     @include mx.flex;
 

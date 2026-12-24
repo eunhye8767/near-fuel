@@ -48,10 +48,6 @@ export const COMPONENTS = {
     detail: 'API 호출 실패',
     note: '시안, 문구 미정\n호출 제한 초과 포함',
   },
-  Alert: {
-    name: '얼럿',
-    detail: '위치 권한',
-  },
   ListPanel: {
     name: '목록 패널',
     detail: '모바일 바텀시트, PC 패널',

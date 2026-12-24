@@ -127,7 +127,13 @@
       │   ├── page.tsx          메인 페이지
       │   └── api/              ← 예정, 외부 API 호출 Route Handler
       ├── components/           화면 컴포넌트, tsx, module.scss
+      │   ├── alert/            얼럿
+      │   ├── button/           버튼 4종
+      │   └── icon/             SvgIcon
       ├── hooks/                공통, 위치, 지도 훅
+      │   ├── useEscapeKey.ts   Esc 키 입력 처리
+      │   ├── useFocusTrap.ts   모달 안 포커스 순환
+      │   └── useScrollLock.ts  모달 뒤 화면 스크롤 고정
       ├── lib/                  ← 예정, API 호출 함수, 좌표 변환
       ├── types/                ← 예정, API 응답 타입
       ├── styles/               SCSS 전체
@@ -442,7 +448,7 @@ EV_API_KEY=한국환경공단 API 키
    @use 'base/fonts' as fonts;
    @use 'base/typography' as typo;
    @use 'abstracts/mixins' as mx;
-   @layer reset, components;
+   @layer reset, ui, components;
 
    $-field-tags: 'button', 'input', 'select', 'textarea';
 
@@ -1084,7 +1090,7 @@ EV_API_KEY=한국환경공단 API 키
    @use 'abstracts/functions' as fn;
    @use 'abstracts/mixins' as mx;
 
-   @layer components {
+   @layer ui {
      .svg {
        @include mx.flex;
 
@@ -1160,7 +1166,7 @@ EV_API_KEY=한국환경공단 API 키
 <details>
 <summary><b>8.14. 훅</b></summary>
 
-  - 용도: 모달이 열린 동안 body 스크롤 고정, 닫힘 시 기존 스크롤 위치 복원
+  - `useScrollLock` 용도: 모달이 열린 동안 body 스크롤 고정, 닫힘 시 기존 스크롤 위치 복원
   - 고정 스타일: `global.scss`의 `.scroll-lock`
   - 모달 중첩: 열린 모달 수를 기준으로 마지막 모달이 닫힐 때 해제
   - 사용법: 모달 컴포넌트에서 열림 상태 값을 인수로 전달
@@ -1220,6 +1226,127 @@ EV_API_KEY=한국환경공단 API 키
 
        return () => unlockScroll();
      }, [open]);
+   }
+   ```
+
+  </details>
+
+  - `useFocusTrap` 용도: 모달이 열린 동안 Tab, Shift+Tab 포커스를 모달 안에서 순환, 닫힘 시 열기 전 포커스 요소로 복귀
+  - 사용법: 활성화 상태, 순환 영역 ref, 처음 포커스할 요소 ref를 순서대로 전달
+
+  ```tsx
+  import { useFocusTrap } from '@/hooks/useFocusTrap';
+
+  useFocusTrap(open, containerRef, initialFocusRef);
+  ```
+
+  <details>
+  <summary>8.14.2. <code>src/hooks/useFocusTrap.ts</code> 소스 보기</summary>
+
+   ```ts
+   // src/hooks/useFocusTrap.ts
+
+   import { useEffect, type RefObject } from 'react';
+
+   const FOCUSABLE = [
+     'a[href]',
+     'button:not(:disabled)',
+     'input:not(:disabled)',
+     'select:not(:disabled)',
+     'textarea:not(:disabled)',
+     '[tabindex]',
+   ].join(',');
+
+   // 화면에 보이는 요소만, 순서는 문서 순서
+   function getFocusables(container: HTMLElement) {
+     return [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+       (element) => element.tabIndex >= 0 && element.getClientRects().length > 0,
+     );
+   }
+
+   export function useFocusTrap(
+     active: boolean,
+     // 포커스 순환 영역
+     containerRef: RefObject<HTMLElement | null>,
+     // 활성화 시 포커스 대상
+     initialFocusRef: RefObject<HTMLElement | null>,
+   ) {
+     useEffect(() => {
+       if (!active) return;
+
+       const previous = document.activeElement;
+
+       initialFocusRef.current?.focus({ preventScroll: true });
+
+       const handleKeyDown = (event: KeyboardEvent) => {
+         const container = containerRef.current;
+
+         if (event.key !== 'Tab' || !container) return;
+
+         const focusables = getFocusables(container);
+         const first = focusables[0];
+         const last = focusables[focusables.length - 1];
+         const current = document.activeElement;
+         const isInside = container.contains(current);
+
+         if (!first) {
+           event.preventDefault();
+         } else if (event.shiftKey && (current === first || !isInside)) {
+           event.preventDefault();
+           last.focus();
+         } else if (!event.shiftKey && (current === last || !isInside)) {
+           event.preventDefault();
+           first.focus();
+         }
+       };
+
+       document.addEventListener('keydown', handleKeyDown);
+
+       return () => {
+         document.removeEventListener('keydown', handleKeyDown);
+
+         if (previous instanceof HTMLElement) {
+           previous.focus({ preventScroll: true });
+         }
+       };
+     }, [active, containerRef, initialFocusRef]);
+   }
+   ```
+
+  </details>
+
+  - `useEscapeKey` 용도: 활성화 상태에서 Esc 키 입력 시 전달한 함수 실행
+  - 사용법: 활성화 상태, 실행할 함수를 순서대로 전달
+
+  ```tsx
+  import { useEscapeKey } from '@/hooks/useEscapeKey';
+
+  useEscapeKey(open, onClose);
+  ```
+
+  <details>
+  <summary>8.14.3. <code>src/hooks/useEscapeKey.ts</code> 소스 보기</summary>
+
+   ```ts
+   // src/hooks/useEscapeKey.ts
+
+   import { useEffect, useEffectEvent } from 'react';
+
+   export function useEscapeKey(active: boolean, onEscape: () => void) {
+     const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+       // 한글 조합 취소용 Esc 제외
+       if (event.key === 'Escape' && !event.isComposing) onEscape();
+     });
+
+     useEffect(() => {
+       if (!active) return;
+
+       const listener = (event: KeyboardEvent) => handleKeyDown(event);
+
+       document.addEventListener('keydown', listener);
+
+       return () => document.removeEventListener('keydown', listener);
+     }, [active]);
    }
    ```
 
@@ -1653,12 +1780,14 @@ EV_API_KEY=한국환경공단 API 키
 | layer | 순서 | 대상 |
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
-| components | 2 | 버튼 4종, SvgIcon 등 미리 만들어 두는 공통 컴포넌트 |
-| layer 밖 | 최우선 | 화면 스타일, 사용하는 곳의 커스텀 클래스, 스토리 전용 클래스 |
+| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼 4종, SvgIcon |
+| components | 3 | ui를 조합하는 컴포넌트: Alert부터 |
+| layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 
-- 순서 선언: @layer reset, components;는 global.scss 맨 위에 한 번만 작성
+- 순서 선언: @layer reset, ui, components;는 global.scss 맨 위에 한 번만 작성
 - @font-face: layer 밖에 유지
-- 컴포넌트 .module.scss: @use, map, 변수는 layer 밖, 스타일 규칙은 @layer components { } 안에 작성
+- 컴포넌트 .module.scss: @use, map, 변수는 layer 밖, 스타일 규칙은 대상에 맞는 @layer ui { } 또는 @layer components { } 안에 작성
+- 조합 컴포넌트에서 ui 컴포넌트를 커스텀하는 클래스: @layer components { } 안에 작성
 - 스토리 전용 .module.scss: layer 밖에 작성
 
 ---

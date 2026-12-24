@@ -29,7 +29,7 @@ $variants: (
   ),
 );
 
-@layer components {
+@layer ui {
   .circle-button {
     @include mx.flex(flex, row, center, center);
     @include mx.size(var(--circlebutton-size));

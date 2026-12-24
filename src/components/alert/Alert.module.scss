@@ -1,0 +1,154 @@
+// src/components/alert/Alert.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$-scrollbar-size: fn.rem(8);
+$base: (
+  'width': min(90vw, fn.rem(360)),
+  'min-height': fn.rem(200),
+  'max-height': 90dvh,
+  'padding': fn.rem(24),
+  'gap': fn.rem(12),
+  'radius': map.get(v.$radius, 'xl'),
+  'z-index': 3000,
+  'bg-color': map.get(color.$surface, 'white'),
+  'dim-bg-color': map.get(color.$surface, 'dim'),
+  'title-color': map.get(color.$text, 'default'),
+  'text-color': map.get(color.$text, 'muted'),
+  'footer-margin': fn.rem(12),
+  'footer-gap': fn.rem(8),
+  'scrollbar-gap': fn.rem(8),
+  'thumb-color': map.get(color.$gray, '60'),
+  'track-color': transparent,
+  'scrollable-track-color': map.get(color.$gray, '10'),
+  'duration': 0.2s,
+);
+
+@layer components {
+  .dim {
+    @include mx.flex;
+
+    @each $key, $value in $base {
+      --alert-#{$key}: #{$value};
+    }
+
+    position: fixed;
+    inset: 0;
+    z-index: var(--alert-z-index);
+    overflow: hidden auto;
+    background: var(--alert-dim-bg-color);
+    animation: fade-in var(--alert-duration) ease-out both;
+
+    &.is-closing {
+      animation: fade-out var(--alert-duration) ease-in both;
+    }
+  }
+
+  .alert {
+    @include mx.flex($direction: column);
+
+    flex-shrink: 0;
+    gap: var(--alert-gap);
+    width: var(--alert-width);
+    min-height: var(--alert-min-height);
+    max-height: var(--alert-max-height);
+    padding: var(--alert-padding);
+    margin: auto;
+    background: var(--alert-bg-color);
+    border-radius: var(--alert-radius);
+    animation: fade-in var(--alert-duration) ease-out both;
+
+    &.is-closing {
+      animation: fade-out var(--alert-duration) ease-in both;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation-name: fade-in, scale-in;
+
+      &.is-closing {
+        animation-name: fade-out, scale-out;
+      }
+    }
+  }
+
+  .header {
+    flex-shrink: 0;
+  }
+
+  .title {
+    @include typo.body('xl', 'bold', var(--alert-title-color));
+    @include mx.text-break;
+
+    text-align: center;
+    word-break: keep-all;
+  }
+
+  .body {
+    @include mx.scrollbar(
+      $size: $-scrollbar-size,
+      $thumb-color: var(--alert-thumb-color),
+      $track-color: var(--alert-track-color)
+    );
+    @include mx.focus-ring;
+
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-right: calc(var(--alert-scrollbar-gap) - var(--alert-padding));
+    overflow: hidden scroll;
+
+    &.is-scrollable {
+      --alert-track-color: var(--alert-scrollable-track-color);
+    }
+  }
+
+  .description {
+    @include typo.body('m', $color: var(--alert-text-color));
+    @include mx.text-break;
+
+    width: calc(var(--alert-width) - var(--alert-padding) * 2);
+    text-align: center;
+    word-break: keep-all;
+  }
+
+  .footer {
+    @include mx.flex;
+
+    flex-shrink: 0;
+    gap: var(--alert-footer-gap);
+    margin-top: var(--alert-footer-margin);
+  }
+
+  .button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes scale-in {
+    from {
+      transform: scale(0.95);
+    }
+  }
+
+  @keyframes scale-out {
+    to {
+      transform: scale(0.95);
+    }
+  }
+}

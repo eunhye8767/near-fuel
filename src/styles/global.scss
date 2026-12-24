@@ -7,7 +7,7 @@
 @use 'base/fonts' as fonts;
 @use 'base/typography' as typo;
 @use 'abstracts/mixins' as mx;
-@layer reset, components;
+@layer reset, ui, components;
 
 $-field-tags: 'button', 'input', 'select', 'textarea';
 

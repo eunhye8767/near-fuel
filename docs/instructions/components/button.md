@@ -47,7 +47,7 @@
 - 테두리: 크기 차이 방지를 위해 테두리 없는 버튼도 1px solid transparent 적용, 색만 변경
 - 클래스: 최상위에만 className으로 추가 클래스 전달
 - 커스텀: 색, 크기는 최상위에 CSS 변수로 선언, 추가 클래스에서 변수 값만 변경
-- 컴포넌트 스타일은 @layer components 안에 작성, 커스텀 클래스는 layer 밖
+- 컴포넌트 스타일은 @layer ui 안에 작성, 조합 컴포넌트의 커스텀 클래스는 @layer components 안, 화면의 커스텀 클래스는 layer 밖
   [변수 선언 구조]
   - 각 컴포넌트 .module.scss 안에 $base map과 옵션 map을 두고, 값은 map에서 꺼내 CSS 변수로 출력
   - map 키는 CSS 변수 이름에서 컴포넌트 이름을 뺀 부분, 예: 키 hover-border-color → --button-hover-border-color
@@ -249,7 +249,7 @@ CSS 변수 목록
 | Button.tsx, Button.module.scss | 옵션 클래스를 data-variant, data-size, data-shape로 변경 |
 | Button.tsx, CircleButton.tsx, _button.scss | 회전 상태 data-spin을 is-playing 클래스로 변경 |
 | global.scss | layer 순서 선언, 전역 스타일을 @layer reset으로 이동 |
-| 버튼 4종 .module.scss, SvgIcon.module.scss | 스타일 규칙을 @layer components로 이동 |
+| 버튼 4종 .module.scss, SvgIcon.module.scss | 스타일 규칙을 @layer ui로 이동 |
 | Button.module.scss | 기본 모서리 v.$radius 's' 6으로 변경, size s의 radius 삭제 |
 | _button.scss | disabled 커서 default 추가, disabled 아이콘 색은 current-icon-color 변수로 지정, layer 적용 후 기존 동작 유지 |
 | map-pin-line.svg | 새 아이콘 추가 |

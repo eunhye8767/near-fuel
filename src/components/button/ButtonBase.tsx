@@ -4,6 +4,7 @@ import type {
   HTMLAttributeAnchorTarget,
   MouseEventHandler,
   ReactNode,
+  RefCallback,
 } from 'react';
 
 const NEW_WINDOW_TEXT = '새 창 열림';
@@ -18,6 +19,7 @@ export interface ButtonBaseProps {
   'aria-label'?: string;
   className?: string;
   children?: ReactNode;
+  ref?: RefCallback<HTMLElement>;
   // CSS 어트리뷰트 셀렉터용
   [key: `data-${string}`]: string | undefined;
 }
