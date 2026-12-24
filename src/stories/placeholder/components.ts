@@ -9,10 +9,6 @@ export interface PlaceholderItem {
 
 // 출처 삭제된 화면산출물 common.ts
 export const COMPONENTS = {
-  Tab: {
-    name: '탭',
-    detail: '주유소, 전기',
-  },
   FilterChip: {
     name: '필터 칩',
     detail: '브랜드, 충전 타입',

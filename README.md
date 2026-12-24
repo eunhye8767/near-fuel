@@ -129,8 +129,10 @@
       ├── components/           화면 컴포넌트, tsx, module.scss
       │   ├── alert/            얼럿
       │   ├── button/           버튼 4종
-      │   └── icon/             SvgIcon
+      │   ├── icon/             SvgIcon
+      │   └── tab/              탭
       ├── hooks/                공통, 위치, 지도 훅
+      │   ├── useDirection.ts   이전 값 대비 이동 방향
       │   ├── useEscapeKey.ts   Esc 키 입력 처리
       │   ├── useFocusTrap.ts   모달 안 포커스 순환
       │   └── useScrollLock.ts  모달 뒤 화면 스크롤 고정
@@ -1357,6 +1359,41 @@ EV_API_KEY=한국환경공단 API 키
 
   </details>
 
+  - `useDirection` 용도: 숫자 값의 이전 값과 비교해 이동 방향 반환, 'left', 'right', 첫 렌더링은 null, 같은 값으로 다시 렌더링되면 마지막 방향 유지
+  - 사용법: 비교할 숫자 값을 전달하고 'left', 'right', null 중 하나를 받음
+
+  ```tsx
+  import { useDirection } from '@/hooks/useDirection';
+
+  const direction = useDirection(selectedIndex);
+  ```
+
+  <details>
+  <summary>8.14.4. <code>src/hooks/useDirection.ts</code> 소스 보기</summary>
+
+   ```ts
+   // src/hooks/useDirection.ts
+
+   import { useState } from 'react';
+
+   export type Direction = 'left' | 'right' | null;
+
+   export function useDirection(value: number): Direction {
+     const [previous, setPrevious] = useState(value);
+     const [direction, setDirection] = useState<Direction>(null);
+
+     // 렌더링 중 이전 값 갱신
+     if (value !== previous) {
+       setPrevious(value);
+       setDirection(value > previous ? 'right' : 'left');
+     }
+
+     return direction;
+   }
+   ```
+
+  </details>
+
 </details>
 
 <details>
@@ -1783,7 +1820,7 @@ EV_API_KEY=한국환경공단 API 키
 | layer | 순서 | 대상 |
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
-| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼 4종, SvgIcon |
+| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼 4종, SvgIcon, Tab |
 | components | 3 | ui를 조합하는 컴포넌트: Alert부터 |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 

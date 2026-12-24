@@ -1,0 +1,7 @@
+// src/components/tab/Tab.stories.module.scss
+
+@use 'abstracts/functions' as fn;
+
+.container {
+  width: fn.rem(360);
+}
