@@ -41,10 +41,15 @@ $base: (
     inset: 0;
     z-index: var(--alert-z-index);
     overflow: hidden auto;
+
+    // 뒤 화면 스크롤 연결 방지
+    overscroll-behavior: contain;
     background: var(--alert-dim-bg-color);
     animation: fade-in var(--alert-duration) ease-out both;
 
     &.is-closing {
+      // inert 미지원 브라우저 클릭 방지
+      pointer-events: none;
       animation: fade-out var(--alert-duration) ease-in both;
     }
   }
@@ -92,7 +97,9 @@ $base: (
     @include mx.scrollbar(
       $size: $-scrollbar-size,
       $thumb-color: var(--alert-thumb-color),
-      $track-color: var(--alert-track-color)
+      $track-color: var(--alert-track-color),
+      // 딤 스크롤 연결
+      $overscroll: auto
     );
     @include mx.focus-ring;
 

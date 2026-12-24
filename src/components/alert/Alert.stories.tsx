@@ -21,7 +21,7 @@ function AlertExample(args: ComponentProps<typeof Alert>) {
 const meta = preview.meta({
   title: 'Components/Alert',
   component: Alert,
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'centered' },
   args: {
     open: false,
     title: '위치 권한이 꺼져 있습니다.',

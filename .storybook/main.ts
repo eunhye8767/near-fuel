@@ -7,6 +7,8 @@ import svgr from 'vite-plugin-svgr';
 export default defineMain({
   stories: ['../src/**/*.stories.tsx'],
   addons: ['storybook-addon-pseudo-states', '@storybook/addon-a11y'],
+  // 사이드바 분류 순서
+  storySorts: [{ order: ['Foundation', 'Components', 'Pages'] }],
   framework: {
     name: '@storybook/nextjs-vite',
     // icon, motion 폴더 svg는 이미지 처리에서 제외, svgr로 변환

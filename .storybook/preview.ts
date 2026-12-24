@@ -11,10 +11,6 @@ export default definePreview({
   parameters: {
     // next/navigation App Router 기준
     nextjs: { appDirectory: true },
-    options: {
-      // 사이드바 분류 순서
-      storySort: { order: ['Foundation', 'Components', 'Pages'] },
-    },
     controls: {
       matchers: {
         color: /(background|color)$/i,

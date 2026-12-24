@@ -142,10 +142,11 @@
   $track-color: map.get(color.$gray, '10'),
   $thumb-min: fn.rem(30),
   $gap: 0,
-  $side: left
+  $side: left,
+  // 스크롤 끝 연결 방식
+  $overscroll: none
 ) {
-  // 스크롤 끝 튕김 방지
-  overscroll-behavior: none;
+  overscroll-behavior: $overscroll;
 
   &::-webkit-scrollbar {
     @include size($size + $gap);

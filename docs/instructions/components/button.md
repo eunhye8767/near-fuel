@@ -45,6 +45,8 @@
 - 동작 줄이기: prefers-reduced-motion: reduce이면 회전과 크기 변화 생략
 - 그림자: box-shadow 사용 금지
 - 테두리: 크기 차이 방지를 위해 테두리 없는 버튼도 1px solid transparent 적용, 색만 변경
+- 글자 선택: user-select: none, 길게 누를 때 글자 선택과 복사 막기
+- 터치 동작: touch-action: manipulation, 두 번 탭 확대 막기, 두 손가락 확대는 유지
 - 클래스: 최상위에만 className으로 추가 클래스 전달
 - 커스텀: 색, 크기는 최상위에 CSS 변수로 선언, 추가 클래스에서 변수 값만 변경
 - 컴포넌트 스타일은 @layer ui 안에 작성, 조합 컴포넌트의 커스텀 클래스는 @layer components 안, 화면의 커스텀 클래스는 layer 밖
@@ -232,29 +234,21 @@ CSS 변수 목록
 
 수정한 파일
 | 파일 | 내용 |
-| Button.tsx | variant primaryText, size, capsule, spinOnClick 추가, icon과 iconPosition을 iconLeft, iconRight로 변경 |
-| Button.module.scss | .primaryText, .sizeS, .capsule 추가, disabled 아이콘 색, 아이콘 회전 추가 |
+| Button.tsx | variant primaryText, size, capsule, spinOnClick 추가, icon과 iconPosition을 iconLeft, iconRight로 변경, 옵션은 data-variant, data-size, data-shape로 출력, 회전 상태는 is-playing 클래스 |
+| Button.module.scss | $base, $sizes, $variants, $shapes map으로 변수 선언, [data-variant='primary'], [data-variant='primaryText'], [data-size='s'], [data-shape='capsule'] 규칙 추가, 기본 모서리 v.$radius 's' 6, 변수 출력, 상태 규칙, 아이콘과 텍스트 래퍼, 회전을 공통 mixin으로 교체, 스타일 규칙을 @layer ui로 이동 |
 | Button.stories.tsx | 사용 버튼별 예시로 변경, 옵션 기본값 지정 |
 | Button.stories.module.scss | 더보기 간격, 권한 없음 주소 검색 아이콘 색 추가 |
-| TextButton.module.scss, TileButton.module.scss | disabled 아이콘 색 추가, TileButton은 hover, active 배경색 추가 |
-| CircleButton.module.scss | hover, active 배경색 추가 |
+| TextButton.module.scss | 변수 출력, 상태 규칙, 아이콘과 텍스트 래퍼를 공통 mixin으로 교체, 스타일 규칙을 @layer ui로 이동 |
+| TileButton.module.scss | hover, active 배경색 추가, 변수 출력, 상태 규칙, 아이콘과 텍스트 래퍼를 공통 mixin으로 교체, 스타일 규칙을 @layer ui로 이동 |
+| CircleButton.module.scss | hover, active 배경색 추가, [data-bordered] 규칙에 $variants 'bordered' 출력, 변수 출력, 상태 규칙, 회전을 공통 mixin으로 교체, disabled 색은 disabled-icon-color만 참조, 스타일 규칙을 @layer ui로 이동 |
+| CircleButton.tsx | SvgIcon에 noShrink 추가, 회전 상태는 is-playing 클래스 |
 | CircleButton.stories.tsx | 회전 없는 가격 새로고침 예시 삭제 |
-| _button.scss | 공통 기본값 map, vars, states, parts, spin mixin 추가, base에 <a> 출력 리셋 추가 |
-| 버튼 4종 .module.scss | 변수 출력, 상태 규칙, 아이콘과 텍스트 래퍼, 회전을 공통 mixin으로 교체 |
-| _button.scss | 공통 기본값에서 disabled-text-color, spin-duration, spin-easing 삭제, spin 변수를 spin mixin에서 선언, states에 $target 추가, $target이 'text'일 때 disabled-text-color 선언, disabled 아이콘 색을 states에서 처리, parts의 flex-shrink와 :disabled 셀렉터 삭제, 주석 정리 |
-| Button.module.scss, TextButton.module.scss, TileButton.module.scss | $base의 disabled-text-color 삭제, Button 옵션 주석 정리 |
-| CircleButton.module.scss | $base의 disabled-text-color 삭제, disabled 색은 disabled-icon-color만 참조, 주석 정리 |
-| Button.tsx | 주석 정리 |
-| CircleButton.tsx | SvgIcon에 noShrink 추가, 주석 정리 |
-| Button.tsx, Button.module.scss | 옵션 클래스를 data-variant, data-size, data-shape로 변경 |
-| Button.tsx, CircleButton.tsx, _button.scss | 회전 상태 data-spin을 is-playing 클래스로 변경 |
-| global.scss | layer 순서 선언, 전역 스타일을 @layer reset으로 이동 |
-| 버튼 4종 .module.scss, SvgIcon.module.scss | 스타일 규칙을 @layer ui로 이동 |
-| Button.module.scss | 기본 모서리 v.$radius 's' 6으로 변경, size s의 radius 삭제 |
-| _button.scss | disabled 커서 default 추가, disabled 아이콘 색은 current-icon-color 변수로 지정, layer 적용 후 기존 동작 유지 |
+| _button.scss | 공통 기본값 map, vars, states, parts, spin mixin 추가, states에 $target 인수 추가, $target이 'text'일 때 disabled-text-color 선언, disabled 아이콘 색은 current-icon-color 변수, disabled 커서 default, spin 변수는 spin mixin에서 선언, 회전 상태는 .icon.is-playing, base에 <a> 출력 리셋, touch-action: manipulation, user-select: none과 주석 추가 |
+| SvgIcon.module.scss | 스타일 규칙을 @layer ui로 이동 |
+| global.scss | layer 순서 선언, 전역 스타일을 @layer reset으로 이동, button 규칙에 touch-action: manipulation, user-select: none과 주석 추가 |
 | map-pin-line.svg | 새 아이콘 추가 |
-| README.md | 스토리 기본값 규칙, 옵션·상태 표시, CSS layer 기준 추가 |
-| button.md | 지시문 교체, 결과 새로 작성 |
+| README.md | 스토리 기본값 규칙, 옵션, 상태 표시, CSS layer 기준 추가, global.scss 소스에 터치 동작 반영 |
+| button.md | 지시문 교체, 결과 새로 작성, [공통 기준]에 글자 선택, 터치 동작 항목 추가 |
 
 확인
 | 항목 | 결과 |

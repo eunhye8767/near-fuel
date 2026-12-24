@@ -101,7 +101,12 @@ $-field-tags: 'button', 'input', 'select', 'textarea';
   }
 
   button {
+    // 두 번 탭 확대 방지
+    touch-action: manipulation;
     cursor: pointer;
+
+    // 길게 누를 때 글자 선택 방지
+    user-select: none;
   }
 
   button:disabled {

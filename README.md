@@ -542,7 +542,12 @@ EV_API_KEY=한국환경공단 API 키
      }
 
      button {
+       // 두 번 탭 확대 방지
+       touch-action: manipulation;
        cursor: pointer;
+
+       // 길게 누를 때 글자 선택 방지
+       user-select: none;
      }
 
      button:disabled {
@@ -1425,6 +1430,8 @@ EV_API_KEY=한국환경공단 API 키
    export default defineMain({
      stories: ['../src/**/*.stories.tsx'],
      addons: ['storybook-addon-pseudo-states', '@storybook/addon-a11y'],
+     // 사이드바 분류 순서
+     storySorts: [{ order: ['Foundation', 'Components', 'Pages'] }],
      framework: {
        name: '@storybook/nextjs-vite',
        // icon, motion 폴더 svg는 이미지 처리에서 제외, svgr로 변환
@@ -1496,10 +1503,6 @@ EV_API_KEY=한국환경공단 API 키
      parameters: {
        // next/navigation App Router 기준
        nextjs: { appDirectory: true },
-       options: {
-         // 사이드바 분류 순서
-         storySort: { order: ['Foundation', 'Components', 'Pages'] },
-       },
        controls: {
          matchers: {
            color: /(background|color)$/i,

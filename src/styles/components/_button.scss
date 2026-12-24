@@ -16,7 +16,13 @@ $-defaults: (
   @include mx.focus-ring;
 
   text-decoration: none;
+
+  // 두 번 탭 확대 방지
+  touch-action: manipulation;
   cursor: pointer;
+
+  // 길게 누를 때 글자 선택 방지
+  user-select: none;
   border: 1px solid transparent;
   transition:
     color $-transition,
