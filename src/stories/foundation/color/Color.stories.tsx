@@ -1,5 +1,6 @@
 // src/stories/foundation/color/Color.stories.tsx
 
+import type { CSSProperties } from 'react';
 import preview from '@sb-config/preview';
 import '@/stories/foundation/guide.scss';
 import useGuideTokens from '@/stories/foundation/useGuideTokens';
@@ -13,10 +14,14 @@ function ColorList({ prefix }: { prefix: string }) {
       {Object.entries(colors).map(([name, keys]) => (
         <section key={name} className={styles.section}>
           <h2 className={styles['sub-title']}>{name}</h2>
-          <ul className={styles.swatches} data-color={name}>
+          <ul className={styles.swatches}>
             {keys.map(([key, value]) => (
               <li key={key} className={styles.swatch}>
-                <span className={styles.chip} aria-hidden="true" />
+                <span
+                  className={styles.chip}
+                  style={{ '--guide-chip-color': value } as CSSProperties}
+                  aria-hidden="true"
+                />
                 <strong className={styles.key}>{key}</strong>
                 <code className={styles.value}>{value}</code>
               </li>

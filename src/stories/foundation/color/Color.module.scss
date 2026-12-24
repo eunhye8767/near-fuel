@@ -1,8 +1,6 @@
 // src/stories/foundation/color/Color.module.scss
 
-@use 'sass:list';
 @use 'sass:map';
-@use 'sass:meta';
 @use 'abstracts/functions' as fn;
 @use 'abstracts/mixins' as mx;
 @use 'abstracts/variables' as v;
@@ -11,12 +9,7 @@
 
 $-swatch-size: fn.rem(96);
 
-.sections {
-  @include mx.flex($direction: column);
-
-  gap: var(--guide-spacing);
-}
-
+.sections,
 .section {
   @include mx.flex($direction: column);
 
@@ -40,11 +33,9 @@ $-swatch-size: fn.rem(96);
 }
 
 .swatches {
-  @include mx.flex;
-  @include mx.scrollbar($gap: fn.rem(8), $side: top);
+  @include mx.flex($wrap: wrap);
 
   gap: fn.rem(12);
-  overflow-x: auto;
 }
 
 .swatch {
@@ -59,18 +50,9 @@ $-swatch-size: fn.rem(96);
   @include mx.size($-swatch-size);
 
   margin-bottom: fn.rem(4);
+  background: var(--guide-chip-color);
   border: 1px solid map.get(color.$border, 'default');
   border-radius: map.get(v.$radius, 'm');
-}
-
-@each $name, $map in meta.module-variables('color') {
-  $values: map.values($map);
-
-  @for $index from 1 through list.length($values) {
-    [data-color='#{$name}'] > :nth-child(#{$index}) > .chip {
-      background: list.nth($values, $index);
-    }
-  }
 }
 
 .key {
