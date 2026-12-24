@@ -1,7 +1,7 @@
 // src/components/button/TileButton.stories.tsx
 
 import preview from '@sb-config/preview';
-import { ICON_NAMES } from '@/stories/iconNames';
+import { ICON_NAMES } from '@/components/icon/SvgIcon';
 import TileButton from './TileButton';
 
 const meta = preview.meta({

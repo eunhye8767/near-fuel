@@ -19,6 +19,20 @@ const MOTIONS = import.meta.glob<SvgComponent>('./*.svg', {
   import: 'default',
   eager: true,
 });
+const LOGOS = import.meta.glob<SvgComponent>('./*.svg', {
+  base: '../../assets/images/logo',
+  import: 'default',
+  eager: true,
+});
+const FOLDERS = { icon: ICONS, motion: MOTIONS, logo: LOGOS };
+
+// 경로와 확장자 제외한 파일명 목록
+function toNames(files: Record<string, SvgComponent>) {
+  return Object.keys(files).map((path) => path.replace(/^\.\/|\.svg$/g, ''));
+}
+
+export const ICON_NAMES = toNames(ICONS);
+export const LOGO_NAMES = toNames(LOGOS);
 
 interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
   // 파일명
@@ -27,6 +41,8 @@ interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
   size?: number;
   // motion 폴더 사용
   motion?: boolean;
+  // logo 폴더 사용
+  logo?: boolean;
   // flex 부모 안 크기 유지
   noShrink?: boolean;
   // 추가 클래스
@@ -37,17 +53,19 @@ export default function SvgIcon({
   name,
   size,
   motion = false,
+  logo = false,
   noShrink = false,
   className,
   style,
   ...props
 }: SvgIconProps) {
-  const Svg = (motion ? MOTIONS : ICONS)[`./${name}.svg`];
+  const folder = motion ? 'motion' : logo ? 'logo' : 'icon';
+  const Svg = FOLDERS[folder][`./${name}.svg`];
 
   if (!Svg) {
     // 파일명 오타 확인용
     if (process.env.NODE_ENV === 'development') {
-      console.warn(`없는 아이콘: ${motion ? 'motion' : 'icon'}/${name}`);
+      console.warn(`없는 아이콘: ${folder}/${name}`);
     }
 
     return null;

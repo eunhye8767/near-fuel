@@ -1,7 +1,7 @@
 // src/components/button/TextButton.stories.tsx
 
 import preview from '@sb-config/preview';
-import { ICON_NAMES } from '@/stories/iconNames';
+import { ICON_NAMES } from '@/components/icon/SvgIcon';
 import TextButton from './TextButton';
 
 // 말줄임 확인용 너비

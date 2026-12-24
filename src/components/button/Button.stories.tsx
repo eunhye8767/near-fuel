@@ -1,7 +1,7 @@
 // src/components/button/Button.stories.tsx
 
 import preview from '@sb-config/preview';
-import { ICON_NAMES } from '@/stories/iconNames';
+import { ICON_NAMES } from '@/components/icon/SvgIcon';
 import Button from './Button';
 import storyStyles from './Button.stories.module.scss';
 

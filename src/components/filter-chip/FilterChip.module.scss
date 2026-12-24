@@ -1,0 +1,80 @@
+// src/components/filter-chip/FilterChip.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+@use 'components/button';
+
+$-transition: 0.2s;
+$base: (
+  'height': fn.rem(40),
+  'padding-left': fn.rem(8),
+  'padding-right': fn.rem(14),
+  'gap': fn.rem(8),
+  'radius': map.get(v.$radius, 'full'),
+  'font-size': fn.rem(map.get(typo.$body, 'm')),
+  'icon-size': fn.rem(20),
+  'text-color': map.get(color.$gray, '80'),
+  'border-color': map.get(color.$gray, '30'),
+  'bg-color': map.get(color.$surface, 'white'),
+  'hover-border-color': map.get(color.$blue, '70'),
+  'active-bg-color': map.get(color.$gray, '10'),
+  'selected-text-color': map.get(color.$gray, '90'),
+  'selected-border-color': map.get(color.$blue, '70'),
+  'selected-bg-color': map.get(color.$blue, '10'),
+);
+
+@layer ui {
+  .chip {
+    @include mx.flex(flex, row, center);
+    @include typo.style(
+      var(--filterchip-font-size),
+      'medium',
+      $color: var(--filterchip-text-color)
+    );
+    @include mx.focus-ring($offset: -5px);
+
+    @each $key, $value in $base {
+      --filterchip-#{$key}: #{$value};
+    }
+
+    --svg-icon-size: var(--filterchip-icon-size);
+
+    flex: none;
+    gap: var(--filterchip-gap);
+    height: var(--filterchip-height);
+    padding: 0 var(--filterchip-padding-right) 0 var(--filterchip-padding-left);
+    background-color: var(--filterchip-bg-color);
+    border: 1px solid var(--filterchip-border-color);
+    border-radius: var(--filterchip-radius);
+    transition:
+      color $-transition,
+      background-color $-transition,
+      border-color $-transition,
+      box-shadow $-transition;
+
+    &:not(.is-selected) {
+      @include mx.hover-only {
+        border-color: var(--filterchip-hover-border-color);
+        box-shadow: inset 0 0 0 1px var(--filterchip-hover-border-color);
+      }
+
+      // active 테두리는 hover와 같은 값
+      @include button.pressed {
+        background-color: var(--filterchip-active-bg-color);
+        border-color: var(--filterchip-hover-border-color);
+        box-shadow: inset 0 0 0 1px var(--filterchip-hover-border-color);
+      }
+    }
+
+    &.is-selected {
+      color: var(--filterchip-selected-text-color);
+      background-color: var(--filterchip-selected-bg-color);
+      border-color: var(--filterchip-selected-border-color);
+      box-shadow: inset 0 0 0 1px var(--filterchip-selected-border-color);
+    }
+  }
+}

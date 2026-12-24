@@ -43,7 +43,7 @@
 - 옵션: [data-variant='primary'], [data-variant='primaryText'], [data-size='s'], [data-shape='capsule'], [data-bordered]는 변수 값만 선언하고 상태 규칙은 작성하지 않음
 - 중복 선언 금지: 기본과 같은 값은 옵션 data 속성 규칙에 다시 선언하지 않음
 - 동작 줄이기: prefers-reduced-motion: reduce이면 회전과 크기 변화 생략
-- 그림자: box-shadow 사용 금지
+- 그림자: box-shadow 사용 금지, 테두리 대체용 inset 허용
 - 테두리: 크기 차이 방지를 위해 테두리 없는 버튼도 1px solid transparent 적용, 색만 변경
 - 글자 선택: user-select: none, 길게 누를 때 글자 선택과 복사 막기
 - 터치 동작: touch-action: manipulation, 두 번 탭 확대 막기, 두 손가락 확대는 유지

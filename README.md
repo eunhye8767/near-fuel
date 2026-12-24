@@ -129,10 +129,12 @@
       ├── components/           화면 컴포넌트, tsx, module.scss
       │   ├── alert/            얼럿
       │   ├── button/           버튼 4종
+      │   ├── filter-chip/      필터 칩
       │   ├── icon/             SvgIcon
       │   └── tab/              탭
       ├── hooks/                공통, 위치, 지도 훅
       │   ├── useDirection.ts   이전 값 대비 이동 방향
+      │   ├── useDragScroll.ts  마우스 드래그 가로 스크롤
       │   ├── useEscapeKey.ts   Esc 키 입력 처리
       │   ├── useFocusTrap.ts   모달 안 포커스 순환
       │   └── useScrollLock.ts  모달 뒤 화면 스크롤 고정
@@ -145,6 +147,8 @@
       │   └── global.scss       리셋, base 진입점
       ├── stories/              Storybook 전용 스토리
       └── assets/               폰트, 아이콘
+          └── images/
+              └── logo/         상표 로고
   ```
 
 </details>
@@ -162,6 +166,23 @@
 ### 6.1. 오피넷 요청, 응답
 
 - 작성 예정
+
+#### 6.1.1. 상표 코드
+
+- 출처: 오피넷 주유소 상세정보(ID) 오픈 API 반환값 POLL_DIV_CD, https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=1
+
+| 오피넷 코드 | 상표 | 시안 칩 | 로고 필요 |
+|---|---|---|---|
+| SKE | SK에너지 | SK에너지 | 필요 |
+| GSC | GS칼텍스 | GS칼텍스 | 필요 |
+| HDO | 현대오일뱅크 | 현대오일뱅크 | 필요 |
+| SOL | S-OIL | S-OIL | 필요 |
+| RTE | 자영알뜰 | 알뜰 | 필요, 알뜰 로고 하나 |
+| RTX | 고속도로알뜰 | 알뜰 | 위와 같음 |
+| NHO | 농협알뜰 | 알뜰 | 위와 같음 |
+| ETC | 자가상표 | 자가상표 | 없음, 주유소 아이콘 |
+| E1G | E1 | 없음 | 미정 |
+| SKG | SK가스 | 없음 | 미정 |
 
 ### 6.2. 한국환경공단 요청, 응답
 
@@ -297,6 +318,48 @@ EV_API_KEY=한국환경공단 API 키
 
   import type { NextConfig } from 'next';
 
+  type TurbopackRule = NonNullable<
+    NonNullable<NextConfig['turbopack']>['rules']
+  >[string];
+
+  // 아이콘, 로고 초기화, 크기는 CSS로 제어
+  function svgrRule(currentColor: boolean): TurbopackRule {
+    return {
+      loaders: [
+        {
+          loader: '@svgr/webpack',
+          options: {
+            dimensions: false,
+            svgoConfig: {
+              plugins: [
+                {
+                  name: 'preset-default',
+                  params: {
+                    overrides: {
+                      // 크기 조절 시 잘림 방지
+                      removeViewBox: false,
+                      convertColors: currentColor
+                        ? { currentColor: true }
+                        : false,
+                      // 파일 간 id 충돌 방지
+                      cleanupIds: false,
+                    },
+                  },
+                },
+                // svg 태그의 class, style 제거
+                {
+                  name: 'removeAttrs',
+                  params: { attrs: 'svg:(class|style)' },
+                },
+              ],
+            },
+          },
+        },
+      ],
+      as: '*.js',
+    };
+  }
+
   const nextConfig: NextConfig = {
     cacheComponents: true,
     partialPrefetching: true,
@@ -307,39 +370,10 @@ EV_API_KEY=한국환경공단 API 키
     // 폴더별 svg 변환 방식
     turbopack: {
       rules: {
-        // 아이콘 초기화, 크기와 색은 CSS로 제어
-        '**/images/icon/*.svg': {
-          loaders: [
-            {
-              loader: '@svgr/webpack',
-              options: {
-                dimensions: false,
-                svgoConfig: {
-                  plugins: [
-                    {
-                      name: 'preset-default',
-                      params: {
-                        overrides: {
-                          // 크기 조절 시 잘림 방지
-                          removeViewBox: false,
-                          convertColors: { currentColor: true },
-                          // 아이콘 간 id 충돌 방지
-                          cleanupIds: false,
-                        },
-                      },
-                    },
-                    // svg 태그의 class, style 제거
-                    {
-                      name: 'removeAttrs',
-                      params: { attrs: 'svg:(class|style)' },
-                    },
-                  ],
-                },
-              },
-            },
-          ],
-          as: '*.js',
-        },
+        // 아이콘, 색은 CSS로 제어
+        '**/images/icon/*.svg': svgrRule(true),
+        // 로고, 원래 색 유지
+        '**/images/logo/*.svg': svgrRule(false),
         // 모션 svg, 초기화 제외
         '**/images/motion/*.svg': {
           loaders: [{ loader: '@svgr/webpack', options: { svgo: false } }],
@@ -935,6 +969,7 @@ EV_API_KEY=한국환경공단 API 키
   | 위치 | 용도 | svg 처리 |
   |------|------|------|
   | `src/assets/images/icon/` | 단색 아이콘 | 원본 그대로 이동, 너비와 높이 제거, svg 태그의 class와 style 제거, 색을 `currentColor`로 변환, CSS `url()` 사용 불가 |
+  | `src/assets/images/logo/` | 상표 로고 | 원본 그대로 이동, 너비와 높이 제거, svg 태그의 class와 style 제거, viewBox와 id 유지, 색 변환 없음, CSS `url()` 사용 불가 |
   | `src/assets/images/motion/` | 애니메이션 | 원본 유지, 파일 내부 `<style>`에 애니메이션 선언, CSS `url()` 사용 불가 |
 
   ### 8.13.3. Next 설정
@@ -947,6 +982,48 @@ EV_API_KEY=한국환경공단 API 키
 
    import type { NextConfig } from 'next';
 
+   type TurbopackRule = NonNullable<
+     NonNullable<NextConfig['turbopack']>['rules']
+   >[string];
+
+   // 아이콘, 로고 초기화, 크기는 CSS로 제어
+   function svgrRule(currentColor: boolean): TurbopackRule {
+     return {
+       loaders: [
+         {
+           loader: '@svgr/webpack',
+           options: {
+             dimensions: false,
+             svgoConfig: {
+               plugins: [
+                 {
+                   name: 'preset-default',
+                   params: {
+                     overrides: {
+                       // 크기 조절 시 잘림 방지
+                       removeViewBox: false,
+                       convertColors: currentColor
+                         ? { currentColor: true }
+                         : false,
+                       // 파일 간 id 충돌 방지
+                       cleanupIds: false,
+                     },
+                   },
+                 },
+                 // svg 태그의 class, style 제거
+                 {
+                   name: 'removeAttrs',
+                   params: { attrs: 'svg:(class|style)' },
+                 },
+               ],
+             },
+           },
+         },
+       ],
+       as: '*.js',
+     };
+   }
+
    const nextConfig: NextConfig = {
      cacheComponents: true,
      partialPrefetching: true,
@@ -957,39 +1034,10 @@ EV_API_KEY=한국환경공단 API 키
      // 폴더별 svg 변환 방식
      turbopack: {
        rules: {
-         // 아이콘 초기화, 크기와 색은 CSS로 제어
-         '**/images/icon/*.svg': {
-           loaders: [
-             {
-               loader: '@svgr/webpack',
-               options: {
-                 dimensions: false,
-                 svgoConfig: {
-                   plugins: [
-                     {
-                       name: 'preset-default',
-                       params: {
-                         overrides: {
-                           // 크기 조절 시 잘림 방지
-                           removeViewBox: false,
-                           convertColors: { currentColor: true },
-                           // 아이콘 간 id 충돌 방지
-                           cleanupIds: false,
-                         },
-                       },
-                     },
-                     // svg 태그의 class, style 제거
-                     {
-                       name: 'removeAttrs',
-                       params: { attrs: 'svg:(class|style)' },
-                     },
-                   ],
-                 },
-               },
-             },
-           ],
-           as: '*.js',
-         },
+         // 아이콘, 색은 CSS로 제어
+         '**/images/icon/*.svg': svgrRule(true),
+         // 로고, 원래 색 유지
+         '**/images/logo/*.svg': svgrRule(false),
          // 모션 svg, 초기화 제외
          '**/images/motion/*.svg': {
            loaders: [{ loader: '@svgr/webpack', options: { svgo: false } }],
@@ -1031,6 +1079,20 @@ EV_API_KEY=한국환경공단 API 키
      import: 'default',
      eager: true,
    });
+   const LOGOS = import.meta.glob<SvgComponent>('./*.svg', {
+     base: '../../assets/images/logo',
+     import: 'default',
+     eager: true,
+   });
+   const FOLDERS = { icon: ICONS, motion: MOTIONS, logo: LOGOS };
+
+   // 경로와 확장자 제외한 파일명 목록
+   function toNames(files: Record<string, SvgComponent>) {
+     return Object.keys(files).map((path) => path.replace(/^\.\/|\.svg$/g, ''));
+   }
+
+   export const ICON_NAMES = toNames(ICONS);
+   export const LOGO_NAMES = toNames(LOGOS);
 
    interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
      // 파일명
@@ -1039,6 +1101,8 @@ EV_API_KEY=한국환경공단 API 키
      size?: number;
      // motion 폴더 사용
      motion?: boolean;
+     // logo 폴더 사용
+     logo?: boolean;
      // flex 부모 안 크기 유지
      noShrink?: boolean;
      // 추가 클래스
@@ -1049,17 +1113,19 @@ EV_API_KEY=한국환경공단 API 키
      name,
      size,
      motion = false,
+     logo = false,
      noShrink = false,
      className,
      style,
      ...props
    }: SvgIconProps) {
-     const Svg = (motion ? MOTIONS : ICONS)[`./${name}.svg`];
+     const folder = motion ? 'motion' : logo ? 'logo' : 'icon';
+     const Svg = FOLDERS[folder][`./${name}.svg`];
 
      if (!Svg) {
        // 파일명 오타 확인용
        if (process.env.NODE_ENV === 'development') {
-         console.warn(`없는 아이콘: ${motion ? 'motion' : 'icon'}/${name}`);
+         console.warn(`없는 아이콘: ${folder}/${name}`);
        }
 
        return null;
@@ -1126,6 +1192,7 @@ EV_API_KEY=한국환경공단 API 키
   | `name` | 필수 | 확장자를 제외한 svg 파일명 |
   | `size` | 없음 | 너비, 높이 px, 지정하지 않으면 상속받은 `--svg-icon-size` 또는 16px |
   | `motion` | `false` | `motion/` 폴더의 svg 사용 |
+  | `logo` | `false` | `logo/` 폴더의 svg 사용 |
   | `noShrink` | `false` | flex 부모 안에서 크기 유지 |
   | `className` | 없음 | 추가 클래스 |
 
@@ -1394,6 +1461,122 @@ EV_API_KEY=한국환경공단 API 키
 
   </details>
 
+  - `useDragScroll` 용도: 가로 스크롤 영역을 마우스로 끌어 스크롤, 5px 넘게 움직이면 손을 뗀 뒤 클릭 1회 무시, 터치는 브라우저 기본 스크롤
+  - 사용법: 가로 스크롤 영역의 ref를 인수로 전달
+
+  ```tsx
+  import { useDragScroll } from '@/hooks/useDragScroll';
+
+  useDragScroll(containerRef);
+  ```
+
+  <details>
+  <summary>8.14.5. <code>src/hooks/useDragScroll.ts</code> 소스 보기</summary>
+
+   ```ts
+   // src/hooks/useDragScroll.ts
+
+   import { useEffect, type RefObject } from 'react';
+
+   // 드래그 판정 이동 거리 px
+   const DRAG_THRESHOLD = 5;
+
+   export function useDragScroll(ref: RefObject<HTMLElement | null>) {
+     useEffect(() => {
+       const element = ref.current;
+
+       if (!element) return;
+
+       // 누른 마우스 포인터, 없으면 null
+       let pointerId: number | null = null;
+       let startX = 0;
+       let startScrollLeft = 0;
+       let isDragging = false;
+       let isClickBlocked = false;
+
+       const handlePointerDown = (event: PointerEvent) => {
+         // 포인터 종류 구분 없이 클릭 무시 해제
+         isClickBlocked = false;
+
+         // 터치, 펜은 브라우저 기본 스크롤
+         if (event.pointerType !== 'mouse' || event.button !== 0) return;
+
+         pointerId = event.pointerId;
+         startX = event.clientX;
+         startScrollLeft = element.scrollLeft;
+         isDragging = false;
+       };
+
+       const handlePointerMove = (event: PointerEvent) => {
+         if (event.pointerId !== pointerId) return;
+
+         // 영역 밖에서 버튼을 놓은 경우
+         if (event.buttons === 0) {
+           pointerId = null;
+           isDragging = false;
+           return;
+         }
+
+         const distance = event.clientX - startX;
+
+         if (!isDragging && Math.abs(distance) > DRAG_THRESHOLD) {
+           isDragging = true;
+           // 누를 때 고정하면 클릭 대상이 영역으로 바뀌어 하위 버튼 클릭 누락
+           element.setPointerCapture(event.pointerId);
+         }
+
+         if (isDragging) element.scrollLeft = startScrollLeft - distance;
+       };
+
+       const handlePointerUp = (event: PointerEvent) => {
+         if (event.pointerId !== pointerId) return;
+
+         isClickBlocked = isDragging;
+         pointerId = null;
+         isDragging = false;
+       };
+
+       // 드래그 후 클릭 1회 무시
+       const handleClick = (event: MouseEvent) => {
+         if (!isClickBlocked) return;
+
+         isClickBlocked = false;
+         event.preventDefault();
+         event.stopPropagation();
+       };
+
+       // 키 입력 시 클릭 무시 해제
+       const handleKeyDown = () => {
+         isClickBlocked = false;
+       };
+
+       // 누르는 동안 글자 선택 방지
+       const handleSelectStart = (event: Event) => {
+         if (pointerId !== null) event.preventDefault();
+       };
+
+       element.addEventListener('pointerdown', handlePointerDown);
+       element.addEventListener('pointermove', handlePointerMove);
+       element.addEventListener('pointerup', handlePointerUp);
+       // 하위 요소 클릭 처리 전 실행
+       element.addEventListener('click', handleClick, true);
+       element.addEventListener('keydown', handleKeyDown);
+       element.addEventListener('selectstart', handleSelectStart);
+
+       return () => {
+         element.removeEventListener('pointerdown', handlePointerDown);
+         element.removeEventListener('pointermove', handlePointerMove);
+         element.removeEventListener('pointerup', handlePointerUp);
+         element.removeEventListener('click', handleClick, true);
+         element.removeEventListener('keydown', handleKeyDown);
+         element.removeEventListener('selectstart', handleSelectStart);
+       };
+     }, [ref]);
+   }
+   ```
+
+  </details>
+
 </details>
 
 <details>
@@ -1464,6 +1647,35 @@ EV_API_KEY=한국환경공단 API 키
    import { mergeConfig } from 'vite';
    import svgr from 'vite-plugin-svgr';
 
+   // 아이콘, 로고 초기화, 크기는 CSS로 제어
+   function svgrPlugin(include: string, currentColor: boolean) {
+     return svgr({
+       include,
+       svgrOptions: {
+         plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
+         dimensions: false,
+         svgoConfig: {
+           plugins: [
+             {
+               name: 'preset-default',
+               params: {
+                 overrides: {
+                   // 크기 조절 시 잘림 방지
+                   removeViewBox: false,
+                   convertColors: currentColor ? { currentColor: true } : false,
+                   // 파일 간 id 충돌 방지
+                   cleanupIds: false,
+                 },
+               },
+             },
+             // svg 태그의 class, style 제거
+             { name: 'removeAttrs', params: { attrs: 'svg:(class|style)' } },
+           ],
+         },
+       },
+     });
+   }
+
    export default defineMain({
      stories: ['../src/**/*.stories.tsx'],
      addons: ['storybook-addon-pseudo-states', '@storybook/addon-a11y'],
@@ -1471,9 +1683,11 @@ EV_API_KEY=한국환경공단 API 키
      storySorts: [{ order: ['Foundation', 'Components', 'Pages'] }],
      framework: {
        name: '@storybook/nextjs-vite',
-       // icon, motion 폴더 svg는 이미지 처리에서 제외, svgr로 변환
+       // icon, logo, motion 폴더 svg는 이미지 처리에서 제외, svgr로 변환
        // 11.1.0 버그로 문서의 exclude 대신 excludeFiles 사용
-       options: { image: { excludeFiles: ['**/images/{icon,motion}/*.svg'] } },
+       options: {
+         image: { excludeFiles: ['**/images/{icon,logo,motion}/*.svg'] },
+       },
      },
      viteFinal(config) {
        return mergeConfig(config, {
@@ -1483,32 +1697,10 @@ EV_API_KEY=한국환경공단 API 키
          css: { preprocessorOptions: { scss: { loadPaths: ['src/styles'] } } },
          // next.config.ts turbopack.rules와 동일한 폴더별 svg 변환
          plugins: [
-           // 아이콘 초기화, 크기와 색은 CSS로 제어
-           svgr({
-             include: '**/images/icon/*.svg',
-             svgrOptions: {
-               plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
-               dimensions: false,
-               svgoConfig: {
-                 plugins: [
-                   {
-                     name: 'preset-default',
-                     params: {
-                       overrides: {
-                         // 크기 조절 시 잘림 방지
-                         removeViewBox: false,
-                         convertColors: { currentColor: true },
-                         // 아이콘 간 id 충돌 방지
-                         cleanupIds: false,
-                       },
-                     },
-                   },
-                   // svg 태그의 class, style 제거
-                   { name: 'removeAttrs', params: { attrs: 'svg:(class|style)' } },
-                 ],
-               },
-             },
-           }),
+           // 아이콘, 색은 CSS로 제어
+           svgrPlugin('**/images/icon/*.svg', true),
+           // 로고, 원래 색 유지
+           svgrPlugin('**/images/logo/*.svg', false),
            // 모션 svg, 초기화 제외
            svgr({ include: '**/images/motion/*.svg' }),
          ],
@@ -1795,7 +1987,7 @@ EV_API_KEY=한국환경공단 API 키
 | FilterChip | filterchip | ListPanel | listpanel |
 | RadiusSelect | radiusselect | Search | search |
 | PageTitle | pagetitle | Map | map |
-| UpdateInfo | updateinfo | | |
+| UpdateInfo | updateinfo | FilterChipGroup | filterchipgroup |
 
 | 종류 | 예시 |
 |---|---|
@@ -1820,8 +2012,8 @@ EV_API_KEY=한국환경공단 API 키
 | layer | 순서 | 대상 |
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
-| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼 4종, SvgIcon, Tab |
-| components | 3 | ui를 조합하는 컴포넌트: Alert부터 |
+| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼 4종, SvgIcon, Tab, FilterChip |
+| components | 3 | ui를 조합하는 컴포넌트: Alert, FilterChipGroup부터 |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 
 - 순서 선언: @layer reset, ui, components;는 global.scss 맨 위에 한 번만 작성

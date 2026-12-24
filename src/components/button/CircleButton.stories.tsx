@@ -1,7 +1,7 @@
 // src/components/button/CircleButton.stories.tsx
 
 import preview from '@sb-config/preview';
-import { ICON_NAMES } from '@/stories/iconNames';
+import { ICON_NAMES } from '@/components/icon/SvgIcon';
 import CircleButton from './CircleButton';
 
 const meta = preview.meta({

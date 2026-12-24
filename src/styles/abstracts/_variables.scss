@@ -11,3 +11,18 @@ $radius: (
   'xl': fn.rem(16),
   'full': fn.rem(1000),
 );
+
+// ---- breakpoint ----
+// 구간 시작 너비
+$breakpoint: (
+  'tablet': 768px,
+  'pc': 1024px,
+);
+
+// ---- screen padding ----
+// 화면 좌우 여백
+$screen-padding-x: (
+  'mobile': fn.rem(16),
+  'tablet': fn.rem(24),
+  'pc': fn.rem(32),
+);

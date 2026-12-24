@@ -1,0 +1,34 @@
+// src/components/filter-chip/FilterChipGroup.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+
+$base: (
+  'gap': fn.rem(6),
+  'padding-x': map.get(v.$screen-padding-x, 'mobile'),
+);
+
+@layer components {
+  .group {
+    @include mx.flex;
+    @include mx.scrollbar-hidden;
+
+    @each $key, $value in $base {
+      --filterchipgroup-#{$key}: #{$value};
+    }
+
+    gap: var(--filterchipgroup-gap);
+    padding: 0 var(--filterchipgroup-padding-x);
+    overflow-x: auto;
+    overscroll-behavior-x: none;
+    scroll-padding-inline: var(--filterchipgroup-padding-x);
+
+    @each $screen, $min in v.$breakpoint {
+      @include mx.mq($min: $min) {
+        --filterchipgroup-padding-x: #{map.get(v.$screen-padding-x, $screen)};
+      }
+    }
+  }
+}

@@ -9,10 +9,6 @@ export interface PlaceholderItem {
 
 // 출처 삭제된 화면산출물 common.ts
 export const COMPONENTS = {
-  FilterChip: {
-    name: '필터 칩',
-    detail: '브랜드, 충전 타입',
-  },
   RadiusSelect: {
     name: '반경 선택',
     detail: '1, 2, 3km',
