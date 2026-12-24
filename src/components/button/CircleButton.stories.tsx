@@ -1,6 +1,6 @@
 // src/components/button/CircleButton.stories.tsx
 
-import preview from '../../../.storybook/preview';
+import preview from '@sb-config/preview';
 import { ICON_NAMES } from '@/stories/iconNames';
 import CircleButton from './CircleButton';
 

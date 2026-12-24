@@ -1,6 +1,6 @@
 // src/components/button/TileButton.stories.tsx
 
-import preview from '../../../.storybook/preview';
+import preview from '@sb-config/preview';
 import { ICON_NAMES } from '@/stories/iconNames';
 import TileButton from './TileButton';
 

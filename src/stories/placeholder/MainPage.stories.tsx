@@ -1,6 +1,6 @@
 // src/stories/placeholder/MainPage.stories.tsx
 
-import preview from '../../../.storybook/preview';
+import preview from '@sb-config/preview';
 import { PAGES } from './pages';
 import Placeholder from './Placeholder';
 

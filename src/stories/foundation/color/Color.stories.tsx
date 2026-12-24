@@ -1,6 +1,6 @@
 // src/stories/foundation/color/Color.stories.tsx
 
-import preview from '../../../../.storybook/preview';
+import preview from '@sb-config/preview';
 import '@/stories/foundation/guide.scss';
 import useGuideTokens from '@/stories/foundation/useGuideTokens';
 import styles from './Color.module.scss';
