@@ -129,6 +129,7 @@
       ├── components/           화면 컴포넌트, tsx, module.scss
       │   ├── alert/            얼럿
       │   ├── button/           버튼 4종
+      │   ├── empty/            빈 화면, 오류 안내
       │   ├── filter-chip/      필터 칩
       │   ├── icon/             SvgIcon
       │   ├── page-title/       페이지 제목
@@ -152,7 +153,12 @@
       └── assets/               폰트, 아이콘
           └── images/
               ├── icon/         단색 아이콘
-              └── logo/         상표 로고
+              ├── logo/         상표 로고
+              └── motion/       모션 아이콘
+                  ├── location-radius.svg  목록 빈 화면
+                  ├── map-route.svg        오류
+                  ├── refresh-line.svg     SvgIcon 사용 예시
+                  └── search-status.svg    주소 검색 버튼
   ```
 
 </details>
@@ -1996,12 +2002,12 @@ EV_API_KEY=한국환경공단 API 키
 | Button | button | StationItem | stationitem |
 | TextButton | textbutton | Skeleton | skeleton |
 | CircleButton | circlebutton | Empty | empty |
-| TileButton | tilebutton | Error | error |
-| Tab | tab | Alert | alert |
-| FilterChip | filterchip | ListPanel | listpanel |
-| RadiusSelect | radiusselect | Search | search |
-| PageTitle | pagetitle | Map | map |
-| UpdateInfo | updateinfo | FilterChipGroup | filterchipgroup |
+| TileButton | tilebutton | Alert | alert |
+| Tab | tab | ListPanel | listpanel |
+| FilterChip | filterchip | Search | search |
+| Select | select | Map | map |
+| PageTitle | pagetitle | FilterChipGroup | filterchipgroup |
+| UpdateInfo | updateinfo | | |
 
 | 종류 | 예시 |
 |---|---|
@@ -2027,7 +2033,7 @@ EV_API_KEY=한국환경공단 API 키
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
 | ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼 4종, SvgIcon, Tab, FilterChip, Select, UpdateInfo |
-| components | 3 | ui를 조합하는 컴포넌트: Alert, FilterChipGroup부터 |
+| components | 3 | ui를 조합하는 컴포넌트: Alert, FilterChipGroup, Empty, PageTitle부터 |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 
 - 순서 선언: @layer reset, ui, components;는 global.scss 맨 위에 한 번만 작성

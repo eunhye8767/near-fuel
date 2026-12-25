@@ -17,16 +17,6 @@ export const COMPONENTS = {
     name: '스켈레톤',
     detail: '목록 로딩',
   },
-  Empty: {
-    name: '빈 화면',
-    detail: '결과 없음 안내',
-    note: '목록 빈 화면, 위치 권한 없음, 검색 결과 없음\n통합 여부 작업 시 결정',
-  },
-  Error: {
-    name: '오류',
-    detail: 'API 호출 실패',
-    note: '시안, 문구 미정\n호출 제한 초과 포함',
-  },
   ListPanel: {
     name: '목록 패널',
     detail: '모바일 바텀시트, PC 패널',

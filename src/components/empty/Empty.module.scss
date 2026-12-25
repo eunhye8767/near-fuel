@@ -1,0 +1,87 @@
+// src/components/empty/Empty.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$base: (
+  'padding-top': fn.rem(16),
+  'padding-bottom': fn.rem(16),
+  'gap': fn.rem(8),
+  'icon-size': fn.rem(80),
+  'icon-gap': var(--empty-gap),
+  'title-color': map.get(color.$gray, '90'),
+  'keyword-color': map.get(color.$blue, '70'),
+  'text-color': map.get(color.$gray, '70'),
+  'button-margin': fn.rem(8),
+  'button-icon-size': fn.rem(22),
+);
+$types: (
+  'error': (
+    'icon-size': fn.rem(44),
+    'icon-gap': fn.rem(12),
+  ),
+);
+$aligns: (
+  'top': (
+    'padding-top': fn.rem(120),
+    'padding-bottom': 0,
+  ),
+);
+
+@layer components {
+  .empty {
+    @include mx.flex(flex, column, center, center);
+    @include mx.text-break;
+
+    @each $key, $value in $base {
+      --empty-#{$key}: #{$value};
+    }
+
+    gap: var(--empty-gap);
+    padding: var(--empty-padding-top) 0 var(--empty-padding-bottom);
+    text-align: center;
+    word-break: keep-all;
+
+    &[data-type='error'] {
+      @each $key, $value in map.get($types, 'error') {
+        --empty-#{$key}: #{$value};
+      }
+    }
+
+    &[data-align='top'] {
+      @each $key, $value in map.get($aligns, 'top') {
+        --empty-#{$key}: #{$value};
+      }
+
+      justify-content: flex-start;
+    }
+  }
+
+  .icon {
+    --svg-icon-size: var(--empty-icon-size);
+
+    margin-bottom: calc(var(--empty-icon-gap) - var(--empty-gap));
+    color: var(--empty-title-color);
+  }
+
+  .title {
+    @include typo.body('l', 'bold', var(--empty-title-color));
+  }
+
+  .keyword {
+    color: var(--empty-keyword-color);
+  }
+
+  .message {
+    @include typo.body('m', $color: var(--empty-text-color));
+  }
+
+  .button {
+    --button-icon-size: var(--empty-button-icon-size);
+
+    margin-top: var(--empty-button-margin);
+  }
+}
