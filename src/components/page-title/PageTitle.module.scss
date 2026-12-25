@@ -1,0 +1,57 @@
+// src/components/page-title/PageTitle.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$base: (
+  'gap': fn.rem(4),
+  'area-gap': fn.rem(12),
+  'title-line-height': 1,
+  'title-padding-y': fn.rem(7),
+  'text-color': map.get(color.$gray, '70'),
+  'text-line-height': 1.4,
+);
+
+@layer components {
+  .pagetitle {
+    @include mx.flex($direction: column);
+
+    @each $key, $value in $base {
+      --pagetitle-#{$key}: #{$value};
+    }
+
+    gap: var(--pagetitle-gap);
+  }
+
+  .title {
+    @include mx.flex($direction: column);
+    @include typo.title('m');
+  }
+
+  .area {
+    @include mx.flex($align: center, $wrap: wrap);
+
+    gap: 0 var(--pagetitle-area-gap);
+  }
+
+  .text {
+    padding: var(--pagetitle-title-padding-y) 0;
+    line-height: var(--pagetitle-title-line-height);
+  }
+
+  .target {
+    word-break: keep-all;
+  }
+
+  .notice {
+    @include typo.style(
+      map.get(typo.$body, 's'),
+      'regular',
+      var(--pagetitle-text-line-height),
+      $color: var(--pagetitle-text-color)
+    );
+  }
+}

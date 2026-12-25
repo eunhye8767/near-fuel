@@ -9,11 +9,6 @@ export interface PlaceholderItem {
 
 // 출처 삭제된 화면산출물 common.ts
 export const COMPONENTS = {
-  PageTitle: {
-    name: '타이틀',
-    detail: '상단 제목, 안내 문구',
-    note: '반경 선택 포함',
-  },
   UpdateInfo: {
     name: '기준 정보',
     detail: '기준 시각, 출처',
