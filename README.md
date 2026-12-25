@@ -840,6 +840,8 @@ EV_API_KEY=한국환경공단 API 키
           'out/**',
           'build/**',
           'next-env.d.ts',
+          // Storybook 빌드 산출물
+          'storybook-static/**',
         ]),
       ]);
 
