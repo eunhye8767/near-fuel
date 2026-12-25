@@ -3,6 +3,8 @@
 - 작업 중 질문으로 멈추지 않고 끝까지 진행
 - 지시문대로 구현되지 않거나 판단이 필요한 부분은 작성하지 않고 완료 보고에 포함, 나머지는 계속 진행
 - 셸 명령은 cd 없이 프로젝트 루트에서 하나씩 실행, &&, ||, 서브셸 연결 금지
+- 파일 읽기는 내장 Read 도구, 내용 검색은 내장 Grep, Glob 도구, 내장 도구가 없으면 ~/check-tools/scripts 확인 스크립트로 실행, Bash의 grep, git grep, cat, sed, head 사용 금지
+- Bash 명령에 백틱과 $() 사용 금지, 필요하면 확인 스크립트 파일로 작성해 실행
 - 커밋은 사용자 확인 후 실행
 - 명령 앞에 환경 변수 붙여 실행 금지, 필요한 환경 변수는 .claude/settings.local.json의 env 항목에 선언
 - 검사 도구는 ~/check-tools에 설치된 Playwright 1.32.3, css-validator, vnu 사용, 채팅방 임시 폴더 설치 금지
