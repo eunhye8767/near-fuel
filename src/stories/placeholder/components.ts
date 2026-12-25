@@ -9,10 +9,6 @@ export interface PlaceholderItem {
 
 // 출처 삭제된 화면산출물 common.ts
 export const COMPONENTS = {
-  UpdateInfo: {
-    name: '기준 정보',
-    detail: '기준 시각, 출처',
-  },
   StationItem: {
     name: '목록 아이템',
     detail: '주유소, 충전소 카드',

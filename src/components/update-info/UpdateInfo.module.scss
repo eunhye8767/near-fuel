@@ -1,0 +1,61 @@
+// src/components/update-info/UpdateInfo.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$base: (
+  'gap': fn.rem(8),
+  'title-color': map.get(color.$gray, '90'),
+  'text-color': map.get(color.$gray, '60'),
+  'text-gap': fn.rem(6),
+  'dot-size': fn.rem(5),
+  'dot-color': map.get(color.$blue, '70'),
+  'separator-size': fn.rem(1.78),
+  'separator-margin': fn.rem(1.94),
+  'separator-baseline-offset': fn.rem(3.08),
+);
+
+@layer ui {
+  .updateinfo {
+    @include mx.flex(flex, row, center, space-between);
+
+    @each $key, $value in $base {
+      --updateinfo-#{$key}: #{$value};
+    }
+
+    gap: var(--updateinfo-gap);
+  }
+
+  .sort {
+    @include typo.body('l', 'bold', var(--updateinfo-title-color));
+  }
+
+  .basis {
+    @include mx.flex(flex, row, center);
+    @include typo.body('s', $color: var(--updateinfo-text-color));
+
+    gap: var(--updateinfo-text-gap);
+
+    &::before {
+      @include mx.size(var(--updateinfo-dot-size));
+
+      flex-shrink: 0;
+      content: '';
+      background-color: var(--updateinfo-dot-color);
+      border-radius: map.get(v.$radius, 'full');
+    }
+  }
+
+  .item {
+    @include mx.separator-dot(
+      var(--updateinfo-separator-size),
+      currentcolor,
+      var(--updateinfo-separator-margin),
+      var(--updateinfo-separator-baseline-offset)
+    );
+  }
+}

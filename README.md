@@ -133,7 +133,8 @@
       │   ├── icon/             SvgIcon
       │   ├── page-title/       페이지 제목
       │   ├── select/           선택 목록
-      │   └── tab/              탭
+      │   ├── tab/              탭
+      │   └── update-info/      기준 정보
       ├── hooks/                공통, 위치, 지도 훅
       │   ├── useDirection.ts   이전 값 대비 이동 방향
       │   ├── useDragScroll.ts  마우스 드래그 가로 스크롤
@@ -190,6 +191,14 @@
 ### 6.2. 한국환경공단 요청, 응답
 
 - 작성 예정
+
+#### 6.2.1. 가격 미표시 사유
+
+- 한국환경공단 충전기 정보 API에 요금 항목 없음
+- 충전소별 요금을 전국 단위로 제공하는 API 없음
+- 요금은 운영사, 충전 속도, 회원 여부에 따라 다름
+- 요금표를 직접 관리하면 갱신 부담 발생
+- 전기 탭은 가까운순 정렬과 최대 출력 표시로 대체
 
 ---
 
@@ -2017,7 +2026,7 @@ EV_API_KEY=한국환경공단 API 키
 | layer | 순서 | 대상 |
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
-| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼 4종, SvgIcon, Tab, FilterChip |
+| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼 4종, SvgIcon, Tab, FilterChip, Select, UpdateInfo |
 | components | 3 | ui를 조합하는 컴포넌트: Alert, FilterChipGroup부터 |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 
