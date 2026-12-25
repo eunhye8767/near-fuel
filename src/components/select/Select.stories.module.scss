@@ -1,0 +1,7 @@
+// src/components/select/Select.stories.module.scss
+
+@use 'base/typography' as typo;
+
+.title {
+  @include typo.title('m');
+}

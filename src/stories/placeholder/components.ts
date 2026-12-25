@@ -9,10 +9,6 @@ export interface PlaceholderItem {
 
 // 출처 삭제된 화면산출물 common.ts
 export const COMPONENTS = {
-  RadiusSelect: {
-    name: '반경 선택',
-    detail: '1, 2, 3km',
-  },
   PageTitle: {
     name: '타이틀',
     detail: '상단 제목, 안내 문구',

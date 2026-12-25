@@ -1,0 +1,149 @@
+// src/components/select/Select.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$base: (
+  'min-height': fn.rem(44),
+  'padding-y': fn.rem(7),
+  'gap': fn.rem(2),
+  'icon-size': fn.rem(22),
+  'line-height': 1,
+  'text-color': map.get(color.$blue, '70'),
+  'underline-thickness': fn.rem(3),
+  'underline-baseline': 0.7em,
+  'underline-offset': fn.rem(7),
+  'opened-icon-rotate': 180deg,
+  'list-offset': fn.rem(-2.67),
+  'list-width': fn.rem(108),
+  'list-border-width': fn.rem(2),
+  'list-border-color': map.get(color.$blue, '70'),
+  'list-radius': map.get(v.$radius, 'xl'),
+  'list-bg-color': map.get(color.$surface, 'white'),
+  'list-z-index': 2000,
+  'option-min-height': fn.rem(48),
+  'option-padding-y': fn.rem(13),
+  'option-padding-x': fn.rem(14),
+  'option-gap': fn.rem(4),
+  'option-text-color': map.get(color.$gray, '90'),
+  'divider-width': 1px,
+  'divider-color': map.get(color.$gray, '10'),
+  'active-bg-color': map.get(color.$gray, '10'),
+  'selected-text-color': map.get(color.$blue, '70'),
+  'duration': 0.2s,
+);
+
+@layer ui {
+  .select {
+    @each $key, $value in $base {
+      --select-#{$key}: #{$value};
+    }
+
+    --svg-icon-size: var(--select-icon-size);
+
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .trigger {
+    @include mx.flex(flex, row, center);
+    @include mx.focus-ring;
+
+    gap: var(--select-gap);
+    min-height: var(--select-min-height);
+    padding: var(--select-padding-y) 0;
+    line-height: var(--select-line-height);
+    color: var(--select-text-color);
+  }
+
+  .label {
+    position: relative;
+    pointer-events: none;
+
+    &::after {
+      position: absolute;
+      top: calc(
+        var(--select-underline-baseline) + var(--select-underline-offset)
+      );
+      left: 0;
+      width: 100%;
+      height: var(--select-underline-thickness);
+      content: '';
+      background-color: currentcolor;
+    }
+  }
+
+  .arrow {
+    pointer-events: none;
+
+    &.is-opened {
+      transform: rotate(var(--select-opened-icon-rotate));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform var(--select-duration);
+    }
+  }
+
+  .list {
+    @include typo.title('xs', $color: var(--select-option-text-color));
+
+    position: absolute;
+    top: calc(100% + var(--select-list-offset));
+    left: 0;
+    z-index: var(--select-list-z-index);
+    visibility: hidden;
+    width: var(--select-list-width);
+    overflow: hidden;
+    background: var(--select-list-bg-color);
+    border: var(--select-list-border-width) solid
+      var(--select-list-border-color);
+    border-radius: var(--select-list-radius);
+    clip-path: inset(0 0 100% 0);
+
+    &.is-opened {
+      visibility: visible;
+      clip-path: inset(0);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition-duration: var(--select-duration);
+      transition-property: clip-path, visibility;
+    }
+  }
+
+  .option {
+    @include mx.flex(flex, row, center, space-between);
+
+    gap: var(--select-option-gap);
+    min-height: var(--select-option-min-height);
+    padding: var(--select-option-padding-y) var(--select-option-padding-x);
+    line-height: var(--select-line-height);
+    word-break: keep-all;
+    cursor: pointer;
+
+    & + & {
+      min-height: calc(
+        var(--select-option-min-height) + var(--select-divider-width)
+      );
+      border-top: var(--select-divider-width) solid var(--select-divider-color);
+    }
+
+    &.is-active {
+      background-color: var(--select-active-bg-color);
+    }
+
+    &.is-selected {
+      color: var(--select-selected-text-color);
+    }
+
+    @include mx.hover-only {
+      background-color: var(--select-active-bg-color);
+    }
+  }
+}
