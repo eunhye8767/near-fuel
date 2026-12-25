@@ -10,7 +10,7 @@
 
 $base: (
   'height': fn.rem(48),
-  'padding-x': fn.rem(20),
+  'padding-x': fn.rem(12),
   'gap': fn.rem(6),
   'radius': map.get(v.$radius, 's'),
   'font-size': fn.rem(map.get(typo.$body, 'm')),
@@ -25,7 +25,6 @@ $base: (
 $sizes: (
   's': (
     'height': fn.rem(40),
-    'padding-x': fn.rem(16),
     'icon-size': fn.rem(18),
   ),
 );

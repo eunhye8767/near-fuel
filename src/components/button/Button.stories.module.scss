@@ -1,14 +1,8 @@
 // src/components/button/Button.stories.module.scss
 
-@use 'sass:map';
 @use 'abstracts/functions' as fn;
-@use 'base/color' as color;
 
 .more {
   --button-gap: #{fn.rem(4)};
   --button-active-scale: 0.98;
-}
-
-.permission-search {
-  --button-icon-color: #{map.get(color.$gray, '70')};
 }

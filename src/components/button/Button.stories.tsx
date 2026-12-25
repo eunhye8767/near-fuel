@@ -43,15 +43,6 @@ export const Primary = meta.story({
   args: { variant: 'primary', children: '주소 검색' },
 });
 
-// 권한 없음 주소 검색, 아이콘 색은 스토리 전용 클래스
-export const PermissionSearch = meta.story({
-  args: {
-    iconLeft: 'search-line',
-    children: '주소 검색',
-    className: storyStyles['permission-search'],
-  },
-});
-
 // 더보기, 간격 4와 누름 시 크기 0.98은 스토리 전용 클래스
 export const More = meta.story({
   args: {

@@ -6,11 +6,11 @@
 - 규칙: .claude/rules/, README "11. 코딩 컨벤션"
 - 위치: src/components/button/
 - 우선순위: 기본 상태는 시안 값 그대로
-- 예외: [Button 옵션 기준]의 size s 여백, 모서리는 시안과 달라도 이 문서 기준 적용, Button 모서리 6, 시안 8
+- 예외: [Button 옵션 기준]의 모든 size 좌우 여백 12, 모서리는 시안과 달라도 이 문서 기준 적용, Button 모서리 6, 시안 8
 
 [컴포넌트 구분]
 | 컴포넌트 | 옵션 | 사용 버튼 |
-| Button | variant: default, primary, primaryText / size: s, m / capsule / iconLeft / iconRight / spinOnClick | 얼럿 닫기, 얼럿 주소 검색, 권한 없음 주소 검색, 더보기, 서울 구로구 ○○동, 이 위치에서 다시 찾기 |
+| Button | variant: default, primary, primaryText / size: s, m / capsule / iconLeft / iconRight / spinOnClick | 얼럿 닫기, 얼럿 주소 검색, 더보기, 서울 구로구 ○○동, 이 위치에서 다시 찾기 |
 | TextButton | icon | 현재 위치로 찾기 |
 | CircleButton | bordered / icon / spinOnClick | 가격 새로고침, 현재 위치로 이동 |
 | TileButton | icon | 길찾기 |
@@ -19,7 +19,7 @@
 | 버튼 | 컴포넌트 | 시안 값 |
 | 얼럿 닫기 | Button default | 높이 48, 모서리 8, 테두리 gray 30, 배경 white, 글자 gray 90 16 semibold |
 | 얼럿 주소 검색 | Button primary | 높이 48, 모서리 8, 테두리와 글자 blue 70, 배경 white |
-| 권한 없음 주소 검색 | Button default, iconLeft search-line | 좌우 여백 20, 간격 6, 아이콘 20 gray 70 |
+| 권한 없음 주소 검색 | Button 미사용, Empty 안 별도 버튼, Button.module.scss 클래스 사용, 아이콘 search-status 22 | 좌우 여백 12, 간격 6, 아이콘 22 글자색 |
 | 더보기 | Button default, iconRight chevron-down-line | 너비 100%, 간격 4, 아이콘 20 글자색 |
 | 서울 구로구 ○○동 | Button default, size s, capsule, iconLeft map-pin-line, iconRight chevron-down-line | 높이 40, 테두리 gray 30, 글자 gray 90, 아이콘 18 글자색 |
 | 이 위치에서 다시 찾기 | Button primaryText, size s, capsule, iconLeft refresh-line, spinOnClick | 높이 40, 테두리 gray 30, 글자 blue 70, 아이콘 18 글자색 |
@@ -116,8 +116,8 @@
 [Button 옵션 기준]
 - 옵션 기본값: variant default, size m, capsule false, spinOnClick false
 - data 속성: primary → data-variant="primary", primaryText → data-variant="primaryText", size s → data-size="s", capsule → data-shape="capsule", default와 size m은 출력 없음
-- 기본, size m: 높이 48, 모서리 v.$radius 's', 좌우 여백 20, 아이콘 20, 글자 16 semibold, 간격 6
-- size s: 높이 40, 좌우 여백 16, 아이콘 18
+- 기본, size m: 높이 48, 모서리 v.$radius 's', 좌우 여백 12, 아이콘 20, 글자 16 semibold, 간격 6
+- size s: 높이 40, 좌우 여백 기본과 같은 12, 아이콘 18
 - capsule: 모서리 v.$radius 'full'
 - primaryText: 글자 변수만 primary 값 사용, 테두리는 default 값 유지
 - 아이콘: iconLeft, iconRight로 받고, 둘 다 넣으면 양쪽 출력
@@ -125,7 +125,7 @@
 
 [컴포넌트별 기준]
 - Button: 더보기 간격 4는 검색 컴포넌트 작업 때 추가 클래스에서 --button-gap으로 지정
-- Button: 권한 없음 주소 검색 아이콘 gray 70은 해당 컴포넌트 작업 때 추가 클래스에서 --button-icon-color로 지정
+- Button: 권한 없음 주소 검색은 Button 미사용, Empty 안 별도 버튼, Button.module.scss 클래스 사용, 아이콘 크기 22
 - Button: 누름 상태에 transform: scale(var(--button-active-scale, 1)) 적용, 기본값 1로 다른 버튼은 변화 없음
 - Button: 더보기는 검색 컴포넌트 작업 때 추가 클래스에서 --button-active-scale: 0.98 지정
 - Button: spinOnClick이면 클릭 시 왼쪽 아이콘만 1회 회전, 시간과 곡선, 다시 클릭 동작은 CircleButton과 동일
@@ -163,7 +163,6 @@
 - 예시는 [시안 값] 표의 사용 버튼별로 작성
 - 서울 구로구 ○○동 예시는 너비 제한 없이 시안 모양만 확인, 주소 말줄임은 AddressText 스토리에서 확인
 - 더보기 예시는 스토리 전용 클래스로 --button-gap: 4, --button-active-scale: 0.98 지정
-- 권한 없음 주소 검색 예시는 스토리 전용 클래스로 --button-icon-color: gray 70 지정
 - 가격 새로고침, 이 위치에서 다시 찾기 예시는 spinOnClick 적용
 - 말줄임 예시는 Button, TextButton을 160px 컨테이너에서 확인
 
@@ -188,10 +187,10 @@
 | 버튼 | 컴포넌트 | 시안 값 | 적용 값, 토큰 |
 | 얼럿 닫기 | Button default | 높이 48, 모서리 8, 테두리 #CED3DE, 배경 #FFFFFF, 글자 #1D232B 16px 600 | fn.rem(48), v.$radius 's' 6, color.$gray '30', color.$surface 'white', color.$gray '90', typo.$body 'm', typo.$font-weight 'semibold' |
 | 얼럿 주소 검색 | Button primary | 높이 48, 모서리 8, 테두리와 글자 #1A73E8, 배경 #FFFFFF | color.$blue '70', color.$surface 'white' |
-| 권한 없음 주소 검색 | Button default, iconLeft search-line | 좌우 여백 20, 간격 6, 아이콘 20 #5A6B87 | fn.rem(20), fn.rem(6), fn.rem(20), 아이콘 색은 추가 클래스에서 color.$gray '70' |
+| 권한 없음 주소 검색 | Button 미사용, Empty 안 별도 버튼, Button.module.scss 클래스 사용, 아이콘 크기 22 | 좌우 여백 12, 간격 6, 아이콘 22 currentColor | 좌우 여백 fn.rem(12) 시안 값 같음, fn.rem(6), 아이콘 크기는 Empty .button에서 --button-icon-size에 fn.rem(22) 지정, 아이콘 색은 글자색 color.$gray '90' |
 | 더보기 | Button default, iconRight chevron-down-line | 너비 100%, 간격 4, 아이콘 20 | 너비는 사용하는 곳에서 지정, 간격은 추가 클래스에서 fn.rem(4), fn.rem(20) |
-| 서울 구로구 ○○동 | Button default, size s, capsule | 높이 40, 테두리 #CED3DE, 글자 #1D232B, 간격 6, 아이콘 18 / 여백 왼쪽 12, 오른쪽 14 / 모서리 20 | fn.rem(40), color.$gray '30', color.$gray '90', fn.rem(6), fn.rem(18) / 여백 좌우 fn.rem(16) / 모서리 v.$radius 'full' |
-| 이 위치에서 다시 찾기 | Button primaryText, size s, capsule | 높이 40, 테두리 #CED3DE, 글자 #1A73E8, 간격 6, 아이콘 18 / 여백 왼쪽 12, 오른쪽 14 / 모서리 20 | fn.rem(40), color.$gray '30', color.$blue '70', fn.rem(6), fn.rem(18) / 여백 좌우 fn.rem(16) / 모서리 v.$radius 'full' |
+| 서울 구로구 ○○동 | Button default, size s, capsule | 높이 40, 테두리 #CED3DE, 글자 #1D232B, 간격 6, 아이콘 18 / 여백 왼쪽 12, 오른쪽 14 / 모서리 20 | fn.rem(40), color.$gray '30', color.$gray '90', fn.rem(6), fn.rem(18) / 여백 좌우 fn.rem(12) 시안 값 다름, 사용자 지정 12 / 모서리 v.$radius 'full' |
+| 이 위치에서 다시 찾기 | Button primaryText, size s, capsule | 높이 40, 테두리 #CED3DE, 글자 #1A73E8, 간격 6, 아이콘 18 / 여백 왼쪽 12, 오른쪽 14 / 모서리 20 | fn.rem(40), color.$gray '30', color.$blue '70', fn.rem(6), fn.rem(18) / 여백 좌우 fn.rem(12) 시안 값 다름, 사용자 지정 12 / 모서리 v.$radius 'full' |
 | 현재 위치로 찾기 | TextButton | 최소 높이 44, 간격 6, 배경 없음, 글자 #1A73E8 16px 600, 아이콘 20 | fn.rem(44), fn.rem(6), color.$blue '70', fn.rem(20) |
 | 가격 새로고침 | CircleButton bordered, spinOnClick | 48, 테두리 #CED3DE, 배경 #FFFFFF, 아이콘 #455368 / 아이콘 크기 22 | fn.rem(48), v.$radius 'full', color.$gray '30', color.$surface 'white', color.$gray '80' / 아이콘 크기 fn.rem(24) |
 | 현재 위치로 이동 | CircleButton | 48, 테두리 없음, 배경 #FFFFFF, 아이콘 #1D232B / 아이콘 크기 20 | fn.rem(48), color.$surface 'white', color.$gray '90' / 아이콘 크기 fn.rem(24) |
@@ -202,7 +201,7 @@ CSS 변수 목록
 | Button | $base, --button-active-scale은 추가 클래스에서 지정, disabled-text-color와 current-icon-color는 states mixin, spin 변수는 spin mixin에서 선언 | --button-height, --button-padding-x, --button-gap, --button-radius, --button-font-size, --button-icon-size, --button-text-color, --button-border-color, --button-bg-color, --button-hover-border-color, --button-active-border-color, --button-disabled-border-color, --button-active-scale, --button-disabled-text-color, --button-current-icon-color, --button-spin-duration, --button-spin-easing | --button-icon-color, --button-disabled-icon-color |
 | Button primary | $variants 'primary' | --button-hover-text-color, --button-active-text-color, 글자와 테두리 변수 값 변경 | 없음 |
 | Button primaryText | $variants 'primaryText' | --button-hover-text-color, --button-active-text-color, --button-text-color 값 변경 | 없음 |
-| Button size s | $sizes 's' | --button-height, --button-padding-x, --button-icon-size 값 변경 | 없음 |
+| Button size s | $sizes 's' | --button-height, --button-icon-size 값 변경 | 없음 |
 | Button capsule | $shapes 'capsule' | --button-radius 값 변경 | 없음 |
 | TextButton | $base, disabled-text-color와 current-icon-color는 states mixin에서 선언 | --textbutton-min-height, --textbutton-gap, --textbutton-font-size, --textbutton-icon-size, --textbutton-text-color, --textbutton-hover-text-color, --textbutton-active-text-color, --textbutton-disabled-text-color, --textbutton-current-icon-color | --textbutton-icon-color, --textbutton-disabled-icon-color, --textbutton-border-color, --textbutton-bg-color |
 | CircleButton | $base, spin 변수는 spin mixin에서 선언 | --circlebutton-size, --circlebutton-radius, --circlebutton-icon-size, --circlebutton-icon-color, --circlebutton-bg-color, --circlebutton-hover-bg-color, --circlebutton-hover-icon-color, --circlebutton-active-bg-color, --circlebutton-active-icon-color, --circlebutton-spin-duration, --circlebutton-spin-easing | --circlebutton-border-color, --circlebutton-disabled-icon-color |
@@ -216,7 +215,7 @@ CSS 변수 목록
 | Button primary 글자와 테두리 blue 70, 80, 90, 배경 white | 4.51 | 5.84 | 7.66 | 4.5 | 통과 |
 | Button primaryText 글자와 아이콘 blue 70, 80, 90, 배경 white | 4.51 | 5.84 | 7.66 | 4.5 | 통과 |
 | Button default, primaryText 테두리 gray 30, 40, 50, 배경 white | 1.50 | 2.10 | 3.04 | 3 | WCAG 1.4.11 대상 아님, 글자와 아이콘으로 식별 |
-| 권한 없음 주소 검색 아이콘 gray 70, 배경 white | 5.40 | 5.40 | 5.40 | 3 | 통과 |
+| 권한 없음 주소 검색 아이콘 gray 90, 배경 white | 15.82 | 15.82 | 15.82 | 3 | 통과 |
 | TextButton 글자 blue 70, 80, 90, 배경 white | 4.51 | 5.84 | 7.66 | 4.5 | 통과 |
 | CircleButton 테두리 있음 아이콘 gray 80, 90, 100, 배경 white, gray 10, gray 20 | 7.81 | 13.65 | 17.73 | 3 | 통과 |
 | CircleButton 테두리 있음 테두리 gray 30, 40, 50 | 1.50 | 2.10 | 3.04 | 3 | WCAG 1.4.11 대상 아님, 글자와 아이콘으로 식별 |
@@ -230,14 +229,14 @@ CSS 변수 목록
 | my-location-line.svg | my-location-svgrepo-com.svg | 현재 위치로 찾기, 현재 위치로 이동 |
 | refresh-line.svg | refresh-icon-svgrepo-com.svg | 가격 새로고침, 이 위치에서 다시 찾기 |
 | send-line.svg | send-2-svgrepo-com.svg | 길찾기 |
-| search-line.svg | 기존 파일 | 권한 없음 주소 검색 |
+| search-line.svg | 기존 파일 | 사용 버튼 없음, 권한 없음 주소 검색은 Button 미사용, Empty 안 별도 버튼 |
 
 수정한 파일
 | 파일 | 내용 |
 | Button.tsx | variant primaryText, size, capsule, spinOnClick 추가, icon과 iconPosition을 iconLeft, iconRight로 변경, 옵션은 data-variant, data-size, data-shape로 출력, 회전 상태는 is-playing 클래스 |
-| Button.module.scss | $base, $sizes, $variants, $shapes map으로 변수 선언, [data-variant='primary'], [data-variant='primaryText'], [data-size='s'], [data-shape='capsule'] 규칙 추가, 기본 모서리 v.$radius 's' 6, 변수 출력, 상태 규칙, 아이콘과 텍스트 래퍼, 회전을 공통 mixin으로 교체, 스타일 규칙을 @layer ui로 이동 |
+| Button.module.scss | $base, $sizes, $variants, $shapes map으로 변수 선언, [data-variant='primary'], [data-variant='primaryText'], [data-size='s'], [data-shape='capsule'] 규칙 추가, 기본 모서리 v.$radius 's' 6, 모든 size 좌우 여백 fn.rem(12), 변수 출력, 상태 규칙, 아이콘과 텍스트 래퍼, 회전을 공통 mixin으로 교체, 스타일 규칙을 @layer ui로 이동 |
 | Button.stories.tsx | 사용 버튼별 예시로 변경, 옵션 기본값 지정 |
-| Button.stories.module.scss | 더보기 간격, 권한 없음 주소 검색 아이콘 색 추가 |
+| Button.stories.module.scss | 더보기 간격 추가 |
 | TextButton.module.scss | 변수 출력, 상태 규칙, 아이콘과 텍스트 래퍼를 공통 mixin으로 교체, 스타일 규칙을 @layer ui로 이동 |
 | TileButton.module.scss | hover, active 배경색 추가, 변수 출력, 상태 규칙, 아이콘과 텍스트 래퍼를 공통 mixin으로 교체, 스타일 규칙을 @layer ui로 이동 |
 | CircleButton.module.scss | hover, active 배경색 추가, [data-bordered] 규칙에 $variants 'bordered' 출력, 변수 출력, 상태 규칙, 회전을 공통 mixin으로 교체, disabled 색은 disabled-icon-color만 참조, 스타일 규칙을 @layer ui로 이동 |
@@ -255,6 +254,6 @@ CSS 변수 목록
 | 시안 값 일치 | 색 모두 일치, 다른 크기 값은 위 표에 함께 표기 |
 | 얼럿 주소 검색, 이 위치에서 다시 찾기 테두리 | blue 70, gray 30 |
 | Controls 기본값 | variant default, size m 선택 상태 |
-| addon-a11y, axe-core | 버튼 스토리 29개 위반 0건 |
+| addon-a11y, axe-core | 버튼 스토리 28개 위반 0건, Button 10개, TextButton 6개, CircleButton 6개, TileButton 6개 |
 | pnpm build, pnpm lint, pnpm lint:css | 통과 |
 | W3C CSS 검사 css3, css3svg | 로컬 css-validator, 버튼 4종 오류 0건 |
