@@ -82,6 +82,19 @@
   height: $height;
 }
 
+@mixin separator-dot($size, $color, $margin, $baseline-offset) {
+  &:not(:last-of-type)::after {
+    @include size($size);
+
+    display: inline-block;
+    margin-inline: $margin;
+    vertical-align: $baseline-offset;
+    content: '';
+    background-color: $color;
+    border-radius: map.get(v.$radius, 'full');
+  }
+}
+
 // 요소 border-radius 기준 외곽선
 @mixin focus-ring(
   $color: map.get(color.$theme, 'blue'),
