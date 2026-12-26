@@ -309,7 +309,7 @@ EV_API_KEY=한국환경공단 API 키
 
   | 구분 | 최소 버전 | 비고 |
   |------|------|------|
-  | PC | Chrome 111, Edge 111, Firefox 111, Safari 16.4 | 2023.03 출시, macOS Ventura 13.3 기본 탑재 |
+  | PC | Chrome 111, Edge 111, Safari 16.4 | 2023.03 출시, macOS Ventura 13.3 기본 탑재 |
   | Android | Chrome 111 | 2023.03 출시, Galaxy S23 이상, 2023.02 Android 13으로 출시 |
   | Android | 삼성 인터넷 22 | 2023.07 출시, Galaxy S23 이상, 2023.02 Android 13으로 출시 |
   | iOS | Safari 16.4 | 2023.03 출시, iPhone 14 이상, 2022.09 iOS 16으로 출시 |
@@ -319,7 +319,6 @@ EV_API_KEY=한국환경공단 API 키
   "browserslist": [
     "chrome 111",
     "edge 111",
-    "firefox 111",
     "safari 16.4",
     "ios_saf 16.4",
     "samsung 22"

@@ -6,10 +6,8 @@
 - 이후 변경은 기존 항목을 직접 수정, 덧붙이는 항목 작성 금지
 
 [기준]
-- 시안: docs/design/near-fuel-design.zip, V2GasBrand의 찾을 곳 탭
-- 규칙: .claude/rules/, README "11. 코딩 컨벤션", button.md [공통 기준], [변수 이름]
-- 기본 상태는 시안 값 그대로, 아래에 따로 적은 값은 이 문서 기준 적용
-- README에 소스가 실린 파일을 수정하면 README 소스도 같은 내용으로 변경
+- 공통 기준: .claude/rules/component.md
+- 시안: V2GasBrand의 찾을 곳 탭
 
 [1. 공통 훅]
 | 훅 | 위치 | 역할 |
@@ -24,7 +22,7 @@
 - 패널: 선택한 탭의 내용만 children으로 전달, display: none으로 숨기는 방식 금지
 - 비활성 탭, 뱃지: 없음
 - layer: @layer ui
-- 변수: --tab-*, 버튼과 같은 map 구조
+- 변수: --tab-*
 
 [3. 스타일]
 | 항목 | 값 |
@@ -37,7 +35,6 @@
 | 캡슐 | 배경 white, 모서리 full, 너비 탭 목록 안쪽 너비의 1/탭 개수 |
 | 포커스 | mx.focus-ring |
 - 터치 동작: button 태그는 global.scss button 규칙의 user-select, touch-action 적용, 추가 선언 금지
-- 그림자: 효과용 box-shadow 금지
 
 [4. 캡슐 이동]
 - 위치: 선택한 탭 인덱스 기준, 탭 개수가 바뀌어도 같은 방식으로 계산
@@ -59,8 +56,7 @@
 - 임시 스토리의 Tab 항목 삭제
 
 [7. 문서]
-- tab.md [결과]: 시안 값과 적용 값 표, CSS 변수 목록, 명도 대비 표, 최소 지원 브라우저 대조 표, 추가, 수정 파일 목록
-- 최소 지원 브라우저 대조: 새로 쓰거나 바꾼 CSS 속성, HTML 속성, JS API 전체를 package.json browserslist 기준으로 대조, 근거는 MDN 호환성 표 또는 caniuse 링크
+- tab.md [결과]: 시안 값과 적용 값 표, CSS 변수 목록, 명도 대비 표, 추가, 수정 파일 목록
 - README: 폴더 구조에 src/components/tab/, useDirection 반영
 - README 11.3 layer 표: ui에 Tab 추가
 
@@ -98,75 +94,6 @@ CSS 변수 목록
 | active 글자 gray 90, 배경 gray 10과 hover 배경 | 13.65, 14.67 | 4.5 | 통과 |
 | 포커스 링 blue 70, 배경 gray 10 | 3.89 | 3 | 통과 |
 | 캡슐 white, 탭 목록 gray 10 | 1.16 | 3 | WCAG 1.4.11 대상 아님, 글자 색과 굵기로 식별 |
-
-최소 지원 브라우저
-| 항목 | 최소 지원 버전 | 판정 | 근거 |
-| CSS 변수 선언 | Chrome 49, Edge 15, Firefox 31, Safari 9.1, iOS Safari 9.3, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/--* |
-| display: flex | Chrome 29, Edge 12, Firefox 20, Safari 9, iOS Safari 9, 삼성 인터넷 2.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/display |
-| flex-flow | Chrome 29, Edge 12, Firefox 28, Safari 9, iOS Safari 9, 삼성 인터넷 2.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex-flow |
-| align-items | Chrome 29, Edge 12, Firefox 20, Safari 9, iOS Safari 9, 삼성 인터넷 2.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/align-items |
-| justify-content | Chrome 29, Edge 12, Firefox 20, Safari 9, iOS Safari 9, 삼성 인터넷 2.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/justify-content |
-| flex | Chrome 29, Edge 12, Firefox 22, Safari 9, iOS Safari 9, 삼성 인터넷 2.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex |
-| position: relative | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/position |
-| position: absolute | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/position |
-| top | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/top |
-| right | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/right |
-| left | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/left |
-| width | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/width |
-| height | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/height |
-| min-width | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/min-width |
-| padding | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding |
-| background | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background |
-| background-color | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-color |
-| border-radius | Chrome 4, Edge 12, Firefox 4, Safari 5, iOS Safari 4.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border-radius |
-| color | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/color |
-| font-family | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-family |
-| font-size | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-size |
-| font-weight | Chrome 2, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-weight |
-| line-height | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/line-height |
-| letter-spacing | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/letter-spacing |
-| outline | Chrome 94, Edge 94, Firefox 88, Safari 16.4, iOS Safari 16.4, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/outline |
-| outline-offset | Chrome 1, Edge 15, Firefox 1.5, Safari 1.2, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/outline-offset |
-| cursor | Chrome 1, Edge 12, Firefox 1, Safari 1.2, iOS Safari 13.4, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/cursor |
-| transition | Chrome 26, Edge 12, Firefox 16, Safari 9, iOS Safari 9, 삼성 인터넷 1.5 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition |
-| transition-property | Chrome 26, Edge 12, Firefox 16, Safari 9, iOS Safari 9, 삼성 인터넷 1.5 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-property |
-| transition-duration | Chrome 26, Edge 12, Firefox 16, Safari 9, iOS Safari 9, 삼성 인터넷 1.5 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-duration |
-| transition-timing-function | Chrome 26, Edge 12, Firefox 16, Safari 9, iOS Safari 9, 삼성 인터넷 1.5 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-timing-function |
-| transition-delay 여러 값 | Chrome 26, Edge 12, Firefox 16, Safari 9, iOS Safari 9, 삼성 인터넷 1.5 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-delay |
-| :hover | Chrome 1, Edge 12, Firefox 1, Safari 2, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:hover |
-| :active | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:active |
-| :focus-visible | Chrome 86, Edge 86, Firefox 85, Safari 15.4, iOS Safari 15.4, 삼성 인터넷 14.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:focus-visible |
-| :not() | Chrome 1, Edge 12, Firefox 1, Safari 3.1, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:not |
-| :disabled | Chrome 1, Edge 12, Firefox 1, Safari 3.1, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:disabled |
-| @layer | Chrome 99, Edge 99, Firefox 97, Safari 15.4, iOS Safari 15.4, 삼성 인터넷 18.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@layer |
-| @media | Chrome 1, Edge 12, Firefox 1, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media |
-| prefers-reduced-motion | Chrome 74, Edge 79, Firefox 63, Safari 10.1, iOS Safari 10.3, 삼성 인터넷 11.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion |
-| any-hover | Chrome 41, Edge 16, Firefox 64, Safari 9, iOS Safari 9, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media/any-hover |
-| any-pointer | Chrome 41, Edge 12, Firefox 64, Safari 9, iOS Safari 9, 삼성 인터넷 4.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media/any-pointer |
-| calc() | Chrome 26, Edge 12, Firefox 16, Safari 7, iOS Safari 7, 삼성 인터넷 1.5 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/calc |
-| calc() 중첩 | Chrome 51, Edge 16, Firefox 48, Safari 11, iOS Safari 11, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/calc |
-| var() | Chrome 49, Edge 15, Firefox 31, Safari 9.1, iOS Safari 9.3, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/var |
-| rem | Chrome 4, Edge 12, Firefox 3.6, Safari 5, iOS Safari 4, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/length |
-| #rrggbbaa 색 | Chrome 62, Edge 79, Firefox 49, Safari 10, iOS Safari 9.3, 삼성 인터넷 8.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/hex-color |
-| cubic-bezier() | Chrome 16, Edge 12, Firefox 4, Safari 6, iOS Safari 6, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/easing-function/cubic-bezier |
-| tabindex | Chrome 1, Edge 12, Firefox 1.5, Safari 3.1, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/tabindex |
-| id | Chrome 1, Edge 12, Firefox 32, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/id |
-| class | Chrome 1, Edge 12, Firefox 1, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/class |
-| style | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/style |
-| role, aria-label, aria-selected, aria-controls, aria-labelledby | Chrome 4, Edge 12, Firefox 2, Safari 4, iOS Safari 3.2, 삼성 인터넷 4 | caniuse 기준 대상 버전 모두 부분 지원 | https://caniuse.com/wai-aria |
-| button type | Chrome 1, Edge 12, Firefox 1, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/button |
-| click 이벤트 | Chrome 1, Edge 12, Firefox 6, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/click_event |
-| keydown 이벤트 | Chrome 1, Edge 12, Firefox 6, Safari 1.2, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/keydown_event |
-| KeyboardEvent.key | Chrome 51, Edge 12, Firefox 23, Safari 10.1, iOS Safari 10.3, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/API/KeyboardEvent/key |
-| Event.preventDefault() | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Event/preventDefault |
-| HTMLElement.focus() | Chrome 1, Edge 12, Firefox 1.5, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/HTMLElement/focus |
-| style.setProperty() | Chrome 1, Edge 12, Firefox 1, Safari 6, iOS Safari 6, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/CSSStyleDeclaration/setProperty |
-| Array.prototype.findIndex() | Chrome 45, Edge 12, Firefox 25, Safari 8, iOS Safari 8, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex |
-| Array.prototype.find() | Chrome 45, Edge 12, Firefox 25, Safari 8, iOS Safari 8, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/find |
-| Array.prototype.map() | Chrome 1, Edge 12, Firefox 1.5, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/map |
-| Array.prototype.filter() | Chrome 1, Edge 12, Firefox 1.5, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/filter |
-| Math.max() | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/max |
-| 템플릿 리터럴 | Chrome 41, Edge 12, Firefox 34, Safari 9, iOS Safari 9, 삼성 인터넷 4.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Template_literals |
 
 추가한 파일
 | 파일 | 내용 |

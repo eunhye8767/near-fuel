@@ -6,10 +6,8 @@
 - 이후 변경은 기존 항목을 직접 수정, 덧붙이는 항목 작성 금지
 
 [기준]
-- 시안: docs/design/near-fuel-design.zip, V2GasBrand의 브랜드 필터, V2EvSelect의 충전기 타입
-- 규칙: .claude/rules/, README "11. 코딩 컨벤션", button.md [공통 기준], [변수 이름]
-- 기본 상태는 시안 값 그대로, 아래에 따로 적은 값은 이 문서 기준 적용
-- README에 소스가 실린 파일을 수정하면 README 소스도 같은 내용으로 변경
+- 공통 기준: .claude/rules/component.md
+- 시안: V2GasBrand의 브랜드 필터, V2EvSelect의 충전기 타입
 
 [1. 토큰]
 - src/styles/abstracts/_variables.scss에 같은 역할의 토큰이 없으면 추가
@@ -63,7 +61,7 @@ ev-chademo-line.svg
 - FilterChipGroup: role="group"과 aria-label, 여러 개 선택
 - FilterChipGroup props: aria-label, items 배열 value, label, icon 또는 logo, value 배열, onChange
 - layer: FilterChip은 @layer ui, FilterChipGroup은 @layer components
-- 변수: FilterChip은 --filterchip-*, FilterChipGroup은 --filterchipgroup-*, 버튼과 같은 map 구조
+- 변수: FilterChip은 --filterchip-*, FilterChipGroup은 --filterchipgroup-*
 - 아이콘: SvgIcon 20, aria-hidden, 색은 칩 글자색
 - 로고: SvgIcon 20, aria-hidden, 로고 원래 색 유지
 | 상표 | 표시 |
@@ -91,7 +89,6 @@ ev-chademo-line.svg
 - 선택 전환 시 크기 변화 없음, 테두리 색과 inset 테두리는 같은 시간으로 전환
 - 동작 줄이기: 칩 스타일은 동작 줄이기와 관계없이 같음, 칩 선택 시 애니메이션 없이 이동만 유지
 - 터치 동작: button 태그는 global.scss button 규칙의 user-select, touch-action 적용, 추가 선언 금지
-- 그림자: 효과용 box-shadow 금지, 테두리 대체용 inset만 허용
 
 [7. 스크롤]
 - 그룹 가로 스크롤, 스크롤바 숨김은 mx.scrollbar-hidden, 스크롤 스냅 없음
@@ -112,8 +109,7 @@ ev-chademo-line.svg
 - 임시 스토리의 FilterChip 항목 삭제
 
 [9. 문서]
-- filter-chip.md [결과]: 시안 값과 적용 값 표, CSS 변수 목록, 명도 대비 표, 최소 지원 브라우저 대조 표, 추가, 수정 파일 목록
-- 최소 지원 브라우저 대조: 새로 쓰거나 바꾼 CSS 속성, HTML 속성, JS API 전체를 package.json browserslist 기준으로 대조, 근거는 MDN 호환성 표 또는 caniuse 링크
+- filter-chip.md [결과]: 시안 값과 적용 값 표, CSS 변수 목록, 명도 대비 표, 추가, 수정 파일 목록
 - README: 폴더 구조에 src/components/filter-chip/, src/assets/images/logo/, useDragScroll 반영
 - README 11.1 변수 표에 FilterChipGroup filterchipgroup 추가
 - README 11.3 layer 표: ui에 FilterChip, components에 FilterChipGroup 추가
@@ -181,117 +177,6 @@ CSS 변수 목록
 | 선택 안 됨 테두리 gray 30, 배경 white | 1.5 | 3 | WCAG 1.4.11 대상 아님, 칩 글자로 식별 |
 | hover 테두리 blue 70, 배경 white | 4.51 | 3 | 통과 |
 
-최소 지원 브라우저
-| 항목 | 최소 지원 버전 | 판정 | 근거 |
-| CSS 변수 선언 | Chrome 49, Edge 15, Firefox 31, Safari 9.1, iOS Safari 9.3, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/--* |
-| display: flex | Chrome 29, Edge 12, Firefox 20, Safari 9, iOS Safari 9, 삼성 인터넷 2.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/display |
-| flex-flow | Chrome 29, Edge 12, Firefox 28, Safari 9, iOS Safari 9, 삼성 인터넷 2.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex-flow |
-| align-items | Chrome 29, Edge 12, Firefox 20, Safari 9, iOS Safari 9, 삼성 인터넷 2.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/align-items |
-| justify-content | Chrome 29, Edge 12, Firefox 20, Safari 9, iOS Safari 9, 삼성 인터넷 2.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/justify-content |
-| flex: none | Chrome 29, Edge 12, Firefox 22, Safari 9, iOS Safari 9, 삼성 인터넷 2.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex |
-| gap, flex 레이아웃 | Chrome 84, Edge 84, Firefox 63, Safari 14.1, iOS Safari 14.5, 삼성 인터넷 14.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/gap |
-| height | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/height |
-| padding | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding |
-| background-color | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-color |
-| border | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border |
-| border-radius | Chrome 4, Edge 12, Firefox 4, Safari 5, iOS Safari 4.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border-radius |
-| box-shadow inset | Chrome 1, Edge 12, Firefox 3.5, Safari 5, iOS Safari 4.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/box-shadow |
-| color | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/color |
-| font-family | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-family |
-| font-size | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-size |
-| font-weight | Chrome 2, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-weight |
-| line-height | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/line-height |
-| letter-spacing | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/letter-spacing |
-| overflow-x: auto | Chrome 1, Edge 12, Firefox 3.5, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overflow-x |
-| overscroll-behavior-x | Chrome 63, Edge 18, Firefox 59, Safari 16, iOS Safari 16, 삼성 인터넷 8.0 | 부분 지원, 스크롤할 내용이 없는 영역에서 효과 없음, 그룹은 칩이 넘칠 때만 스크롤 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overscroll-behavior-x |
-| scroll-padding-inline | Chrome 69, Edge 79, Firefox 68, Safari 15, iOS Safari 15, 삼성 인터넷 10.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-inline |
-| outline | Chrome 94, Edge 94, Firefox 88, Safari 16.4, iOS Safari 16.4, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/outline |
-| outline-offset | Chrome 1, Edge 15, Firefox 1.5, Safari 1.2, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/outline-offset |
-| outline-offset 음수 값 | Chrome 1, Edge 15, Firefox 1.5, Safari 1.2, iOS Safari 1, 삼성 인터넷 1.0 | 지원, MDN 호환성 표에 음수 값 별도 제한 없음 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/outline-offset |
-| transition 여러 값 | Chrome 26, Edge 12, Firefox 16, Safari 9, iOS Safari 9, 삼성 인터넷 1.5 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition |
-| :hover | Chrome 1, Edge 12, Firefox 1, Safari 2, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:hover |
-| :active | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:active |
-| :focus-visible | Chrome 86, Edge 86, Firefox 85, Safari 15.4, iOS Safari 15.4, 삼성 인터넷 14.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:focus-visible |
-| :not() | Chrome 1, Edge 12, Firefox 1, Safari 3.1, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:not |
-| :disabled | Chrome 1, Edge 12, Firefox 1, Safari 3.1, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:disabled |
-| ::-webkit-scrollbar | Chrome 2, Edge 79, Safari 4, iOS Safari 3, 삼성 인터넷 1.0, Firefox 153과 154 부분 지원, 155에서 제거 | Firefox 111 미지원, Firefox는 같은 mixin의 scrollbar-width: none 적용 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/::-webkit-scrollbar |
-| scrollbar-width | Firefox 64, Chrome 121부터, Edge 121부터, Safari 18.2부터, iOS Safari 18.2부터, 삼성 인터넷 25.0부터 | Chrome, Edge, Safari, iOS Safari, 삼성 인터넷 미지원, 같은 mixin의 ::-webkit-scrollbar 적용 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scrollbar-width |
-| @layer | Chrome 99, Edge 99, Firefox 97, Safari 15.4, iOS Safari 15.4, 삼성 인터넷 18.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@layer |
-| @media | Chrome 1, Edge 12, Firefox 1, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media |
-| min-width 미디어 쿼리 | Chrome 1, Edge 12, Firefox 2, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media/width |
-| prefers-reduced-motion | Chrome 74, Edge 79, Firefox 63, Safari 10.1, iOS Safari 10.3, 삼성 인터넷 11.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion |
-| any-hover | Chrome 41, Edge 16, Firefox 64, Safari 9, iOS Safari 9, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media/any-hover |
-| any-pointer | Chrome 41, Edge 12, Firefox 64, Safari 9, iOS Safari 9, 삼성 인터넷 4.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media/any-pointer |
-| var() | Chrome 49, Edge 15, Firefox 31, Safari 9.1, iOS Safari 9.3, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/var |
-| rem | Chrome 4, Edge 12, Firefox 3.6, Safari 5, iOS Safari 4, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/length |
-| currentColor | Chrome 1, Edge 12, Firefox 1.5, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value |
-| button type | Chrome 1, Edge 12, Firefox 1, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/button |
-| class | Chrome 1, Edge 12, Firefox 1, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/class |
-| role, aria-label, aria-pressed, aria-hidden | Chrome 4, Edge 12, Firefox 2, Safari 4, iOS Safari 3.2, 삼성 인터넷 4 | caniuse 기준 대상 버전 모두 부분 지원 | https://caniuse.com/wai-aria |
-| SVG svg viewBox | Chrome 1, Edge 12, Firefox 1.5, Safari 3, iOS Safari 3, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Element/svg |
-| SVG defs | Chrome 1, Edge 12, Firefox 1.5, Safari 3.1, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Element/defs |
-| SVG path | Chrome 1, Edge 12, Firefox 1.5, Safari 3, iOS Safari 3, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Element/path |
-| SVG circle | Chrome 1, Edge 12, Firefox 1.5, Safari 3, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Element/circle |
-| SVG rect | Chrome 1, Edge 12, Firefox 1.5, Safari 3.1, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Element/rect |
-| SVG linearGradient | Chrome 1, Edge 12, Firefox 1.5, Safari 3, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Element/linearGradient |
-| SVG linearGradient gradientTransform | Chrome 1, Edge 79, Firefox 1.5, Safari 3, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/gradientTransform |
-| SVG linearGradient gradientUnits | Chrome 1, Edge 79, Firefox 1.5, Safari 3, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/gradientUnits |
-| SVG linearGradient href | Chrome 50, Edge 12, Firefox 51, Safari 12.1, iOS Safari 12.2, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/href |
-| SVG radialGradient | Chrome 1, Edge 12, Firefox 1.5, Safari 3, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Element/radialGradient |
-| SVG radialGradient gradientTransform | Chrome 1, Edge 79, Firefox 1.5, Safari 3, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/gradientTransform |
-| SVG radialGradient gradientUnits | Chrome 1, Edge 79, Firefox 1.5, Safari 3, iOS Safari 2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/gradientUnits |
-| SVG radialGradient href | Chrome 50, Edge 12, Firefox 51, Safari 12.1, iOS Safari 12.2, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/href |
-| SVG stop | Chrome 1, Edge 12, Firefox 1.5, Safari 3, iOS Safari 3, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Element/stop |
-| SVG stop-color | Chrome 1, Edge 15, Firefox 3, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stop-color |
-| SVG fill | Chrome 1, Edge 15, Firefox 3, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/fill |
-| SVG stroke | Chrome 1, Edge 15, Firefox 1.5, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke |
-| SVG stroke-width | Chrome 1, Edge 15, Firefox 1.5, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-width |
-| SVG stroke-linecap | Chrome 1, Edge 15, Firefox 1.5, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-linecap |
-| SVG stroke-linejoin | Chrome 1, Edge 15, Firefox 1.5, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-linejoin |
-| SVG transform 속성 | Chrome 36, Edge 12, Firefox 16, Safari 9, iOS Safari 9, 삼성 인터넷 3.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/transform |
-| SVG id | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/id |
-| pointerdown 이벤트 | Chrome 55, Edge 12, Firefox 59, Safari 13, iOS Safari 13, 삼성 인터넷 6.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/pointerdown_event |
-| pointermove 이벤트 | Chrome 55, Edge 12, Firefox 59, Safari 13, iOS Safari 13, 삼성 인터넷 6.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/pointermove_event |
-| pointerup 이벤트 | Chrome 55, Edge 12, Firefox 59, Safari 13, iOS Safari 13, 삼성 인터넷 6.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/pointerup_event |
-| PointerEvent.pointerId | Chrome 55, Edge 12, Firefox 59, Safari 13, iOS Safari 13, 삼성 인터넷 6.0 | 지원 | https://developer.mozilla.org/docs/Web/API/PointerEvent/pointerId |
-| PointerEvent.pointerType | Chrome 55, Edge 12, Firefox 59, Safari 13, iOS Safari 13, 삼성 인터넷 6.0 | 지원 | https://developer.mozilla.org/docs/Web/API/PointerEvent/pointerType |
-| MouseEvent.button | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/MouseEvent/button |
-| MouseEvent.buttons | Chrome 43, Edge 12, Firefox 15, Safari 11.1, iOS Safari 11.3, 삼성 인터넷 4.0 | 지원 | https://developer.mozilla.org/docs/Web/API/MouseEvent/buttons |
-| MouseEvent.clientX | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/MouseEvent/clientX |
-| Element.setPointerCapture() | Chrome 55, Edge 12, Firefox 59, Safari 13, iOS Safari 13, 삼성 인터넷 6.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/setPointerCapture |
-| selectstart 이벤트 | Chrome 1, Edge 12, Firefox 52, Safari 1.3, 삼성 인터넷 1.0, iOS Safari 미지원 | iOS Safari 미지원, 칩 글자는 global.scss button 규칙의 user-select: none 적용 | https://developer.mozilla.org/docs/Web/API/Node/selectstart_event |
-| click 이벤트 | Chrome 1, Edge 12, Firefox 6, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/click_event |
-| keydown 이벤트 | Chrome 1, Edge 12, Firefox 6, Safari 1.2, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/keydown_event |
-| focusin 이벤트, React onFocus가 사용하는 이벤트 | Chrome 1, Edge 12, Firefox 52, Safari 5, iOS Safari 4.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/focusin_event |
-| requestAnimationFrame() | Chrome 24, Edge 12, Firefox 23, Safari 7, iOS Safari 7, 삼성 인터넷 1.5 | 지원 | https://developer.mozilla.org/docs/Web/API/Window/requestAnimationFrame |
-| cancelAnimationFrame() | Chrome 24, Edge 12, Firefox 23, Safari 7, iOS Safari 7, 삼성 인터넷 1.5 | 지원 | https://developer.mozilla.org/docs/Web/API/Window/cancelAnimationFrame |
-| addEventListener() capture | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener |
-| removeEventListener() | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/EventTarget/removeEventListener |
-| Event.preventDefault() | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Event/preventDefault |
-| Event.stopPropagation() | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Event/stopPropagation |
-| Element.scrollLeft | Chrome 86, Edge 86, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 14.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/scrollLeft |
-| Element.scrollTo() 옵션 | Chrome 61, Edge 79, Firefox 36, Safari 14, iOS Safari 14, 삼성 인터넷 8.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/scrollTo |
-| Element.getBoundingClientRect() | Chrome 2, Edge 12, Firefox 3, Safari 4, iOS Safari 3.2, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/getBoundingClientRect |
-| getComputedStyle() | Chrome 1, Edge 12, Firefox 1, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Window/getComputedStyle |
-| scroll-padding-left와 scroll-padding-right 계산값 읽기 | Chrome 69, Edge 79, Firefox 68, Safari 14.1, iOS Safari 14.5, 삼성 인터넷 10.0 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-left, https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/scroll-padding-right |
-| Element.matches() :focus-visible | Chrome 33, Edge 15, Firefox 34, Safari 8, iOS Safari 8, 삼성 인터넷 2.0 | 지원, :focus-visible 선택자는 :focus-visible 행 기준 | https://developer.mozilla.org/docs/Web/API/Element/matches |
-| Window.matchMedia() | Chrome 9, Edge 12, Firefox 6, Safari 5.1, iOS Safari 5, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Window/matchMedia |
-| MediaQueryList.matches | Chrome 9, Edge 12, Firefox 6, Safari 5.1, iOS Safari 5, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/API/MediaQueryList/matches |
-| Document.fonts | Chrome 35, Edge 79, Firefox 41, Safari 10, iOS Safari 10, 삼성 인터넷 3.0 | 지원 | https://developer.mozilla.org/docs/Web/API/Document/fonts |
-| FontFaceSet.ready | Chrome 35, Edge 79, Firefox 41, Safari 10, iOS Safari 10, 삼성 인터넷 3.0 | 지원 | https://developer.mozilla.org/docs/Web/API/FontFaceSet/ready |
-| Promise.prototype.then() | Chrome 32, Edge 12, Firefox 29, Safari 8, iOS Safari 8, 삼성 인터넷 2.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/then |
-| Array.prototype.includes() | Chrome 47, Edge 14, Firefox 43, Safari 9, iOS Safari 9, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/includes |
-| Array.prototype.filter() | Chrome 1, Edge 12, Firefox 1.5, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/filter |
-| Array.prototype.findIndex() | Chrome 45, Edge 12, Firefox 25, Safari 8, iOS Safari 8, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex |
-| Array.prototype.map() | Chrome 1, Edge 12, Firefox 1.5, Safari 3, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/map |
-| Array.prototype.join() | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/join |
-| Object.keys() | Chrome 5, Edge 12, Firefox 4, Safari 5, iOS Safari 5, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/keys |
-| String.prototype.replace() | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/replace |
-| 배열 전개 구문 | Chrome 46, Edge 12, Firefox 16, Safari 8, iOS Safari 8, 삼성 인터넷 5.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Operators/Spread_syntax#spread_in_array_literals |
-| Math.abs() | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/abs |
-| parseFloat() | Chrome 1, Edge 12, Firefox 1, Safari 1, iOS Safari 1, 삼성 인터넷 1.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/parseFloat |
-| 템플릿 리터럴 | Chrome 41, Edge 12, Firefox 34, Safari 9, iOS Safari 9, 삼성 인터넷 4.0 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Template_literals |
-
 추가한 파일
 | 파일 | 내용 |
 | filter-chip.md | 지시문, 결과 |
@@ -335,7 +220,6 @@ CSS 변수 목록
 | 칩 선택 시 이동 | scroll-padding 영역 안 8px 위치와 1px 이하로 잘린 칩은 이동 없음, 1px 넘게 잘린 칩은 잘린 쪽 끝 여백 15.88~16.89 위치로 이동, 길게 누른 뒤 클릭은 일반 클릭과 같은 끝 여백 Chromium 112 15.97, WebKit 16.4 15.94, 세로 스크롤 변화 없음, 여러 개 선택 유지, Chromium 112와 WebKit 16.4 같은 판정 |
 | 드래그 | Playwright 1.32.3의 Chromium 112와 WebKit 16.4 기준, 60px 드래그 시 60px 스크롤, 5px 이동은 클릭, 6px 이상 드래그 후 click 이벤트 1회 발생과 클릭 1회 무시, 다음 마우스 클릭 정상, 드래그 후 click을 차단해 click 미발생을 재현하면 다음 마우스 클릭, 터치 탭, Enter, Space 모두 정상, 글자 선택 없음, 터치 포인터 무시, 영역 밖에서 버튼을 놓은 뒤 이동 시 스크롤 없음, 드래그 후 click 대상은 Chromium 그룹, WebKit 칩 |
 | WebKit 16.4 | Next 임시 페이지에서 스타일, svg 변환, 여백, 처음 표시, 칩 선택 시 이동, 드래그, 동작 줄이기 확인, 오류 0건, Storybook 11.1 미리보기는 WebKit 16.4에서 Storybook 자체 오류로 렌더링 불가, 임시 페이지는 확인 후 삭제 |
-| Firefox 111 | 실행 환경 없음, 미확인 |
 | 기존 컴포넌트 | 버튼 4종 [결과] 값과 상태 색, Alert 애니메이션, 닫힘, 포커스, 스크롤, Tab 캡슐 이동, 포커스 링, addon-a11y 결과가 이전 확인과 같음 |
 
 사용자 확인 항목

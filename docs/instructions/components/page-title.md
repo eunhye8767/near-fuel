@@ -1,17 +1,8 @@
 [공통]
-- 시안: docs/design/near-fuel-design.zip
-- 규칙: .claude/rules/, README "11. 코딩 컨벤션", button.md [공통 기준], [변수 이름]
-- 기본 상태는 시안 값 그대로, 아래에 따로 적은 값은 이 문서 기준 적용
-- 색: 시안 색상 코드는 색 토큰으로 변환, #1D232B gray 90, #5A6B87 gray 70, #6A7690 gray 60, #EDEEF3 gray 10, #1A73E8 blue 70
-- 변수: --{컴포넌트 소문자}-*, 버튼과 같은 $base map 구조
-- 그림자: 효과용 box-shadow 금지, 테두리 대체용 inset만 허용
-- 글자 줄바꿈: 문구의 \n은 줄바꿈, white-space: pre-line, word-break: keep-all
-- 바깥 여백: 화면 좌우, 위아래 여백은 화면 작업 때 사용하는 곳에서 지정
-- README에 소스가 실린 파일을 수정하면 README 소스도 같은 내용으로 변경
-- README: 폴더 구조에 새 컴포넌트 폴더 반영, 11.1 변수 표와 11.3 layer 표 갱신
+- 공통 기준: .claude/rules/component.md
+- 색: #1D232B gray 90, #5A6B87 gray 70, #6A7690 gray 60, #EDEEF3 gray 10, #1A73E8 blue 70
 - 임시 스토리: 이번에 만드는 컴포넌트의 src/stories/placeholder 스토리와 components.ts 항목 삭제, 대상 RadiusSelect, Empty, Error, PageTitle, UpdateInfo
 - README 11.1 변수 표: RadiusSelect radiusselect 행은 Select select로 변경, Error 행이 있으면 삭제
-- 최소 지원 브라우저 대조: 새로 쓰거나 바꾼 CSS 속성, HTML 속성, JS API 전체를 package.json browserslist 기준으로 대조, 근거는 MDN 호환성 표 또는 caniuse 링크
 
 [3. PageTitle]
 위치: src/components/page-title/PageTitle.tsx, PageTitle.module.scss, PageTitle.stories.tsx
@@ -82,117 +73,6 @@ CSS 변수 목록
 | 안내 문구 gray 70, 배경 white | 5.4 | 4.5 | 통과 |
 | 안내 문구 gray 70, 시안 화면 배경 gray 20 | 4.56 | 4.5 | 통과 |
 
-최소 지원 브라우저
-| 항목 | 최소 지원 버전 | 판정 | 근거 |
-| CSS 변수 선언 | Chrome 49 2016.03 출시, Edge 15 2017.04 출시, Firefox 31 2014.07 출시, Safari 9.1 2016.03 출시, iOS Safari 9.3 2016.03 출시, 삼성 인터넷 5.0 2016.12 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/--* |
-| var() | Chrome 49 2016.03 출시, Edge 15 2017.04 출시, Firefox 31 2014.07 출시, Safari 9.1 2016.03 출시, iOS Safari 9.3 2016.03 출시, 삼성 인터넷 5.0 2016.12 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/var |
-| rem | Chrome 4 2010.01 출시, Edge 12 2015.07 출시, Firefox 3.6 2010.01 출시, Safari 5 2010.06 출시, iOS Safari 4 2010.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/length |
-| em | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/length |
-| display: flex | Chrome 29 2013.08 출시, Edge 12 2015.07 출시, Firefox 20 2013.04 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 2.0 2014.10 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/display |
-| display: inline-block | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/display |
-| flex-flow | Chrome 29 2013.08 출시, Edge 12 2015.07 출시, Firefox 28 2014.03 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 2.0 2014.10 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex-flow |
-| align-items | Chrome 29 2013.08 출시, Edge 12 2015.07 출시, Firefox 20 2013.04 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 2.0 2014.10 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/align-items |
-| justify-content | Chrome 29 2013.08 출시, Edge 12 2015.07 출시, Firefox 20 2013.04 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 2.0 2014.10 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/justify-content |
-| flex-shrink | Chrome 29 2013.08 출시, Edge 12 2015.07 출시, Firefox 20 2013.04 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 2.0 2014.10 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex-shrink |
-| flex-wrap | Chrome 29 2013.08 출시, Edge 12 2015.07 출시, Firefox 28 2014.03 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 2.0 2014.10 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/flex-wrap |
-| gap, flex 레이아웃 | Chrome 84 2020.07 출시, Edge 84 2020.07 출시, Firefox 63 2018.10 출시, Safari 14.1 2021.04 출시, iOS Safari 14.5 2021.04 출시, 삼성 인터넷 14.0 2021.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/gap |
-| row-gap, flex 레이아웃 | Chrome 84 2020.07 출시, Edge 84 2020.07 출시, Firefox 63 2018.10 출시, Safari 14.1 2021.04 출시, iOS Safari 14.5 2021.04 출시, 삼성 인터넷 14.0 2021.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/row-gap |
-| column-gap, flex 레이아웃 | Chrome 84 2020.07 출시, Edge 84 2020.07 출시, Firefox 63 2018.10 출시, Safari 14.1 2021.04 출시, iOS Safari 14.5 2021.04 출시, 삼성 인터넷 14.0 2021.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/column-gap |
-| word-break: keep-all | Chrome 44 2015.07 출시, Edge 12 2015.07 출시, Firefox 15 2012.08 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 4.0 2016.03 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/word-break |
-| position | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/position |
-| top | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/top |
-| left | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/left |
-| z-index | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/z-index |
-| vertical-align | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/vertical-align |
-| calc() | Chrome 26 2013.03 출시, Edge 12 2015.07 출시, Firefox 16 2012.10 출시, Safari 7 2013.10 출시, iOS Safari 7 2013.09 출시, 삼성 인터넷 1.5 2013.09 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/calc |
-| visibility | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/visibility |
-| width | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/width |
-| height | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/height |
-| min-height | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 3 2008.06 출시, Safari 1.3 2005.04 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/min-height |
-| padding | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/padding |
-| overflow | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/overflow |
-| background | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background |
-| background-color | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/background-color |
-| border | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border |
-| border-top | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border-top |
-| border-radius | Chrome 4 2010.01 출시, Edge 12 2015.07 출시, Firefox 4 2011.03 출시, Safari 5 2010.06 출시, iOS Safari 4.2 2010.11 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/border-radius |
-| clip-path | Chrome 55 2016.12 출시, Edge 79 2020.01 출시, Firefox 3.5 2009.06 출시, Safari 9.1 2016.03 출시, iOS Safari 9.3 2016.03 출시, 삼성 인터넷 6.0 2017.08 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/clip-path |
-| clip-path 기본 도형 | Chrome 23 2012.11 출시, Edge 79 2020.01 출시, Firefox 54 2017.06 출시, Safari 7 2013.10 출시, iOS Safari 7 2013.09 출시, 삼성 인터넷 1.5 2013.09 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/clip-path |
-| inset() | Chrome 37 2014.08 출시, Edge 79 2020.01 출시, Firefox 54 2017.06 출시, Safari 10.1 2017.03 출시, iOS Safari 10.3 2017.03 출시, 삼성 인터넷 3.0 2015.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/basic-shape/inset |
-| transform | Chrome 36 2014.07 출시, Edge 12 2015.07 출시, Firefox 16 2012.10 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 3.0 2015.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transform |
-| rotate() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 3.5 2009.06 출시, Safari 3.1 2008.03 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/transform-function/rotate |
-| transition | Chrome 26 2013.03 출시, Edge 12 2015.07 출시, Firefox 16 2012.10 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 1.5 2013.09 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition |
-| transition-property | Chrome 26 2013.03 출시, Edge 12 2015.07 출시, Firefox 16 2012.10 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 1.5 2013.09 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-property |
-| transition-duration | Chrome 26 2013.03 출시, Edge 12 2015.07 출시, Firefox 16 2012.10 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 1.5 2013.09 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/transition-duration |
-| ::after | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1.5 2005.11 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/::after |
-| content | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/content |
-| pointer-events | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1.5 2005.11 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/pointer-events |
-| cursor | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1.2 2004.02 출시, iOS Safari 13.4 2020.03 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/cursor |
-| color | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/color |
-| font-family | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-family |
-| font-size | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-size |
-| font-weight | Chrome 2 2009.05 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/font-weight |
-| line-height | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/line-height |
-| letter-spacing | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/letter-spacing |
-| outline | Chrome 94 2021.09 출시, Edge 94 2021.09 출시, Firefox 88 2021.04 출시, Safari 16.4 2023.03 출시, iOS Safari 16.4 2023.03 출시, 삼성 인터넷 17.0 2022.05 출시 | 지원, 판정 기준은 포커스 링이 border-radius 모서리를 따르는 outline 지원 버전, 삼성 인터넷은 BCD 엔진 버전 기준 Chrome 94 이상 Blink 첫 버전 17.0 Blink 96, https://github.com/mdn/browser-compat-data/blob/main/css/properties/outline.json, https://github.com/mdn/browser-compat-data/blob/main/browsers/samsunginternet_android.json | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/outline |
-| outline-offset | Chrome 1 2008.12 출시, Edge 15 2017.04 출시, Firefox 1.5 2005.11 출시, Safari 1.2 2004.02 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/outline-offset |
-| currentColor | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1.5 2005.11 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/color_value |
-| :focus-visible | Chrome 86 2020.10 출시, Edge 86 2020.10 출시, Firefox 85 2021.01 출시, Safari 15.4 2022.03 출시, iOS Safari 15.4 2022.03 출시, 삼성 인터넷 14.0 2021.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:focus-visible |
-| :hover | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 2 2005.04 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:hover |
-| :not() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 3.1 2008.03 출시, iOS Safari 2 2008.07 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:not |
-| :disabled | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 3.1 2008.03 출시, iOS Safari 2 2008.07 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:disabled |
-| 속성 선택자 | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 3 2007.10 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/Attribute_selectors |
-| 다음 형제 결합자 | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/Next-sibling_combinator |
-| @layer | Chrome 99 2022.03 출시, Edge 99 2022.03 출시, Firefox 97 2022.02 출시, Safari 15.4 2022.03 출시, iOS Safari 15.4 2022.03 출시, 삼성 인터넷 18.0 2022.08 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@layer |
-| @media | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 3 2007.10 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media |
-| prefers-reduced-motion | Chrome 74 2019.04 출시, Edge 79 2020.01 출시, Firefox 63 2018.10 출시, Safari 10.1 2017.03 출시, iOS Safari 10.3 2017.03 출시, 삼성 인터넷 11.0 2019.12 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion |
-| any-hover | Chrome 41 2015.03 출시, Edge 16 2017.10 출시, Firefox 64 2018.12 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 5.0 2016.12 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media/any-hover |
-| any-pointer | Chrome 41 2015.03 출시, Edge 12 2015.07 출시, Firefox 64 2018.12 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 4.0 2016.03 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media/any-pointer |
-| button type | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/button |
-| header | Chrome 5 2010.05 출시, Edge 12 2015.07 출시, Firefox 4 2011.03 출시, Safari 5 2010.06 출시, iOS Safari 4.2 2010.11 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/header |
-| p | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/p |
-| span | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/span |
-| div | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/div |
-| ul | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/ul |
-| li | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 3 2007.10 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/li |
-| id | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 32 2014.09 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/id |
-| class | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/class |
-| data-* | Chrome 7 2010.10 출시, Edge 12 2015.07 출시, Firefox 6 2011.08 출시, Safari 5.1 2011.07 출시, iOS Safari 5 2011.10 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/data-* |
-| SVG svg viewBox | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1.5 2005.11 출시, Safari 3 2007.10 출시, iOS Safari 3 2009.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Element/svg |
-| SVG path | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1.5 2005.11 출시, Safari 3 2007.10 출시, iOS Safari 3 2009.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/SVG/Reference/Element/path |
-| SVG fill | Chrome 1 2008.12 출시, Edge 15 2017.04 출시, Firefox 3 2008.06 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/fill |
-| SVG stroke | Chrome 1 2008.12 출시, Edge 15 2017.04 출시, Firefox 1.5 2005.11 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke |
-| SVG stroke-width | Chrome 1 2008.12 출시, Edge 15 2017.04 출시, Firefox 1.5 2005.11 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-width |
-| SVG stroke-linecap | Chrome 1 2008.12 출시, Edge 15 2017.04 출시, Firefox 1.5 2005.11 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-linecap |
-| SVG stroke-linejoin | Chrome 1 2008.12 출시, Edge 15 2017.04 출시, Firefox 1.5 2005.11 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/stroke-linejoin |
-| Object.freeze() | Chrome 6 2010.09 출시, Edge 12 2015.07 출시, Firefox 4 2011.03 출시, Safari 5.1 2011.07 출시, iOS Safari 5 2011.10 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze |
-| String.prototype.startsWith() | Chrome 41 2015.03 출시, Edge 12 2015.07 출시, Firefox 17 2012.11 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 3.0 2015.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith |
-| String.prototype.toLowerCase() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/String/toLowerCase |
-| Array.prototype.findIndex() | Chrome 45 2015.09 출시, Edge 12 2015.07 출시, Firefox 25 2013.10 출시, Safari 8 2014.10 출시, iOS Safari 8 2014.09 출시, 삼성 인터넷 5.0 2016.12 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex |
-| Array.prototype.includes() | Chrome 47 2015.12 출시, Edge 14 2016.08 출시, Firefox 43 2015.12 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 5.0 2016.12 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/includes |
-| Array.prototype.map() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1.5 2005.11 출시, Safari 3 2007.10 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/map |
-| Array.prototype.filter() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1.5 2005.11 출시, Safari 3 2007.10 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/filter |
-| Array.prototype.join() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array/join |
-| Math.max() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/max |
-| Math.min() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Math/min |
-| 템플릿 리터럴 | Chrome 41 2015.03 출시, Edge 12 2015.07 출시, Firefox 34 2014.12 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 4.0 2016.03 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Template_literals |
-| pointerdown 이벤트 | Chrome 55 2016.12 출시, Edge 12 2015.07 출시, Firefox 59 2018.03 출시, Safari 13 2019.09 출시, iOS Safari 13 2019.09 출시, 삼성 인터넷 6.0 2017.08 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/pointerdown_event |
-| addEventListener() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener |
-| removeEventListener() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/EventTarget/removeEventListener |
-| Node.contains() | Chrome 16 2011.12 출시, Edge 12 2015.07 출시, Firefox 9 2011.12 출시, Safari 1.1 2003.10 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/Node/contains |
-| Event.target | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/Event/target |
-| Event.preventDefault() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1 2004.11 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/Event/preventDefault |
-| KeyboardEvent.key | Chrome 51 2016.05 출시, Edge 12 2015.07 출시, Firefox 23 2013.08 출시, Safari 10.1 2017.03 출시, iOS Safari 10.3 2017.03 출시, 삼성 인터넷 5.0 2016.12 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/KeyboardEvent/key |
-| KeyboardEvent.altKey | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1.5 2005.11 출시, Safari 1.2 2004.02 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/KeyboardEvent/altKey |
-| KeyboardEvent.ctrlKey | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1.5 2005.11 출시, Safari 1.2 2004.02 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/KeyboardEvent/ctrlKey |
-| KeyboardEvent.metaKey | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1.5 2005.11 출시, Safari 1.2 2004.02 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/KeyboardEvent/metaKey |
-| keydown 이벤트 | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 6 2011.08 출시, Safari 1.2 2004.02 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/keydown_event |
-| keyup 이벤트 | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 6 2011.08 출시, Safari 1.2 2004.02 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/keyup_event |
-| mousedown 이벤트 | Chrome 2 2009.05 출시, Edge 12 2015.07 출시, Firefox 6 2011.08 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/mousedown_event |
-| click 이벤트 | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 6 2011.08 출시, Safari 3 2007.10 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/Element/click_event |
-| HTMLElement.focus() | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Firefox 1.5 2005.11 출시, Safari 3 2007.10 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/API/HTMLElement/focus |
-| role, aria-haspopup, aria-expanded, aria-controls, aria-activedescendant, aria-selected, aria-label, aria-hidden | Chrome 4 2010.01 출시, Edge 12 2015.07 출시, Firefox 2 2006.10 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 4 2016.03 출시 | caniuse 기준 대상 버전 모두 부분 지원 | https://caniuse.com/wai-aria |
-
 추가한 파일
 | 파일 | 내용 |
 | page-title.md | 지시문, 결과 |
@@ -237,7 +117,6 @@ CSS 변수 목록
 | 문구 | 내 주변, 이 주변, 주유소, 충전소, 안내 문구 지시문과 같음 |
 | 콘솔 오류 | 0건 |
 | WebKit 16.4 | Next 임시 페이지에서 스타일, 문구, 반경 변경, 44 상자 높이, 기준선, 목록 위치, 줄바꿈 확인, 제목 높이 88로 Chromium 112와 같음, 임시 페이지는 확인 후 삭제 |
-| Firefox 111 | 실행 환경 없음, 미확인 |
 | 기존 컴포넌트 | 기존 컴포넌트 파일 변경 없음, 전체 스토리 addon-a11y 위반 0건 |
 
 사용자 확인 항목

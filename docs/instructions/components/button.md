@@ -1,11 +1,8 @@
 버튼 컴포넌트 4종
 
 [기준]
-- 시안: docs/design/near-fuel-design.zip
-- 토큰: src/styles/ 아래 color, typography, variables
-- 규칙: .claude/rules/, README "11. 코딩 컨벤션"
+- 공통 기준: .claude/rules/component.md
 - 위치: src/components/button/
-- 우선순위: 기본 상태는 시안 값 그대로
 - 예외: [Button 옵션 기준]의 모든 size 좌우 여백 12, 모서리는 시안과 달라도 이 문서 기준 적용, Button 모서리 6, 시안 8
 
 [컴포넌트 구분]
@@ -43,7 +40,6 @@
 - 옵션: [data-variant='primary'], [data-variant='primaryText'], [data-size='s'], [data-shape='capsule'], [data-bordered]는 변수 값만 선언하고 상태 규칙은 작성하지 않음
 - 중복 선언 금지: 기본과 같은 값은 옵션 data 속성 규칙에 다시 선언하지 않음
 - 동작 줄이기: prefers-reduced-motion: reduce이면 회전과 크기 변화 생략
-- 그림자: box-shadow 사용 금지, 테두리 대체용 inset 허용
 - 테두리: 크기 차이 방지를 위해 테두리 없는 버튼도 1px solid transparent 적용, 색만 변경
 - 글자 선택: user-select: none, 길게 누를 때 글자 선택과 복사 막기
 - 터치 동작: touch-action: manipulation, 두 번 탭 확대 막기, 두 손가락 확대는 유지
@@ -51,13 +47,6 @@
 - 커스텀: 색, 크기는 최상위에 CSS 변수로 선언, 추가 클래스에서 변수 값만 변경
 - 컴포넌트 스타일은 @layer ui 안에 작성, 조합 컴포넌트의 커스텀 클래스는 @layer components 안, 화면의 커스텀 클래스는 layer 밖
   [변수 선언 구조]
-  - 각 컴포넌트 .module.scss 안에 $base map과 옵션 map을 두고, 값은 map에서 꺼내 CSS 변수로 출력
-  - map 키는 CSS 변수 이름에서 컴포넌트 이름을 뺀 부분, 예: 키 hover-border-color → --button-hover-border-color
-  - $base: 기본 상태의 모든 값, 크기와 색, 간격, 글자 포함
-  - 옵션 map: 기본과 다른 값만 넣음, 같은 값 중복 금지
-  - 출력: 최상위 클래스에서 $base를 @each로 출력, 옵션 data 속성 규칙에서 옵션 map을 @each로 출력
-  - 색 값은 색 토큰에서 꺼내 map에 넣음, 직접 쓴 색상 코드 금지
-  - 상태 규칙은 지금처럼 대체값이 있는 변수로 작성, map 구조와 별개
 
   | 컴포넌트 | $base | 옵션 map |
   | Button | 기본, size m, variant default 값 | $sizes: s / $variants: primary, primaryText / $shapes: capsule |
@@ -81,22 +70,12 @@
   | border-color, bg-color | transparent | 테두리나 배경이 없는 버튼에서 변수가 비지 않게 함 |
   - 버튼 4종이 같은 값만 넣음, 그 외 값은 각 컴포넌트가 $values로 전달
   - 컴포넌트 map에는 공통 기본값과 다른 값만 넣음
-- 컬러: 토큰 값만 사용, 직접 쓴 색상 코드 금지
 - 폰트: 크기는 typo.$body, 굵기는 typo.$font-weight 토큰 사용
 - 크기: Button만 size 옵션 s, m 사용, 그 외 버튼은 size 옵션 없이 크기 값을 변수로 관리
 - 아이콘 크기: 최상위에서 --svg-icon-size를 각 버튼 아이콘 크기 변수로 지정
 - 아이콘 색: 기본값은 글자색, 다른 색은 아이콘 색 변수로 지정
 - 값: 테두리 1px를 제외하고 짝수 기준
 - 아이콘: 이름을 받아 SvgIcon으로 출력
-
-[변수 이름]
-- 형식: --컴포넌트-상태-대상-속성, 최대 4단어
-- 컴포넌트: 컴포넌트 이름을 소문자로 붙여 한 단어
-- 상태: hover, active, disabled, selected 등, 없으면 생략
-- 대상: text, icon, bg, border 등, 컴포넌트 자체면 생략
-- 속성: color, size, gap, radius 등
-- 선언 위치: 컴포넌트 최상위
-- 커스텀: 추가 클래스에서 변수 값만 변경
 
 [상태 색]
 - 기본 상태는 시안 값 그대로
