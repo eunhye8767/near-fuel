@@ -1,5 +1,6 @@
 // src/components/button/TileButton.module.scss
 
+@use 'sass:color' as sass-color;
 @use 'sass:map';
 @use 'abstracts/functions' as fn;
 @use 'abstracts/mixins' as mx;
@@ -8,36 +9,53 @@
 @use 'base/typography' as typo;
 @use 'components/button';
 
-$base: (
+$-base: (
   'size': fn.rem(72),
   'radius': map.get(v.$radius, 'l'),
   'gap': fn.rem(4),
   'font-size': fn.rem(map.get(typo.$body, 'm')),
   'icon-size': fn.rem(24),
   'text-color': map.get(color.$gray, '80'),
+  'icon-color': map.get(color.$gray, '80'),
   'bg-color': map.get(color.$gray, '10'),
-  'hover-bg-color': fn.dim(50, map.get(color.$gray, '10')),
   'hover-text-color': map.get(color.$gray, '90'),
-  'active-bg-color': fn.dim(50, map.get(color.$gray, '10')),
+  'hover-icon-color': map.get(color.$gray, '90'),
+  'hover-bg-color': fn.dim(50, map.get(color.$gray, '10')),
   'active-text-color': map.get(color.$gray, '100'),
+  'active-icon-color': map.get(color.$gray, '100'),
+  'active-bg-color': sass-color.mix(
+      map.get(color.$gray, '90'),
+      map.get(color.$gray, '10'),
+      6%
+    ),
 );
 
 @layer ui {
-  @include button.parts('tilebutton');
-
   .tile-button {
-    @include mx.flex(flex, column, center, center);
-    @include mx.size(var(--tilebutton-size));
-    @include typo.style(var(--tilebutton-font-size), 600);
-    @include button.base;
-    @include button.vars('tilebutton', $base);
-    @include button.states('tilebutton');
+    @include button.default(column);
+    @include mx.size(var(--button-size));
 
-    --svgicon-size: var(--tilebutton-icon-size);
+    @each $key, $value in $-base {
+      --button-#{$key}: #{$value};
+    }
 
     flex-shrink: 0;
-    gap: var(--tilebutton-gap);
-    border-radius: var(--tilebutton-radius);
+    gap: var(--button-gap);
+    background: var(--button-bg-color);
+    border-radius: var(--button-radius);
+    transition: background-color var(--button-duration);
+
+    @include mx.hover-only {
+      --button-text-color: var(--button-hover-text-color);
+      --button-icon-color: var(--button-hover-icon-color);
+      --button-bg-color: var(--button-hover-bg-color);
+    }
+
+    @include mx.pressed {
+      --button-text-color: var(--button-active-text-color);
+      --button-icon-color: var(--button-active-icon-color);
+      --button-bg-color: var(--button-active-bg-color);
+    }
   }
 
   .text {

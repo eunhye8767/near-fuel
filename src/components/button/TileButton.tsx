@@ -1,16 +1,17 @@
 // src/components/button/TileButton.tsx
 
+import type { ReactNode } from 'react';
 import SvgIcon from '@/components/icon/SvgIcon';
 import ButtonBase, { type ButtonBaseProps } from './ButtonBase';
 import styles from './TileButton.module.scss';
 
+const ICON = 'send-line';
+
 interface TileButtonProps extends ButtonBaseProps {
-  // 아이콘 파일명
-  icon: string;
+  children: ReactNode;
 }
 
 export default function TileButton({
-  icon,
   className,
   children,
   ...props
@@ -20,8 +21,8 @@ export default function TileButton({
       {...props}
       className={[styles['tile-button'], className].filter(Boolean).join(' ')}
     >
-      <SvgIcon name={icon} noShrink className={styles.icon} />
-      {children && <span className={styles.text}>{children}</span>}
+      <SvgIcon name={ICON} noShrink className={styles.icon} />
+      <span className={styles.text}>{children}</span>
     </ButtonBase>
   );
 }
