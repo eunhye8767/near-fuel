@@ -65,15 +65,14 @@
 }
 
 // ---- separator-dot ----
-@mixin separator-dot($size, $color, $margin, $baseline-offset) {
-  &:not(:last-of-type)::after {
+@mixin separator-dot($size, $color, $margin: fn.rem(4)) {
+  &:not(:first-of-type)::before {
     @include size($size);
 
-    display: inline-block;
+    flex-shrink: 0;
     margin-inline: $margin;
-    vertical-align: $baseline-offset;
     content: '';
-    background-color: $color;
+    background: $color;
     border-radius: map.get(v.$radius, 'full');
   }
 }
@@ -244,7 +243,7 @@
 @mixin mask-icon($path, $size, $color, $repeat: no-repeat, $pos: center) {
   @include size($size);
 
-  background-color: $color;
+  background: $color;
   mask-image: url('../../assets/images/#{$path}');
   mask-repeat: $repeat;
   mask-position: $pos;

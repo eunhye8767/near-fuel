@@ -7,23 +7,22 @@
 @use 'base/color' as color;
 @use 'base/typography' as typo;
 
-$base: (
+$-base: (
   'gap': fn.rem(8),
   'title-color': map.get(color.$gray, '90'),
   'text-color': map.get(color.$gray, '60'),
-  'text-gap': fn.rem(6),
   'dot-size': fn.rem(5),
   'dot-color': map.get(color.$blue, '70'),
+  'dot-gap': fn.rem(6),
   'separator-size': fn.rem(1.78),
-  'separator-margin': fn.rem(1.94),
-  'separator-baseline-offset': fn.rem(3.08),
+  'separator-color': map.get(color.$gray, '60'),
 );
 
 @layer ui {
   .updateinfo {
     @include mx.flex(flex, row, center, space-between);
 
-    @each $key, $value in $base {
+    @each $key, $value in $-base {
       --updateinfo-#{$key}: #{$value};
     }
 
@@ -34,28 +33,29 @@ $base: (
     @include typo.body('l', 700, var(--updateinfo-title-color));
   }
 
-  .basis {
+  .meta {
     @include mx.flex(flex, row, center);
-    @include typo.body('s', $color: var(--updateinfo-text-color));
+  }
 
-    gap: var(--updateinfo-text-gap);
+  .meta > li {
+    @include mx.flex(flex, row, center);
+    @include mx.separator-dot(
+      var(--updateinfo-separator-size),
+      var(--updateinfo-separator-color)
+    );
 
-    &::before {
+    &:first-of-type::before {
       @include mx.size(var(--updateinfo-dot-size));
 
       flex-shrink: 0;
+      margin-right: var(--updateinfo-dot-gap);
       content: '';
-      background-color: var(--updateinfo-dot-color);
+      background: var(--updateinfo-dot-color);
       border-radius: map.get(v.$radius, 'full');
     }
   }
 
-  .item {
-    @include mx.separator-dot(
-      var(--updateinfo-separator-size),
-      currentcolor,
-      var(--updateinfo-separator-margin),
-      var(--updateinfo-separator-baseline-offset)
-    );
+  .text {
+    @include typo.body('s', $color: var(--updateinfo-text-color));
   }
 }

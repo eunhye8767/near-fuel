@@ -51,6 +51,7 @@ export default defineMain({
           'MoreButton',
           'Tab',
           'FilterChip',
+          'UpdateInfo',
           '*',
         ],
         'Pages',

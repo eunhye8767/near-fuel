@@ -31,17 +31,19 @@ export default function UpdateInfo({ target, fetchedAt }: UpdateInfoProps) {
   return (
     <div className={styles.updateinfo}>
       <h2 className={styles.sort}>{sort}</h2>
-      <p className={styles.basis}>
-        <span>
-          <span className={styles.item}>
+      <ul className={styles.meta} role="list">
+        <li>
+          <span className={styles.text}>
             <time dateTime={fetchedAt.toISOString()}>
               {TIME_FORMAT.format(fetchedAt)}
             </time>{' '}
-            {'기준 '}
-          </span>{' '}
-          <span className={styles.item}>출처 {source}</span>
-        </span>
-      </p>
+            기준
+          </span>
+        </li>
+        <li>
+          <span className={styles.text}>출처 {source}</span>
+        </li>
+      </ul>
     </div>
   );
 }
