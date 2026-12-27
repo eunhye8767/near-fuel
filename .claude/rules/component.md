@@ -3,7 +3,7 @@
 ## 기준 문서
 - 시안: docs/design/near-fuel-design.zip
 - 토큰: src/styles/ 아래 color, typography, variables
-- 규칙: .claude/rules/, README "11. 코딩 컨벤션", 버튼 계열 동작은 button.md [공통 기준]
+- 규칙: .claude/rules/
 - 기본 상태는 시안 값 그대로, 지시문에 따로 적은 값은 지시문 기준 적용
 
 ## 최소 지원 브라우저
@@ -11,7 +11,7 @@
 - Firefox는 지원 대상과 확인 대상에서 제외, 문서에 Firefox 기록 금지, 작성 시 Firefox에서 화면이 깨지지 않는 범위로 작성
 - 대조 대상: 새로 쓰거나 바꾼 CSS 속성과 값, HTML 요소와 속성, JS API 전체
 - 근거: MDN 호환성 표 또는 caniuse 링크
-- 미지원 시 대체 방법 적용, 대체 불가 시 작성 전 보고
+- 미지원 시 대체 방법 적용, 대체 불가 시 작성하지 않고 완료 보고에 포함
 - 표 열: 항목, 최소 지원 버전, 판정, 근거
 - 항목 이름: 기능 이름, 기능 기본 지원 버전과 다른 값이나 조건만 값이나 조건까지 적어 별도 행, 사용 위치 기록 금지, SVG 요소와 SVG 속성만 이름 앞에 SVG 표기
 - 최소 지원 버전 형식: 브라우저 이름, 버전, 출시 연월, 예: Chrome 49 2016.03 출시
@@ -284,14 +284,18 @@
 | Number.isNaN() | Chrome 25 2013.02 출시, Edge 12 2015.07 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 1.5 2013.09 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number/isNaN |
 
 ## 변수
-- 이름: README 11.1 CSS 변수 이름 기준
-- 각 컴포넌트 .module.scss 안에 $base map과 옵션 map을 두고, 값은 map에서 꺼내 CSS 변수로 출력
-- map 키는 CSS 변수 이름에서 컴포넌트 이름을 뺀 부분, 예: 키 hover-border-color → --button-hover-border-color
-- $base: 기본 상태의 모든 값, 크기와 색, 간격, 글자 포함
-- 옵션 map: 기본과 다른 값만 넣음, 같은 값 중복 금지
-- 출력: 최상위 클래스에서 $base를 @each로 출력, 옵션 data 속성 규칙에서 옵션 map을 @each로 출력
-- 상태 규칙은 대체값이 있는 변수로 작성, map 구조와 별개
-- 여러 컴포넌트가 같은 값을 쓰고 컴포넌트별로 바뀔 수 있는 값은 공통 변수 이름으로 선언, 변경은 해당 컴포넌트 최상위 클래스에서 변수 값만 변경
+- 이름: README 11.1 CSS 변수 이름 기준, -- 뒤 하이픈으로 나뉜 단어는 최대 4개, 예: --a-b-c-d, 공통 mixin을 쓰는 묶음은 묶음 공통 이름 사용
+- 각 컴포넌트 .module.scss 안에 내부 변수 $-base와 옵션 map을 두고, 값은 map에서 꺼내 CSS 변수로 출력
+- map 키는 CSS 변수 이름에서 컴포넌트 이름을 뺀 부분, 예: 키 hover-border-color는 변수 --{컴포넌트}-hover-border-color
+- $-base: 그 컴포넌트가 쓰는 기본 값, 크기가 여러 개면 크기 이름의 하위 map
+- 옵션 map: 내부 변수 $-{옵션} 이름, 기본과 다른 값만 넣음, 같은 값 중복 금지
+- 출력: 최상위 클래스에서 $-base를 @each로 출력, 옵션 data 속성 규칙에서 옵션 map을 @each로 출력
+- 변수는 컴포넌트 최상위에 선언, 각 요소의 크기, 색, 글자 속성은 그 요소에서 변수를 읽어 직접 선언
+- 부모 요소에 선언한 속성을 자식이 상속받는 방식과 currentcolor로 다른 요소의 색을 따라가는 방식 금지
+- 옵션, 상태, 컴포넌트별 차이는 기본과 다른 값만 같은 이름의 변수로 다시 선언
+- 대체값은 공통 mixin에서 공통 기본값을 지정할 때만 사용
+- 공통 mixin: 묶음 전체가 쓰는 값만 작성, 일부 컴포넌트만 쓰는 값은 그 컴포넌트에서 선언, global.scss 초기화에 있는 선언 다시 작성 금지
+- transition은 속성이 바뀌는 그 요소에 선언
 
 ## 색
 - 시안 색상 코드는 src/styles/base/_color.scss의 같은 값 토큰으로 변환, 직접 쓴 색상 코드 금지
