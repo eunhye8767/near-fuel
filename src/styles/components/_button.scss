@@ -172,6 +172,7 @@ $-defaults: (
       @include mx.ellipsis-single;
       @include typo.style(
         var(--button-font-size),
+        500,
         $color: var(--button-text-color)
       );
 
