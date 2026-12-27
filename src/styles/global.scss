@@ -1,7 +1,6 @@
 // src/styles/global.scss
 // 전역 스타일
 
-@use 'base';
 @use 'sass:map';
 @use 'base/color' as color;
 @use 'base/fonts' as fonts;
@@ -24,6 +23,8 @@ $-field-tags: 'button', 'input', 'select', 'textarea';
     text-size-adjust: 100%;
     font-family: fonts.$family;
     line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: break-word;
 
     // 터치 하이라이트 제거
     -webkit-tap-highlight-color: transparent;
@@ -103,14 +104,13 @@ $-field-tags: 'button', 'input', 'select', 'textarea';
   button {
     // 두 번 탭 확대 방지
     touch-action: manipulation;
-    cursor: pointer;
 
     // 길게 누를 때 글자 선택 방지
     user-select: none;
   }
 
-  button:disabled {
-    cursor: default;
+  button:not(:disabled) {
+    cursor: pointer;
   }
 
   textarea {
