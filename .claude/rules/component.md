@@ -91,6 +91,7 @@
 | white-space | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/white-space |
 | white-space: pre-line | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Safari 3 2007.10 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/white-space |
 | width | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/width |
+| width: fit-content | Chrome 46 2015.10 출시, Edge 79 2020.01 출시, Safari 11 2017.09 출시, iOS Safari 11 2017.09 출시, 삼성 인터넷 5.0 2016.12 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/width |
 | word-break: keep-all | Chrome 44 2015.07 출시, Edge 12 2015.07 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 4.0 2016.03 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/word-break |
 | z-index | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Safari 1 2003.06 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/z-index |
 | -webkit-tap-highlight-color | Chrome 16 2011.12 출시, Edge 12 2015.07 출시, Safari 미지원, iOS Safari 4 2010.06 출시, 삼성 인터넷 1.0 2013.04 출시 | Safari 미지원, 미지원 브라우저는 선언 무시 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/-webkit-tap-highlight-color |
