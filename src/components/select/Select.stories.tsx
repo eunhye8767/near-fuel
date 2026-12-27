@@ -4,7 +4,6 @@ import type { ComponentProps } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import preview from '@sb-config/preview';
 import Select from './Select';
-import styles from './Select.stories.module.scss';
 
 // 항목 선택과 Controls의 value 연동
 function SelectExample(args: ComponentProps<typeof Select>) {
@@ -27,7 +26,7 @@ const meta = preview.meta({
     value: '3',
     onChange: () => {},
   },
-  render: (args) => <div className={styles.title}>{SelectExample(args)}</div>,
+  render: (args) => SelectExample(args),
 });
 
 export const Default = meta.story();

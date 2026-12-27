@@ -19,7 +19,10 @@ const RADIUS_OPTIONS = ['1', '2', '3'].map((radius) => ({
   value: radius,
   label: `${radius}km`,
 }));
-const NOTICE = '*실제 현장 판매가와 다를 수 있습니다.';
+const NOTICES = Object.freeze({
+  gas: '실제 현장 판매가와 다를 수 있습니다.',
+  ev: '배터리 상태에 따라 충전 속도가 다를 수 있습니다.',
+});
 
 export default function PageTitle({
   area,
@@ -43,7 +46,7 @@ export default function PageTitle({
           가까운 {TARGET_LABELS[target]}는?
         </div>
       </div>
-      <p className={styles.notice}>{NOTICE}</p>
+      <p className={styles.notice}>{NOTICES[target]}</p>
     </header>
   );
 }

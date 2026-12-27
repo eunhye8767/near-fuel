@@ -265,8 +265,16 @@ export default function Select({
                 .join(' ')}
               onClick={() => handleOptionClick(index)}
             >
-              {option.label}
-              {isSelected && <SvgIcon name="check-bold" noShrink />}
+              <span className={styles.item}>
+                {option.label}
+                {isSelected && (
+                  <SvgIcon
+                    name="check-bold"
+                    noShrink
+                    className={styles.check}
+                  />
+                )}
+              </span>
             </li>
           );
         })}

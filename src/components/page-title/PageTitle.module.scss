@@ -4,22 +4,23 @@
 @use 'abstracts/functions' as fn;
 @use 'abstracts/mixins' as mx;
 @use 'base/color' as color;
+@use 'base/fonts' as fonts;
 @use 'base/typography' as typo;
 
-$base: (
+$-base: (
   'gap': fn.rem(4),
   'area-gap': fn.rem(12),
-  'title-line-height': 1,
-  'title-padding-y': fn.rem(7),
-  'text-color': map.get(color.$gray, '70'),
-  'text-line-height': 1.4,
+  'title-line-height': fn.rem(44),
+  'title-color': map.get(color.$gray, '90'),
+  'notice-color': map.get(color.$gray, '70'),
+  'notice-line-height': 1.4,
 );
 
 @layer components {
   .pagetitle {
     @include mx.flex($direction: column);
 
-    @each $key, $value in $base {
+    @each $key, $value in $-base {
       --pagetitle-#{$key}: #{$value};
     }
 
@@ -28,7 +29,6 @@ $base: (
 
   .title {
     @include mx.flex($direction: column);
-    @include typo.title('m');
   }
 
   .area {
@@ -38,8 +38,14 @@ $base: (
   }
 
   .text {
-    padding: var(--pagetitle-title-padding-y) 0;
-    line-height: var(--pagetitle-title-line-height);
+    @include typo.style(
+      map.get(typo.$title, 'm'),
+      700,
+      var(--pagetitle-title-line-height),
+      -0.017em,
+      var(--pagetitle-title-color),
+      fonts.$family-aggro
+    );
   }
 
   .target {
@@ -47,11 +53,17 @@ $base: (
   }
 
   .notice {
+    @include mx.flex;
     @include typo.style(
       map.get(typo.$body, 's'),
       400,
-      var(--pagetitle-text-line-height),
-      $color: var(--pagetitle-text-color)
+      var(--pagetitle-notice-line-height),
+      $color: var(--pagetitle-notice-color)
     );
+
+    &::before {
+      flex-shrink: 0;
+      content: '*';
+    }
   }
 }
