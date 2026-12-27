@@ -50,6 +50,7 @@ export default defineMain({
           'CapsuleButton',
           'MoreButton',
           'Tab',
+          'FilterChip',
           '*',
         ],
         'Pages',

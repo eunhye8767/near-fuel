@@ -6,75 +6,109 @@
 @use 'abstracts/variables' as v;
 @use 'base/color' as color;
 @use 'base/typography' as typo;
-@use 'components/button';
 
-$-transition: 0.2s;
-$base: (
+$-base: (
+  'list-gap': fn.rem(6),
+  'list-padding-x': map.get(v.$screen-padding-x, 'mobile'),
   'height': fn.rem(40),
   'padding-left': fn.rem(8),
   'padding-right': fn.rem(14),
   'gap': fn.rem(8),
   'radius': map.get(v.$radius, 'full'),
   'font-size': fn.rem(map.get(typo.$body, 'm')),
+  'font-weight': 500,
   'icon-size': fn.rem(20),
+  'icon-color': map.get(color.$gray, '80'),
   'text-color': map.get(color.$gray, '80'),
   'border-color': map.get(color.$gray, '30'),
+  'border-inset': 0,
   'bg-color': map.get(color.$surface, 'white'),
   'hover-border-color': map.get(color.$blue, '70'),
   'active-bg-color': map.get(color.$gray, '10'),
+  'selected-icon-color': map.get(color.$gray, '90'),
   'selected-text-color': map.get(color.$gray, '90'),
   'selected-border-color': map.get(color.$blue, '70'),
   'selected-bg-color': map.get(color.$blue, '10'),
+  'duration': 0.2s,
 );
 
 @layer ui {
-  .chip {
-    @include mx.flex(flex, row, center);
-    @include typo.style(
-      var(--filterchip-font-size),
-      500,
-      $color: var(--filterchip-text-color)
-    );
-    @include mx.focus-ring($offset: -5px);
+  .filterchip {
+    @include mx.flex;
+    @include mx.scrollbar-hidden;
 
-    @each $key, $value in $base {
+    @each $key, $value in $-base {
       --filterchip-#{$key}: #{$value};
     }
 
+    gap: var(--filterchip-list-gap);
+    padding: 0 var(--filterchip-list-padding-x);
+    overflow-x: auto;
+    overscroll-behavior-x: none;
+    scroll-padding-inline: var(--filterchip-list-padding-x);
+
+    @each $screen, $min in v.$breakpoint {
+      @include mx.mq($min: $min) {
+        --filterchip-list-padding-x: #{map.get(v.$screen-padding-x, $screen)};
+      }
+    }
+  }
+
+  .item {
+    @include mx.flex(flex, row, center);
+    @include mx.focus-ring($offset: -5px);
+
     --svgicon-size: var(--filterchip-icon-size);
 
-    flex: none;
+    flex-shrink: 0;
     gap: var(--filterchip-gap);
     height: var(--filterchip-height);
     padding: 0 var(--filterchip-padding-right) 0 var(--filterchip-padding-left);
-    background-color: var(--filterchip-bg-color);
+    background: var(--filterchip-bg-color);
     border: 1px solid var(--filterchip-border-color);
     border-radius: var(--filterchip-radius);
+    box-shadow: inset 0 0 0 var(--filterchip-border-inset)
+      var(--filterchip-border-color);
     transition:
-      color $-transition,
-      background-color $-transition,
-      border-color $-transition,
-      box-shadow $-transition;
+      background-color var(--filterchip-duration),
+      border-color var(--filterchip-duration),
+      box-shadow var(--filterchip-duration);
 
     &:not(.is-selected) {
       @include mx.hover-only {
-        border-color: var(--filterchip-hover-border-color);
-        box-shadow: inset 0 0 0 1px var(--filterchip-hover-border-color);
+        --filterchip-border-color: var(--filterchip-hover-border-color);
+        --filterchip-border-inset: 1px;
       }
 
       // active 테두리는 hover와 같은 값
-      @include button.pressed {
-        background-color: var(--filterchip-active-bg-color);
-        border-color: var(--filterchip-hover-border-color);
-        box-shadow: inset 0 0 0 1px var(--filterchip-hover-border-color);
+      @include mx.pressed {
+        --filterchip-bg-color: var(--filterchip-active-bg-color);
+        --filterchip-border-color: var(--filterchip-hover-border-color);
+        --filterchip-border-inset: 1px;
       }
     }
 
     &.is-selected {
-      color: var(--filterchip-selected-text-color);
-      background-color: var(--filterchip-selected-bg-color);
-      border-color: var(--filterchip-selected-border-color);
-      box-shadow: inset 0 0 0 1px var(--filterchip-selected-border-color);
+      --filterchip-icon-color: var(--filterchip-selected-icon-color);
+      --filterchip-text-color: var(--filterchip-selected-text-color);
+      --filterchip-border-color: var(--filterchip-selected-border-color);
+      --filterchip-bg-color: var(--filterchip-selected-bg-color);
+      --filterchip-border-inset: 1px;
     }
+  }
+
+  .icon {
+    color: var(--filterchip-icon-color);
+    transition: color var(--filterchip-duration);
+  }
+
+  .text {
+    @include typo.style(
+      var(--filterchip-font-size),
+      var(--filterchip-font-weight),
+      $color: var(--filterchip-text-color)
+    );
+
+    transition: color var(--filterchip-duration);
   }
 }
