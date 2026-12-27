@@ -7,18 +7,19 @@
 @use 'base/color' as color;
 @use 'components/button';
 
-$base: (
+$-base: (
   'size': fn.rem(48),
   'radius': map.get(v.$radius, 'full'),
   'icon-size': fn.rem(24),
-  'icon-color': map.get(color.$gray, '90'),
   'bg-color': map.get(color.$surface, 'white'),
-  'hover-bg-color': map.get(color.$gray, '10'),
+  'border-color': transparent,
+  'icon-color': map.get(color.$gray, '90'),
   'hover-icon-color': map.get(color.$gray, '100'),
-  'active-bg-color': map.get(color.$gray, '20'),
+  'hover-bg-color': fn.dim(6, map.get(color.$gray, '90')),
   'active-icon-color': map.get(color.$gray, '100'),
-);
-$variants: (
+  'active-bg-color': fn.dim(10, map.get(color.$gray, '90')),
+  'spin-duration': 0.8s,
+  'spin-easing': cubic-bezier(0.22, 1, 0.36, 1),
   'bordered': (
     'border-color': map.get(color.$gray, '30'),
     'icon-color': map.get(color.$gray, '80'),
@@ -31,22 +32,59 @@ $variants: (
 
 @layer ui {
   .circle-button {
-    @include mx.flex(flex, row, center, center);
-    @include mx.size(var(--circlebutton-size));
-    @include button.base;
-    @include button.vars('circlebutton', $base);
-    @include button.states('circlebutton', 'icon');
-    @include button.spin('circlebutton');
+    @include button.default($text: false);
+    @include mx.size(var(--button-size));
 
-    --svgicon-size: var(--circlebutton-icon-size);
+    @each $key, $value in map.remove($-base, 'bordered') {
+      --button-#{$key}: #{$value};
+    }
 
     flex-shrink: 0;
-    border-radius: var(--circlebutton-radius);
+    background: var(--button-bg-color);
+    border: 1px solid var(--button-border-color);
+    border-radius: var(--button-radius);
+    transition:
+      background-color var(--button-duration),
+      border-color var(--button-duration);
 
     &[data-bordered] {
-      @each $key, $value in map.get($variants, 'bordered') {
-        --circlebutton-#{$key}: #{$value};
+      @each $key, $value in map.get($-base, 'bordered') {
+        --button-#{$key}: #{$value};
       }
+
+      &:disabled {
+        --button-border-color: var(--button-disabled-border-color);
+      }
+
+      @include mx.hover-only {
+        --button-border-color: var(--button-hover-border-color);
+      }
+
+      @include mx.pressed {
+        --button-border-color: var(--button-active-border-color);
+      }
+    }
+
+    @include mx.hover-only {
+      --button-icon-color: var(--button-hover-icon-color);
+      --button-bg-color: var(--button-hover-bg-color);
+    }
+
+    @include mx.pressed {
+      --button-icon-color: var(--button-active-icon-color);
+      --button-bg-color: var(--button-active-bg-color);
+    }
+  }
+
+  .icon.is-playing {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: spin var(--button-spin-duration) var(--button-spin-easing);
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
     }
   }
 }

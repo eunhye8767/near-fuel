@@ -46,6 +46,7 @@ export default defineMain({
           'BoxButton',
           'TextButton',
           'TileButton',
+          'CircleButton',
           'CapsuleButton',
           'MoreButton',
           '*',

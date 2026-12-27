@@ -11,26 +11,28 @@ const meta = preview.meta({
   args: {
     disabled: false,
     bordered: false,
-    spinOnClick: false,
+    refresh: false,
     icon: 'my-location-line',
     'aria-label': '현재 위치로 이동',
   },
   argTypes: {
     icon: { control: 'select', options: ICON_NAMES },
+    bordered: { control: 'boolean' },
+    refresh: { control: 'boolean' },
     target: { control: 'inline-radio', options: ['_self', '_blank'] },
   },
 });
 
 // 현재 위치로 이동
-export const Default = meta.story();
+export const Location = meta.story();
 
-// 가격 새로고침, 클릭 시 아이콘 회전
+// 새로고침, 클릭 시 아이콘 회전
 export const Refresh = meta.story({
   args: {
     bordered: true,
+    refresh: true,
     icon: 'refresh-line',
-    'aria-label': '가격 새로고침',
-    spinOnClick: true,
+    'aria-label': '새로고침',
   },
 });
 

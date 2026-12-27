@@ -15,15 +15,16 @@ interface CircleButtonProps extends Omit<
   'aria-label': string;
   // 아이콘 파일명
   icon: string;
+  // 테두리
   bordered?: boolean;
   // 클릭 시 아이콘 1회 회전
-  spinOnClick?: boolean;
+  refresh?: boolean;
 }
 
 export default function CircleButton({
   icon,
   bordered = false,
-  spinOnClick = false,
+  refresh = false,
   onClick,
   className,
   ...props
@@ -34,7 +35,7 @@ export default function CircleButton({
   const handleClick = (
     event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
   ) => {
-    if (spinOnClick) setSpinCount((count) => count + 1);
+    if (refresh) setSpinCount((count) => count + 1);
     onClick?.(event);
   };
 
