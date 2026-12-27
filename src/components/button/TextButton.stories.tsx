@@ -1,7 +1,6 @@
 // src/components/button/TextButton.stories.tsx
 
 import preview from '@sb-config/preview';
-import { ICON_NAMES } from '@/components/icon/SvgIcon';
 import TextButton from './TextButton';
 
 // 말줄임 확인용 너비
@@ -13,16 +12,15 @@ const meta = preview.meta({
   parameters: { layout: 'centered' },
   args: {
     disabled: false,
-    icon: 'my-location-line',
     children: '현재 위치로 찾기',
   },
   argTypes: {
-    icon: { control: 'select', options: ICON_NAMES },
     target: { control: 'inline-radio', options: ['_self', '_blank'] },
     children: { control: 'text' },
   },
 });
 
+// 현재 위치로 찾기
 export const Default = meta.story();
 
 export const Disabled = meta.story({ args: { disabled: true } });

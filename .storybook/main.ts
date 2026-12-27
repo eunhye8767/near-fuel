@@ -42,7 +42,7 @@ export default defineMain({
       order: [
         'Foundation',
         'Components',
-        ['BoxButton', 'CapsuleButton', 'MoreButton', '*'],
+        ['BoxButton', 'TextButton', 'CapsuleButton', 'MoreButton', '*'],
         'Pages',
       ],
     },

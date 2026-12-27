@@ -1,16 +1,17 @@
 // src/components/button/TextButton.tsx
 
+import type { ReactNode } from 'react';
 import SvgIcon from '@/components/icon/SvgIcon';
 import ButtonBase, { type ButtonBaseProps } from './ButtonBase';
 import styles from './TextButton.module.scss';
 
+const ICON = 'my-location-line';
+
 interface TextButtonProps extends ButtonBaseProps {
-  // 아이콘 파일명
-  icon?: string;
+  children: ReactNode;
 }
 
 export default function TextButton({
-  icon,
   className,
   children,
   ...props
@@ -20,8 +21,8 @@ export default function TextButton({
       {...props}
       className={[styles['text-button'], className].filter(Boolean).join(' ')}
     >
-      {icon && <SvgIcon name={icon} noShrink className={styles.icon} />}
-      {children && <span className={styles.text}>{children}</span>}
+      <SvgIcon name={ICON} noShrink className={styles.icon} />
+      <span className={styles.text}>{children}</span>
     </ButtonBase>
   );
 }
