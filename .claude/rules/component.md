@@ -283,6 +283,7 @@
 | Date.prototype.toISOString() | Chrome 3 2009.09 출시, Edge 12 2015.07 출시, Safari 4 2009.06 출시, iOS Safari 3.2 2010.04 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Date/toISOString |
 | Number.isNaN() | Chrome 25 2013.02 출시, Edge 12 2015.07 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 1.5 2013.09 출시 | 지원 | https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number/isNaN |
 | radial-gradient() | Chrome 26 2013.03 출시, Edge 12 2015.07 출시, Safari 7 2013.10 출시, iOS Safari 7 2013.09 출시, 삼성 인터넷 1.5 2013.09 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/gradient/radial-gradient |
+| env() | Chrome 69 2018.09 출시, Edge 79 2020.01 출시, Safari 11.1 2018.04 출시, iOS Safari 11.3 2018.03 출시, 삼성 인터넷 10.0 2019.08 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Values/env |
 
 ## 변수
 - 이름: README 11.1 CSS 변수 이름 기준, -- 뒤 하이픈으로 나뉜 단어는 최대 4개, 예: --a-b-c-d, 공통 mixin을 쓰는 묶음은 묶음 공통 이름 사용
