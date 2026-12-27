@@ -86,7 +86,7 @@ $base: (
   }
 
   .title {
-    @include typo.body('xl', 'bold', var(--alert-title-color));
+    @include typo.body('xl', 700, var(--alert-title-color));
     @include mx.text-break;
 
     text-align: center;

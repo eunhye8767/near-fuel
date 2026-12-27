@@ -18,7 +18,7 @@ $-swatch-size: fn.rem(96);
 
 .sub-title {
   @include mx.flex($align: center);
-  @include typo.body('l', 'bold');
+  @include typo.body('l', 700);
 
   gap: fn.rem(12);
   text-transform: capitalize;
@@ -56,7 +56,7 @@ $-swatch-size: fn.rem(96);
 }
 
 .key {
-  @include typo.body('s', 'bold');
+  @include typo.body('s', 700);
 
   overflow-wrap: anywhere;
 }

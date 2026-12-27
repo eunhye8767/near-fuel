@@ -172,7 +172,6 @@ $-defaults: (
       @include mx.ellipsis-single;
       @include typo.style(
         var(--button-font-size),
-        'semibold',
         $color: var(--button-text-color)
       );
 

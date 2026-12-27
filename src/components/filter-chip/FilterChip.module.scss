@@ -32,7 +32,7 @@ $base: (
     @include mx.flex(flex, row, center);
     @include typo.style(
       var(--filterchip-font-size),
-      'medium',
+      500,
       $color: var(--filterchip-text-color)
     );
     @include mx.focus-ring($offset: -5px);

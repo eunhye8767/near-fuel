@@ -18,7 +18,7 @@
 
 .label {
   @include mx.flex($direction: column);
-  @include typo.body('s', 'bold');
+  @include typo.body('s', 700);
 
   flex-shrink: 0;
   gap: fn.rem(4);
@@ -42,8 +42,8 @@
 }
 
 // 굵기 토큰
-@each $name, $value in typo.$font-weight {
-  [data-weight='#{$name}'] {
-    @include typo.body('m', $name);
+@each $weight in 400, 500, 600, 700 {
+  [data-weight='#{$weight}'] {
+    @include typo.body('m', $weight);
   }
 }

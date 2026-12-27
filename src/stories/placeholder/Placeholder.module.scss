@@ -13,7 +13,7 @@
 }
 
 .name {
-  @include typo.body('xl', 'bold');
+  @include typo.body('xl', 700);
 }
 
 .info {
@@ -29,7 +29,7 @@
 }
 
 .term {
-  @include typo.body('s', 'bold');
+  @include typo.body('s', 700);
 
   flex-shrink: 0;
   width: fn.rem(48);

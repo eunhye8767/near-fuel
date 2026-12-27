@@ -22,7 +22,7 @@ $base: (
 
   .text-button {
     @include mx.flex($align: center);
-    @include typo.style(var(--textbutton-font-size), 'semibold');
+    @include typo.style(var(--textbutton-font-size), 600);
     @include button.base;
     @include button.vars('textbutton', $base);
     @include button.states('textbutton');

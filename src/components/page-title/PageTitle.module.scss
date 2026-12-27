@@ -49,7 +49,7 @@ $base: (
   .notice {
     @include typo.style(
       map.get(typo.$body, 's'),
-      'regular',
+      400,
       var(--pagetitle-text-line-height),
       $color: var(--pagetitle-text-color)
     );

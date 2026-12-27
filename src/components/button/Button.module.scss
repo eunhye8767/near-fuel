@@ -54,7 +54,7 @@ $shapes: (
 
   .button {
     @include mx.flex(flex, row, center, center);
-    @include typo.style(var(--button-font-size), 'semibold');
+    @include typo.style(var(--button-font-size), 600);
     @include button.base;
     @include button.vars('button', $base);
     @include button.states('button');

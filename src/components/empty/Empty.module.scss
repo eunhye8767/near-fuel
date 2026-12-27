@@ -68,7 +68,7 @@ $aligns: (
   }
 
   .title {
-    @include typo.body('l', 'bold', var(--empty-title-color));
+    @include typo.body('l', 700, var(--empty-title-color));
   }
 
   .keyword {

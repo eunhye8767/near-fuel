@@ -31,7 +31,7 @@ $base: (
   }
 
   .sort {
-    @include typo.body('l', 'bold', var(--updateinfo-title-color));
+    @include typo.body('l', 700, var(--updateinfo-title-color));
   }
 
   .basis {

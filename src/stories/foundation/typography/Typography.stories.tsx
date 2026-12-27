@@ -11,6 +11,8 @@ const SAMPLES = [
   '1234567890',
 ];
 
+const WEIGHTS = [400, 500, 600, 700];
+
 function TypoList({ id }: { id: string }) {
   const scale = useGuideTokens('--guide-typo');
 
@@ -34,14 +36,12 @@ function TypoList({ id }: { id: string }) {
 }
 
 function WeightList() {
-  const scale = useGuideTokens('--guide-typo');
-
   return (
     <ul>
-      {(scale.weight ?? []).map(([weight]) => (
+      {WEIGHTS.map((weight) => (
         <li key={weight} className={styles.item}>
           <p className={styles.label}>
-            <code>{`typo.body('m', '${weight}')`}</code>
+            <code>{`typo.body('m', ${weight})`}</code>
           </p>
           <div className={styles.sample} data-weight={weight}>
             {SAMPLES.map((sample) => (

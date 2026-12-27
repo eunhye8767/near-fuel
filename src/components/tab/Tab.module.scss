@@ -75,7 +75,7 @@ $base: (
   .item {
     @include typo.style(
       var(--tab-font-size),
-      'medium',
+      500,
       $color: var(--tab-text-color)
     );
     @include mx.focus-ring;
@@ -101,7 +101,7 @@ $base: (
     }
 
     &.is-selected {
-      font-weight: map.get(typo.$font-weight, 'bold');
+      font-weight: 700;
       color: var(--tab-selected-text-color);
       cursor: default;
     }

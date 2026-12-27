@@ -8,7 +8,7 @@
 
 @mixin style(
   $size: 16,
-  $weight: 'regular',
+  $weight: 400,
   $line-height: 1.5,
   $tracking: -0.04em,
   $color: null,
@@ -20,7 +20,7 @@
 
   font-family: $family, system-ui, sans-serif;
   font-size: $size;
-  font-weight: -token($font-weight, $weight);
+  font-weight: $weight;
   line-height: $line-height;
   color: $color;
   letter-spacing: $tracking;
@@ -45,14 +45,6 @@ $title: (
   'xl': 38,
 );
 
-// ---- font-weight ----
-$font-weight: (
-  'regular': 400,
-  'medium': 500,
-  'semibold': 600,
-  'bold': 700,
-);
-
 @function -token($scale, $name) {
   @if not map.has-key($scale, $name) {
     @error 'Unknown typography token: #{$name}';
@@ -61,11 +53,11 @@ $font-weight: (
   @return map.get($scale, $name);
 }
 
-@mixin body($size: 'm', $weight: 'regular', $color: null) {
+@mixin body($size: 'm', $weight: 400, $color: null) {
   @include style(-token($body, $size), $weight, $color: $color);
 }
 
-@mixin title($size: 'm', $weight: 'bold', $color: null) {
+@mixin title($size: 'm', $weight: 700, $color: null) {
   @include style(
     -token($title, $size),
     $weight,

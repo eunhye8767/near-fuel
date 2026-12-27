@@ -28,7 +28,7 @@ $base: (
   .tile-button {
     @include mx.flex(flex, column, center, center);
     @include mx.size(var(--tilebutton-size));
-    @include typo.style(var(--tilebutton-font-size), 'semibold');
+    @include typo.style(var(--tilebutton-font-size), 600);
     @include button.base;
     @include button.vars('tilebutton', $base);
     @include button.states('tilebutton');
