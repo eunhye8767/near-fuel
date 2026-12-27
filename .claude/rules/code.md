@@ -40,6 +40,8 @@
       - 함수: `@use 'abstracts/functions' as fn;`
       - 타이포: `@use 'base/typography' as typo;`
       - 컬러: `@use 'base/color' as color;`
+      - 버튼 공통: `@use 'components/button';`, 버튼 컴포넌트에서만 사용
+      - Sass 내장 모듈: 기본 이름 사용, 예: `@use 'sass:map';`, sass:color는 컬러와 이름이 겹쳐 `@use 'sass:color' as sass-color;`
     - flex 레이아웃은 `mx.flex` 사용, `display: flex` 직접 작성 금지
     - `inline-flex` 사용 금지
     - 같은 값 중복 작성 금지, 너비와 높이가 같으면 `mx.size(fn.rem(48))` 사용
