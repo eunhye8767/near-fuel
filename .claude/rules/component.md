@@ -105,6 +105,7 @@
 | :disabled | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Safari 3.1 2008.03 출시, iOS Safari 2 2008.07 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:disabled |
 | :focus-visible | Chrome 86 2020.10 출시, Edge 86 2020.10 출시, Safari 15.4 2022.03 출시, iOS Safari 15.4 2022.03 출시, 삼성 인터넷 14.0 2021.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:focus-visible |
 | :autofill | Chrome 110 2023.02 출시, Edge 110 2023.02 출시, Safari 15 2021.09 출시, iOS Safari 15 2021.09 출시, 삼성 인터넷 21.0 2023.05 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:autofill |
+| :any-link | Chrome 65 2018.03 출시, Edge 79 2020.01 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 9.0 2018.09 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/:any-link |
 | ::-webkit-scrollbar | Chrome 2 2009.05 출시, Edge 79 2020.01 출시, Safari 4 2009.06 출시, iOS Safari 3 2009.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/Selectors/::-webkit-scrollbar |
 | @keyframes | Chrome 43 2015.05 출시, Edge 12 2015.07 출시, Safari 9 2015.09 출시, iOS Safari 9 2015.09 출시, 삼성 인터넷 4.0 2016.03 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@keyframes |
 | @media | Chrome 1 2008.12 출시, Edge 12 2015.07 출시, Safari 3 2007.10 출시, iOS Safari 1 2007.06 출시, 삼성 인터넷 1.0 2013.04 출시 | 지원 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@media |
