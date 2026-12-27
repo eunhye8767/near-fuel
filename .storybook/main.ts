@@ -49,6 +49,7 @@ export default defineMain({
           'CircleButton',
           'CapsuleButton',
           'MoreButton',
+          'Tab',
           '*',
         ],
         'Pages',

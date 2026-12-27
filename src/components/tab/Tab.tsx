@@ -69,7 +69,8 @@ export default function Tab({
     const target = getTarget(index, items.length);
 
     tabRefs.current[target]?.focus();
-    onChange(items[target].value);
+
+    if (target !== index) onChange(items[target].value);
   };
 
   return (
@@ -107,7 +108,9 @@ export default function Tab({
               className={[styles.item, isSelected && styles['is-selected']]
                 .filter(Boolean)
                 .join(' ')}
-              onClick={() => onChange(item.value)}
+              onClick={() => {
+                if (!isSelected) onChange(item.value);
+              }}
               onKeyDown={(event) => handleKeyDown(event, index)}
             >
               {item.label}

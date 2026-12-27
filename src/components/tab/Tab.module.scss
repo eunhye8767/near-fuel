@@ -6,19 +6,22 @@
 @use 'abstracts/variables' as v;
 @use 'base/color' as color;
 @use 'base/typography' as typo;
-@use 'components/button';
 
 $-transition: 0.2s;
-$base: (
+$-base: (
   'padding': fn.rem(4),
   'height': fn.rem(40),
   'radius': map.get(v.$radius, 'full'),
   'font-size': fn.rem(map.get(typo.$body, 'm')),
-  'bg-color': map.get(color.$gray, '10'),
+  'font-weight': 500,
+  'list-bg-color': map.get(color.$gray, '10'),
+  'bg-color': transparent,
   'text-color': map.get(color.$gray, '70'),
-  'hover-bg-color': fn.dim(50, map.get(color.$surface, 'white')),
+  'hover-bg-color': fn.dim(30, map.get(color.$surface, 'white')),
   'hover-text-color': map.get(color.$gray, '80'),
+  'active-bg-color': fn.dim(50, map.get(color.$surface, 'white')),
   'active-text-color': map.get(color.$gray, '90'),
+  'selected-font-weight': 700,
   'selected-text-color': map.get(color.$blue, '70'),
   'selected-bg-color': map.get(color.$surface, 'white'),
   'duration': 0.3s,
@@ -28,7 +31,7 @@ $base: (
 
 @layer ui {
   .tab {
-    @each $key, $value in $base {
+    @each $key, $value in $-base {
       --tab-#{$key}: #{$value};
     }
   }
@@ -38,7 +41,7 @@ $base: (
 
     position: relative;
     padding: var(--tab-padding);
-    background: var(--tab-bg-color);
+    background: var(--tab-list-bg-color);
     border-radius: var(--tab-radius);
   }
 
@@ -75,7 +78,7 @@ $base: (
   .item {
     @include typo.style(
       var(--tab-font-size),
-      500,
+      var(--tab-font-weight),
       $color: var(--tab-text-color)
     );
     @include mx.focus-ring;
@@ -84,6 +87,7 @@ $base: (
     flex: 1 1 0;
     min-width: 0;
     height: var(--tab-height);
+    background: var(--tab-bg-color);
     border-radius: var(--tab-radius);
     transition:
       color $-transition,
@@ -91,19 +95,21 @@ $base: (
 
     &:not(.is-selected) {
       @include mx.hover-only {
-        color: var(--tab-hover-text-color);
-        background-color: var(--tab-hover-bg-color);
+        --tab-text-color: var(--tab-hover-text-color);
+        --tab-bg-color: var(--tab-hover-bg-color);
       }
 
-      @include button.pressed {
-        color: var(--tab-active-text-color);
+      @include mx.pressed {
+        --tab-text-color: var(--tab-active-text-color);
+        --tab-bg-color: var(--tab-active-bg-color);
       }
     }
 
     &.is-selected {
-      font-weight: 700;
-      color: var(--tab-selected-text-color);
-      cursor: default;
+      --tab-text-color: var(--tab-selected-text-color);
+      --tab-font-weight: var(--tab-selected-font-weight);
+
+      pointer-events: none;
     }
   }
 }
