@@ -42,7 +42,7 @@ $-base: (
       map.get(typo.$title, 'm'),
       700,
       var(--pagetitle-title-line-height),
-      -0.017em,
+      typo.$title-tracking,
       var(--pagetitle-title-color),
       fonts.$family-aggro
     );

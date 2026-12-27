@@ -44,6 +44,7 @@ $title: (
   'l': 34,
   'xl': 38,
 );
+$title-tracking: -0.02em;
 
 @function -token($scale, $name) {
   @if not map.has-key($scale, $name) {
@@ -62,7 +63,7 @@ $title: (
     -token($title, $size),
     $weight,
     1.22,
-    -0.017em,
+    $title-tracking,
     $color,
     fonts.$family-aggro
   );

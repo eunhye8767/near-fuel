@@ -71,7 +71,7 @@ $-base: (
       map.get(typo.$title, 'm'),
       700,
       var(--select-line-height),
-      -0.017em,
+      typo.$title-tracking,
       var(--select-text-color),
       fonts.$family-aggro
     );
@@ -156,7 +156,7 @@ $-base: (
       map.get(typo.$title, 'xs'),
       700,
       var(--select-option-line-height),
-      -0.017em,
+      typo.$title-tracking,
       var(--select-option-text-color),
       fonts.$family-aggro
     );
