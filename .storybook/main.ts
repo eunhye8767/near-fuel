@@ -37,7 +37,16 @@ export default defineMain({
   stories: ['../src/**/*.stories.tsx'],
   addons: ['storybook-addon-pseudo-states', '@storybook/addon-a11y'],
   // 사이드바 분류 순서
-  storySorts: [{ order: ['Foundation', 'Components', 'Pages'] }],
+  storySorts: [
+    {
+      order: [
+        'Foundation',
+        'Components',
+        ['Alert', 'BoxButton', 'MoreButton'],
+        'Pages',
+      ],
+    },
+  ],
   framework: {
     name: '@storybook/nextjs-vite',
     // icon, logo, motion 폴더 svg는 이미지 처리에서 제외, svgr로 변환

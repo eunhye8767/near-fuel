@@ -1,0 +1,68 @@
+// src/components/button/MoreButton.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+@use 'components/button';
+
+$-base: (
+  'height': fn.rem(48),
+  'padding-x': fn.rem(12),
+  'gap': fn.rem(4),
+  'radius': map.get(v.$radius, 'm'),
+  'font-size': fn.rem(map.get(typo.$body, 'm')),
+  'icon-size': fn.rem(20),
+  'text-color': map.get(color.$gray, '90'),
+  'icon-color': map.get(color.$gray, '90'),
+  'border-color': map.get(color.$gray, '30'),
+  'bg-color': map.get(color.$surface, 'white'),
+  'hover-border-color': map.get(color.$gray, '40'),
+  'hover-bg-color': fn.dim(6, map.get(color.$gray, '90')),
+  'active-border-color': map.get(color.$gray, '50'),
+  'active-bg-color': fn.dim(10, map.get(color.$gray, '90')),
+  'active-scale': 0.98,
+  'disabled-border-color': map.get(color.$gray, '20'),
+);
+
+@layer ui {
+  .more-button {
+    @include button.default;
+
+    @each $key, $value in $-base {
+      --button-#{$key}: #{$value};
+    }
+
+    gap: var(--button-gap);
+    width: 100%;
+    height: var(--button-height);
+    padding: 0 var(--button-padding-x);
+    background: var(--button-bg-color);
+    border: 1px solid var(--button-border-color);
+    border-radius: var(--button-radius);
+    transition:
+      background-color var(--button-duration),
+      border-color var(--button-duration),
+      transform var(--button-duration);
+
+    &:disabled {
+      --button-border-color: var(--button-disabled-border-color);
+    }
+
+    @include mx.hover-only {
+      --button-border-color: var(--button-hover-border-color);
+      --button-bg-color: var(--button-hover-bg-color);
+    }
+
+    @include button.pressed {
+      --button-border-color: var(--button-active-border-color);
+      --button-bg-color: var(--button-active-bg-color);
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(var(--button-active-scale));
+      }
+    }
+  }
+}
