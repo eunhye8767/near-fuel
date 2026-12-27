@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, type MouseEvent, type ReactNode } from 'react';
+import { useState, type MouseEvent } from 'react';
 import SvgIcon from '@/components/icon/SvgIcon';
 import ButtonBase, { type ButtonBaseProps } from './ButtonBase';
 import styles from './CapsuleButton.module.scss';
@@ -12,6 +12,7 @@ const VARIANTS = {
     icon: 'map-pin-line',
     iconRight: 'chevron-down-line',
     spin: false,
+    label: (address: string) => `현재 기준 위치 ${address}, 위치 검색`,
   },
   refresh: { icon: 'refresh-line', spin: true },
 } as const;
@@ -19,7 +20,7 @@ const VARIANTS = {
 interface CapsuleButtonProps extends ButtonBaseProps {
   // address 주소, refresh 이 위치에서 다시 찾기
   variant?: 'address' | 'refresh';
-  children: ReactNode;
+  children: string;
 }
 
 export default function CapsuleButton({
@@ -43,6 +44,9 @@ export default function CapsuleButton({
   return (
     <ButtonBase
       {...props}
+      aria-label={
+        'label' in config ? config.label(children) : props['aria-label']
+      }
       onClick={handleClick}
       data-variant={variant !== 'address' ? variant : undefined}
       className={[styles['capsule-button'], className]

@@ -8,6 +8,8 @@ import styles from './MoreButton.module.scss';
 const ICON = 'chevron-down-line';
 
 interface MoreButtonProps extends ButtonBaseProps {
+  'aria-expanded': boolean;
+  'aria-controls'?: string;
   children: ReactNode;
 }
 

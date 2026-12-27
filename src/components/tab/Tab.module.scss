@@ -112,4 +112,8 @@ $-base: (
       pointer-events: none;
     }
   }
+
+  .panel {
+    @include mx.focus-ring;
+  }
 }

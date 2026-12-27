@@ -1,10 +1,23 @@
 // src/components/button/MoreButton.stories.tsx
 
+import type { ComponentProps } from 'react';
+import { useArgs } from 'storybook/preview-api';
 import preview from '@sb-config/preview';
 import MoreButton from './MoreButton';
 
 // 말줄임 확인용 너비
 const ELLIPSIS_WIDTH = '10rem';
+
+function MoreButtonExample(args: ComponentProps<typeof MoreButton>) {
+  const [, updateArgs] = useArgs<ComponentProps<typeof MoreButton>>();
+
+  return (
+    <MoreButton
+      {...args}
+      onClick={() => updateArgs({ 'aria-expanded': !args['aria-expanded'] })}
+    />
+  );
+}
 
 const meta = preview.meta({
   title: 'Components/MoreButton',
@@ -12,12 +25,15 @@ const meta = preview.meta({
   parameters: { layout: 'padded' },
   args: {
     disabled: false,
+    'aria-expanded': false,
     children: '더보기',
   },
   argTypes: {
+    'aria-expanded': { control: 'boolean' },
     target: { control: 'inline-radio', options: ['_self', '_blank'] },
     children: { control: 'text' },
   },
+  render: (args) => MoreButtonExample(args),
 });
 
 // 검색 결과 더보기

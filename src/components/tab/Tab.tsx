@@ -122,6 +122,8 @@ export default function Tab({
         role="tabpanel"
         id={panelId}
         aria-labelledby={getTabId(selectedIndex)}
+        tabIndex={0}
+        className={styles.panel}
       >
         {children}
       </div>
