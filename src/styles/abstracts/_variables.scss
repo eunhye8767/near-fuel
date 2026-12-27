@@ -13,14 +13,12 @@ $radius: (
 );
 
 // ---- breakpoint ----
-// 구간 시작 너비
 $breakpoint: (
   'tablet': 768px,
   'pc': 1024px,
 );
 
-// ---- screen padding ----
-// 화면 좌우 여백
+// ---- screen-padding-x ----
 $screen-padding-x: (
   'mobile': fn.rem(16),
   'tablet': fn.rem(24),
