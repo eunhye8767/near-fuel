@@ -78,13 +78,13 @@ $marker: (
   'selected-border': map.get($blue, '70'),
   'logo-border': map.get($gray, '30'),
   'location': map.get($blue, '70'),
+  'location-heading': rgba(map.get($blue, '70'), 0.35),
   'location-halo': radial-gradient(
       circle,
-      rgba(map.get($blue, '70'), 0.3) 0%,
+      rgba(map.get($blue, '70'), 0.3),
       rgba(map.get($blue, '70'), 0.12) 50%,
       rgba(map.get($blue, '70'), 0) 70%
     ),
-  'location-heading': rgba(map.get($blue, '70'), 0.35),
 );
 
 // ---- theme ----
