@@ -56,7 +56,7 @@ $-base: (
       --button-bg-color: var(--button-hover-bg-color);
     }
 
-    @include button.pressed {
+    @include mx.pressed {
       --button-border-color: var(--button-active-border-color);
       --button-bg-color: var(--button-active-bg-color);
 

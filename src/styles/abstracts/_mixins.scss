@@ -101,6 +101,13 @@
   }
 }
 
+// ---- pressed ----
+@mixin pressed {
+  &:active:not(:disabled) {
+    @content;
+  }
+}
+
 // ---- scrollbar-hidden ----
 // 스크롤 기능은 유지, 스크롤바만 숨김.
 @mixin scrollbar-hidden {

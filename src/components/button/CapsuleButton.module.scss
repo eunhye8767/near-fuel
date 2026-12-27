@@ -79,7 +79,7 @@ $-base: (
         --button-icon-color: var(--button-hover-icon-color);
       }
 
-      @include button.pressed {
+      @include mx.pressed {
         --button-text-color: var(--button-active-text-color);
         --button-icon-color: var(--button-active-icon-color);
       }
@@ -94,7 +94,7 @@ $-base: (
       --button-bg-color: var(--button-hover-bg-color);
     }
 
-    @include button.pressed {
+    @include mx.pressed {
       --button-border-color: var(--button-active-border-color);
       --button-bg-color: var(--button-active-bg-color);
     }
