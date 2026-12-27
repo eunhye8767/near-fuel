@@ -33,7 +33,7 @@ $base: (
     @include button.vars('tilebutton', $base);
     @include button.states('tilebutton');
 
-    --svg-icon-size: var(--tilebutton-icon-size);
+    --svgicon-size: var(--tilebutton-icon-size);
 
     flex-shrink: 0;
     gap: var(--tilebutton-gap);

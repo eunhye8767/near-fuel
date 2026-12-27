@@ -38,7 +38,7 @@ $variants: (
     @include button.states('circlebutton', 'icon');
     @include button.spin('circlebutton');
 
-    --svg-icon-size: var(--circlebutton-icon-size);
+    --svgicon-size: var(--circlebutton-icon-size);
 
     flex-shrink: 0;
     border-radius: var(--circlebutton-radius);

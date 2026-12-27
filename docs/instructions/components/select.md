@@ -95,7 +95,7 @@ CSS 변수 목록
 | 목록 | --select-list-offset 기본 fn.rem(-2.67), --select-list-width, --select-list-border-width, --select-list-border-color, --select-list-radius, --select-list-bg-color, --select-list-z-index |
 | 항목 | --select-line-height 트리거와 같이 사용, --select-option-min-height, --select-option-padding-y, --select-option-padding-x, --select-option-gap, --select-option-text-color, --select-divider-width, --select-divider-color, --select-active-bg-color, --select-selected-text-color |
 | 동작 | --select-duration |
-| SvgIcon | --svg-icon-size에 --select-icon-size 지정 |
+| SvgIcon | --svgicon-size에 --select-icon-size 지정 |
 
 명도 대비
 | 대상 | 대비 | 기준 | 결과 |

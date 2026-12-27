@@ -72,7 +72,7 @@
   - 컴포넌트 map에는 공통 기본값과 다른 값만 넣음
 - 폰트: 크기는 typo.$body, 굵기는 typo.$font-weight 토큰 사용
 - 크기: Button만 size 옵션 s, m 사용, 그 외 버튼은 size 옵션 없이 크기 값을 변수로 관리
-- 아이콘 크기: 최상위에서 --svg-icon-size를 각 버튼 아이콘 크기 변수로 지정
+- 아이콘 크기: 최상위에서 --svgicon-size를 각 버튼 아이콘 크기 변수로 지정
 - 아이콘 색: 기본값은 글자색, 다른 색은 아이콘 색 변수로 지정
 - 값: 테두리 1px를 제외하고 짝수 기준
 - 아이콘: 이름을 받아 SvgIcon으로 출력
@@ -125,8 +125,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="icon" style="width: 1em;height: 1em;vertical-align: middle;fill: #000000;overflow: hidden;" version="1.1" viewBox="0 0 1024 1024"><path d="M601.6 469.376a89.6 89.6 0 1 0-179.264 0 89.6 89.6 0 0 0 179.264 0z m76.8 0a166.4 166.4 0 1 1-332.8 0.128 166.4 166.4 0 0 1 332.8-0.128z" fill="#232323" /><path d="M512 89.6a379.84 379.84 0 0 1 372.416 453.824 379.712 379.712 0 0 1-103.872 194.368l-181.12 181.12a123.776 123.776 0 0 1-174.848 0l-181.12-181.12A379.776 379.776 0 0 1 512 89.6z m0 76.8a302.976 302.976 0 0 0-214.272 517.12l181.12 181.056 7.104 5.888a47.104 47.104 0 0 0 59.2-5.888l181.12-180.992A303.04 303.04 0 0 0 512 166.4z" fill="#232323" /></svg>
 
 [SvgIcon]
-- 크기: 상속 CSS 변수 --svg-icon-size 사용, 값이 없으면 16px
-- size 옵션: 값을 넘긴 경우에만 인라인으로 --svg-icon-size 지정
+- 크기: 상속 CSS 변수 --svgicon-size 사용, 값이 없으면 16px
+- size 옵션: 값을 넘긴 경우에만 인라인으로 --svgicon-size 지정
 - noShrink 옵션: flex 부모 안에서 줄어들지 않음, data-no-shrink로 출력
 
 [굵기 토큰]
@@ -186,7 +186,7 @@ CSS 변수 목록
 | CircleButton | $base, spin 변수는 spin mixin에서 선언 | --circlebutton-size, --circlebutton-radius, --circlebutton-icon-size, --circlebutton-icon-color, --circlebutton-bg-color, --circlebutton-hover-bg-color, --circlebutton-hover-icon-color, --circlebutton-active-bg-color, --circlebutton-active-icon-color, --circlebutton-spin-duration, --circlebutton-spin-easing | --circlebutton-border-color, --circlebutton-disabled-icon-color |
 | CircleButton 테두리 있음 | $variants 'bordered' | --circlebutton-border-color, --circlebutton-hover-border-color, --circlebutton-active-border-color, --circlebutton-disabled-border-color, --circlebutton-icon-color와 --circlebutton-hover-icon-color 값 변경 | 없음 |
 | TileButton | $base, disabled-text-color와 current-icon-color는 states mixin에서 선언 | --tilebutton-size, --tilebutton-radius, --tilebutton-gap, --tilebutton-font-size, --tilebutton-icon-size, --tilebutton-text-color, --tilebutton-bg-color, --tilebutton-hover-bg-color, --tilebutton-hover-text-color, --tilebutton-active-bg-color, --tilebutton-active-text-color, --tilebutton-disabled-text-color, --tilebutton-current-icon-color | --tilebutton-icon-color, --tilebutton-disabled-icon-color, --tilebutton-border-color |
-| 버튼 4종 공통 | 없음, 최상위에서 직접 선언 | --svg-icon-size: 각 컴포넌트의 icon-size 변수 | 없음 |
+| 버튼 4종 공통 | 없음, 최상위에서 직접 선언 | --svgicon-size: 각 컴포넌트의 icon-size 변수 | 없음 |
 
 명도 대비
 | 대상 | 기본 | hover | active | 기준 | 결과 |

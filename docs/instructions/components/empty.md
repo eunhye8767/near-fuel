@@ -64,7 +64,7 @@ CSS 변수 목록
 | 아이콘 | --empty-icon-size, --empty-icon-gap 기본 var(--empty-gap), data-type="error"에서 두 변수 값 변경 |
 | 색 | --empty-title-color, --empty-keyword-color, --empty-text-color |
 | 버튼 | --empty-button-margin, --empty-button-icon-size |
-| SvgIcon | .icon에서 --svg-icon-size에 --empty-icon-size 지정 |
+| SvgIcon | .icon에서 --svgicon-size에 --empty-icon-size 지정 |
 | Button 클래스 커스텀 | .button에서 --button-icon-size에 --empty-button-icon-size 지정 |
 
 명도 대비

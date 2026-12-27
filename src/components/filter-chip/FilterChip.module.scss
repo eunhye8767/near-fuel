@@ -41,7 +41,7 @@ $base: (
       --filterchip-#{$key}: #{$value};
     }
 
-    --svg-icon-size: var(--filterchip-icon-size);
+    --svgicon-size: var(--filterchip-icon-size);
 
     flex: none;
     gap: var(--filterchip-gap);

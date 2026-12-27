@@ -27,7 +27,7 @@ $base: (
     @include button.vars('textbutton', $base);
     @include button.states('textbutton');
 
-    --svg-icon-size: var(--textbutton-icon-size);
+    --svgicon-size: var(--textbutton-icon-size);
 
     gap: var(--textbutton-gap);
     max-width: 100%;

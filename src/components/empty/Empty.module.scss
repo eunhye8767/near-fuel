@@ -61,7 +61,7 @@ $aligns: (
   }
 
   .icon {
-    --svg-icon-size: var(--empty-icon-size);
+    --svgicon-size: var(--empty-icon-size);
 
     margin-bottom: calc(var(--empty-icon-gap) - var(--empty-gap));
     color: var(--empty-title-color);

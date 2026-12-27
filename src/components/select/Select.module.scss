@@ -43,7 +43,7 @@ $base: (
       --select-#{$key}: #{$value};
     }
 
-    --svg-icon-size: var(--select-icon-size);
+    --svgicon-size: var(--select-icon-size);
 
     position: relative;
     display: inline-block;

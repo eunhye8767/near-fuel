@@ -60,7 +60,7 @@ $shapes: (
     @include button.states('button');
     @include button.spin('button');
 
-    --svg-icon-size: var(--button-icon-size);
+    --svgicon-size: var(--button-icon-size);
 
     gap: var(--button-gap);
     max-width: 100%;

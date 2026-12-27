@@ -37,7 +37,7 @@ export const LOGO_NAMES = toNames(LOGOS);
 interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
   // 파일명
   name: string;
-  // 너비, 높이 px, 없으면 상속받은 --svg-icon-size
+  // 너비, 높이 px, 없으면 상속받은 --svgicon-size
   size?: number;
   // motion 폴더 사용
   motion?: boolean;
@@ -81,12 +81,12 @@ export default function SvgIcon({
           ? style
           : ({
               ...style,
-              '--svg-icon-size': `${size / REM_ROOT}rem`,
+              '--svgicon-size': `${size / REM_ROOT}rem`,
             } as CSSProperties)
       }
       data-no-shrink={noShrink ? '' : undefined}
     >
-      <Svg />
+      <Svg className={styles.graphic} />
     </span>
   );
 }
