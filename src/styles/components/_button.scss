@@ -3,6 +3,7 @@
 @use 'sass:map';
 @use '../abstracts/mixins' as mx;
 @use '../base/color' as color;
+@use '../base/typography' as typo;
 
 $-transition: 0.2s;
 $-defaults: (
@@ -120,6 +121,63 @@ $-defaults: (
   @keyframes spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+}
+
+// ---- default ----
+@mixin default($direction: row, $icon: true, $text: true) {
+  @include mx.flex($direction: $direction, $align: center, $justify: center);
+  @include mx.focus-ring;
+
+  --button-duration: 0.2s;
+
+  @if $icon {
+    --svgicon-size: var(--button-icon-size);
+  }
+
+  &:any-link {
+    // 두 번 탭 확대 방지
+    touch-action: manipulation;
+
+    // 길게 누를 때 글자 선택 방지
+    user-select: none;
+  }
+
+  &:disabled {
+    background: var(--button-disabled-bg-color, #{map.get(color.$gray, '10')});
+
+    @if $icon {
+      .icon {
+        color: var(--button-disabled-icon-color, #{map.get(color.$gray, '40')});
+      }
+    }
+
+    @if $text {
+      .text {
+        color: var(--button-disabled-text-color, #{map.get(color.$gray, '40')});
+      }
+    }
+  }
+
+  @if $icon {
+    .icon {
+      color: var(--button-icon-color);
+      transition: color var(--button-duration);
+    }
+  }
+
+  @if $text {
+    .text {
+      @include mx.ellipsis-single;
+      @include typo.style(
+        var(--button-font-size),
+        'semibold',
+        $color: var(--button-text-color)
+      );
+
+      min-width: 0;
+      transition: color var(--button-duration);
     }
   }
 }
