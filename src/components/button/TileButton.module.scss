@@ -41,7 +41,7 @@ $-base: (
     gap: fn.rem(4);
     background: var(--button-bg-color);
     border-radius: map.get(v.$radius, 'l');
-    transition: background-color var(--button-duration);
+    transition: background-color button.$duration;
 
     @include mx.hover-only {
       --button-text-color: #{map.get($-base, 'text-color', 'hover')};

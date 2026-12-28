@@ -1,8 +1,0 @@
-// src/components/button/Button.stories.module.scss
-
-@use 'abstracts/functions' as fn;
-
-.more {
-  --button-gap: #{fn.rem(4)};
-  --button-active-scale: 0.98;
-}

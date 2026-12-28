@@ -43,9 +43,9 @@ $-base: (
     border: 1px solid var(--button-border-color);
     border-radius: var(--button-radius);
     transition:
-      background-color var(--button-duration),
-      border-color var(--button-duration),
-      transform var(--button-duration);
+      background-color button.$duration,
+      border-color button.$duration,
+      transform button.$duration;
 
     &:disabled {
       --button-border-color: var(--button-disabled-border-color);
