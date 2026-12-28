@@ -32,10 +32,6 @@ export const Secondary = meta.story({
   args: { variant: 'secondary', children: '닫기' },
 });
 
-export const Small = meta.story({ args: { size: 's' } });
-
-export const Disabled = meta.story({ args: { disabled: true } });
-
 export const Ellipsis = meta.story({
   args: { children: '도로명 주소로 주변 주유소 위치 검색' },
   decorators: [

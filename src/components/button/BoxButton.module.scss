@@ -13,6 +13,9 @@ $-base: (
     'default': fn.rem(48),
     's': fn.rem(40),
   ),
+  'bg-color': (
+    'default': map.get(color.$surface, 'white'),
+  ),
   'text-color': (
     'default': map.get(color.$blue, '70'),
     'secondary': map.get(color.$gray, '90'),
@@ -45,6 +48,18 @@ $-base: (
     'default': fn.dim(10, map.get(color.$blue, '70')),
     'secondary': fn.dim(10, map.get(color.$gray, '90')),
   ),
+  'disabled-border-color': (
+    'default': #d9e4f7,
+    'secondary': map.get(color.$gray, '20'),
+  ),
+  'disabled-bg-color': (
+    'default': #e4eaf5,
+    'secondary': map.get(color.$gray, '10'),
+  ),
+  'disabled-text-color': (
+    'default': #aab9d4,
+    'secondary': map.get(color.$gray, '40'),
+  ),
 );
 
 @layer ui {
@@ -56,7 +71,6 @@ $-base: (
     }
 
     --button-font-size: #{fn.rem(map.get(typo.$body, 'm'))};
-    --button-bg-color: #{map.get(color.$surface, 'white')};
 
     max-width: 100%;
     height: var(--button-height);
@@ -81,7 +95,7 @@ $-base: (
     }
 
     &:disabled {
-      --button-border-color: #{map.get(color.$gray, '20')};
+      --button-border-color: var(--button-disabled-border-color);
     }
 
     @include mx.hover-only {

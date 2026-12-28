@@ -35,7 +35,7 @@ $duration: 0.2s;
 
     @if $text {
       .text {
-        color: map.get(color.$gray, '40');
+        color: var(--button-disabled-text-color, #{map.get(color.$gray, '40')});
       }
     }
   }
