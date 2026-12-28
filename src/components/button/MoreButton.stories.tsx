@@ -22,14 +22,17 @@ function MoreButtonExample(args: ComponentProps<typeof MoreButton>) {
 const meta = preview.meta({
   title: 'Components/MoreButton',
   component: MoreButton,
-  parameters: { layout: 'padded' },
+  parameters: { layout: 'centered' },
   args: {
     disabled: false,
     'aria-expanded': false,
     children: '더보기',
+    as: 'button',
   },
   argTypes: {
     'aria-expanded': { control: 'boolean' },
+    as: { control: 'inline-radio', options: ['button', 'a'] },
+    href: { control: 'text' },
     target: { control: 'inline-radio', options: ['_self', '_blank'] },
     children: { control: 'text' },
   },
@@ -38,8 +41,6 @@ const meta = preview.meta({
 
 // 검색 결과 더보기
 export const Default = meta.story();
-
-export const Disabled = meta.story({ args: { disabled: true } });
 
 export const Ellipsis = meta.story({
   args: { children: '검색 결과 주소 목록 전체 더보기' },
