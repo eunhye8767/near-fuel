@@ -9,38 +9,38 @@
 @use 'components/button';
 
 $-base: (
-  'height': fn.rem(40),
-  'padding-left': fn.rem(12),
-  'padding-right': fn.rem(12),
-  'gap': fn.rem(6),
-  'radius': map.get(v.$radius, 'full'),
-  'font-size': fn.rem(map.get(typo.$body, 'm')),
-  'icon-size': fn.rem(18),
-  'bg-color': map.get(color.$surface, 'white'),
-  'border-color': map.get(color.$gray, '30'),
-  'hover-border-color': map.get(color.$gray, '40'),
-  'active-border-color': map.get(color.$gray, '50'),
-  'disabled-border-color': map.get(color.$gray, '20'),
-  'spin-duration': 0.8s,
-  'spin-easing': cubic-bezier(0.22, 1, 0.36, 1),
-  'variant': (
-    'address': (
-      'text-color': map.get(color.$gray, '90'),
-      'icon-color': map.get(color.$gray, '90'),
-      'hover-bg-color': fn.dim(6, map.get(color.$gray, '90')),
-      'active-bg-color': fn.dim(10, map.get(color.$gray, '90')),
-    ),
-    'refresh': (
-      'padding-right': fn.rem(14),
-      'text-color': map.get(color.$blue, '70'),
-      'icon-color': map.get(color.$blue, '70'),
-      'hover-text-color': map.get(color.$blue, '80'),
-      'hover-icon-color': map.get(color.$blue, '80'),
-      'hover-bg-color': fn.dim(6, map.get(color.$blue, '70')),
-      'active-text-color': map.get(color.$blue, '90'),
-      'active-icon-color': map.get(color.$blue, '90'),
-      'active-bg-color': fn.dim(10, map.get(color.$blue, '70')),
-    ),
+  'padding-right': (
+    'default': fn.rem(12),
+    'refresh': fn.rem(14),
+  ),
+  'bg-color': (
+    'default': map.get(color.$surface, 'white'),
+  ),
+  'border-color': (
+    'default': map.get(color.$gray, '30'),
+    'hover': map.get(color.$gray, '40'),
+    'active': map.get(color.$gray, '50'),
+    'disabled': map.get(color.$gray, '20'),
+  ),
+  'text-color': (
+    'default': map.get(color.$gray, '90'),
+    'refresh': map.get(color.$blue, '70'),
+  ),
+  'hover-text-color': (
+    'default': map.get(color.$gray, '90'),
+    'refresh': map.get(color.$blue, '80'),
+  ),
+  'active-text-color': (
+    'default': map.get(color.$gray, '90'),
+    'refresh': map.get(color.$blue, '90'),
+  ),
+  'hover-bg-color': (
+    'default': fn.dim(6, map.get(color.$gray, '90')),
+    'refresh': fn.dim(6, map.get(color.$blue, '70')),
+  ),
+  'active-bg-color': (
+    'default': fn.dim(10, map.get(color.$gray, '90')),
+    'refresh': fn.dim(10, map.get(color.$blue, '70')),
   ),
 );
 
@@ -48,61 +48,55 @@ $-base: (
   .capsule-button {
     @include button.default;
 
-    @each $values in map.remove($-base, 'variant'),
-      map.get($-base, 'variant', 'address')
-    {
-      @each $key, $value in $values {
-        --button-#{$key}: #{$value};
-      }
+    @each $key, $value in $-base {
+      --button-#{$key}: #{map.get($value, 'default')};
     }
 
+    --button-icon-color: var(--button-text-color);
+    --button-font-size: #{fn.rem(map.get(typo.$body, 'm'))};
+    --button-icon-size: #{fn.rem(18)};
+
     flex-shrink: 0;
-    gap: var(--button-gap);
+    gap: fn.rem(6);
     width: fit-content;
     max-width: 100%;
-    height: var(--button-height);
-    padding: 0 var(--button-padding-right) 0 var(--button-padding-left);
+    height: fn.rem(40);
+    padding: 0 var(--button-padding-right) 0 fn.rem(12);
     background: var(--button-bg-color);
     border: 1px solid var(--button-border-color);
-    border-radius: var(--button-radius);
+    border-radius: map.get(v.$radius, 'full');
     transition:
       background-color button.$duration,
       border-color button.$duration;
 
     &[data-variant='refresh'] {
-      @each $key, $value in map.get($-base, 'variant', 'refresh') {
-        --button-#{$key}: #{$value};
-      }
-
-      @include mx.hover-only {
-        --button-text-color: var(--button-hover-text-color);
-        --button-icon-color: var(--button-hover-icon-color);
-      }
-
-      @include mx.pressed {
-        --button-text-color: var(--button-active-text-color);
-        --button-icon-color: var(--button-active-icon-color);
+      @each $key, $value in $-base {
+        @if map.has-key($value, 'refresh') {
+          --button-#{$key}: #{map.get($value, 'refresh')};
+        }
       }
     }
 
-    &:disabled {
-      --button-border-color: var(--button-disabled-border-color);
+    @include mx.disabled {
+      --button-border-color: #{map.get($-base, 'border-color', 'disabled')};
     }
 
     @include mx.hover-only {
-      --button-border-color: var(--button-hover-border-color);
+      --button-text-color: var(--button-hover-text-color);
+      --button-border-color: #{map.get($-base, 'border-color', 'hover')};
       --button-bg-color: var(--button-hover-bg-color);
     }
 
     @include mx.pressed {
-      --button-border-color: var(--button-active-border-color);
+      --button-text-color: var(--button-active-text-color);
+      --button-border-color: #{map.get($-base, 'border-color', 'active')};
       --button-bg-color: var(--button-active-bg-color);
     }
   }
 
   .icon.is-playing {
     @media (prefers-reduced-motion: no-preference) {
-      animation: spin var(--button-spin-duration) var(--button-spin-easing);
+      animation: spin 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
 

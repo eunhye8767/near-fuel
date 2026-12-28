@@ -14,23 +14,19 @@ const meta = preview.meta({
     variant: 'address',
     disabled: false,
     children: '서울 구로구 ○○동',
+    as: 'button',
   },
   argTypes: {
     variant: { control: 'inline-radio', options: ['address', 'refresh'] },
+    as: { control: 'inline-radio', options: ['button', 'a'] },
+    href: { control: 'text' },
     target: { control: 'inline-radio', options: ['_self', '_blank'] },
     children: { control: 'text' },
   },
 });
 
 // 현재 주소
-export const Address = meta.story();
-
-// 이 위치에서 다시 찾기, 클릭 시 아이콘 회전
-export const Refresh = meta.story({
-  args: { variant: 'refresh', children: '이 위치에서 다시 찾기' },
-});
-
-export const Disabled = meta.story({ args: { disabled: true } });
+export const Default = meta.story();
 
 export const Ellipsis = meta.story({
   args: { children: '서울특별시 구로구 디지털로 ○○길 ○○' },
