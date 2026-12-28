@@ -1820,6 +1820,9 @@ EV_API_KEY=한국환경공단 API 키
   - boolean 옵션은 모두 `meta.args` 기본값 `false`
   - 기본값: 선택형 옵션과 boolean은 컴포넌트 기본값과 같은 값을 `meta.args`에 지정, 입력형 문자열은 제외
   - layout: Components는 centered, Pages는 fullscreen, Foundation은 기본값 padded
+  - Controls로 바꿀 수 있는 옵션, boolean 값만 다른 스토리 작성 금지, 예: size, disabled, 기본 스토리 Controls에서 확인
+  - 상태 스토리는 Controls로 바꿀 수 없는 pseudo 상태만 작성, hover, active, focus-visible
+  - decorator가 필요한 확인용 스토리는 유지, 예: 말줄임 너비 제한
 
     <details>
     <summary>8.15.4.1. 기본 컴포넌트 예시 보기</summary>
@@ -1869,9 +1872,6 @@ EV_API_KEY=한국환경공단 API 키
 
       // 기본, 클릭 확인
       export const Default = meta.story();
-
-      // 비활성
-      export const Disabled = meta.story({ args: { disabled: true } });
 
       // 마우스 오버
       export const Hover = meta.story({ parameters: { pseudo: { hover: true } } });
