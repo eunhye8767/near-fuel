@@ -2022,6 +2022,7 @@ EV_API_KEY=한국환경공단 API 키
 |---|---|---|
 | 옵션, props로 정해지는 값 | data 속성 | data-variant="primary", data-size="s", data-shape="capsule", data-bordered, data-no-shrink |
 | 동작으로 바뀌는 상태 | is- 클래스 | is-playing, is-opened, is-selected, is-active |
+| 비활성 | button은 disabled 속성, a는 aria-disabled 속성 | disabled, aria-disabled="true" |
 | 바깥에서 하는 커스텀 | className | 사용하는 곳의 추가 클래스, 최상위에만 전달 |
 
 - data 속성은 기본값이 아닐 때만 출력, boolean은 true일 때만 출력
