@@ -35,7 +35,7 @@
 | role, aria-* 속성 | 대상 버전 모두 caniuse 기준 부분 지원 | 사용 가능 | https://caniuse.com/wai-aria |
 | focus() preventScroll 옵션 | 삼성 인터넷 미지원 | 사용 가능, 삼성 인터넷은 옵션만 무시하고 포커스 이동은 실행 | https://developer.mozilla.org/docs/Web/API/HTMLElement/focus |
 | KeyboardEvent.isComposing | Safari, iOS Safari 부분 지원 | 사용 가능, IME 조합을 끝내는 키 입력에서 false 반환 | https://developer.mozilla.org/docs/Web/API/KeyboardEvent/isComposing |
-| selectstart 이벤트 | iOS Safari 미지원 | 사용 금지, 글자 선택 방지는 user-select: none 적용 | https://developer.mozilla.org/docs/Web/API/Node/selectstart_event |
+| selectstart 이벤트 | iOS Safari 미지원 | 마우스 전용 동작에만 사용, 터치의 글자 선택 방지는 user-select: none 적용 | https://developer.mozilla.org/docs/Web/API/Node/selectstart_event |
 
 ## 변수
 - 이름: README 11.1 CSS 변수 이름 기준, -- 뒤 하이픈으로 나뉜 단어는 최대 4개, 예: --a-b-c-d, 공통 mixin을 쓰는 묶음은 묶음 공통 이름 사용
@@ -54,7 +54,7 @@
 - transition은 속성이 바뀌는 그 요소에 선언
 
 ## 색
-- 시안 색상 코드는 src/styles/base/_color.scss의 같은 값 토큰으로 변환, 직접 쓴 색상 코드 금지
+- 시안 색상 코드는 src/styles/base/_color.scss의 같은 값 토큰으로 변환, 직접 쓴 색상 코드 금지, 사용자가 확정한 BoxButton primary 비활성 색은 예외
 
 ## 그림자
 - 효과용 box-shadow 금지, 테두리 대체용 inset만 허용

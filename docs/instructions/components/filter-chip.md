@@ -1,228 +1,102 @@
-필터 칩 컴포넌트를 만들고, 필요한 공통 훅, 토큰, 로고와 아이콘 파일을 추가해 줘.
+# FilterChip
 
-[0. 지시문 저장]
-- 이 지시문 전체를 docs/instructions/components/filter-chip.md로 저장, 문구 그대로, 단 [3. 로고 파일]과 [4. 아이콘 파일]의 SVG 코드는 파일 이름만 남기고 코드는 생략
-- 작업 완료 후 같은 파일 맨 아래에 [결과] 항목으로 보고 내용 추가
-- 이후 변경은 기존 항목을 직접 수정, 덧붙이는 항목 작성 금지
-
-[기준]
+## 기준
 - 공통 기준: .claude/rules/component.md
 - 시안: V2GasBrand의 브랜드 필터, V2EvSelect의 충전기 타입
+- 파일: src/components/filter-chip/FilterChip.tsx, FilterChip.module.scss, FilterChip.stories.tsx, FilterChip.stories.module.scss
+- 훅: useDragScroll
+- layer: ui
 
-[1. 토큰]
-- src/styles/abstracts/_variables.scss에 같은 역할의 토큰이 없으면 추가
-| 토큰 | 값 |
-| 브레이크포인트 | 모바일 ~767, 태블릿 768~1023, PC 1024~ |
-| 화면 좌우 여백 | 모바일 16, 태블릿 24, PC 32 |
-- 미디어 쿼리는 기존 mx.mq 사용
+## props
+| 이름 | 값 | 기본값 | 내용 |
+| --- | --- | --- | --- |
+| aria-label | string | 필수 | 칩 목록 이름 |
+| items | FilterChipItem[] | 필수 | 칩 목록 |
+| value | string[] | 필수 | 선택한 칩 value 목록 |
+| onChange | (value: string[]) => void | 필수 | 칩 클릭 시 바뀐 value 목록으로 실행 |
 
-[2. 공통 훅]
-| 훅 | 위치 | 역할 |
-| useDragScroll | src/hooks/useDragScroll.ts | 가로 스크롤 영역을 마우스로 끌어 스크롤, 5px 넘게 움직이면 손을 뗀 뒤 클릭 1회 무시 |
-- 마우스 입력만 처리, 터치는 브라우저 기본 스크롤 사용, 드래그 중 글자 선택 없음
-- 클릭 1회 무시 해제 시점: 드래그 후 click, 다음 pointerdown, 다음 keydown
-- 다른 가로 스크롤 영역에서도 쓰는 범용 훅으로 작성
-- 이벤트 해제는 useEffect 정리 함수로 처리
-- README 훅 항목에 용도, 사용법, 소스 추가
+FilterChipItem
+| 이름 | 값 | 기본값 | 내용 |
+| --- | --- | --- | --- |
+| value | string | 필수 | 칩 값 |
+| label | string | 필수 | 칩 글자 |
+| icon | string | 없음 | icon 폴더 파일명, logo와 함께 사용 불가 |
+| logo | string | 없음 | logo 폴더 파일명, icon과 함께 사용 불가 |
+- icon과 logo 중 하나 필수
 
-[3. 로고 파일]
-- 아래 코드로 src/assets/images/logo/에 생성, 문구 그대로, 생성 후 파일 수정 금지
-- svgr 설정: logo 폴더 규칙 추가, 너비와 높이 제거, svg 태그의 class와 style 제거, viewBox 유지, id 유지, 색 변환 없음
-- svgr 설정 위치: next.config.ts와 .storybook/main.ts 두 곳에 같은 값
-- SvgIcon: logo 폴더 로드 추가, 사용 방식은 기존 motion 옵션과 같은 형태
-- README 8.13.2 svg 파일 위치 표에 logo 폴더 행 추가, 8.13.5 SvgIcon props 표 갱신
-- S-OIL 로고 버전: 미정, 시안과 같은 초록 원 버전으로 생성, 확정 시 파일 교체
-
-gs-caltex.svg
-
-hyundai-oilbank.svg
-
-s-oil.svg
-
-altteul.svg
-
-[4. 아이콘 파일]
-- 아래 코드로 src/assets/images/icon/에 생성, 문구 그대로
-
-gas-station-line.svg
-
-ev-dc-combo-line.svg
-
-ev-nacs-line.svg
-
-ev-ac-line.svg
-
-ev-chademo-line.svg
-
-[5. FilterChip, FilterChipGroup 컴포넌트]
-- 위치: src/components/filter-chip/FilterChip.tsx, FilterChipGroup.tsx, 각 .module.scss, FilterChip.stories.tsx, FilterChipGroup.stories.tsx
-- FilterChip: button type="button", aria-pressed로 선택 상태 표시
-- FilterChip props: label, selected, icon은 icon 폴더 SvgIcon 이름, logo는 logo 폴더 SvgIcon 이름, onClick
-- FilterChipGroup: role="group"과 aria-label, 여러 개 선택
-- FilterChipGroup props: aria-label, items 배열 value, label, icon 또는 logo, value 배열, onChange
-- layer: FilterChip은 @layer ui, FilterChipGroup은 @layer components
-- 변수: FilterChip은 --filterchip-*, FilterChipGroup은 --filterchipgroup-*
-- 아이콘: SvgIcon 20, aria-hidden, 색은 칩 글자색
-- 로고: SvgIcon 20, aria-hidden, 로고 원래 색 유지
+주유소 브랜드
 | 상표 | 표시 |
+| --- | --- |
 | SK에너지 | gas-station-line 아이콘 |
 | GS칼텍스 | gs-caltex 로고 |
 | S-OIL | s-oil 로고 |
 | 현대오일뱅크 | hyundai-oilbank 로고 |
 | 알뜰 | altteul 로고 |
 | 자가상표 | gas-station-line 아이콘 |
+
+충전기 타입
 | 충전 타입 | 표시 |
+| --- | --- |
 | DC콤보 | ev-dc-combo-line 아이콘 |
 | NACS(테슬라) | ev-nacs-line 아이콘 |
 | AC완속 | ev-ac-line 아이콘 |
 | 차데모 | ev-chademo-line 아이콘 |
 
-[6. 스타일]
-| 항목 | 값 |
-| 칩 | 높이 40, 좌우 여백 왼쪽 8 오른쪽 14, 모서리 full, 글자 16 medium 500, 아이콘과 글자 간격 8 |
-| 칩 사이 간격 | 6 |
-| 선택 안 됨 기본 | 테두리 1px gray 30, 배경 white, 글자 gray 80 |
-| 선택 안 됨 hover | 테두리 1px blue 70 + box-shadow inset 0 0 0 1px blue 70, 배경 white, 글자 gray 80, mx.hover-only |
-| 선택 안 됨 active | hover와 같은 테두리, 배경 gray 10 |
-| 선택됨 | 테두리 1px blue 70 + box-shadow inset 0 0 0 1px blue 70, 배경 blue 10, 글자 gray 90, hover와 active 변화 없음 |
-| 포커스 | 링 잘림 없음, 칩과 그룹의 크기, 여백, 간격 변화 없음, 칩 안쪽에 mx.focus-ring($offset: -5px), 선택된 칩 테두리 2px 안쪽에 간격 1px, 그 안쪽에 링 2px, 색과 굵기는 mx.focus-ring 기본값 |
-- 선택 전환 시 크기 변화 없음, 테두리 색과 inset 테두리는 같은 시간으로 전환
-- 동작 줄이기: 칩 스타일은 동작 줄이기와 관계없이 같음, 칩 선택 시 애니메이션 없이 이동만 유지
-- 터치 동작: button 태그는 global.scss button 규칙의 user-select, touch-action 적용, 추가 선언 금지
+## 구조
+```
+div.filterchip role="group"
+└ button.item type="button", items 수만큼 반복
+  ├ SvgIcon.icon 또는 SvgIcon logo
+  └ span.text
+```
+- 선택한 칩: aria-pressed="true", is-selected 클래스
+- 아이콘과 로고: SvgIcon noShrink, aria-hidden="true"
+- 로고: 클래스 없음
 
-[7. 스크롤]
-- 그룹 가로 스크롤, 스크롤바 숨김은 mx.scrollbar-hidden, 스크롤 스냅 없음
-- 끝 튕김: overscroll-behavior-x: none
-- 처음과 끝 여백: 화면 좌우 여백 토큰, 모바일 16, 태블릿 24, PC 32, scroll-padding-inline 같은 값
-- 화면 끝까지 넓히는 바깥 여백 처리는 화면 작업 때 사용하는 곳에서 지정
-- 칩 선택 시: 그룹의 보이는 영역 밖으로 잘린 칩만 잘린 쪽 칩 끝이 scroll-padding 안쪽 경계에 닿는 위치로 가로 이동, 보이는 영역 판정에 scroll-padding 영역 미포함, 판정 오차 1px 이하 허용, 이동 거리 올림 없음, 가운데 정렬 아님, 세로 스크롤 위치 변화 없음, 동작 줄이기 설정 시 애니메이션 없이 이동
-- 처음 표시 시: 선택한 첫 칩에 칩 선택 시와 같은 판정과 이동 적용, 애니메이션 없이 이동
-- 키보드 포커스 시: 브라우저 기본 포커스 스크롤 적용 후, 포커스한 칩이 :focus-visible이고 보이는 영역 밖으로 1px 넘게 잘린 경우만 칩 선택 시와 같은 이동 적용, 마우스와 터치 포커스는 이동 없음
-- 드래그: useDragScroll로 마우스 드래그, 터치는 브라우저 기본 스크롤
+## 스타일
+기본 값
+| 대상 | 값 |
+| --- | --- |
+| 목록 | 가로 배치, 칩 간격 6, 가로 스크롤, 스크롤바 숨김, overscroll-behavior-x none |
+| 목록 좌우 여백 | 화면 좌우 여백, 모바일 16, 태블릿 768 이상 24, PC 1024 이상 32, scroll-padding-inline 같은 값 |
+| 칩 | 높이 40, 여백 왼쪽 8 오른쪽 14, 아이콘과 글자 간격 8, 세로 가운데, 줄어들지 않음, 테두리 1px gray 30, inset 테두리 0, 모서리 radius full, 배경 white |
+| 칩 전환 | 배경, 테두리, inset 테두리 0.2초 |
+| 아이콘 | 크기 20, 색 칩 글자색, 색 0.2초 전환 |
+| 로고 | 크기 20, 로고 원래 색 |
+| 글자 | body m 16 500, 줄 높이 1.5, gray 80, 색 0.2초 전환 |
+| 포커스 링 | 2px blue 70, 간격 -5px로 칩 안쪽 표시 |
 
-[8. 스토리]
-- FilterChip: title "Components/FilterChip", layout centered, 선택 안 됨, 선택됨, 아이콘, 로고 예시
-- icon, logo Controls는 폴더 파일 이름 select
-- FilterChipGroup: title "Components/FilterChipGroup", layout centered, 스토리 전용 클래스로 너비 360
-- 브랜드 예시: SK에너지, GS칼텍스, S-OIL, 현대오일뱅크, 알뜰, 자가상표 순서, 기본 선택 S-OIL
-- 충전 타입 예시: DC콤보, NACS(테슬라), AC완속, 차데모 순서, 기본 선택 DC콤보
-- 임시 스토리의 FilterChip 항목 삭제
+상태별 값
+| 상태 | 대상 | 값 |
+| --- | --- | --- |
+| 선택 안 됨 hover | 칩 | 테두리 blue 70, inset 테두리 1px blue 70 |
+| 선택 안 됨 active | 칩 | 테두리 blue 70, inset 테두리 1px blue 70, 배경 gray 10 |
+| 선택됨, is-selected | 칩 | 테두리 blue 70, inset 테두리 1px blue 70, 배경 blue 10 |
+| 선택됨, is-selected | 글자, 아이콘 | gray 90 |
+- 선택됨은 hover와 active에서 값 변화 없음
+- 선택 전환 시 칩 크기 변화 없음
 
-[9. 문서]
-- filter-chip.md [결과]: 시안 값과 적용 값 표, CSS 변수 목록, 명도 대비 표, 추가, 수정 파일 목록
-- README: 폴더 구조에 src/components/filter-chip/, src/assets/images/logo/, useDragScroll 반영
-- README 11.1 변수 표에 FilterChipGroup filterchipgroup 추가
-- README 11.3 layer 표: ui에 FilterChip, components에 FilterChipGroup 추가
-- button.md [공통 기준] 그림자 항목에 "테두리 대체용 inset 허용" 추가, README에 같은 규칙이 있으면 같은 문구 반영
+## 동작과 접근성
+- 칩 클릭: 선택 안 된 칩은 value에 추가, 선택된 칩은 value에서 제거한 목록으로 onChange 실행, 여러 개 선택
+- 목록: role="group", aria-label
+- 칩: button type="button", aria-pressed로 선택 상태 전달
+- 아이콘과 로고: aria-hidden="true"로 낭독 제외
+- 칩 hover: hover 가능한 정밀 포인터 기기에서만 적용
+- 칩 선택 시 이동: 목록의 보이는 영역 밖으로 1px 넘게 잘린 칩만 잘린 쪽 칩 끝을 scroll-padding 안쪽 경계에 맞추는 위치로 가로 이동
+- 처음 표시 시 이동: 선택한 첫 칩에 칩 선택 시와 같은 판정과 이동을 애니메이션 없이 적용, document.fonts.ready 후 다시 적용
+- 키보드 포커스 시 이동: 브라우저 기본 포커스 스크롤 다음 프레임에 포커스한 칩이 :focus-visible이면 칩 선택 시와 같은 판정과 이동 적용
+- 마우스와 터치 포커스: 이동 없음
+- 마우스 드래그: 왼쪽 버튼을 누른 채 5px 넘게 움직이면 드래그로 판정, 포인터 고정 후 가로 스크롤
+- 드래그 후 클릭: 손을 뗀 뒤 클릭 1회 무시, 다음 pointerdown이나 keydown에서 해제
+- 터치와 펜: 브라우저 기본 스크롤
+- 마우스를 누르는 동안 글자 선택 방지
+- 동작 줄이기: 칩 이동 애니메이션 없음
 
-[10. README 오피넷 상표 코드]
-- "6. 외부 API" > "6.1. 오피넷 요청, 응답" 아래에 "6.1.1. 상표 코드" 항목 추가, 6.1의 "작성 예정"은 유지, 목차 변경 없음
-- 출처: 오피넷 주유소 상세정보(ID) 오픈 API 반환값 POLL_DIV_CD, https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=1
-- 아래 표를 문구 그대로 추가
+## 스토리
+- title "Components/FilterChip", layout centered
+- 너비 360 래퍼 안에 출력, 칩 선택과 Controls의 value 연동
 
-| 오피넷 코드 | 상표 | 시안 칩 | 로고 필요 |
-|---|---|---|---|
-| SKE | SK에너지 | SK에너지 | 필요 |
-| GSC | GS칼텍스 | GS칼텍스 | 필요 |
-| HDO | 현대오일뱅크 | 현대오일뱅크 | 필요 |
-| SOL | S-OIL | S-OIL | 필요 |
-| RTE | 자영알뜰 | 알뜰 | 필요, 알뜰 로고 하나 |
-| RTX | 고속도로알뜰 | 알뜰 | 위와 같음 |
-| NHO | 농협알뜰 | 알뜰 | 위와 같음 |
-| ETC | 자가상표 | 자가상표 | 없음, 주유소 아이콘 |
-| E1G | E1 | 없음 | 미정 |
-| SKG | SK가스 | 없음 | 미정 |
-
-[중단 조건]
-- 시안 값이 위 기준과 다르면 해당 부분은 작성하지 말고 보고
-- 위 기준대로 구현되지 않는 부분은 작성하지 말고 보고
-
-[결과]
-
-시안 값과 적용 값
-| 대상 | 시안 값 | 적용 값, 토큰 |
-| 칩 | 높이 40, 여백 0 14 0 8, 모서리 20, 글자 16px 500, 간격 6, 아이콘 24, flex none | fn.rem(40), fn.rem(14), fn.rem(8), v.$radius 'full', typo.$body 'm', typo.$font-weight 'medium', fn.rem(8), 아이콘과 로고 fn.rem(20), flex none |
-| 칩 사이 간격 | 6 | fn.rem(6) |
-| 선택 안 됨 | 테두리 1px #CED3DE, 배경 #FFFFFF, 글자 #455368 | 테두리 1px color.$gray '30', color.$surface 'white', color.$gray '80' |
-| 선택 안 됨 hover | 없음 | 테두리 1px color.$blue '70', box-shadow inset 0 0 0 1px color.$blue '70', 배경 color.$surface 'white', 글자 color.$gray '80', mx.hover-only |
-| 선택 안 됨 active | 없음 | hover와 같은 테두리 1px color.$blue '70', box-shadow inset 0 0 0 1px color.$blue '70', 배경 color.$gray '10', button.pressed |
-| 선택됨 | 테두리 2px #1A73E8, 배경 #E8F0FE, 글자 #1D232B | 테두리 1px color.$blue '70', box-shadow inset 0 0 0 1px color.$blue '70', 배경 color.$blue '10', 글자 color.$gray '90' |
-| 포커스 | 없음 | mx.focus-ring($offset: -5px), 칩 안쪽 표시, 선택된 칩 테두리 2px 안쪽에 간격 1px, 링 2px |
-| 상태 트랜지션 | 없음 | color, background-color, border-color, box-shadow 0.2s |
-| 동작 줄이기 | 없음 | 칩 선택 시 애니메이션 없이 이동 |
-| 상표 칩 표시 | SK에너지 sk-mark.png, GS칼텍스와 자가상표 점선 원 | SK에너지와 자가상표 gas-station-line 아이콘, GS칼텍스, S-OIL, 현대오일뱅크, 알뜰 로고 |
-| 그룹 | 간격 6, 여백 0 20px, 바깥 여백 0 -20px, overflow-x auto | fn.rem(6), v.$screen-padding-x 모바일 16, 태블릿 24, PC 32, scroll-padding-inline 같은 값, 바깥 여백 미적용, mx.scrollbar-hidden, overscroll-behavior-x none |
-| 칩 선택 시 이동 | 잘린 칩을 여백 20 안쪽까지 이동, 동작 줄이기 설정 시 애니메이션 없음 | 그룹의 보이는 영역 밖으로 1px 넘게 잘린 칩만 이동, scroll-padding 영역은 판정 미포함, 잘린 쪽 칩 끝을 scroll-padding 안쪽 경계에 맞춤, 선택과 해제 모두 적용 |
-| 처음 표시 시 이동 | requestAnimationFrame, document.fonts.ready, window load 후 선택한 칩 이동 | 마운트 직후, document.fonts.ready 후 선택한 첫 칩에 칩 선택 시와 같은 판정과 이동 적용 |
-| 키보드 포커스 시 이동 | 없음 | 그룹 onFocus 후 requestAnimationFrame으로 브라우저 기본 포커스 스크롤 이후 판정, 포커스한 칩이 :focus-visible이고 보이는 영역 밖으로 1px 넘게 잘린 경우만 칩 선택 시와 같은 이동, 마우스와 터치 포커스는 이동 없음 |
-
-CSS 변수 목록
-| 구분 | 변수 |
-| FilterChip 크기와 배치 | --filterchip-height, --filterchip-padding-left, --filterchip-padding-right, --filterchip-gap, --filterchip-radius, --filterchip-font-size, --filterchip-icon-size |
-| FilterChip 색 | --filterchip-text-color, --filterchip-border-color, --filterchip-bg-color |
-| FilterChip 상태 색 | --filterchip-hover-border-color, --filterchip-active-bg-color, --filterchip-selected-text-color, --filterchip-selected-border-color, --filterchip-selected-bg-color |
-| FilterChipGroup | --filterchipgroup-gap, --filterchipgroup-padding-x, 태블릿과 PC에서 --filterchipgroup-padding-x 값 변경 |
-
-명도 대비
-| 대상 | 대비 | 기준 | 결과 |
-| 선택 안 됨 글자 gray 80, 배경 white | 7.81 | 4.5 | 통과 |
-| active 글자 gray 80, 배경 gray 10 | 6.74 | 4.5 | 통과 |
-| 선택됨 글자 gray 90, 배경 blue 10 | 13.8 | 4.5 | 통과 |
-| 아이콘 gray 80, 배경 white와 gray 10 | 7.81, 6.74 | 3 | 통과 |
-| 선택됨 아이콘 gray 90, 배경 blue 10 | 13.8 | 3 | 통과 |
-| 선택됨 테두리 blue 70, 배경 white | 4.51 | 3 | 통과 |
-| 포커스 링 blue 70, 배경 white | 4.51 | 3 | 통과 |
-| 포커스 링 blue 70, 배경 gray 10 | 3.89 | 3 | 통과 |
-| 포커스 링 blue 70, 배경 blue 10 | 3.93 | 3 | 통과 |
-| 선택 안 됨 테두리 gray 30, 배경 white | 1.5 | 3 | WCAG 1.4.11 대상 아님, 칩 글자로 식별 |
-| hover 테두리 blue 70, 배경 white | 4.51 | 3 | 통과 |
-
-추가한 파일
-| 파일 | 내용 |
-| filter-chip.md | 지시문, 결과 |
-| useDragScroll.ts | 마우스 드래그 가로 스크롤 훅 |
-| FilterChip.tsx, FilterChip.module.scss | 필터 칩 컴포넌트, 스타일 |
-| FilterChipGroup.tsx, FilterChipGroup.module.scss | 필터 칩 그룹 컴포넌트, 스타일 |
-| FilterChip.stories.tsx | 선택 안 됨, 선택됨, 아이콘, 로고 예시 |
-| FilterChipGroup.stories.tsx, FilterChipGroup.stories.module.scss | 주유소 브랜드, 충전기 타입 예시, 스토리 전용 너비 360 |
-| logo/gs-caltex.svg, hyundai-oilbank.svg, s-oil.svg, altteul.svg | 상표 로고, 지시문 코드 그대로 |
-| icon/gas-station-line.svg, ev-dc-combo-line.svg, ev-nacs-line.svg, ev-ac-line.svg, ev-chademo-line.svg | 아이콘, 지시문 코드 그대로 |
-
-수정한 파일
-| 파일 | 내용 |
-| _variables.scss | $breakpoint 태블릿 768px, PC 1024px, $screen-padding-x 모바일 16, 태블릿 24, PC 32 추가 |
-| next.config.ts | svgr 규칙을 svgrRule 함수로 통합, logo 폴더 규칙 추가, 색 변환은 icon 폴더만 적용, cleanupIds 주석을 파일 간 id 충돌 방지로 변경 |
-| .storybook/main.ts | svgr 설정을 svgrPlugin 함수로 통합, logo 폴더 규칙 추가, excludeFiles에 logo 폴더 추가 |
-| SvgIcon.tsx | logo 폴더 로드, logo props 추가, 없는 파일 경고에 폴더 이름 출력, icon과 logo 폴더 파일 이름 목록 ICON_NAMES, LOGO_NAMES export |
-| components.ts | 임시 스토리의 FilterChip 항목 삭제 |
-| Button.stories.tsx, TileButton.stories.tsx, CircleButton.stories.tsx, TextButton.stories.tsx | 아이콘 목록을 SvgIcon.tsx ICON_NAMES로 변경 |
-| src/stories/iconNames.ts | 삭제, SvgIcon.tsx ICON_NAMES와 같은 목록 |
-| 임시 스토리 FilterChip.stories.tsx | 삭제 |
-| button.md | [공통 기준] 그림자 항목에 테두리 대체용 inset 허용 추가 |
-| README.md | 폴더 구조에 filter-chip/, useDragScroll.ts, assets/images/logo/ 추가, 6.1.1 상표 코드 추가, 8.7과 8.13.3.1 next.config.ts 소스, 8.13.4.1 SvgIcon.tsx 소스, 8.15.3.1 main.ts 소스 변경, 8.13.2 표에 logo 행 추가, 8.13.5 props 표에 logo 추가, 8.14 훅에 useDragScroll 용도와 사용법과 소스 추가, 11.1 변수 표에 FilterChipGroup 추가, 11.3 layer 표 ui에 FilterChip, components에 FilterChipGroup 추가 |
-
-확인
-| 확인 항목 | 결과 |
-| 확인 환경 | Playwright 1.32.3의 Chromium 112, WebKit 16.4 |
-| pnpm build, pnpm lint, pnpm lint:css, tsc | 통과 |
-| W3C CSS 검사 | 로컬 css-validator, Storybook 빌드와 Next 빌드 CSS 16개 파일, FilterChip과 FilterChipGroup CSS는 CSS Level 3 + SVG와 CSS Level 3 프로필 모두 오류 0건, 그 외 파일은 기본 프로필 CSS Level 3 + SVG 오류 0건, CSS Level 3 프로필은 기존 Alert CSS pointer-events 1건 |
-| addon-a11y | addon-a11y와 같은 검사 범위로 전체 스토리 75개 위반 0건, FilterChip과 FilterChipGroup 6개 스토리 너비 360, 1280 모두 0건 |
-| 시안 값 | 칩 높이 40, 여백 0 14 0 8, 모서리 full, 글자 16 500, 아이콘과 로고 20, 간격 8, 선택 안 됨 테두리 gray 30, 배경 white, 글자 gray 80, 선택됨 테두리 1px blue 70과 inset 1px, 배경 blue 10, 글자 gray 90 |
-| 선택 전환 크기 | 선택 안 됨과 선택됨 너비 같음 |
-| 상태 | Playwright 1.32.3의 Chromium 112와 WebKit 16.4 기준, hover 테두리 1px blue 70과 inset 1px blue 70, 배경 white, 글자 gray 80, 크기 변화 없음, active 테두리 hover와 같음, 배경 gray 10, 크기 변화 없음, hover 테두리와 선택됨 테두리 같음, 선택됨은 hover와 active에서 값 유지, border-color와 box-shadow 전환 0.2s |
-| 포커스 링 | Chromium 112는 Tab, WebKit 16.4는 Option+Tab 기준, 2px solid blue 70, outline-offset -5px, 위쪽 가운데 픽셀 기준 선택됨 칩은 테두리 2px, 간격 1px, 링 2px 순서, 선택 안 됨 칩은 테두리 1px, 간격 2px, 링 2px 순서, 6개 칩 모두 그룹 안에서 칩과 링 잘림 없음, 브라우저 기본 포커스 스크롤 후 1px 넘게 잘린 칩만 이동, Chromium 112는 4번째 칩을 기본 포커스 스크롤로 가운데 정렬해 이동 없음, 6번째 칩 자가상표는 기본 포커스 스크롤 후 잘린 상태라 끝 여백 15.83 위치로 이동, WebKit 16.4는 기본 포커스 스크롤 후 4번째부터 6번째 칩이 끝 여백 15.55~15.94 위치에 표시, 포커스 시 칩과 그룹 크기 변화 없음, 마우스와 터치 포커스는 :focus-visible 아님, 이동 없음, 픽셀 결과는 Chromium 112와 WebKit 16.4 같음 |
-| 동작 줄이기 | 칩 스타일은 동작 줄이기 설정과 관계없이 같음, active 크기 변화 없음, 칩 선택 시 애니메이션 없이 이동, Chromium 112와 WebKit 16.4 같음 |
-| svg 변환 | 아이콘 currentColor, 너비와 높이 없음, 색은 칩 글자색과 같음, 로고 viewBox와 id 유지, 원래 색 유지, Next 빌드와 Storybook 모두 확인 |
-| 접근성 속성 | 칩 type="button", aria-pressed, 그룹 role="group"과 aria-label, 아이콘과 로고 aria-hidden, 중복 id 없음 |
-| 그룹 | 너비 360, 여백 16, 간격 6, scroll-padding 16, 스크롤바 숨김, 스냅 없음, overscroll-behavior-x none, 브랜드와 충전 타입 순서와 기본 선택 일치 |
-| 화면 너비별 여백 | 767은 16, 768과 1023은 24, 1024는 32, padding과 scroll-padding 같음 |
-| 처음 표시 | 기본 선택 S-OIL은 보이는 영역 안이라 이동 없음, 선택한 칩이 scroll-padding 영역 안 8px 위치이거나 0.5px 잘린 경우 이동 없음, 3px 잘린 경우 끝 여백 15.98, 자가상표 선택 시 끝 여백 15.78 위치로 이동 |
-| 칩 선택 시 이동 | scroll-padding 영역 안 8px 위치와 1px 이하로 잘린 칩은 이동 없음, 1px 넘게 잘린 칩은 잘린 쪽 끝 여백 15.88~16.89 위치로 이동, 길게 누른 뒤 클릭은 일반 클릭과 같은 끝 여백 Chromium 112 15.97, WebKit 16.4 15.94, 세로 스크롤 변화 없음, 여러 개 선택 유지, Chromium 112와 WebKit 16.4 같은 판정 |
-| 드래그 | Playwright 1.32.3의 Chromium 112와 WebKit 16.4 기준, 60px 드래그 시 60px 스크롤, 5px 이동은 클릭, 6px 이상 드래그 후 click 이벤트 1회 발생과 클릭 1회 무시, 다음 마우스 클릭 정상, 드래그 후 click을 차단해 click 미발생을 재현하면 다음 마우스 클릭, 터치 탭, Enter, Space 모두 정상, 글자 선택 없음, 터치 포인터 무시, 영역 밖에서 버튼을 놓은 뒤 이동 시 스크롤 없음, 드래그 후 click 대상은 Chromium 그룹, WebKit 칩 |
-| WebKit 16.4 | Next 임시 페이지에서 스타일, svg 변환, 여백, 처음 표시, 칩 선택 시 이동, 드래그, 동작 줄이기 확인, 오류 0건, Storybook 11.1 미리보기는 WebKit 16.4에서 Storybook 자체 오류로 렌더링 불가, 임시 페이지는 확인 후 삭제 |
-| 기존 컴포넌트 | 버튼 4종 [결과] 값과 상태 색, Alert 애니메이션, 닫힘, 포커스, 스크롤, Tab 캡슐 이동, 포커스 링, addon-a11y 결과가 이전 확인과 같음 |
-
-사용자 확인 항목
-| 항목 | 기기 |
-| 칩 누름 상태 표시 | iOS Safari |
-| 터치 가로 스크롤 | iOS Safari |
+| 스토리 | 내용 |
+| --- | --- |
+| Default | 주유소 브랜드, aria-label "브랜드 필터", 주유소 브랜드 표 순서, value ['s-oil'] |
+| Icon | 충전기 타입, aria-label "충전기 타입", 충전기 타입 표 순서, value ['dc-combo'] |

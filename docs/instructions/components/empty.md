@@ -1,134 +1,93 @@
-[공통]
+# Empty
+
+## 기준
 - 공통 기준: .claude/rules/component.md
-- 색: #1D232B gray 90, #5A6B87 gray 70, #6A7690 gray 60, #EDEEF3 gray 10, #1A73E8 blue 70
-- 임시 스토리: 이번에 만드는 컴포넌트의 src/stories/placeholder 스토리와 components.ts 항목 삭제, 대상 RadiusSelect, Empty, Error, PageTitle, UpdateInfo
-- README 11.1 변수 표: RadiusSelect radiusselect 행은 Select select로 변경, Error 행이 있으면 삭제
+- 시안: V2GasEmpty, V2EvEmpty, V2GasNoLocation, V2SrchEmpty, 오류 화면은 시안 없음
+- 파일: src/components/empty/Empty.tsx, Empty.module.scss, Empty.stories.tsx
+- 버튼: 버튼 컴포넌트 미사용, src/styles/components/_button.scss default mixin만 사용
+- layer: components
 
-[2. Empty]
-위치: src/components/empty/Empty.tsx, Empty.module.scss, Empty.stories.tsx
-layer: @layer components
+## props
+| 이름 | 값 | 기본값 | 내용 |
+| --- | --- | --- | --- |
+| type | 'empty', 'error' | 'empty' | empty 결과 없음, error 오류 |
+| icon | string | 없음 | motion 폴더 파일명, 제목 위 표시, type error에서 무시 |
+| title | string | 필수 | 제목, \n 줄바꿈 |
+| highlight | string | 없음 | 제목 안 첫 번째 일치 1회 강조 |
+| message | string | 없음 | 안내 문구, \n 줄바꿈 |
+| keyword | string | 없음 | 검색어, 제목 첫 줄에 작은따옴표로 감싸 출력 후 줄바꿈 |
+| button | EmptyButton | 없음 | 안내 문구 아래 버튼 |
 
-props
-| prop | 내용 |
-| type | 'empty' 기본, 'error' |
-| icon | motion 폴더 SvgIcon 이름, 선택, 제목 위에 표시 |
-| title | 제목 문구, \n 줄바꿈 |
-| highlight | 제목 안 강조 문자열, 선택, 첫 번째 일치 1회 blue 70 표시 |
-| message | 안내 문구, 선택, \n 줄바꿈 |
-| keyword | 검색어, 선택, 제목 첫 줄에 '검색어' 형태로 blue 70 표시 후 줄바꿈 |
-| button | { label: string, icon?: string, motion?: boolean, onClick: () => void }, 선택, motion은 SvgIcon motion prop 기준 |
-| align | 'center' 기본, 'top' |
+EmptyButton
+| 이름 | 값 | 기본값 | 내용 |
+| --- | --- | --- | --- |
+| label | string | 필수 | 버튼 글자 |
+| icon | string | 없음 | 파일명, 글자 앞 표시 |
+| motion | boolean | 없음 | motion 폴더 사용 |
+| onClick | () => void | 필수 | 클릭 시 실행 |
 
-- 기존 Error 역할을 type="error"로 대체, 화면은 empty와 같음
-- 최상위: type empty는 role="status", error는 role="alert"
-- align center: 세로 가운데, 위아래 여백 16
-- 부모 영역 채우기는 화면 작업 때 사용하는 곳에서 지정
-- align top: data-align="top", 위쪽 여백 120, 위에서부터 배치
-- 버튼: Button 미사용, Empty 안 별도 버튼, Button.module.scss 클래스 사용, 아이콘 크기 22 고정, 아이콘은 button.icon, 스토리 값 search-status
+## 구조
+```
+div.empty role="status"
+├ SvgIcon.icon
+├ p.title
+│ ├ span.keyword, 검색어
+│ ├ br
+│ └ 제목, 강조 문자열은 span.keyword
+├ p.message
+└ button.button type="button"
+  ├ SvgIcon.button-icon
+  └ span.button-text
+```
+- role: type empty는 status, error는 alert
+- type error: data-type="error" 출력, icon 대신 motion 폴더 map-route 출력
+- 아이콘: SvgIcon motion, noShrink, aria-hidden="true"
+- 값이 없는 prop의 요소는 출력 없음
 
-시안 값, V2GasEmpty, V2GasNoLocation, V2SrchEmpty
+## 스타일
+기본 값
 | 대상 | 값 |
-| 배치 | flex column, 가로 가운데, 글자 가운데 정렬, 간격 8 |
-| 제목 | p, 18 bold, 줄 높이 1.5, gray 90 |
-| 검색어 | 제목 안 span, blue 70 |
-| 안내 문구 | p, 16 regular, 줄 높이 1.5, gray 70 |
-| 버튼 | 안내 문구 아래 간격 8에 위쪽 여백 8 추가 |
+| --- | --- |
+| 배치 | 세로 배치, 가로 세로 가운데, 간격 8, 위아래 여백 16, 글자 가운데 정렬, \n 줄바꿈, 긴 문자열 영역 안 줄바꿈 |
+| 아이콘 | 크기 80, 아래 여백 0, 색 body 기본값 gray 90 |
+| 제목 | 글자 body l 18 700, 줄 높이 1.5, 글자색 body 기본값 gray 90 |
+| 검색어, 강조 | blue 70 |
+| 안내 문구 | 글자 body m 16 400, 줄 높이 1.5, gray 70 |
+| 버튼 | 높이 48, 최대 너비 100%, 좌우 여백 12, 위 여백 8, 간격 6, 테두리 1px gray 30, 모서리 radius s 6, 배경 white, 가로 세로 가운데, 테두리 색 0.2초 전환 |
+| 버튼 아이콘 | 크기 22, 색 body 기본값 gray 90 |
+| 버튼 글자 | 글자 body m 16 500, 줄 높이 1.5, 글자색 body 기본값 gray 90, 1줄 말줄임, 최소 너비 0 |
 
-스토리
-- title "Components/Empty"
-- 목록 빈 화면: icon location-radius, highlight "3km", title "현재 3km 안에\n현대오일뱅크 주유소가 없습니다."
-- 위치 권한 없음: title "현재 위치를 확인할 수 없습니다.", message "위치 권한을 허용하거나\n주소를 검색해 주세요.", button 주소 검색, icon search-status, motion true
-- 검색 결과 없음: align top, keyword ○○○, title "검색 결과가 없습니다.", message "동, 도로명, 건물명을\n다시 확인해 주세요."
-- 오류: type error, 문구 미정, 확정 전 title "정보를 불러오지 못했습니다." 사용, map-route 아이콘 표시 확인용
+상태별 값
+| 상태 | 대상 | 값 |
+| --- | --- | --- |
+| type error, data-type="error" | 아이콘 | 크기 44, 아래 여백 4 |
+| 버튼 hover | 버튼 | 테두리 gray 40 |
+| 버튼 active | 버튼 | 테두리 gray 50 |
 
-[결과]
+## 동작과 접근성
+- 알림: type empty는 role="status", error는 role="alert"
+- 아이콘: aria-hidden="true"로 낭독 제외
+- 버튼: 클릭 시 button.onClick 실행
+- 버튼 포커스: 포커스 링 2px blue 70, 간격 2px
+- 버튼 hover: hover 가능한 정밀 포인터 기기에서만 적용
+- 아이콘 애니메이션: motion 폴더 SVG 파일 안 CSS로 실행
 
-시안 값과 적용 값
-| 대상 | 시안 값 | 적용 값, 토큰 |
-| 배치 | flex 1, flex column, 가로 가운데, 세로 가운데, 글자 가운데 정렬, 간격 8, 여백 16px 0, V2GasNoLocation만 min-height 0 | mx.flex(flex, column, center, center), fn.rem(8), 여백 fn.rem(16) 0 fn.rem(16), text-align center, 시안 flex 1은 사용하는 곳에서 지정 |
-| 위에서부터 배치 | V2SrchEmpty 여백 120px 20px 0, 세로 정렬 없음 | data-align="top", 위쪽 fn.rem(120), 아래쪽 0, justify-content flex-start, 좌우 여백은 사용하는 곳에서 지정 |
-| 줄바꿈 | br | mx.text-break의 white-space pre-line과 overflow-wrap anywhere, word-break keep-all |
-| 제목 | p, 18px 700, line-height 1.5, #1D232B, letter-spacing 없음 | typo.body('l', 'bold'), color.$gray '90', letter-spacing -0.04em |
-| 검색어 | 제목 안 span, '○○○', #1A73E8, 뒤에 br | span, 작은따옴표로 감싼 keyword, color.$blue '70', 뒤에 br |
-| 목록 빈 화면 아이콘 | V2GasEmpty, V2EvEmpty 제목 p 안 svg 80, display block, 아래 여백 8, stroke #1D232B, stroke-width 1, 핀 0.8s ease-in-out alternate 반복 translateY 0에서 -2px, aria-hidden | SvgIcon location-radius motion, noShrink, fn.rem(80), 제목 글자색 color.$gray '90', stroke-width 1, 핀 0.8s ease-in-out alternate 반복 translateY 0에서 -2px, aria-hidden, 제목 앞 별도 요소, 제목과 간격은 공통 간격 fn.rem(8) |
-| 강조 표시 | V2GasEmpty, V2EvEmpty 제목 안 span "3km", #1A73E8 | 제목 안 첫 번째 일치 1회 span, 검색어와 같은 .keyword color.$blue '70', 굵기와 크기는 제목 상속 18 700 |
-| 오류 아이콘 | 시안 없음 | 사용자 지정 값, type error에서 icon prop과 관계없이 SvgIcon map-route motion, noShrink, fn.rem(44), color.$gray '90', aria-hidden, 제목과 간격 fn.rem(12) |
-| 안내 문구 | p, 16px 400, line-height 1.5, #5A6B87, letter-spacing 없음 | typo.body('m'), color.$gray '70', letter-spacing -0.04em |
-| 버튼 | 위쪽 여백 8, 높이 48, 여백 0 12px, flex, 세로 가운데, 간격 6, 테두리 1px #CED3DE, 모서리 8, 배경 #FFFFFF, 글자 #1D232B 16px 600, 아이콘 22 stroke currentColor | 시안 모서리 8, 적용 Button default 값, 좌우 여백 Button fn.rem(12) 시안 값 같음, Button 미사용, Empty 안 별도 버튼, Button.module.scss 클래스 사용, 위쪽 여백 fn.rem(8), 높이 48, 여백 0 12, 간격 6, 테두리 gray 30, 모서리 v.$radius 's' 6, 배경 white, 글자 gray 90 16 600, 아이콘 크기 fn.rem(22) 고정, 아이콘은 button.icon, 스토리 값 search-status, 아이콘 색 currentColor |
-| 주소 검색 버튼 아이콘 | V2GasNoLocation, V2GasNoLocPopup 22, stroke currentColor, stroke-width 1.5, 가로선 2개 0.8s ease-in-out alternate 반복 translateX 0에서 -2px, 아래 선 animation-delay -1.2s | SvgIcon search-status motion, noShrink, fn.rem(22), currentColor 글자색 gray 90, 간격 6, stroke-width 1.5, 가로선 2개 0.8s ease-in-out alternate 반복 translateX 0에서 -2px, 아래 선 animation-delay -1.2s |
-| 최상위 role | 없음 | type empty는 status, error는 alert |
+| 아이콘 | 애니메이션 |
+| --- | --- |
+| location-radius | 핀 translateY 0에서 -2px, 0.8초 ease-in-out, alternate 무한 반복 |
+| search-status | 가로선 2개 translateX 0에서 -2px, 0.8초 ease-in-out, alternate 무한 반복, 아래 선 animation-delay -1.2초 |
+| map-route | 경로 선 stroke-dashoffset 1에서 0, 2.4초 ease-in-out 무한 반복, 0%에서 60%까지 그리고 100%까지 유지 |
 
-CSS 변수 목록
-| 구분 | 변수 |
-| 배치 | --empty-padding-top, --empty-padding-bottom, --empty-gap, data-align="top"에서 --empty-padding-top, --empty-padding-bottom 값 변경 |
-| 아이콘 | --empty-icon-size, --empty-icon-gap 기본 var(--empty-gap), data-type="error"에서 두 변수 값 변경 |
-| 색 | --empty-title-color, --empty-keyword-color, --empty-text-color |
-| 버튼 | --empty-button-margin, --empty-button-icon-size |
-| SvgIcon | .icon에서 --svgicon-size에 --empty-icon-size 지정 |
-| Button 클래스 커스텀 | .button에서 --button-icon-size에 --empty-button-icon-size 지정 |
+- 동작 줄이기: 세 아이콘 animation none, map-route는 경로 선 전체 표시
 
-명도 대비
-| 대상 | 대비 | 기준 | 결과 |
-| 제목 gray 90, 배경 white | 15.82 | 4.5 | 통과 |
-| 검색어 blue 70, 배경 white | 4.51 | 4.5, 18px 700은 큰 글자 기준 미만 | 통과 |
-| 강조 blue 70, 배경 white | 4.51 | 4.5, 18px 700은 큰 글자 기준 미만 | 통과 |
-| 안내 문구 gray 70, 배경 white | 5.4 | 4.5 | 통과 |
-| 버튼 글자 gray 90, 배경 white | 15.82 | 4.5 | 통과 |
-| 버튼 아이콘 gray 90, 배경 white | 15.82 | 3 | 통과 |
-| 버튼 테두리 gray 30, 배경 white | 1.5 | 3 | WCAG 1.4.11 대상 아님, 버튼 글자로 식별 |
+## 스토리
+- title "Components/Empty", layout centered
+- 공통 args: type empty, title "현재 3km 안에\n현대오일뱅크 주유소가 없습니다."
+- Controls: type inline-radio
 
-추가한 파일
-| 파일 | 내용 |
-| empty.md | 지시문, 결과 |
-| Empty.tsx, Empty.module.scss | 빈 화면, 오류 안내 컴포넌트, 스타일 |
-| Empty.stories.tsx | 목록 빈 화면, 위치 권한 없음, 검색 결과 없음, 오류 예시 |
-| motion/location-radius.svg, search-status.svg, map-route.svg | 목록 빈 화면, 주소 검색 버튼, 오류 아이콘, 지시문 코드 그대로, search-status.svg는 이후 지시로 .search-status-line-late animation-delay만 -1.2s로 변경, map-route.svg는 이후 지시로 마스크와 id 없이 S자 경로를 선으로 표시하는 코드로 교체 |
-
-수정한 파일
-| 파일 | 내용 |
-| components.ts | 임시 스토리의 Empty, Error 항목 삭제 |
-| 임시 스토리 Empty.stories.tsx, Error.stories.tsx | 삭제 |
-| button.md | [시안 값] 권한 없음 주소 검색 행을 Button 미사용, Empty 안 별도 버튼, Button.module.scss 클래스 사용, 아이콘 search-status 22, 시안 값 아이콘 22 글자색으로 수정, [컴포넌트 구분] Button 사용 버튼에서 권한 없음 주소 검색 삭제, [컴포넌트별 기준], [결과] 컴포넌트별 시안 값과 토큰, 명도 대비, 아이콘 목록의 권한 없음 주소 검색 행을 Button 미사용, Empty 안 별도 버튼, Button.module.scss 클래스 사용, 아이콘 크기 22 기준으로 수정, [스토리]의 권한 없음 주소 검색 예시 항목 삭제, 수정한 파일 Button.stories.module.scss 행에서 권한 없음 주소 검색 아이콘 색 삭제 |
-| Button.stories.tsx | PermissionSearch 스토리 삭제 |
-| Button.stories.module.scss | PermissionSearch 전용 .permission-search 클래스와 미사용 sass:map, color 불러오기 삭제 |
-| README.md | 폴더 구조에 empty/, motion 아이콘 3개, 기존 icon/ 폴더와 motion/refresh-line.svg 추가, 11.1 변수 표 Error error 행 삭제, 11.3 layer 표 components에 Empty 추가 |
-
-확인
-| 확인 항목 | 결과 |
-| 확인 환경 | Playwright 1.32.3의 Chromium 112, WebKit 16.4 |
-| pnpm build, pnpm lint:css, tsc | 통과 |
-| pnpm lint | 통과, eslint.config.mjs 제외 목록에 storybook-static 추가 후 오류와 경고 0건 |
-| W3C CSS 검사 | 로컬 css-validator, Storybook 빌드 CSS 20개와 Next 빌드 CSS 1개, motion svg 안 CSS 재실행, Empty CSS는 CSS Level 3 + SVG와 CSS Level 3 프로필 모두 오류 0건 |
-| W3C CSS 검사 motion svg 안 CSS | location-radius.svg와 search-status.svg는 두 프로필 모두 오류 0건, 경고 1건 Redefinition of animation, 원인은 animation 선언 뒤 동작 줄이기 @media 안 animation none 재선언 |
-| W3C CSS 검사 map-route.svg 안 CSS | CSS Level 3 + SVG 프로필 오류 0건, 경고 2건 Redefinition of animation과 Redefinition of stroke-dashoffset, 원인은 동작 줄이기 @media 안 animation none과 stroke-dashoffset 0 재선언 |
-| W3C CSS 검사 map-route.svg 안 CSS | CSS Level 3 프로필 오류 6건, stroke-dasharray 1건과 stroke-dashoffset 5건 doesn't exist, 원인은 stroke-dasharray와 stroke-dashoffset이 CSS Level 3 프로필 속성 목록에 없음, 경고 4건 No declarations in the rule 3건과 Redefinition of animation 1건, No declarations in the rule 원인은 stroke-dashoffset만 있는 @keyframes 구간이 프로필에서 빈 규칙으로 처리 |
-| W3C HTML 검사 | 로컬 vnu, 임시 페이지 Empty 5개 중 오류 2개 렌더 시 오류 0건, 경고 0건 |
-| addon-a11y | addon-a11y와 같은 검사 범위로 전체 스토리 79개 위반 0건, Empty 4개 스토리 너비 360, 1280 모두 0건 |
-| README 소스 | 소스 블록 19개 일치, Empty 작업으로 바뀐 소스 블록 대상 파일 없음 |
-| 시안 값 같음 | 배치, 간격 8, 여백 16 0, 글자 가운데 정렬, 위에서부터 배치 위쪽 여백 120, 제목 18 700 1.5 gray 90, 검색어 blue 70과 뒤 줄바꿈, 안내 문구 16 400 1.5 gray 70, 버튼 위쪽 여백 8, 높이 48, 좌우 여백 12, 간격 6, 테두리 gray 30, 배경 white, 글자 gray 90 16 600, 목록 빈 화면 아이콘 location-radius 80 gray 90 굵기 1과 제목 간격 8, 핀 0.8s 위아래 이동, 강조 표시 "3km" blue 70, 주소 검색 버튼 아이콘 search-status 22 글자색 gray 90 굵기 1.5, 가로선 0.8s 좌우 이동과 아래 선 animation-delay -1.2s 시점 |
-| 시안 값 다름 | 버튼 모서리, 시안 8, 적용 Button default 6, 기존 컴포넌트 값 사용 |
-| 시안 값 다름 | flex 1, 시안 flex 1, 부모 영역 채우기 기준에 따라 사용하는 곳에서 지정 |
-| 시안 없음 | 오류 아이콘, 사용자 지정 값 map-route 44 gray 90, 제목과 간격 12 |
-| 시안 값 다름 | letter-spacing, 시안 지정 없음, 적용 typo 기본값 -0.04em |
-| 시안 값 다름 | min-height, V2GasNoLocation만 min-height 0, 지시문에 없어 미적용 |
-| 시안 값 다름 | 검색 결과 없음 좌우 여백, 시안 20, 바깥 여백 기준에 따라 사용하는 곳에서 지정 |
-| role | type empty는 role="status", error는 role="alert", 스토리 3개 status, 1개 alert, Chromium 112와 WebKit 16.4 같음 |
-| Button 표시 | Button.module.scss 클래스 값 그대로 높이 48, 좌우 여백 12, 테두리 1px gray 30, 모서리 6, 글자 gray 90 16 600, 아이콘 글자색, Empty 추가 지정은 위쪽 여백 8과 아이콘 22 |
-| 주소 검색 버튼 적용 방식 | Button iconLeft는 파일명만 받고 SvgIcon에 motion을 넘기지 않아 motion 아이콘 전달 불가, Button 컴포넌트 변경 금지 기준으로 Empty 안에 button type="button" 별도 작성, 클래스는 Button.module.scss의 button, icon, text를 그대로 사용해 Button default와 같은 값 유지, 아이콘 크기만 Empty .button에서 --button-icon-size에 --empty-button-icon-size 22 지정 |
-| 목록 빈 화면 | Chromium 112 Storybook과 임시 페이지, WebKit 16.4 임시 페이지 모두 아이콘 80, gray 90, aria-hidden, 제목과 간격 8, 핀만 0.8s alternate 반복 위아래 이동 범위 6.67, 바닥 원 이동 0, 3km만 blue 70 18 700 |
-| 위치 권한 없음 | 같은 환경 모두 버튼 아이콘 22, 아이콘과 글자 간격 6, 아이콘 색 글자색 gray 90, 가로선 2개 0.8s alternate 반복 좌우 이동 범위 1.83, 선 영역 viewBox 0 0 24 24 안으로 잘림 없음 |
-| 위치 권한 없음 아래 선 시점 | 아래 선 animation-delay -1.2s, 한 번 왕복 1.6초 기준 같은 시점의 아래 선 위치는 위 선의 0.4초 전 위치와 같아 아래 선이 같은 위치에 0.4초 늦게 도달, 시작 후 100ms에 위 선 0.057px, 아래 선 0.38px 이동, Chromium 112 Storybook과 임시 페이지, WebKit 16.4 임시 페이지 같음 |
-| 오류 | 같은 환경 모두 아이콘 44, gray 90, aria-hidden, 제목과 간격 12, svg 안 id와 mask 0개, 경로 선 gray 90 굵기 33.391 stroke-linecap round, stroke-linejoin round, 경로는 핀 아래 322.783 217.043에서 시작해 367.3 417.4에서 끝남, stroke-dashoffset 0초 1, 0.36초 0.871, 0.72초 0.5, 1.08초 0.129, 1.44초 0으로 그린 뒤 2.4초까지 0 유지, 2.4초에 1로 반복 |
-| 오류 프레임 비교 | 경로 선을 숨긴 화면과 1.44초 화면의 차이를 경로 영역으로 비교, 0초와 2.4초 화면은 경로 선을 숨긴 화면과 같아 경로 시작 점과 끝 점 표시 없음, 0초부터 1.44초까지 남은 경로 영역 감소 후 2.4초까지 0, 임시 페이지 Chromium 112와 WebKit 16.4는 경로 외 영역 변화 0화소, Chromium 112 Storybook은 0.36초 화면만 경로 영역과 거리 1화소인 화소 1개가 rgb 227 227 228로 다르고 나머지 시점 0화소 |
-| 동작 줄이기 | 같은 환경 모두 세 아이콘 animation-name none, 핀과 가로선 이동 0, map-route stroke-dashoffset 0으로 경로 전체 표시, 1.44초 프레임과 같은 화면 |
-| 검색 결과 없음 | Chromium 112 Storybook 변경 전 빌드와 화면, DOM 같음, WebKit 16.4는 Storybook 11.1.0 iframe이 hidePopover 미지원 오류로 표시되지 않아 비교 없음 |
-| flex 1 삭제 | Chromium 112 Storybook 삭제 전 빌드와 비교, 4개 스토리 최상위와 자식 요소 위치, 크기 같음, 위치 권한 없음 버튼만 좌우 여백 20에서 12로 너비 125.91에서 109.91, 목록 빈 화면과 검색 결과 없음 화면 같음, 오류 화면은 map-route 아이콘만 다름 |
-| 스타일 값 | center 여백 16과 16, top 여백 120과 0, justify-content flex-start, 제목 18 700 27, 2줄 표시, 안내 문구 16 400 24 gray 70, 검색어 '○○○' blue 70 뒤 br, 버튼 높이 48, 좌우 여백 12, 위쪽 여백 8, 안내 문구와 간격 16, 모서리 6, 아이콘 22 gray 90 |
-| 줄바꿈 | 문구 \n 줄바꿈, white-space pre-line, word-break keep-all |
-| 콘솔 오류 | 0건 |
-| WebKit 16.4 | Next 임시 페이지에서 role, 스타일, 줄바꿈 확인, Chromium 112와 같음, 임시 페이지는 확인 후 삭제 |
-| 기존 컴포넌트 | Button.module.scss 좌우 여백 fn.rem(12)로 변경, Button.stories.tsx PermissionSearch 스토리 삭제, Button.stories.module.scss .permission-search 클래스 삭제, SvgIcon 변경 없이 motion prop 사용, search-line.svg 사용처 없음 |
-
-사용자 확인 항목
-| 항목 | 기기 |
-| Empty status, alert 화면 낭독기 읽기 | iOS VoiceOver |
+| 스토리 | 내용 |
+| --- | --- |
+| Default | 목록 빈 화면, icon location-radius, highlight "3km" |
+| NoLocation | 위치 권한 없음, title "현재 위치를 확인할 수 없습니다.", message "위치 권한을 허용하거나\n주소를 검색해 주세요.", button label "주소 검색", icon search-status, motion true |
+| NoResult | 검색 결과 없음, keyword "○○○", title "검색 결과가 없습니다.", message "동, 도로명, 건물명을\n다시 확인해 주세요." |
+| ApiError | 오류, type error, title "정보를 불러오지 못했습니다." |
