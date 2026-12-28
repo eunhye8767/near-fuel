@@ -59,7 +59,8 @@
     - border: none은 reset layer의 초기화 규칙에서만 사용
     - flex: none 사용 금지, flex 항목이 줄어들지 않게 할 때는 flex-shrink: 0
     - !important는 항상 적용되어야 하는 sr-only, hidden, a[x-apple-data-detectors] 규칙에서만 사용, 그 외 필요하다고 판단되면 작성하지 말고 완료 보고에 내용과 이유를 적어 사용자 확인
-    - 부모나 자기 display 조건 때문에 효과 없는 선언 작성 금지
+    - 배치 방향을 나타내는 mx.flex를 제외하고 삭제해도 화면과 동작이 같은 선언 작성 금지, 예: 클릭이 button으로 전달되는 하위 span의 pointer-events: none
+    - fn.rem 인자에 소수점 값 금지, 시안 측정값이 소수이면 가장 가까운 정수로 작성
     - 해당 결과를 만드는 속성 대신 다른 속성으로 결과만 맞추는 선언 금지
     - mixin 출력은 mixin 정의대로 유지
     - 작성 후 완료 보고 전 바뀐 SCSS 전체를 위 기준으로 확인, 결과는 완료 보고에 기록
