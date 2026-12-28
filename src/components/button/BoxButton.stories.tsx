@@ -15,22 +15,20 @@ const meta = preview.meta({
     size: 'm',
     disabled: false,
     children: '주소 검색',
+    as: 'button',
   },
   argTypes: {
     variant: { control: 'inline-radio', options: ['primary', 'secondary'] },
     size: { control: 'inline-radio', options: ['m', 's'] },
+    as: { control: 'inline-radio', options: ['button', 'a'] },
+    href: { control: 'text' },
     target: { control: 'inline-radio', options: ['_self', '_blank'] },
     children: { control: 'text' },
   },
 });
 
 // 얼럿 주소 검색
-export const Primary = meta.story();
-
-// 얼럿 닫기
-export const Secondary = meta.story({
-  args: { variant: 'secondary', children: '닫기' },
-});
+export const Default = meta.story();
 
 export const Ellipsis = meta.story({
   args: { children: '도로명 주소로 주변 주유소 위치 검색' },
