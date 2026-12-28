@@ -266,7 +266,7 @@ export default function Select({
               onClick={() => handleOptionClick(index)}
             >
               <span className={styles.item}>
-                {option.label}
+                <span className={styles.text}>{option.label}</span>
                 {isSelected && (
                   <SvgIcon
                     name="check-bold"

@@ -92,7 +92,7 @@ $-base: (
 
   .list {
     position: absolute;
-    top: calc(100% - #{fn.rem(2.67)});
+    top: calc(100% - #{fn.rem(3)});
     left: 0;
     z-index: map.get(v.$z-index, 'dropdown');
     visibility: var(--select-list-visibility);
@@ -148,7 +148,11 @@ $-base: (
 
     gap: fn.rem(4);
     min-height: fn.rem(48);
-    padding: fn.rem(13) fn.rem(14);
+    padding: fn.rem(11) fn.rem(14);
+  }
+
+  .text {
+    padding-top: fn.rem(4);
   }
 
   .check {
