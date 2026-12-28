@@ -147,7 +147,7 @@
       ├── styles/               SCSS 전체
       │   ├── abstracts/        변수, 함수, mixin
       │   ├── base/             color, fonts, typography
-      │   ├── components/       ← 예정, 공통 컴포넌트 mixin
+      │   ├── components/       버튼 공통 mixin
       │   └── global.scss       리셋, base 진입점
       ├── stories/              Storybook 전용 스토리
       └── assets/               폰트, 아이콘
@@ -495,7 +495,6 @@ EV_API_KEY=한국환경공단 API 키
    // src/styles/global.scss
    // 전역 스타일
 
-   @use 'base';
    @use 'sass:map';
    @use 'base/color' as color;
    @use 'base/fonts' as fonts;
@@ -518,6 +517,8 @@ EV_API_KEY=한국환경공단 API 키
        text-size-adjust: 100%;
        font-family: fonts.$family;
        line-height: 1.5;
+       word-break: keep-all;
+       overflow-wrap: break-word;
 
        // 터치 하이라이트 제거
        -webkit-tap-highlight-color: transparent;
@@ -551,13 +552,13 @@ EV_API_KEY=한국환경공단 API 키
      a {
        color: inherit;
        text-decoration: none;
-     }
 
-     // iOS 자동 링크 스타일 초기화, 인라인 스타일 우선 적용 방지
-     a[x-apple-data-detectors] {
-       font: inherit !important;
-       color: inherit !important;
-       text-decoration: none !important;
+       // iOS 자동 링크 스타일 초기화, 인라인 스타일 우선 적용 방지
+       &[x-apple-data-detectors] {
+         font: inherit !important;
+         color: inherit !important;
+         text-decoration: none !important;
+       }
      }
 
      img,
@@ -597,14 +598,13 @@ EV_API_KEY=한국환경공단 API 키
      button {
        // 두 번 탭 확대 방지
        touch-action: manipulation;
-       cursor: pointer;
 
        // 길게 누를 때 글자 선택 방지
        user-select: none;
-     }
 
-     button:disabled {
-       cursor: default;
+       &:not(:disabled) {
+         cursor: pointer;
+       }
      }
 
      textarea {
@@ -1116,7 +1116,7 @@ EV_API_KEY=한국환경공단 API 키
    interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
      // 파일명
      name: string;
-     // 너비, 높이 px, 없으면 상속받은 --svg-icon-size
+     // 너비, 높이 px, 없으면 상속받은 --svgicon-size
      size?: number;
      // motion 폴더 사용
      motion?: boolean;
@@ -1160,12 +1160,12 @@ EV_API_KEY=한국환경공단 API 키
              ? style
              : ({
                  ...style,
-                 '--svg-icon-size': `${size / REM_ROOT}rem`,
+                 '--svgicon-size': `${size / REM_ROOT}rem`,
                } as CSSProperties)
          }
          data-no-shrink={noShrink ? '' : undefined}
        >
-         <Svg />
+         <Svg className={styles.graphic} />
        </span>
      );
    }
@@ -1187,17 +1187,15 @@ EV_API_KEY=한국환경공단 API 키
        @include mx.flex;
 
        // 부모에서 상속, 없으면 16px
-       @include mx.size(var(--svg-icon-size, #{fn.rem(16)}));
+       @include mx.size(var(--svgicon-size, #{fn.rem(16)}));
 
        &[data-no-shrink] {
          flex-shrink: 0;
        }
+     }
 
-       svg {
-         @include mx.size(100%);
-
-         display: block;
-       }
+     .graphic {
+       @include mx.size(100%);
      }
    }
    ```
@@ -1209,7 +1207,7 @@ EV_API_KEY=한국환경공단 API 키
   | props | 기본값 | 설명 |
   |------|------|------|
   | `name` | 필수 | 확장자를 제외한 svg 파일명 |
-  | `size` | 없음 | 너비, 높이 px, 지정하지 않으면 상속받은 `--svg-icon-size` 또는 16px |
+  | `size` | 없음 | 너비, 높이 px, 지정하지 않으면 상속받은 `--svgicon-size` 또는 16px |
   | `motion` | `false` | `motion/` 폴더의 svg 사용 |
   | `logo` | `false` | `logo/` 폴더의 svg 사용 |
   | `noShrink` | `false` | flex 부모 안에서 크기 유지 |
@@ -1231,7 +1229,7 @@ EV_API_KEY=한국환경공단 API 키
          {/* 크기 지정 */}
          <SvgIcon name="search-line" size={24} />
 
-         {/* 부모 CSS에 선언한 --svg-icon-size 상속 */}
+         {/* 부모 CSS에 선언한 --svgicon-size 상속 */}
          <div className={styles.toolbar}>
            <SvgIcon name="search-line" />
          </div>
@@ -1699,7 +1697,31 @@ EV_API_KEY=한국환경공단 API 키
      stories: ['../src/**/*.stories.tsx'],
      addons: ['storybook-addon-pseudo-states', '@storybook/addon-a11y'],
      // 사이드바 분류 순서
-     storySorts: [{ order: ['Foundation', 'Components', 'Pages'] }],
+     storySorts: [
+       {
+         order: [
+           'Foundation',
+           'Components',
+           [
+             'BoxButton',
+             'TextButton',
+             'TileButton',
+             'CircleButton',
+             'CapsuleButton',
+             'MoreButton',
+             'Select',
+             'Tab',
+             'FilterChip',
+             'UpdateInfo',
+             'PageTitle',
+             'Empty',
+             'Alert',
+             '*',
+           ],
+           'Pages',
+         ],
+       },
+     ],
      framework: {
        name: '@storybook/nextjs-vite',
        // icon, logo, motion 폴더 svg는 이미지 처리에서 제외, svgr로 변환
@@ -1823,6 +1845,8 @@ EV_API_KEY=한국환경공단 API 키
   - Controls로 바꿀 수 있는 옵션, boolean 값만 다른 스토리 작성 금지, 예: size, disabled, 기본 스토리 Controls에서 확인
   - 상태 스토리는 Controls로 바꿀 수 없는 pseudo 상태만 작성, hover, active, focus-visible
   - decorator가 필요한 확인용 스토리는 유지, 예: 말줄임 너비 제한
+  - 기본 스토리 이름: Default
+  - 버튼 스토리: Controls에 as, href 추가
 
     <details>
     <summary>8.15.4.1. 기본 컴포넌트 예시 보기</summary>
@@ -1998,42 +2022,41 @@ EV_API_KEY=한국환경공단 API 키
 
 | 컴포넌트 | 첫 칸 | 컴포넌트 | 첫 칸 |
 |---|---|---|---|
-| Button | button | StationItem | stationitem |
-| TextButton | textbutton | Skeleton | skeleton |
-| CircleButton | circlebutton | Empty | empty |
-| TileButton | tilebutton | Alert | alert |
+| BoxButton | button | PageTitle | pagetitle |
+| TextButton | button | UpdateInfo | updateinfo |
+| CircleButton | button | StationItem | stationitem |
+| TileButton | button | Skeleton | skeleton |
+| CapsuleButton | button | Empty | empty |
+| MoreButton | button | Alert | alert |
 | Tab | tab | ListPanel | listpanel |
 | FilterChip | filterchip | Search | search |
 | Select | select | Map | map |
-| PageTitle | pagetitle | FilterChipGroup | filterchipgroup |
-| UpdateInfo | updateinfo | | |
 
 | 종류 | 예시 |
 |---|---|
-| 크기 | --button-height, --button-icon-size |
-| 간격 | --button-gap, --button-padding-x |
-| 모양 | --button-radius |
+| 크기 | --button-height, --empty-icon-size |
+| 간격 | --button-padding-right, --empty-icon-margin |
 | 색 | --button-text-color, --button-border-color |
 | 상태 색 | --button-hover-border-color, --button-disabled-text-color |
-| 동작 | --button-active-scale |
+| 동작 | --select-arrow-rotate, --select-list-visibility |
 
 ### 11.2. 옵션·상태 표시
 | 구분 | 방식 | 예 |
 |---|---|---|
-| 옵션, props로 정해지는 값 | data 속성 | data-variant="primary", data-size="s", data-shape="capsule", data-bordered, data-no-shrink |
+| 옵션, props로 정해지는 값 | data 속성 | data-variant="secondary", data-size="s", data-type="error", data-bordered, data-no-shrink |
 | 동작으로 바뀌는 상태 | is- 클래스 | is-playing, is-opened, is-selected, is-active |
 | 비활성 | button은 disabled 속성, a는 aria-disabled 속성 | disabled, aria-disabled="true" |
 | 바깥에서 하는 커스텀 | className | 사용하는 곳의 추가 클래스, 최상위에만 전달 |
 
 - data 속성은 기본값이 아닐 때만 출력, boolean은 true일 때만 출력
-- 셀렉터: 컴포넌트 클래스 하나 + data 속성, 상태 클래스는 대상 클래스와 결합, 예: .button[data-size='s'], .icon.is-playing
+- 셀렉터: 컴포넌트 클래스 하나 + data 속성, 상태 클래스는 대상 클래스와 결합, 예: .box-button[data-size='s'], .icon.is-playing
 
 ### 11.3. CSS layer
 | layer | 순서 | 대상 |
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
 | ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo |
-| components | 3 | ui를 조합하는 컴포넌트: Alert, FilterChipGroup, Empty, PageTitle부터 |
+| components | 3 | ui를 조합하는 컴포넌트: Alert, Empty, PageTitle |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 
 - 순서 선언: @layer reset, ui, components;는 global.scss 맨 위에 한 번만 작성
