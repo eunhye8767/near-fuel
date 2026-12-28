@@ -16,6 +16,8 @@ const meta = preview.meta({
     'aria-label': '○○주유소 길찾기',
   },
   argTypes: {
+    as: { control: 'inline-radio', options: ['button', 'a'] },
+    href: { control: 'text' },
     target: { control: 'inline-radio', options: ['_self', '_blank'] },
     children: { control: 'text' },
   },
