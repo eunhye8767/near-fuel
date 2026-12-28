@@ -8,77 +8,82 @@
 @use 'components/button';
 
 $-base: (
-  'size': fn.rem(48),
-  'radius': map.get(v.$radius, 'full'),
-  'icon-size': fn.rem(24),
-  'bg-color': map.get(color.$surface, 'white'),
-  'border-color': transparent,
-  'icon-color': map.get(color.$gray, '90'),
-  'hover-icon-color': map.get(color.$gray, '100'),
-  'hover-bg-color': fn.dim(6, map.get(color.$gray, '90')),
-  'active-icon-color': map.get(color.$gray, '100'),
-  'active-bg-color': fn.dim(10, map.get(color.$gray, '90')),
-  'spin-duration': 0.8s,
-  'spin-easing': cubic-bezier(0.22, 1, 0.36, 1),
-  'bordered': (
-    'border-color': map.get(color.$gray, '30'),
-    'icon-color': map.get(color.$gray, '80'),
-    'hover-border-color': map.get(color.$gray, '40'),
-    'hover-icon-color': map.get(color.$gray, '90'),
-    'active-border-color': map.get(color.$gray, '50'),
-    'disabled-border-color': map.get(color.$gray, '20'),
+  'border-color': (
+    'default': transparent,
+    'bordered': map.get(color.$gray, '30'),
+    'hover': map.get(color.$gray, '40'),
+    'active': map.get(color.$gray, '50'),
+    'disabled': map.get(color.$gray, '20'),
+  ),
+  'icon-color': (
+    'default': map.get(color.$gray, '90'),
+    'bordered': map.get(color.$gray, '80'),
+    'active': map.get(color.$gray, '100'),
+  ),
+  'hover-icon-color': (
+    'default': map.get(color.$gray, '100'),
+    'bordered': map.get(color.$gray, '90'),
+  ),
+  'bg-color': (
+    'default': map.get(color.$surface, 'white'),
+    'hover': fn.dim(6, map.get(color.$gray, '90')),
+    'active': fn.dim(10, map.get(color.$gray, '90')),
   ),
 );
 
 @layer ui {
   .circle-button {
     @include button.default($text: false);
-    @include mx.size(var(--button-size));
+    @include mx.size(fn.rem(48));
 
-    @each $key, $value in map.remove($-base, 'bordered') {
-      --button-#{$key}: #{$value};
+    @each $key, $value in $-base {
+      --button-#{$key}: #{map.get($value, 'default')};
     }
+
+    --button-icon-size: #{fn.rem(24)};
 
     flex-shrink: 0;
     background: var(--button-bg-color);
     border: 1px solid var(--button-border-color);
-    border-radius: var(--button-radius);
+    border-radius: map.get(v.$radius, 'full');
     transition:
       background-color button.$duration,
       border-color button.$duration;
 
     &[data-bordered] {
-      @each $key, $value in map.get($-base, 'bordered') {
-        --button-#{$key}: #{$value};
+      @each $key, $value in $-base {
+        @if map.has-key($value, 'bordered') {
+          --button-#{$key}: #{map.get($value, 'bordered')};
+        }
       }
 
-      &:disabled {
-        --button-border-color: var(--button-disabled-border-color);
+      @include mx.disabled {
+        --button-border-color: #{map.get($-base, 'border-color', 'disabled')};
       }
 
       @include mx.hover-only {
-        --button-border-color: var(--button-hover-border-color);
+        --button-border-color: #{map.get($-base, 'border-color', 'hover')};
       }
 
       @include mx.pressed {
-        --button-border-color: var(--button-active-border-color);
+        --button-border-color: #{map.get($-base, 'border-color', 'active')};
       }
     }
 
     @include mx.hover-only {
       --button-icon-color: var(--button-hover-icon-color);
-      --button-bg-color: var(--button-hover-bg-color);
+      --button-bg-color: #{map.get($-base, 'bg-color', 'hover')};
     }
 
     @include mx.pressed {
-      --button-icon-color: var(--button-active-icon-color);
-      --button-bg-color: var(--button-active-bg-color);
+      --button-icon-color: #{map.get($-base, 'icon-color', 'active')};
+      --button-bg-color: #{map.get($-base, 'bg-color', 'active')};
     }
   }
 
   .icon.is-playing {
     @media (prefers-reduced-motion: no-preference) {
-      animation: spin var(--button-spin-duration) var(--button-spin-easing);
+      animation: spin 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
 
