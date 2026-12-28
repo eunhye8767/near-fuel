@@ -9,49 +9,37 @@
 @use 'base/typography' as typo;
 
 $-base: (
-  'min-height': fn.rem(44),
-  'gap': fn.rem(2),
-  'icon-size': fn.rem(22),
-  'line-height': fn.rem(44),
-  'text-color': map.get(color.$blue, '70'),
-  'icon-color': map.get(color.$blue, '70'),
-  'arrow-rotate': 0deg,
-  'opened-arrow-rotate': 180deg,
-  'underline-thickness': fn.rem(3),
-  'underline-bottom': fn.rem(6),
-  'underline-color': map.get(color.$blue, '70'),
-  'list-offset': fn.rem(-2.67),
-  'list-width': fn.rem(108),
-  'list-border-width': fn.rem(2),
-  'list-border-color': map.get(color.$blue, '70'),
-  'list-radius': map.get(v.$radius, 'xl'),
-  'list-bg-color': map.get(color.$surface, 'white'),
-  'list-z-index': 2000,
-  'list-visibility': hidden,
-  'list-clip-path': inset(0 0 100% 0),
-  'opened-list-visibility': visible,
-  'opened-clip-path': inset(0),
-  'option-min-height': fn.rem(48),
-  'option-padding-y': fn.rem(13),
-  'option-padding-x': fn.rem(14),
-  'option-gap': fn.rem(4),
-  'option-line-height': 1,
-  'option-text-color': map.get(color.$gray, '90'),
-  'option-bg-color': transparent,
-  'divider-width': 1px,
-  'divider-color': map.get(color.$gray, '10'),
-  'active-bg-color': map.get(color.$gray, '10'),
-  'selected-text-color': map.get(color.$blue, '70'),
+  'arrow-rotate': (
+    'default': 0deg,
+    'opened': 180deg,
+  ),
+  'list-visibility': (
+    'default': hidden,
+    'opened': visible,
+  ),
+  'list-clip-path': (
+    'default': inset(0 0 100% 0),
+    'opened': inset(0),
+  ),
+  'option-text-color': (
+    'default': map.get(color.$gray, '90'),
+    'selected': map.get(color.$blue, '70'),
+  ),
+  'option-bg-color': (
+    'default': transparent,
+    'active': map.get(color.$gray, '10'),
+  ),
   'duration': 0.2s,
 );
 
 @layer ui {
   .select {
-    @each $key, $value in $-base {
-      --select-#{$key}: #{$value};
-    }
-
-    --svgicon-size: var(--select-icon-size);
+    --select-arrow-rotate: #{map.get($-base, 'arrow-rotate', 'default')};
+    --select-list-visibility: #{map.get($-base, 'list-visibility', 'default')};
+    --select-list-clip-path: #{map.get($-base, 'list-clip-path', 'default')};
+    --select-option-text-color: #{map.get($-base, 'option-text-color', 'default')};
+    --select-option-bg-color: #{map.get($-base, 'option-bg-color', 'default')};
+    --svgicon-size: #{fn.rem(22)};
 
     position: relative;
     display: inline-block;
@@ -62,17 +50,17 @@ $-base: (
     @include mx.flex(flex, row, center);
     @include mx.focus-ring;
 
-    gap: var(--select-gap);
-    min-height: var(--select-min-height);
+    gap: fn.rem(2);
+    min-height: fn.rem(44);
   }
 
   .label {
     @include typo.style(
       map.get(typo.$title, 'm'),
       700,
-      var(--select-line-height),
+      fn.rem(44),
       typo.$title-tracking,
-      var(--select-text-color),
+      map.get(color.$blue, '70'),
       fonts.$family-aggro
     );
 
@@ -81,50 +69,49 @@ $-base: (
 
     &::after {
       position: absolute;
-      bottom: var(--select-underline-bottom);
+      bottom: fn.rem(6);
       left: 0;
       width: 100%;
-      height: var(--select-underline-thickness);
+      height: fn.rem(3);
       content: '';
-      background: var(--select-underline-color);
+      background: map.get(color.$blue, '70');
     }
   }
 
   .arrow {
-    color: var(--select-icon-color);
+    color: map.get(color.$blue, '70');
     pointer-events: none;
     transform: rotate(var(--select-arrow-rotate));
 
     &.is-opened {
-      --select-arrow-rotate: var(--select-opened-arrow-rotate);
+      --select-arrow-rotate: #{map.get($-base, 'arrow-rotate', 'opened')};
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      transition: transform var(--select-duration);
+      transition: transform map.get($-base, 'duration');
     }
   }
 
   .list {
     position: absolute;
-    top: calc(100% + var(--select-list-offset));
+    top: calc(100% - #{fn.rem(2.67)});
     left: 0;
-    z-index: var(--select-list-z-index);
+    z-index: map.get(v.$z-index, 'dropdown');
     visibility: var(--select-list-visibility);
-    width: var(--select-list-width);
+    width: fn.rem(108);
     overflow: hidden;
-    background: var(--select-list-bg-color);
-    border: var(--select-list-border-width) solid
-      var(--select-list-border-color);
-    border-radius: var(--select-list-radius);
+    background: map.get(color.$surface, 'white');
+    border: fn.rem(2) solid map.get(color.$blue, '70');
+    border-radius: map.get(v.$radius, 'xl');
     clip-path: var(--select-list-clip-path);
 
     &.is-opened {
-      --select-list-visibility: var(--select-opened-list-visibility);
-      --select-list-clip-path: var(--select-opened-clip-path);
+      --select-list-visibility: #{map.get($-base, 'list-visibility', 'opened')};
+      --select-list-clip-path: #{map.get($-base, 'list-clip-path', 'opened')};
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      transition-duration: var(--select-duration);
+      transition-duration: map.get($-base, 'duration');
       transition-property: clip-path, visibility;
     }
   }
@@ -134,19 +121,19 @@ $-base: (
     background: var(--select-option-bg-color);
 
     &:not(:first-child) {
-      border-top: var(--select-divider-width) solid var(--select-divider-color);
+      border-top: 1px solid map.get(color.$gray, '10');
     }
 
     &.is-active {
-      --select-option-bg-color: var(--select-active-bg-color);
+      --select-option-bg-color: #{map.get($-base, 'option-bg-color', 'active')};
     }
 
     &.is-selected {
-      --select-option-text-color: var(--select-selected-text-color);
+      --select-option-text-color: #{map.get($-base, 'option-text-color', 'selected')};
     }
 
     @include mx.hover-only {
-      --select-option-bg-color: var(--select-active-bg-color);
+      --select-option-bg-color: #{map.get($-base, 'option-bg-color', 'active')};
     }
   }
 
@@ -155,16 +142,15 @@ $-base: (
     @include typo.style(
       map.get(typo.$title, 'xs'),
       700,
-      var(--select-option-line-height),
+      1,
       typo.$title-tracking,
       var(--select-option-text-color),
       fonts.$family-aggro
     );
 
-    gap: var(--select-option-gap);
-    min-height: var(--select-option-min-height);
-    padding: var(--select-option-padding-y) var(--select-option-padding-x);
-    word-break: keep-all;
+    gap: fn.rem(4);
+    min-height: fn.rem(48);
+    padding: fn.rem(13) fn.rem(14);
   }
 
   .check {
