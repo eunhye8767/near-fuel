@@ -9,34 +9,18 @@
 @use 'components/button';
 
 $-base: (
-  'padding-top': fn.rem(16),
-  'padding-bottom': fn.rem(16),
-  'gap': fn.rem(8),
-  'icon-size': fn.rem(80),
-  'icon-gap': var(--empty-gap),
-  'title-color': map.get(color.$gray, '90'),
-  'keyword-color': map.get(color.$blue, '70'),
-  'text-color': map.get(color.$gray, '70'),
-  'button-margin': fn.rem(8),
-  'button': (
-    'height': fn.rem(48),
-    'padding-x': fn.rem(12),
-    'gap': fn.rem(6),
-    'radius': map.get(v.$radius, 's'),
-    'font-size': fn.rem(map.get(typo.$body, 'm')),
-    'icon-size': fn.rem(22),
-    'text-color': map.get(color.$gray, '90'),
-    'icon-color': map.get(color.$gray, '90'),
-    'border-color': map.get(color.$gray, '30'),
-    'bg-color': map.get(color.$surface, 'white'),
-    'hover-border-color': map.get(color.$gray, '40'),
-    'active-border-color': map.get(color.$gray, '50'),
+  'icon-size': (
+    'default': fn.rem(80),
+    'error': fn.rem(44),
   ),
-  'type': (
-    'error': (
-      'icon-size': fn.rem(44),
-      'icon-gap': fn.rem(12),
-    ),
+  'icon-margin': (
+    'default': 0,
+    'error': fn.rem(4),
+  ),
+  'button-border-color': (
+    'default': map.get(color.$gray, '30'),
+    'hover': map.get(color.$gray, '40'),
+    'active': map.get(color.$gray, '50'),
   ),
 );
 
@@ -45,80 +29,68 @@ $-base: (
     @include mx.flex(flex, column, center, center);
     @include mx.text-break;
 
-    @each $key, $value in map.remove($-base, 'button', 'type') {
-      --empty-#{$key}: #{$value};
-    }
+    --empty-icon-size: #{map.get($-base, 'icon-size', 'default')};
+    --empty-icon-margin: #{map.get($-base, 'icon-margin', 'default')};
 
-    gap: var(--empty-gap);
-    padding: var(--empty-padding-top) 0 var(--empty-padding-bottom);
+    gap: fn.rem(8);
+    padding: fn.rem(16) 0;
     text-align: center;
-    word-break: keep-all;
 
     &[data-type='error'] {
-      @each $key, $value in map.get($-base, 'type', 'error') {
-        --empty-#{$key}: #{$value};
-      }
+      --empty-icon-size: #{map.get($-base, 'icon-size', 'error')};
+      --empty-icon-margin: #{map.get($-base, 'icon-margin', 'error')};
     }
   }
 
   .icon {
     --svgicon-size: var(--empty-icon-size);
 
-    margin-bottom: calc(var(--empty-icon-gap) - var(--empty-gap));
-    color: var(--empty-title-color);
+    margin-bottom: var(--empty-icon-margin);
   }
 
   .title {
-    @include typo.body('l', 700, var(--empty-title-color));
+    @include typo.body('l', 700);
   }
 
   .keyword {
-    color: var(--empty-keyword-color);
+    color: map.get(color.$blue, '70');
   }
 
   .message {
-    @include typo.body('m', $color: var(--empty-text-color));
+    @include typo.body('m', $color: map.get(color.$gray, '70'));
   }
 
   .button {
     @include button.default($icon: false, $text: false);
 
-    @each $key, $value in map.get($-base, 'button') {
-      --button-#{$key}: #{$value};
-    }
+    --button-border-color: #{map.get($-base, 'button-border-color', 'default')};
 
-    gap: var(--button-gap);
+    gap: fn.rem(6);
     max-width: 100%;
-    height: var(--button-height);
-    padding: 0 var(--button-padding-x);
-    margin-top: var(--empty-button-margin);
-    background: var(--button-bg-color);
+    height: fn.rem(48);
+    padding: 0 fn.rem(12);
+    margin-top: fn.rem(8);
+    background: map.get(color.$surface, 'white');
     border: 1px solid var(--button-border-color);
-    border-radius: var(--button-radius);
+    border-radius: map.get(v.$radius, 's');
     transition: border-color button.$duration;
 
     @include mx.hover-only {
-      --button-border-color: var(--button-hover-border-color);
+      --button-border-color: #{map.get($-base, 'button-border-color', 'hover')};
     }
 
     @include mx.pressed {
-      --button-border-color: var(--button-active-border-color);
+      --button-border-color: #{map.get($-base, 'button-border-color', 'active')};
     }
   }
 
   .button-icon {
-    --svgicon-size: var(--button-icon-size);
-
-    color: var(--button-icon-color);
+    --svgicon-size: #{fn.rem(22)};
   }
 
   .button-text {
     @include mx.ellipsis-single;
-    @include typo.style(
-      var(--button-font-size),
-      500,
-      $color: var(--button-text-color)
-    );
+    @include typo.body('m', 500);
 
     min-width: 0;
   }

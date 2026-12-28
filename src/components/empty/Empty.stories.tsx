@@ -12,6 +12,9 @@ const meta = preview.meta({
     type: 'empty',
     title: '현재 3km 안에\n현대오일뱅크 주유소가 없습니다.',
   },
+  argTypes: {
+    type: { control: 'inline-radio', options: ['empty', 'error'] },
+  },
 });
 
 // 목록 빈 화면
