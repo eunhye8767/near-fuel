@@ -7,13 +7,16 @@
 @use 'base/color' as color;
 @use 'base/typography' as typo;
 
-$-swatch-size: fn.rem(96);
+$-base: (
+  'swatch-size': fn.rem(96),
+);
 
-.sections,
-.section {
-  @include mx.flex($direction: column);
+@each $name in 'sections', 'section' {
+  .#{$name} {
+    @include mx.flex($direction: column);
 
-  gap: var(--guide-spacing);
+    gap: var(--guide-spacing);
+  }
 }
 
 .sub-title {
@@ -28,7 +31,7 @@ $-swatch-size: fn.rem(96);
 
     flex-shrink: 0;
     content: '';
-    background: currentcolor;
+    background: map.get(color.$text, 'default');
   }
 }
 
@@ -43,11 +46,11 @@ $-swatch-size: fn.rem(96);
 
   flex-shrink: 0;
   gap: fn.rem(4);
-  width: $-swatch-size;
+  width: map.get($-base, 'swatch-size');
 }
 
 .chip {
-  @include mx.size($-swatch-size);
+  @include mx.size(map.get($-base, 'swatch-size'));
 
   margin-bottom: fn.rem(4);
   background: var(--guide-chip-color);

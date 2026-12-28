@@ -79,7 +79,7 @@ $-base: (
   }
 
   .title {
-    @include typo.body('xl', 700, map.get(color.$text, 'default'));
+    @include typo.body('xl', 700);
     @include mx.text-break;
 
     text-align: center;

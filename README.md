@@ -505,12 +505,12 @@ EV_API_KEY=한국환경공단 API 키
    $-field-tags: 'button', 'input', 'select', 'textarea';
 
    @layer reset {
-     *,
-     *::before,
-     *::after {
-       box-sizing: border-box;
-       padding: 0;
-       margin: 0;
+     @each $selector in '*', '*::before', '*::after' {
+       #{$selector} {
+         box-sizing: border-box;
+         padding: 0;
+         margin: 0;
+       }
      }
 
      html {
@@ -534,19 +534,17 @@ EV_API_KEY=한국환경공단 API 키
        background: map.get(color.$surface, 'white');
      }
 
-     h1,
-     h2,
-     h3,
-     h4,
-     h5,
-     h6 {
-       font-size: inherit;
-       font-weight: inherit;
+     @each $tag in 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' {
+       #{$tag} {
+         font-size: inherit;
+         font-weight: inherit;
+       }
      }
 
-     ul,
-     ol {
-       list-style: none;
+     @each $tag in 'ul', 'ol' {
+       #{$tag} {
+         list-style: none;
+       }
      }
 
      a {
@@ -561,17 +559,17 @@ EV_API_KEY=한국환경공단 API 키
        }
      }
 
-     img,
-     svg,
-     video,
-     canvas {
-       display: block;
-       max-width: 100%;
+     @each $tag in 'img', 'svg', 'video', 'canvas' {
+       #{$tag} {
+         display: block;
+         max-width: 100%;
+       }
      }
 
-     img,
-     video {
-       height: auto;
+     @each $tag in 'img', 'video' {
+       #{$tag} {
+         height: auto;
+       }
      }
 
      @each $tag in $-field-tags {
@@ -612,11 +610,11 @@ EV_API_KEY=한국환경공단 API 키
      }
 
      // 자동완성 노란 배경 제거
-     input:autofill,
-     select:autofill,
-     textarea:autofill {
-       -webkit-text-fill-color: map.get(color.$text, 'default');
-       transition: background-color 100000s;
+     @each $tag in 'input', 'select', 'textarea' {
+       #{$tag}:autofill {
+         -webkit-text-fill-color: map.get(color.$text, 'default');
+         transition: background-color 100000s;
+       }
      }
 
      table {
@@ -644,9 +642,9 @@ EV_API_KEY=한국환경공단 API 키
      // body 스크롤 고정
      .scroll-lock {
        position: fixed;
-       top: calc(var(--scroll-y, 0px) * -1);
+       top: calc(var(--scroll-y) * -1);
        width: 100%;
-       padding-right: var(--scrollbar-w, 0);
+       padding-right: var(--scrollbar-w);
        overflow: hidden;
      }
    }
