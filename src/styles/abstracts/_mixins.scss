@@ -120,17 +120,24 @@
 // ---- scrollbar (webkit) ----
 // $gap - 콘텐츠와 스크롤바 사이 간격
 // $side - $gap 위치, left 세로 스크롤 | top 가로 스크롤
+// $inset - 부모 안쪽 여백, 값이 있으면 스크롤바를 부모 여백 안으로 이동
 @mixin scrollbar(
-  $size: fn.rem(10),
+  $size: fn.rem(8),
   $thumb-color: map.get(color.$gray, '40'),
   $track-color: map.get(color.$gray, '10'),
   $thumb-min: fn.rem(30),
   $gap: 0,
   $side: left,
   // 스크롤 끝 연결 방식
-  $overscroll: none
+  $overscroll: none,
+  $inset: null
 ) {
   overscroll-behavior: $overscroll;
+
+  @if $inset {
+    padding-right: $inset - $size * 2;
+    margin-right: ($inset - $size) * -1;
+  }
 
   &::-webkit-scrollbar {
     @include size($size + $gap);

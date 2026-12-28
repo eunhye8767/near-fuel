@@ -55,6 +55,7 @@ export default defineMain({
           'UpdateInfo',
           'PageTitle',
           'Empty',
+          'Alert',
           '*',
         ],
         'Pages',

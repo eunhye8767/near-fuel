@@ -3,7 +3,7 @@
 import type { ComponentProps } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import preview from '@sb-config/preview';
-import Button from '@/components/button/Button';
+import BoxButton from '@/components/button/BoxButton';
 import Alert from './Alert';
 
 // 버튼으로 열기, Controls의 open과 연동
@@ -12,7 +12,9 @@ function AlertExample(args: ComponentProps<typeof Alert>) {
 
   return (
     <>
-      <Button onClick={() => updateArgs({ open: true })}>얼럿 열기</Button>
+      <BoxButton variant="secondary" onClick={() => updateArgs({ open: true })}>
+        얼럿 열기
+      </BoxButton>
       <Alert {...args} onClose={() => updateArgs({ open: false })} />
     </>
   );

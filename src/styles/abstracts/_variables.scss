@@ -24,3 +24,9 @@ $screen-padding-x: (
   'tablet': fn.rem(24),
   'pc': fn.rem(32),
 );
+
+// ---- z-index ----
+$z-index: (
+  'dropdown': 2000,
+  'dialog': 3000,
+);

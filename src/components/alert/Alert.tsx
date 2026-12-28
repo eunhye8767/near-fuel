@@ -12,7 +12,7 @@ import {
   type MouseEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import Button from '@/components/button/Button';
+import BoxButton from '@/components/button/BoxButton';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { useScrollLock } from '@/hooks/useScrollLock';
@@ -135,19 +135,22 @@ export default function Alert({
           </p>
         </div>
         <div className={styles.footer}>
-          <Button className={styles.button} onClick={onClose}>
+          <BoxButton
+            variant="secondary"
+            className={styles.button}
+            onClick={onClose}
+          >
             {closeLabel}
-          </Button>
-          <Button
+          </BoxButton>
+          <BoxButton
             ref={(element) => {
               confirmRef.current = element;
             }}
-            variant="primary"
             className={styles.button}
             onClick={onConfirm}
           >
             {confirmLabel}
-          </Button>
+          </BoxButton>
         </div>
       </div>
     </div>,

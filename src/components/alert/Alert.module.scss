@@ -7,50 +7,42 @@
 @use 'base/color' as color;
 @use 'base/typography' as typo;
 
-$-scrollbar-size: fn.rem(8);
-$base: (
-  'width': min(90vw, fn.rem(360)),
-  'min-height': fn.rem(200),
-  'max-height': 90dvh,
+$-base: (
   'padding': fn.rem(24),
-  'gap': fn.rem(12),
-  'radius': map.get(v.$radius, 'xl'),
-  'z-index': 3000,
-  'bg-color': map.get(color.$surface, 'white'),
-  'dim-bg-color': map.get(color.$surface, 'dim'),
-  'title-color': map.get(color.$text, 'default'),
-  'text-color': map.get(color.$text, 'muted'),
-  'footer-margin': fn.rem(12),
-  'footer-gap': fn.rem(8),
-  'scrollbar-gap': fn.rem(8),
-  'thumb-color': map.get(color.$gray, '60'),
-  'track-color': transparent,
-  'scrollable-track-color': map.get(color.$gray, '10'),
   'duration': 0.2s,
+  'pointer-events': (
+    'default': auto,
+    'closing': none,
+  ),
+  'track-color': (
+    'default': transparent,
+    'scrollable': map.get(color.$gray, '10'),
+  ),
 );
 
 @layer components {
   .dim {
     @include mx.flex;
 
-    @each $key, $value in $base {
-      --alert-#{$key}: #{$value};
-    }
+    --alert-pointer-events: #{map.get($-base, 'pointer-events', 'default')};
+    --alert-track-color: #{map.get($-base, 'track-color', 'default')};
 
     position: fixed;
     inset: 0;
-    z-index: var(--alert-z-index);
+    z-index: map.get(v.$z-index, 'dialog');
     overflow: hidden auto;
 
     // 뒤 화면 스크롤 연결 방지
     overscroll-behavior: contain;
-    background: var(--alert-dim-bg-color);
-    animation: fade-in var(--alert-duration) ease-out both;
+    pointer-events: var(--alert-pointer-events);
+    background: map.get(color.$surface, 'dim');
+    animation: fade-in map.get($-base, 'duration') ease-out both;
 
     &.is-closing {
       // inert 미지원 브라우저 클릭 방지
-      pointer-events: none;
-      animation: fade-out var(--alert-duration) ease-in both;
+      --alert-pointer-events: #{map.get($-base, 'pointer-events', 'closing')};
+
+      animation: fade-out map.get($-base, 'duration') ease-in both;
     }
   }
 
@@ -58,18 +50,19 @@ $base: (
     @include mx.flex($direction: column);
 
     flex-shrink: 0;
-    gap: var(--alert-gap);
-    width: var(--alert-width);
-    min-height: var(--alert-min-height);
-    max-height: var(--alert-max-height);
-    padding: var(--alert-padding);
+    gap: fn.rem(12);
+    width: min(90vw, fn.rem(360));
+    min-height: fn.rem(200);
+    max-height: calc(var(--vh, 1vh) * 90);
+    max-height: 90dvh;
+    padding: map.get($-base, 'padding');
     margin: auto;
-    background: var(--alert-bg-color);
-    border-radius: var(--alert-radius);
-    animation: fade-in var(--alert-duration) ease-out both;
+    background: map.get(color.$surface, 'white');
+    border-radius: map.get(v.$radius, 'xl');
+    animation: fade-in map.get($-base, 'duration') ease-out both;
 
     &.is-closing {
-      animation: fade-out var(--alert-duration) ease-in both;
+      animation: fade-out map.get($-base, 'duration') ease-in both;
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -86,48 +79,44 @@ $base: (
   }
 
   .title {
-    @include typo.body('xl', 700, var(--alert-title-color));
+    @include typo.body('xl', 700, map.get(color.$text, 'default'));
     @include mx.text-break;
 
     text-align: center;
-    word-break: keep-all;
   }
 
   .body {
     @include mx.scrollbar(
-      $size: $-scrollbar-size,
-      $thumb-color: var(--alert-thumb-color),
+      $thumb-color: map.get(color.$gray, '60'),
       $track-color: var(--alert-track-color),
       // 딤 스크롤 연결
-      $overscroll: auto
+      $overscroll: auto,
+      $inset: map.get($-base, 'padding')
     );
     @include mx.focus-ring;
 
     flex: 1 1 auto;
     min-height: 0;
-    margin-right: calc(var(--alert-scrollbar-gap) - var(--alert-padding));
     overflow: hidden scroll;
 
     &.is-scrollable {
-      --alert-track-color: var(--alert-scrollable-track-color);
+      --alert-track-color: #{map.get($-base, 'track-color', 'scrollable')};
     }
   }
 
   .description {
-    @include typo.body('m', $color: var(--alert-text-color));
+    @include typo.body('m', $color: map.get(color.$text, 'muted'));
     @include mx.text-break;
 
-    width: calc(var(--alert-width) - var(--alert-padding) * 2);
     text-align: center;
-    word-break: keep-all;
   }
 
   .footer {
     @include mx.flex;
 
     flex-shrink: 0;
-    gap: var(--alert-footer-gap);
-    margin-top: var(--alert-footer-margin);
+    gap: fn.rem(8);
+    margin-top: fn.rem(12);
   }
 
   .button {
