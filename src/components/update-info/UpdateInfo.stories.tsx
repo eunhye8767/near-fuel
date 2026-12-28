@@ -12,6 +12,7 @@ const meta = preview.meta({
     fetchedAt: new Date('2026-12-25T09:05:00+09:00'),
   },
   argTypes: {
+    target: { control: 'inline-radio', options: ['gas', 'ev'] },
     fetchedAt: { control: 'date' },
   },
   // date 컨트롤 timestamp 값 Date 변환
@@ -22,6 +23,3 @@ const meta = preview.meta({
 
 // 주유소
 export const Default = meta.story();
-
-// 충전소
-export const Ev = meta.story({ args: { target: 'ev' } });
