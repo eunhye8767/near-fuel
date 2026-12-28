@@ -8,40 +8,34 @@
 @use 'components/button';
 
 $-base: (
-  'min-height': fn.rem(44),
-  'gap': fn.rem(6),
-  'font-size': fn.rem(map.get(typo.$body, 'm')),
-  'icon-size': fn.rem(20),
-  'text-color': map.get(color.$blue, '70'),
-  'icon-color': map.get(color.$blue, '70'),
-  'hover-text-color': map.get(color.$blue, '80'),
-  'hover-icon-color': map.get(color.$blue, '80'),
-  'active-text-color': map.get(color.$blue, '90'),
-  'active-icon-color': map.get(color.$blue, '90'),
-  'disabled-bg-color': transparent,
+  'text-color': (
+    'default': map.get(color.$blue, '70'),
+    'hover': map.get(color.$blue, '80'),
+    'active': map.get(color.$blue, '90'),
+  ),
 );
 
 @layer ui {
   .text-button {
     @include button.default;
 
-    @each $key, $value in $-base {
-      --button-#{$key}: #{$value};
-    }
+    --button-text-color: #{map.get($-base, 'text-color', 'default')};
+    --button-icon-color: var(--button-text-color);
+    --button-font-size: #{fn.rem(map.get(typo.$body, 'm'))};
+    --button-icon-size: #{fn.rem(20)};
+    --button-disabled-bg-color: transparent;
 
-    gap: var(--button-gap);
+    gap: fn.rem(6);
     width: fit-content;
     max-width: 100%;
-    min-height: var(--button-min-height);
+    min-height: fn.rem(44);
 
     @include mx.hover-only {
-      --button-text-color: var(--button-hover-text-color);
-      --button-icon-color: var(--button-hover-icon-color);
+      --button-text-color: #{map.get($-base, 'text-color', 'hover')};
     }
 
     @include mx.pressed {
-      --button-text-color: var(--button-active-text-color);
-      --button-icon-color: var(--button-active-icon-color);
+      --button-text-color: #{map.get($-base, 'text-color', 'active')};
     }
   }
 }
