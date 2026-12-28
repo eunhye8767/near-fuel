@@ -23,11 +23,6 @@ const meta = preview.meta({
 // 길찾기
 export const Default = meta.story();
 
-// disabled는 button 태그 전용
-export const Disabled = meta.story({
-  args: { href: undefined, disabled: true },
-});
-
 export const Hover = meta.story({ parameters: { pseudo: { hover: true } } });
 
 export const Active = meta.story({ parameters: { pseudo: { active: true } } });
