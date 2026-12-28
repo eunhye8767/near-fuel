@@ -4,7 +4,7 @@
 - 시안: docs/design/near-fuel-design.zip
 - 토큰: src/styles/ 아래 color, typography, variables
 - 규칙: .claude/rules/
-- 기본 상태는 시안 값 그대로, 지시문에 따로 적은 값은 지시문 기준 적용
+- 새 컴포넌트의 기본 상태는 시안 값 그대로, 이미 만든 컴포넌트는 현재 코드 값 우선, 지시문에 따로 적은 값은 지시문 기준 적용
 
 ## 최소 지원 브라우저
 - 대상: package.json browserslist, 버전과 출시 연월은 README 8.6 기준
@@ -289,7 +289,7 @@
 
 ## 변수
 - 이름: README 11.1 CSS 변수 이름 기준, -- 뒤 하이픈으로 나뉜 단어는 최대 4개, 예: --a-b-c-d, 공통 mixin을 쓰는 묶음은 묶음 공통 이름 사용
-- Sass 값: 각 컴포넌트 .module.scss 안에 내부 변수 $-base map 하나만 선언, 개별 Sass 변수와 지역 변수 작성 금지
+- Sass 값: 각 컴포넌트 .module.scss 안에 내부 변수 $-base map 하나만 선언, 개별 Sass 변수와 지역 변수 작성 금지, 작성할 키가 없으면 $-base 생략
 - $-base 키: 두 곳 이상에서 쓰는 값과 상태, 옵션에 따라 바뀌는 값만 작성, 한 곳에서만 쓰는 값은 그 속성에 직접 작성, 직접 작성하는 값도 색, 모서리, z-index처럼 토큰이 있는 값은 토큰 사용
 - 상태, 옵션에 따라 바뀌는 값: 속성 이름 키 아래 'default'와 상태, 옵션 이름의 하위 map으로 작성, 예: 'track-color': ('default': transparent, 'scrollable': map.get(color.$gray, '10')), 하위 map에는 'default'와 다른 값만 작성, 같은 값 중복 금지
 - CSS 변수로 출력하는 키는 CSS 변수 이름에서 컴포넌트 이름을 뺀 부분, 예: 키 border-color는 변수 --{컴포넌트}-border-color
@@ -297,6 +297,7 @@
 - CSS 변수 값에 map.get을 쓸 때 #{}로 감싸서 출력
 - 다른 값에서 나오는 값은 숫자로 풀어 쓰지 않고 $-base 키나 mixin 인자로 계산식 작성
 - 한 컴포넌트에서만 쓰는 값으로 _variables.scss 전역 변수 작성 금지
+- 여러 컴포넌트에서 함께 바뀌어야 하는 값은 src/styles/의 공통 변수 하나로 작성, 예: typo.$page-title-line-height
 - 부모 요소에 선언한 속성을 자식이 상속받는 방식과 currentcolor로 다른 요소의 색을 따라가는 방식 금지, global.scss의 html, body 기본값은 예외로 상속 적용, 컴포넌트에서 같은 값 다시 선언 금지
 - var() 대체값은 공통 mixin에서 공통 기본값을 지정할 때만 사용, 미지원 단위의 같은 속성 2줄 선언은 대상 아님
 - 공통 mixin: 묶음 전체가 쓰는 값만 작성, 일부 컴포넌트만 쓰는 값은 그 컴포넌트에서 선언, global.scss 초기화에 있는 선언 다시 작성 금지
