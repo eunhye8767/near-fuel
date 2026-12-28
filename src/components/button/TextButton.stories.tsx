@@ -13,8 +13,11 @@ const meta = preview.meta({
   args: {
     disabled: false,
     children: '현재 위치로 찾기',
+    as: 'button',
   },
   argTypes: {
+    as: { control: 'inline-radio', options: ['button', 'a'] },
+    href: { control: 'text' },
     target: { control: 'inline-radio', options: ['_self', '_blank'] },
     children: { control: 'text' },
   },
@@ -22,8 +25,6 @@ const meta = preview.meta({
 
 // 현재 위치로 찾기
 export const Default = meta.story();
-
-export const Disabled = meta.story({ args: { disabled: true } });
 
 export const Ellipsis = meta.story({
   args: { children: '현재 위치로 주변 주유소 다시 찾기' },
