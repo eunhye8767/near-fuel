@@ -45,6 +45,7 @@ $title: (
   'xl': 38,
 );
 $title-tracking: -0.02em;
+$page-title-line-height: fn.rem(44);
 
 @function -token($scale, $name) {
   @if not map.has-key($scale, $name) {

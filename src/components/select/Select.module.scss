@@ -51,21 +51,20 @@ $-base: (
     @include mx.focus-ring;
 
     gap: fn.rem(2);
-    min-height: fn.rem(44);
+    min-height: typo.$page-title-line-height;
   }
 
   .label {
     @include typo.style(
       map.get(typo.$title, 'm'),
       700,
-      fn.rem(44),
+      typo.$page-title-line-height,
       typo.$title-tracking,
       map.get(color.$blue, '70'),
       fonts.$family-aggro
     );
 
     position: relative;
-    pointer-events: none;
 
     &::after {
       position: absolute;
@@ -80,7 +79,6 @@ $-base: (
 
   .arrow {
     color: map.get(color.$blue, '70');
-    pointer-events: none;
     transform: rotate(var(--select-arrow-rotate));
 
     &.is-opened {

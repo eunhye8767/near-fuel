@@ -28,7 +28,7 @@
     @include typo.style(
       map.get(typo.$title, 'm'),
       700,
-      fn.rem(44),
+      typo.$page-title-line-height,
       typo.$title-tracking,
       $family: fonts.$family-aggro
     );
