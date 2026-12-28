@@ -9,40 +9,41 @@
 @use 'components/button';
 
 $-base: (
-  'padding-x': fn.rem(12),
-  'radius': map.get(v.$radius, 'm'),
-  'font-size': fn.rem(map.get(typo.$body, 'm')),
-  'bg-color': map.get(color.$surface, 'white'),
-  'disabled-border-color': map.get(color.$gray, '20'),
-  'size': (
-    'm': (
-      'height': fn.rem(48),
-    ),
-    's': (
-      'height': fn.rem(40),
-    ),
+  'height': (
+    'default': fn.rem(48),
+    's': fn.rem(40),
   ),
-  'variant': (
-    'primary': (
-      'text-color': map.get(color.$blue, '70'),
-      'border-color': map.get(color.$blue, '70'),
-      'hover-text-color': map.get(color.$blue, '80'),
-      'hover-border-color': map.get(color.$blue, '80'),
-      'hover-bg-color': fn.dim(6, map.get(color.$blue, '70')),
-      'active-text-color': map.get(color.$blue, '90'),
-      'active-border-color': map.get(color.$blue, '90'),
-      'active-bg-color': fn.dim(10, map.get(color.$blue, '70')),
-    ),
-    'secondary': (
-      'text-color': map.get(color.$gray, '90'),
-      'border-color': map.get(color.$gray, '30'),
-      'hover-text-color': map.get(color.$gray, '90'),
-      'hover-border-color': map.get(color.$gray, '40'),
-      'hover-bg-color': fn.dim(6, map.get(color.$gray, '90')),
-      'active-text-color': map.get(color.$gray, '90'),
-      'active-border-color': map.get(color.$gray, '50'),
-      'active-bg-color': fn.dim(10, map.get(color.$gray, '90')),
-    ),
+  'text-color': (
+    'default': map.get(color.$blue, '70'),
+    'secondary': map.get(color.$gray, '90'),
+  ),
+  'border-color': (
+    'default': map.get(color.$blue, '70'),
+    'secondary': map.get(color.$gray, '30'),
+  ),
+  'hover-text-color': (
+    'default': map.get(color.$blue, '80'),
+    'secondary': map.get(color.$gray, '90'),
+  ),
+  'hover-border-color': (
+    'default': map.get(color.$blue, '80'),
+    'secondary': map.get(color.$gray, '40'),
+  ),
+  'hover-bg-color': (
+    'default': fn.dim(6, map.get(color.$blue, '70')),
+    'secondary': fn.dim(6, map.get(color.$gray, '90')),
+  ),
+  'active-text-color': (
+    'default': map.get(color.$blue, '90'),
+    'secondary': map.get(color.$gray, '90'),
+  ),
+  'active-border-color': (
+    'default': map.get(color.$blue, '90'),
+    'secondary': map.get(color.$gray, '50'),
+  ),
+  'active-bg-color': (
+    'default': fn.dim(10, map.get(color.$blue, '70')),
+    'secondary': fn.dim(10, map.get(color.$gray, '90')),
   ),
 );
 
@@ -50,38 +51,37 @@ $-base: (
   .box-button {
     @include button.default($icon: false);
 
-    @each $values in map.remove($-base, 'size', 'variant'),
-      map.get($-base, 'size', 'm'), map.get($-base, 'variant', 'primary')
-    {
-      @each $key, $value in $values {
-        --button-#{$key}: #{$value};
-      }
+    @each $key, $value in $-base {
+      --button-#{$key}: #{map.get($value, 'default')};
     }
+
+    --button-font-size: #{fn.rem(map.get(typo.$body, 'm'))};
+    --button-bg-color: #{map.get(color.$surface, 'white')};
 
     max-width: 100%;
     height: var(--button-height);
-    padding: 0 var(--button-padding-x);
+    padding: 0 fn.rem(12);
     background: var(--button-bg-color);
     border: 1px solid var(--button-border-color);
-    border-radius: var(--button-radius);
+    border-radius: map.get(v.$radius, 'm');
     transition:
       background-color var(--button-duration),
       border-color var(--button-duration);
 
     &[data-size='s'] {
-      @each $key, $value in map.get($-base, 'size', 's') {
-        --button-#{$key}: #{$value};
-      }
+      --button-height: #{map.get($-base, 'height', 's')};
     }
 
     &[data-variant='secondary'] {
-      @each $key, $value in map.get($-base, 'variant', 'secondary') {
-        --button-#{$key}: #{$value};
+      @each $key, $value in $-base {
+        @if map.has-key($value, 'secondary') {
+          --button-#{$key}: #{map.get($value, 'secondary')};
+        }
       }
     }
 
     &:disabled {
-      --button-border-color: var(--button-disabled-border-color);
+      --button-border-color: #{map.get(color.$gray, '20')};
     }
 
     @include mx.hover-only {
