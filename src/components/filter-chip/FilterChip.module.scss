@@ -8,27 +8,23 @@
 @use 'base/typography' as typo;
 
 $-base: (
-  'list-gap': fn.rem(6),
-  'list-padding-x': map.get(v.$screen-padding-x, 'mobile'),
-  'height': fn.rem(40),
-  'padding-left': fn.rem(8),
-  'padding-right': fn.rem(14),
-  'gap': fn.rem(8),
-  'radius': map.get(v.$radius, 'full'),
-  'font-size': fn.rem(map.get(typo.$body, 'm')),
-  'font-weight': 500,
-  'icon-size': fn.rem(20),
-  'icon-color': map.get(color.$gray, '80'),
-  'text-color': map.get(color.$gray, '80'),
-  'border-color': map.get(color.$gray, '30'),
-  'border-inset': 0,
-  'bg-color': map.get(color.$surface, 'white'),
-  'hover-border-color': map.get(color.$blue, '70'),
-  'active-bg-color': map.get(color.$gray, '10'),
-  'selected-icon-color': map.get(color.$gray, '90'),
-  'selected-text-color': map.get(color.$gray, '90'),
-  'selected-border-color': map.get(color.$blue, '70'),
-  'selected-bg-color': map.get(color.$blue, '10'),
+  'text-color': (
+    'default': map.get(color.$gray, '80'),
+    'selected': map.get(color.$gray, '90'),
+  ),
+  'border-color': (
+    'default': map.get(color.$gray, '30'),
+    'selected': map.get(color.$blue, '70'),
+  ),
+  'border-inset': (
+    'default': 0,
+    'selected': 1px,
+  ),
+  'bg-color': (
+    'default': map.get(color.$surface, 'white'),
+    'active': map.get(color.$gray, '10'),
+    'selected': map.get(color.$blue, '10'),
+  ),
   'duration': 0.2s,
 );
 
@@ -37,11 +33,13 @@ $-base: (
     @include mx.flex;
     @include mx.scrollbar-hidden;
 
-    @each $key, $value in $-base {
-      --filterchip-#{$key}: #{$value};
-    }
+    --filterchip-list-padding-x: #{map.get(v.$screen-padding-x, 'mobile')};
+    --filterchip-text-color: #{map.get($-base, 'text-color', 'default')};
+    --filterchip-border-color: #{map.get($-base, 'border-color', 'default')};
+    --filterchip-border-inset: #{map.get($-base, 'border-inset', 'default')};
+    --filterchip-bg-color: #{map.get($-base, 'bg-color', 'default')};
 
-    gap: var(--filterchip-list-gap);
+    gap: fn.rem(6);
     padding: 0 var(--filterchip-list-padding-x);
     overflow-x: auto;
     overscroll-behavior-x: none;
@@ -58,57 +56,51 @@ $-base: (
     @include mx.flex(flex, row, center);
     @include mx.focus-ring($offset: -5px);
 
-    --svgicon-size: var(--filterchip-icon-size);
+    --svgicon-size: #{fn.rem(20)};
 
     flex-shrink: 0;
-    gap: var(--filterchip-gap);
-    height: var(--filterchip-height);
-    padding: 0 var(--filterchip-padding-right) 0 var(--filterchip-padding-left);
+    gap: fn.rem(8);
+    height: fn.rem(40);
+    padding: 0 fn.rem(14) 0 fn.rem(8);
     background: var(--filterchip-bg-color);
     border: 1px solid var(--filterchip-border-color);
-    border-radius: var(--filterchip-radius);
+    border-radius: map.get(v.$radius, 'full');
     box-shadow: inset 0 0 0 var(--filterchip-border-inset)
       var(--filterchip-border-color);
     transition:
-      background-color var(--filterchip-duration),
-      border-color var(--filterchip-duration),
-      box-shadow var(--filterchip-duration);
+      background-color map.get($-base, 'duration'),
+      border-color map.get($-base, 'duration'),
+      box-shadow map.get($-base, 'duration');
 
     &:not(.is-selected) {
       @include mx.hover-only {
-        --filterchip-border-color: var(--filterchip-hover-border-color);
-        --filterchip-border-inset: 1px;
+        --filterchip-border-color: #{map.get($-base, 'border-color', 'selected')};
+        --filterchip-border-inset: #{map.get($-base, 'border-inset', 'selected')};
       }
 
-      // active 테두리는 hover와 같은 값
       @include mx.pressed {
-        --filterchip-bg-color: var(--filterchip-active-bg-color);
-        --filterchip-border-color: var(--filterchip-hover-border-color);
-        --filterchip-border-inset: 1px;
+        --filterchip-bg-color: #{map.get($-base, 'bg-color', 'active')};
+        --filterchip-border-color: #{map.get($-base, 'border-color', 'selected')};
+        --filterchip-border-inset: #{map.get($-base, 'border-inset', 'selected')};
       }
     }
 
     &.is-selected {
-      --filterchip-icon-color: var(--filterchip-selected-icon-color);
-      --filterchip-text-color: var(--filterchip-selected-text-color);
-      --filterchip-border-color: var(--filterchip-selected-border-color);
-      --filterchip-bg-color: var(--filterchip-selected-bg-color);
-      --filterchip-border-inset: 1px;
+      --filterchip-text-color: #{map.get($-base, 'text-color', 'selected')};
+      --filterchip-border-color: #{map.get($-base, 'border-color', 'selected')};
+      --filterchip-bg-color: #{map.get($-base, 'bg-color', 'selected')};
+      --filterchip-border-inset: #{map.get($-base, 'border-inset', 'selected')};
     }
   }
 
   .icon {
-    color: var(--filterchip-icon-color);
-    transition: color var(--filterchip-duration);
+    color: var(--filterchip-text-color);
+    transition: color map.get($-base, 'duration');
   }
 
   .text {
-    @include typo.style(
-      var(--filterchip-font-size),
-      var(--filterchip-font-weight),
-      $color: var(--filterchip-text-color)
-    );
+    @include typo.body('m', 500, var(--filterchip-text-color));
 
-    transition: color var(--filterchip-duration);
+    transition: color map.get($-base, 'duration');
   }
 }

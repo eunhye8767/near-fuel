@@ -42,7 +42,7 @@ const meta = preview.meta({
 });
 
 // 주유소 브랜드
-export const Logo = meta.story();
+export const Default = meta.story();
 
 // 전기 충전 타입
 export const Icon = meta.story({
