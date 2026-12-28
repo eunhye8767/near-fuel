@@ -7,109 +7,107 @@
 @use 'base/color' as color;
 @use 'base/typography' as typo;
 
-$-transition: 0.2s;
 $-base: (
   'padding': fn.rem(4),
   'height': fn.rem(40),
   'radius': map.get(v.$radius, 'full'),
-  'font-size': fn.rem(map.get(typo.$body, 'm')),
-  'font-weight': 500,
-  'list-bg-color': map.get(color.$gray, '10'),
-  'bg-color': transparent,
-  'text-color': map.get(color.$gray, '70'),
-  'hover-bg-color': fn.dim(30, map.get(color.$surface, 'white')),
-  'hover-text-color': map.get(color.$gray, '80'),
-  'active-bg-color': fn.dim(50, map.get(color.$surface, 'white')),
-  'active-text-color': map.get(color.$gray, '90'),
-  'selected-font-weight': 700,
-  'selected-text-color': map.get(color.$blue, '70'),
-  'selected-bg-color': map.get(color.$surface, 'white'),
-  'duration': 0.3s,
+  'duration': 0.2s,
   'delay': 0.1s,
-  'easing': cubic-bezier(0.4, 0, 0.2, 1),
+  'font-weight': (
+    'default': 500,
+    'selected': 700,
+  ),
+  'text-color': (
+    'default': map.get(color.$gray, '70'),
+    'hover': map.get(color.$gray, '80'),
+    'active': map.get(color.$gray, '90'),
+    'selected': map.get(color.$blue, '70'),
+  ),
+  'bg-color': (
+    'default': transparent,
+    'hover': fn.dim(30, map.get(color.$surface, 'white')),
+    'active': fn.dim(50, map.get(color.$surface, 'white')),
+  ),
 );
 
 @layer ui {
   .tab {
-    @each $key, $value in $-base {
-      --tab-#{$key}: #{$value};
-    }
+    --tab-font-weight: #{map.get($-base, 'font-weight', 'default')};
+    --tab-text-color: #{map.get($-base, 'text-color', 'default')};
+    --tab-bg-color: #{map.get($-base, 'bg-color', 'default')};
+    --tab-item-width: calc((100% - #{map.get($-base, 'padding')} * 2) / var(--tab-count));
   }
 
   .list {
     @include mx.flex;
 
     position: relative;
-    padding: var(--tab-padding);
-    background: var(--tab-list-bg-color);
-    border-radius: var(--tab-radius);
+    padding: map.get($-base, 'padding');
+    background: map.get(color.$gray, '10');
+    border-radius: map.get($-base, 'radius');
   }
 
   .capsule {
-    $-item-width: calc((100% - var(--tab-padding) * 2) / var(--tab-count));
-
     position: absolute;
-    top: var(--tab-padding);
+    top: map.get($-base, 'padding');
     right: calc(
-      100% - var(--tab-padding) - #{$-item-width} * (var(--tab-index) + 1)
+      100% - #{map.get($-base, 'padding')} - var(--tab-item-width) * (var(--tab-index) + 1)
     );
-    left: calc(var(--tab-padding) + #{$-item-width} * var(--tab-index));
-    height: var(--tab-height);
-    background: var(--tab-selected-bg-color);
-    border-radius: var(--tab-radius);
+    left: calc(
+      #{map.get($-base, 'padding')} + var(--tab-item-width) * var(--tab-index)
+    );
+    height: map.get($-base, 'height');
+    background: map.get(color.$surface, 'white');
+    border-radius: map.get($-base, 'radius');
 
     @media (prefers-reduced-motion: no-preference) {
-      transition-timing-function: var(--tab-easing);
-      transition-duration: var(--tab-duration);
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transition-duration: 0.3s;
       transition-property: left, right;
 
       // 오른쪽 끝 먼저 이동
       &.is-right {
-        transition-delay: var(--tab-delay), 0s;
+        transition-delay: map.get($-base, 'delay'), 0s;
       }
 
       // 왼쪽 끝 먼저 이동
       &.is-left {
-        transition-delay: 0s, var(--tab-delay);
+        transition-delay: 0s, map.get($-base, 'delay');
       }
     }
   }
 
   .item {
-    @include typo.style(
-      var(--tab-font-size),
-      var(--tab-font-weight),
-      $color: var(--tab-text-color)
-    );
+    @include typo.body('m', var(--tab-font-weight), var(--tab-text-color));
     @include mx.focus-ring;
 
     position: relative;
     flex: 1 1 0;
     min-width: 0;
-    height: var(--tab-height);
+    height: map.get($-base, 'height');
     background: var(--tab-bg-color);
-    border-radius: var(--tab-radius);
+    border-radius: map.get($-base, 'radius');
     transition:
-      color $-transition,
-      background-color $-transition;
+      color map.get($-base, 'duration'),
+      background-color map.get($-base, 'duration');
 
     &:not(.is-selected) {
       @include mx.hover-only {
-        --tab-text-color: var(--tab-hover-text-color);
-        --tab-bg-color: var(--tab-hover-bg-color);
+        --tab-text-color: #{map.get($-base, 'text-color', 'hover')};
+        --tab-bg-color: #{map.get($-base, 'bg-color', 'hover')};
       }
 
       @include mx.pressed {
-        --tab-text-color: var(--tab-active-text-color);
-        --tab-bg-color: var(--tab-active-bg-color);
+        --tab-text-color: #{map.get($-base, 'text-color', 'active')};
+        --tab-bg-color: #{map.get($-base, 'bg-color', 'active')};
       }
     }
 
     &.is-selected {
-      --tab-text-color: var(--tab-selected-text-color);
-      --tab-font-weight: var(--tab-selected-font-weight);
+      --tab-text-color: #{map.get($-base, 'text-color', 'selected')};
+      --tab-font-weight: #{map.get($-base, 'font-weight', 'selected')};
 
-      pointer-events: none;
+      cursor: default;
     }
   }
 
