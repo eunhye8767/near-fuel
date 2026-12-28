@@ -10,7 +10,6 @@ const meta = preview.meta({
   parameters: { layout: 'centered' },
   args: {
     type: 'empty',
-    align: 'center',
     title: '현재 3km 안에\n현대오일뱅크 주유소가 없습니다.',
   },
 });
@@ -37,7 +36,6 @@ export const NoLocation = meta.story({
 // 검색 결과 없음
 export const NoResult = meta.story({
   args: {
-    align: 'top',
     keyword: '○○○',
     title: '검색 결과가 없습니다.',
     message: '동, 도로명, 건물명을\n다시 확인해 주세요.',

@@ -54,6 +54,7 @@ export default defineMain({
           'FilterChip',
           'UpdateInfo',
           'PageTitle',
+          'Empty',
           '*',
         ],
         'Pages',

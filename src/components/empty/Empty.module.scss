@@ -3,10 +3,12 @@
 @use 'sass:map';
 @use 'abstracts/functions' as fn;
 @use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
 @use 'base/color' as color;
 @use 'base/typography' as typo;
+@use 'components/button';
 
-$base: (
+$-base: (
   'padding-top': fn.rem(16),
   'padding-bottom': fn.rem(16),
   'gap': fn.rem(8),
@@ -16,18 +18,25 @@ $base: (
   'keyword-color': map.get(color.$blue, '70'),
   'text-color': map.get(color.$gray, '70'),
   'button-margin': fn.rem(8),
-  'button-icon-size': fn.rem(22),
-);
-$types: (
-  'error': (
-    'icon-size': fn.rem(44),
-    'icon-gap': fn.rem(12),
+  'button': (
+    'height': fn.rem(48),
+    'padding-x': fn.rem(12),
+    'gap': fn.rem(6),
+    'radius': map.get(v.$radius, 's'),
+    'font-size': fn.rem(map.get(typo.$body, 'm')),
+    'icon-size': fn.rem(22),
+    'text-color': map.get(color.$gray, '90'),
+    'icon-color': map.get(color.$gray, '90'),
+    'border-color': map.get(color.$gray, '30'),
+    'bg-color': map.get(color.$surface, 'white'),
+    'hover-border-color': map.get(color.$gray, '40'),
+    'active-border-color': map.get(color.$gray, '50'),
   ),
-);
-$aligns: (
-  'top': (
-    'padding-top': fn.rem(120),
-    'padding-bottom': 0,
+  'type': (
+    'error': (
+      'icon-size': fn.rem(44),
+      'icon-gap': fn.rem(12),
+    ),
   ),
 );
 
@@ -36,7 +45,7 @@ $aligns: (
     @include mx.flex(flex, column, center, center);
     @include mx.text-break;
 
-    @each $key, $value in $base {
+    @each $key, $value in map.remove($-base, 'button', 'type') {
       --empty-#{$key}: #{$value};
     }
 
@@ -46,17 +55,9 @@ $aligns: (
     word-break: keep-all;
 
     &[data-type='error'] {
-      @each $key, $value in map.get($types, 'error') {
+      @each $key, $value in map.get($-base, 'type', 'error') {
         --empty-#{$key}: #{$value};
       }
-    }
-
-    &[data-align='top'] {
-      @each $key, $value in map.get($aligns, 'top') {
-        --empty-#{$key}: #{$value};
-      }
-
-      justify-content: flex-start;
     }
   }
 
@@ -80,8 +81,45 @@ $aligns: (
   }
 
   .button {
-    --button-icon-size: var(--empty-button-icon-size);
+    @include button.default($icon: false, $text: false);
 
+    @each $key, $value in map.get($-base, 'button') {
+      --button-#{$key}: #{$value};
+    }
+
+    gap: var(--button-gap);
+    max-width: 100%;
+    height: var(--button-height);
+    padding: 0 var(--button-padding-x);
     margin-top: var(--empty-button-margin);
+    background: var(--button-bg-color);
+    border: 1px solid var(--button-border-color);
+    border-radius: var(--button-radius);
+    transition: border-color var(--button-duration);
+
+    @include mx.hover-only {
+      --button-border-color: var(--button-hover-border-color);
+    }
+
+    @include mx.pressed {
+      --button-border-color: var(--button-active-border-color);
+    }
+  }
+
+  .button-icon {
+    --svgicon-size: var(--button-icon-size);
+
+    color: var(--button-icon-color);
+  }
+
+  .button-text {
+    @include mx.ellipsis-single;
+    @include typo.style(
+      var(--button-font-size),
+      500,
+      $color: var(--button-text-color)
+    );
+
+    min-width: 0;
   }
 }

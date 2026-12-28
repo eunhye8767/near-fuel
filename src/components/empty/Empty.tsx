@@ -1,6 +1,5 @@
 // src/components/empty/Empty.tsx
 
-import buttonStyles from '@/components/button/Button.module.scss';
 import SvgIcon from '@/components/icon/SvgIcon';
 import styles from './Empty.module.scss';
 
@@ -27,8 +26,6 @@ interface EmptyProps {
   // 제목 첫 줄 검색어
   keyword?: string;
   button?: EmptyButton;
-  // center 세로 가운데, top 위에서부터
-  align?: 'center' | 'top';
 }
 
 // type별 알림 role
@@ -59,7 +56,6 @@ export default function Empty({
   message,
   keyword,
   button,
-  align = 'center',
 }: EmptyProps) {
   const iconName = type === 'error' ? ERROR_ICON : icon;
 
@@ -67,7 +63,6 @@ export default function Empty({
     <div
       role={ROLES[type]}
       data-type={type !== 'empty' ? type : undefined}
-      data-align={align !== 'center' ? align : undefined}
       className={styles.empty}
     >
       {iconName && (
@@ -86,7 +81,7 @@ export default function Empty({
       {button && (
         <button
           type="button"
-          className={[buttonStyles.button, styles.button].join(' ')}
+          className={styles.button}
           onClick={button.onClick}
         >
           {button.icon && (
@@ -94,10 +89,10 @@ export default function Empty({
               name={button.icon}
               motion={button.motion}
               noShrink
-              className={buttonStyles.icon}
+              className={styles['button-icon']}
             />
           )}
-          <span className={buttonStyles.text}>{button.label}</span>
+          <span className={styles['button-text']}>{button.label}</span>
         </button>
       )}
     </div>
