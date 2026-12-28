@@ -10,11 +10,15 @@ import type {
 const NEW_WINDOW_TEXT = '새 창 열림';
 
 export interface ButtonBaseProps {
-  // 링크 주소, 있으면 a 태그
+  // 출력 태그, 기본 button
+  as?: 'button' | 'a';
+  // 링크 주소
   href?: string;
   target?: HTMLAttributeAnchorTarget;
-  // button 태그 전용
+  // href 미입력 시 비활성 처리
   disabled?: boolean;
+  // disabled와 동일 처리
+  'aria-disabled'?: boolean | 'true' | 'false';
   onClick?: MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>;
   'aria-label'?: string;
   className?: string;
@@ -24,18 +28,23 @@ export interface ButtonBaseProps {
   [key: `data-${string}`]: string | undefined;
 }
 
-// 버튼 4종 공통 태그 선택, 새 창 안내
+// 공통 태그 선택, 새 창 안내
 export default function ButtonBase({
+  as = 'button',
   href,
   target,
   disabled,
+  'aria-disabled': ariaDisabled,
   onClick,
   'aria-label': ariaLabel,
   className,
   children,
   ...dataProps
 }: ButtonBaseProps) {
-  const isNewWindow = Boolean(href) && target === '_blank';
+  const isDisabled =
+    disabled || ariaDisabled === true || ariaDisabled === 'true';
+  const isNewWindow =
+    as === 'a' && Boolean(href) && target === '_blank' && !isDisabled;
   const label =
     ariaLabel && isNewWindow ? `${ariaLabel} ${NEW_WINDOW_TEXT}` : ariaLabel;
   const content = (
@@ -47,32 +56,34 @@ export default function ButtonBase({
     </>
   );
 
-  if (href) {
+  if (as === 'button') {
     return (
-      <a
+      <button
         {...dataProps}
-        href={href}
-        target={target}
-        rel={isNewWindow ? 'noopener noreferrer' : undefined}
+        type="button"
+        disabled={isDisabled}
         aria-label={label}
         className={className}
         onClick={onClick}
       >
         {content}
-      </a>
+      </button>
     );
   }
 
+  const isLinkDisabled = !href || isDisabled;
+  const linkProps = isLinkDisabled
+    ? ({ role: 'link', 'aria-disabled': 'true' } as const)
+    : {
+        href,
+        target,
+        rel: isNewWindow ? 'noopener noreferrer' : undefined,
+        onClick,
+      };
+
   return (
-    <button
-      {...dataProps}
-      type="button"
-      disabled={disabled}
-      aria-label={label}
-      className={className}
-      onClick={onClick}
-    >
+    <a {...dataProps} {...linkProps} aria-label={label} className={className}>
       {content}
-    </button>
+    </a>
   );
 }

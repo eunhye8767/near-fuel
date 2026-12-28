@@ -128,7 +128,7 @@
       │   └── api/              ← 예정, 외부 API 호출 Route Handler
       ├── components/           화면 컴포넌트, tsx, module.scss
       │   ├── alert/            얼럿
-      │   ├── button/           버튼 4종
+      │   ├── button/           버튼
       │   ├── empty/            빈 화면, 오류 안내
       │   ├── filter-chip/      필터 칩
       │   ├── icon/             SvgIcon
@@ -2031,7 +2031,7 @@ EV_API_KEY=한국환경공단 API 키
 | layer | 순서 | 대상 |
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
-| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼 4종, SvgIcon, Tab, FilterChip, Select, UpdateInfo |
+| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo |
 | components | 3 | ui를 조합하는 컴포넌트: Alert, FilterChipGroup, Empty, PageTitle부터 |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 

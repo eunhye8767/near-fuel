@@ -24,7 +24,7 @@ $duration: 0.2s;
     user-select: none;
   }
 
-  &:disabled {
+  @include mx.disabled {
     background: var(--button-disabled-bg-color, #{map.get(color.$gray, '10')});
 
     @if $icon {

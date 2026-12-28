@@ -10,6 +10,7 @@ const meta = preview.meta({
   args: {
     disabled: false,
     children: '길찾기',
+    as: 'a',
     href: 'https://map.kakao.com/',
     target: '_blank',
     'aria-label': '○○주유소 길찾기',
