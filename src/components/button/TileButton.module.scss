@@ -10,51 +10,47 @@
 @use 'components/button';
 
 $-base: (
-  'size': fn.rem(72),
-  'radius': map.get(v.$radius, 'l'),
-  'gap': fn.rem(4),
-  'font-size': fn.rem(map.get(typo.$body, 'm')),
-  'icon-size': fn.rem(24),
-  'text-color': map.get(color.$gray, '80'),
-  'icon-color': map.get(color.$gray, '80'),
-  'bg-color': map.get(color.$gray, '10'),
-  'hover-text-color': map.get(color.$gray, '90'),
-  'hover-icon-color': map.get(color.$gray, '90'),
-  'hover-bg-color': fn.dim(50, map.get(color.$gray, '10')),
-  'active-text-color': map.get(color.$gray, '100'),
-  'active-icon-color': map.get(color.$gray, '100'),
-  'active-bg-color': sass-color.mix(
-      map.get(color.$gray, '90'),
-      map.get(color.$gray, '10'),
-      6%
-    ),
+  'text-color': (
+    'default': map.get(color.$gray, '80'),
+    'hover': map.get(color.$gray, '90'),
+    'active': map.get(color.$gray, '100'),
+  ),
+  'bg-color': (
+    'default': map.get(color.$gray, '10'),
+    'hover': fn.dim(50, map.get(color.$gray, '10')),
+    'active': sass-color.mix(
+        map.get(color.$gray, '90'),
+        map.get(color.$gray, '10'),
+        6%
+      ),
+  ),
 );
 
 @layer ui {
   .tile-button {
     @include button.default(column);
-    @include mx.size(var(--button-size));
+    @include mx.size(fn.rem(72));
 
-    @each $key, $value in $-base {
-      --button-#{$key}: #{$value};
-    }
+    --button-text-color: #{map.get($-base, 'text-color', 'default')};
+    --button-icon-color: var(--button-text-color);
+    --button-bg-color: #{map.get($-base, 'bg-color', 'default')};
+    --button-font-size: #{fn.rem(map.get(typo.$body, 'm'))};
+    --button-icon-size: #{fn.rem(24)};
 
     flex-shrink: 0;
-    gap: var(--button-gap);
+    gap: fn.rem(4);
     background: var(--button-bg-color);
-    border-radius: var(--button-radius);
+    border-radius: map.get(v.$radius, 'l');
     transition: background-color var(--button-duration);
 
     @include mx.hover-only {
-      --button-text-color: var(--button-hover-text-color);
-      --button-icon-color: var(--button-hover-icon-color);
-      --button-bg-color: var(--button-hover-bg-color);
+      --button-text-color: #{map.get($-base, 'text-color', 'hover')};
+      --button-bg-color: #{map.get($-base, 'bg-color', 'hover')};
     }
 
     @include mx.pressed {
-      --button-text-color: var(--button-active-text-color);
-      --button-icon-color: var(--button-active-icon-color);
-      --button-bg-color: var(--button-active-bg-color);
+      --button-text-color: #{map.get($-base, 'text-color', 'active')};
+      --button-bg-color: #{map.get($-base, 'bg-color', 'active')};
     }
   }
 
