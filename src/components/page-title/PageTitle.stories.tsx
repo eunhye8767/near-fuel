@@ -31,14 +31,13 @@ const meta = preview.meta({
     radius: '3',
     onRadiusChange: () => {},
   },
+  argTypes: {
+    area: { control: 'inline-radio', options: ['my', 'this'] },
+    target: { control: 'inline-radio', options: ['gas', 'ev'] },
+    radius: { control: 'inline-radio', options: ['1', '2', '3'] },
+  },
   render: (args) => PageTitleExample(args),
 });
 
 // 주유소 내 주변
 export const Default = meta.story();
-
-// 충전소 내 주변
-export const Ev = meta.story({ args: { target: 'ev' } });
-
-// 주유소 이 주변
-export const ThisArea = meta.story({ args: { area: 'this' } });

@@ -42,7 +42,7 @@ export default function PageTitle({
             onChange={onRadiusChange}
           />
         </div>
-        <div className={`${styles.text} ${styles.target}`}>
+        <div className={styles.text}>
           가까운 {TARGET_LABELS[target]}는?
         </div>
       </div>

@@ -7,24 +7,11 @@
 @use 'base/fonts' as fonts;
 @use 'base/typography' as typo;
 
-$-base: (
-  'gap': fn.rem(4),
-  'area-gap': fn.rem(12),
-  'title-line-height': fn.rem(44),
-  'title-color': map.get(color.$gray, '90'),
-  'notice-color': map.get(color.$gray, '70'),
-  'notice-line-height': 1.4,
-);
-
 @layer components {
   .pagetitle {
     @include mx.flex($direction: column);
 
-    @each $key, $value in $-base {
-      --pagetitle-#{$key}: #{$value};
-    }
-
-    gap: var(--pagetitle-gap);
+    gap: fn.rem(4);
   }
 
   .title {
@@ -34,22 +21,17 @@ $-base: (
   .area {
     @include mx.flex($align: center, $wrap: wrap);
 
-    gap: 0 var(--pagetitle-area-gap);
+    gap: 0 fn.rem(12);
   }
 
   .text {
     @include typo.style(
       map.get(typo.$title, 'm'),
       700,
-      var(--pagetitle-title-line-height),
+      fn.rem(44),
       typo.$title-tracking,
-      var(--pagetitle-title-color),
-      fonts.$family-aggro
+      $family: fonts.$family-aggro
     );
-  }
-
-  .target {
-    word-break: keep-all;
   }
 
   .notice {
@@ -57,8 +39,8 @@ $-base: (
     @include typo.style(
       map.get(typo.$body, 's'),
       400,
-      var(--pagetitle-notice-line-height),
-      $color: var(--pagetitle-notice-color)
+      1.4,
+      $color: map.get(color.$gray, '70')
     );
 
     &::before {
