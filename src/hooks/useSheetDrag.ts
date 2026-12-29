@@ -27,8 +27,10 @@ interface SheetDragOptions {
   handleRef: RefObject<HTMLElement | null>;
   // 세로 스크롤 영역
   scrollRef: RefObject<HTMLElement | null>;
-  // 끌기와 손잡이의 높이 변경 막기
-  disabled?: boolean;
+  // 끌기 제외 요소
+  ignoreRef?: RefObject<HTMLElement | null>;
+  // 목록 스크롤 막힘
+  isScrollLocked?: boolean;
   onHeightChange?: (height: number, isDragging: boolean) => void;
 }
 
@@ -52,7 +54,8 @@ export function useSheetDrag({
   sheetRef,
   handleRef,
   scrollRef,
-  disabled = false,
+  ignoreRef,
+  isScrollLocked = false,
   onHeightChange,
 }: SheetDragOptions) {
   const [state, setState] = useState<SheetState>({
@@ -63,8 +66,8 @@ export function useSheetDrag({
   const rangeRef = useRef({ min: 0, max: 0 });
   // 같은 값 중복 전달 방지
   const reportedRef = useRef({ height: -1, isDragging: false });
-  // 진행 중인 끌기 종료 함수
-  const endDragRef = useRef<(() => void) | null>(null);
+  // 진행 중인 목록 스크롤 끌기 종료 함수
+  const endScrollRef = useRef<(() => void) | null>(null);
 
   // 손잡이 출력 여부로 시트 배치 판단
   const isSheet = () => Boolean(handleRef.current?.getClientRects().length);
@@ -110,8 +113,6 @@ export function useSheetDrag({
 
   // 최소이면 처음 높이, 최소보다 높으면 최소
   const toggleHeight = () => {
-    if (disabled) return;
-
     const initial = measure();
 
     if (initial === null) return;
@@ -135,8 +136,10 @@ export function useSheetDrag({
     applyHeight(next, state.isDragging, next === current ? state.height : next);
   });
 
-  const isDragReady = useEffectEvent(() => !disabled && isSheet());
-  const getIsMin = useEffectEvent(() => state.isMin);
+  const isDragReady = useEffectEvent(() => isSheet());
+  const isListScrollable = useEffectEvent(
+    () => !state.isMin && !isScrollLocked,
+  );
   const startDrag = useEffectEvent(() => {
     measure();
   });
@@ -182,7 +185,8 @@ export function useSheetDrag({
 
     const getMode = (distanceX: number, distanceY: number): DragMode => {
       if (Math.abs(distanceX) >= Math.abs(distanceY)) return 'none';
-      if (!isInList || getIsMin()) return 'sheet';
+      // 최소 높이이거나 목록 스크롤이 막히면 목록에서도 높이 변경
+      if (!isInList || !isListScrollable()) return 'sheet';
 
       // 터치, 펜은 브라우저 기본 스크롤
       return isMouse ? 'scroll' : 'none';
@@ -195,17 +199,11 @@ export function useSheetDrag({
       mode = null;
     };
 
-    const endDrag = () => {
-      if (pointerId === null) return;
-
-      // 가로로 끈 마우스 클릭 포함, 터치는 짧은 가로 흔들림의 탭 허용
-      isClickBlocked = mode !== null && (mode !== 'none' || isMouse);
-      finish();
-    };
-
     const handlePointerDown = (event: PointerEvent) => {
       // 포인터 종류 구분 없이 클릭 무시 해제
       isClickBlocked = false;
+
+      if (ignoreRef?.current?.contains(event.target as Node)) return;
 
       if (!event.isPrimary || event.button !== 0 || !isDragReady()) return;
 
@@ -233,6 +231,8 @@ export function useSheetDrag({
         if (Math.hypot(distanceX, distanceY) < DRAG_THRESHOLD) return;
 
         mode = getMode(distanceX, distanceY);
+        // 가로로 끈 마우스 클릭 포함, 터치는 짧은 가로 흔들림의 탭 허용
+        isClickBlocked = mode !== 'none' || isMouse;
 
         if (mode === 'none') return;
 
@@ -256,7 +256,7 @@ export function useSheetDrag({
     };
 
     const handlePointerUp = (event: PointerEvent) => {
-      if (event.pointerId === pointerId) endDrag();
+      if (event.pointerId === pointerId) finish();
     };
 
     const handlePointerCancel = (event: PointerEvent) => {
@@ -282,7 +282,9 @@ export function useSheetDrag({
       if (pointerId !== null && isMouse) event.preventDefault();
     };
 
-    endDragRef.current = endDrag;
+    endScrollRef.current = () => {
+      if (mode === 'scroll') finish();
+    };
     sheet.addEventListener('pointerdown', handlePointerDown);
     // 시트 밖으로 빠르게 벗어난 이동 포함, 하위 요소보다 먼저 실행
     document.addEventListener('pointermove', handlePointerMove, true);
@@ -295,7 +297,7 @@ export function useSheetDrag({
     sheet.addEventListener('dragstart', preventMouseDefault);
 
     return () => {
-      endDragRef.current = null;
+      endScrollRef.current = null;
       sheet.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('pointermove', handlePointerMove, true);
       document.removeEventListener('pointerup', handlePointerUp, true);
@@ -305,12 +307,12 @@ export function useSheetDrag({
       sheet.removeEventListener('selectstart', preventMouseDefault);
       sheet.removeEventListener('dragstart', preventMouseDefault);
     };
-  }, [sheetRef, scrollRef]);
+  }, [sheetRef, scrollRef, ignoreRef]);
 
-  // 끄는 중에 막히면 그 시점의 높이로 종료
+  // 끄는 중에 목록 스크롤이 막히면 목록 스크롤 끌기만 종료
   useEffect(() => {
-    if (disabled) endDragRef.current?.();
-  }, [disabled]);
+    if (isScrollLocked) endScrollRef.current?.();
+  }, [isScrollLocked]);
 
   return { ...state, toggleHeight, isMinSheet };
 }

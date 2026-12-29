@@ -144,6 +144,7 @@
       │   ├── useDragScroll.ts  마우스 드래그 가로 스크롤
       │   ├── useEscapeKey.ts   Esc 키 입력 처리
       │   ├── useFocusTrap.ts   모달 안 포커스 순환
+      │   ├── usePanelDrag.ts   패널 끌어서 여닫기
       │   ├── useScrollLock.ts  모달 뒤 화면 스크롤 고정
       │   └── useSheetDrag.ts   하단 시트 높이 변경
       ├── lib/                  ← 예정, API 호출 함수, 좌표 변환
@@ -1643,8 +1644,9 @@ EV_API_KEY=한국환경공단 API 키
 
   - `useSheetDrag` 용도: 모바일, 태블릿 하단 시트의 높이를 끌기와 손잡이로 변경, 손잡이가 화면에 출력되지 않으면 실행 안 함
   - 높이 범위: 최소는 시트 위쪽부터 세로 스크롤 영역 위쪽까지 + 17px, 최대는 main 높이에서 타이틀 높이와 68px를 뺀 값
-  - 사용법: 최상위, 타이틀, 시트, 손잡이, 세로 스크롤 영역의 ref를 전달하고 height를 시트 높이에 적용, 최상위는 main 바로 아래에 배치
-  - 옵션: disabled는 기본 false, true이면 끌기와 손잡이로 높이 변경 안 함, 끄는 중에 true로 바뀌면 그 시점의 높이로 끌기 종료, main과 타이틀 크기 변경에 따른 높이 범위 조정은 유지
+  - 사용법: 최상위, 타이틀, 시트, 손잡이, 세로 스크롤 영역, 끌기 제외 요소의 ref를 전달하고 height를 시트 높이에 적용, 최상위는 main 바로 아래에 배치
+  - 옵션: isScrollLocked는 목록 스크롤 막힘 여부, 기본 false, true이면 목록에서 시작한 세로 끌기도 높이 변경, 끄는 중에 true로 바뀌면 목록 스크롤 끌기만 종료
+  - 옵션: ignoreRef는 끌기에서 제외할 요소의 ref, 선택
   - 반환 값: height는 변경 전 null, isMin, isDragging, toggleHeight는 손잡이 클릭 시 실행, isMinSheet는 시트가 최소 높이인지 확인
 
   ```tsx
@@ -1656,7 +1658,8 @@ EV_API_KEY=한국환경공단 API 키
     sheetRef,
     handleRef,
     scrollRef,
-    disabled: loading,
+    ignoreRef: locationRef,
+    isScrollLocked: isFit || loading,
     onHeightChange,
   });
   ```
@@ -1694,8 +1697,10 @@ EV_API_KEY=한국환경공단 API 키
      handleRef: RefObject<HTMLElement | null>;
      // 세로 스크롤 영역
      scrollRef: RefObject<HTMLElement | null>;
-     // 끌기와 손잡이의 높이 변경 막기
-     disabled?: boolean;
+     // 끌기 제외 요소
+     ignoreRef?: RefObject<HTMLElement | null>;
+     // 목록 스크롤 막힘
+     isScrollLocked?: boolean;
      onHeightChange?: (height: number, isDragging: boolean) => void;
    }
 
@@ -1719,7 +1724,8 @@ EV_API_KEY=한국환경공단 API 키
      sheetRef,
      handleRef,
      scrollRef,
-     disabled = false,
+     ignoreRef,
+     isScrollLocked = false,
      onHeightChange,
    }: SheetDragOptions) {
      const [state, setState] = useState<SheetState>({
@@ -1730,8 +1736,8 @@ EV_API_KEY=한국환경공단 API 키
      const rangeRef = useRef({ min: 0, max: 0 });
      // 같은 값 중복 전달 방지
      const reportedRef = useRef({ height: -1, isDragging: false });
-     // 진행 중인 끌기 종료 함수
-     const endDragRef = useRef<(() => void) | null>(null);
+     // 진행 중인 목록 스크롤 끌기 종료 함수
+     const endScrollRef = useRef<(() => void) | null>(null);
 
      // 손잡이 출력 여부로 시트 배치 판단
      const isSheet = () => Boolean(handleRef.current?.getClientRects().length);
@@ -1777,8 +1783,6 @@ EV_API_KEY=한국환경공단 API 키
 
      // 최소이면 처음 높이, 최소보다 높으면 최소
      const toggleHeight = () => {
-       if (disabled) return;
-
        const initial = measure();
 
        if (initial === null) return;
@@ -1802,8 +1806,10 @@ EV_API_KEY=한국환경공단 API 키
        applyHeight(next, state.isDragging, next === current ? state.height : next);
      });
 
-     const isDragReady = useEffectEvent(() => !disabled && isSheet());
-     const getIsMin = useEffectEvent(() => state.isMin);
+     const isDragReady = useEffectEvent(() => isSheet());
+     const isListScrollable = useEffectEvent(
+       () => !state.isMin && !isScrollLocked,
+     );
      const startDrag = useEffectEvent(() => {
        measure();
      });
@@ -1849,7 +1855,8 @@ EV_API_KEY=한국환경공단 API 키
 
        const getMode = (distanceX: number, distanceY: number): DragMode => {
          if (Math.abs(distanceX) >= Math.abs(distanceY)) return 'none';
-         if (!isInList || getIsMin()) return 'sheet';
+         // 최소 높이이거나 목록 스크롤이 막히면 목록에서도 높이 변경
+         if (!isInList || !isListScrollable()) return 'sheet';
 
          // 터치, 펜은 브라우저 기본 스크롤
          return isMouse ? 'scroll' : 'none';
@@ -1862,17 +1869,11 @@ EV_API_KEY=한국환경공단 API 키
          mode = null;
        };
 
-       const endDrag = () => {
-         if (pointerId === null) return;
-
-         // 가로로 끈 마우스 클릭 포함, 터치는 짧은 가로 흔들림의 탭 허용
-         isClickBlocked = mode !== null && (mode !== 'none' || isMouse);
-         finish();
-       };
-
        const handlePointerDown = (event: PointerEvent) => {
          // 포인터 종류 구분 없이 클릭 무시 해제
          isClickBlocked = false;
+
+         if (ignoreRef?.current?.contains(event.target as Node)) return;
 
          if (!event.isPrimary || event.button !== 0 || !isDragReady()) return;
 
@@ -1900,6 +1901,8 @@ EV_API_KEY=한국환경공단 API 키
            if (Math.hypot(distanceX, distanceY) < DRAG_THRESHOLD) return;
 
            mode = getMode(distanceX, distanceY);
+           // 가로로 끈 마우스 클릭 포함, 터치는 짧은 가로 흔들림의 탭 허용
+           isClickBlocked = mode !== 'none' || isMouse;
 
            if (mode === 'none') return;
 
@@ -1923,7 +1926,7 @@ EV_API_KEY=한국환경공단 API 키
        };
 
        const handlePointerUp = (event: PointerEvent) => {
-         if (event.pointerId === pointerId) endDrag();
+         if (event.pointerId === pointerId) finish();
        };
 
        const handlePointerCancel = (event: PointerEvent) => {
@@ -1949,7 +1952,9 @@ EV_API_KEY=한국환경공단 API 키
          if (pointerId !== null && isMouse) event.preventDefault();
        };
 
-       endDragRef.current = endDrag;
+       endScrollRef.current = () => {
+         if (mode === 'scroll') finish();
+       };
        sheet.addEventListener('pointerdown', handlePointerDown);
        // 시트 밖으로 빠르게 벗어난 이동 포함, 하위 요소보다 먼저 실행
        document.addEventListener('pointermove', handlePointerMove, true);
@@ -1962,7 +1967,7 @@ EV_API_KEY=한국환경공단 API 키
        sheet.addEventListener('dragstart', preventMouseDefault);
 
        return () => {
-         endDragRef.current = null;
+         endScrollRef.current = null;
          sheet.removeEventListener('pointerdown', handlePointerDown);
          document.removeEventListener('pointermove', handlePointerMove, true);
          document.removeEventListener('pointerup', handlePointerUp, true);
@@ -1972,14 +1977,200 @@ EV_API_KEY=한국환경공단 API 키
          sheet.removeEventListener('selectstart', preventMouseDefault);
          sheet.removeEventListener('dragstart', preventMouseDefault);
        };
-     }, [sheetRef, scrollRef]);
+     }, [sheetRef, scrollRef, ignoreRef]);
 
-     // 끄는 중에 막히면 그 시점의 높이로 종료
+     // 끄는 중에 목록 스크롤이 막히면 목록 스크롤 끌기만 종료
      useEffect(() => {
-       if (disabled) endDragRef.current?.();
-     }, [disabled]);
+       if (isScrollLocked) endScrollRef.current?.();
+     }, [isScrollLocked]);
 
      return { ...state, toggleHeight, isMinSheet };
+   }
+   ```
+
+  </details>
+
+  - `usePanelDrag` 용도: PC 패널을 여닫기 버튼으로 끌어서 접고 펼침, 놓을 때 끌기 시작 위치에서 패널 너비의 1/10 이상 이동했으면 반대 상태로 변경, 여닫기 버튼이 화면에 출력되지 않으면 실행 안 함
+  - 사용법: 패널과 여닫기 버튼의 ref, 닫힘 여부와 변경 함수를 전달하고 offset이 null이 아니면 패널 위치에 적용
+  - 옵션: panelRef는 이동하는 패널, handleRef는 끌기 시작 버튼, isClosed는 현재 닫힘 여부, onClosedChange는 놓은 뒤 바뀐 닫힘 여부로 실행
+  - 반환 값: offset은 끄는 중의 패널 위치 px, 끌기 중이 아니면 null
+
+  ```tsx
+  import { usePanelDrag } from '@/hooks/usePanelDrag';
+
+  const { offset } = usePanelDrag({
+    panelRef: rootRef,
+    handleRef: toggleRef,
+    isClosed,
+    onClosedChange: setIsClosed,
+  });
+  ```
+
+  <details>
+  <summary>8.14.7. <code>src/hooks/usePanelDrag.ts</code> 소스 보기</summary>
+
+   ```ts
+   // src/hooks/usePanelDrag.ts
+
+   import { useEffect, useEffectEvent, useState, type RefObject } from 'react';
+
+   // 끌기 판정 이동 거리 px
+   const DRAG_THRESHOLD = 5;
+   // 상태 변경 이동 거리, 패널 너비 대비 비율
+   const CHANGE_RATIO = 0.1;
+
+   interface PanelDragOptions {
+     // 이동하는 패널
+     panelRef: RefObject<HTMLElement | null>;
+     // 끌기 시작 버튼
+     handleRef: RefObject<HTMLElement | null>;
+     // 현재 닫힘 여부
+     isClosed: boolean;
+     onClosedChange: (isClosed: boolean) => void;
+   }
+
+   export function usePanelDrag({
+     panelRef,
+     handleRef,
+     isClosed,
+     onClosedChange,
+   }: PanelDragOptions) {
+     // 끄는 중의 패널 위치 px, 끌기 중이 아니면 null
+     const [offset, setOffset] = useState<number | null>(null);
+
+     // 패널 너비의 1/10 이상 이동 시 반대 상태, 미만이면 원래 상태
+     const changeClosed = useEffectEvent((distance: number, width: number) => {
+       const threshold = width * CHANGE_RATIO;
+       const isChanged = isClosed
+         ? distance >= threshold
+         : distance <= threshold * -1;
+
+       setOffset(null);
+
+       if (isChanged) onClosedChange(!isClosed);
+     });
+
+     useEffect(() => {
+       const panel = panelRef.current;
+       const handle = handleRef.current;
+
+       if (!panel || !handle) return;
+
+       // 누른 포인터, 없으면 null
+       let pointerId: number | null = null;
+       let startX = 0;
+       let startY = 0;
+       // 끌기 판정 전은 null
+       let startLeft: number | null = null;
+       let width = 0;
+       let lastLeft = 0;
+       let isClickBlocked = false;
+
+       const finish = () => {
+         pointerId = null;
+         startLeft = null;
+       };
+
+       // 놓은 위치로 상태 변경
+       const release = () => {
+         if (startLeft !== null) changeClosed(lastLeft - startLeft, width);
+
+         finish();
+       };
+
+       // 원래 상태로 복귀
+       const cancel = () => {
+         if (startLeft !== null) setOffset(null);
+
+         finish();
+       };
+
+       const handlePointerDown = (event: PointerEvent) => {
+         // 포인터 종류 구분 없이 클릭 무시 해제
+         isClickBlocked = false;
+
+         if (!event.isPrimary || event.button !== 0) return;
+
+         pointerId = event.pointerId;
+         startX = event.clientX;
+         startY = event.clientY;
+         startLeft = null;
+       };
+
+       const handlePointerMove = (event: PointerEvent) => {
+         if (event.pointerId !== pointerId) return;
+
+         // 화면 밖에서 버튼을 놓은 경우
+         if (event.buttons === 0) {
+           release();
+           return;
+         }
+
+         const distanceX = event.clientX - startX;
+         const distanceY = event.clientY - startY;
+
+         if (startLeft === null) {
+           if (Math.hypot(distanceX, distanceY) < DRAG_THRESHOLD) return;
+
+           // 세로 이동은 끌기 처리 종료
+           if (Math.abs(distanceX) <= Math.abs(distanceY)) {
+             finish();
+             return;
+           }
+
+           isClickBlocked = true;
+           width = panel.offsetWidth;
+           startLeft = panel.offsetLeft;
+           handle.setPointerCapture(event.pointerId);
+         }
+
+         // 패널 너비만큼 왼쪽부터 0까지
+         lastLeft = Math.min(Math.max(startLeft + distanceX, width * -1), 0);
+         setOffset(lastLeft);
+       };
+
+       const handlePointerUp = (event: PointerEvent) => {
+         if (event.pointerId === pointerId) release();
+       };
+
+       const handlePointerCancel = (event: PointerEvent) => {
+         if (event.pointerId === pointerId) cancel();
+       };
+
+       // 끌기 후 클릭 1회 무시
+       const handleClick = (event: MouseEvent) => {
+         if (!isClickBlocked) return;
+
+         isClickBlocked = false;
+         event.preventDefault();
+         event.stopPropagation();
+       };
+
+       // 키 입력 시 클릭 무시 해제
+       const handleKeyDown = () => {
+         isClickBlocked = false;
+       };
+
+       handle.addEventListener('pointerdown', handlePointerDown);
+       // 버튼 밖으로 빠르게 벗어난 이동 포함
+       document.addEventListener('pointermove', handlePointerMove);
+       document.addEventListener('pointerup', handlePointerUp);
+       document.addEventListener('pointercancel', handlePointerCancel);
+       // 버튼 클릭 처리 전 실행
+       handle.addEventListener('click', handleClick, true);
+       handle.addEventListener('keydown', handleKeyDown);
+
+       return () => {
+         handle.removeEventListener('pointerdown', handlePointerDown);
+         document.removeEventListener('pointermove', handlePointerMove);
+         document.removeEventListener('pointerup', handlePointerUp);
+         document.removeEventListener('pointercancel', handlePointerCancel);
+         handle.removeEventListener('click', handleClick, true);
+         handle.removeEventListener('keydown', handleKeyDown);
+       };
+     }, [panelRef, handleRef]);
+
+     return { offset };
    }
    ```
 

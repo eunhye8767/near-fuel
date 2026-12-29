@@ -8,13 +8,13 @@
 
 $-base: (
   'pc': map.get(v.$breakpoint, 'pc'),
+  'width': fn.rem(420),
   'gap': fn.rem(12),
   'handle-height': fn.rem(26),
   'radius': map.get(v.$radius, 'l'),
   'duration': 0.3s,
   'offset-x': (
     'default': 0,
-    'closed': -100%,
   ),
   'visibility': (
     'default': visible,
@@ -22,11 +22,11 @@ $-base: (
   ),
   'scroll-touch': (
     'default': pan-y pinch-zoom,
-    'min': pinch-zoom,
+    'locked': pinch-zoom,
   ),
   'scroll-overflow': (
     'default': auto,
-    'loading': hidden,
+    'locked': hidden,
   ),
   'handle-color': (
     'default': map.get(color.$gray, '20'),
@@ -75,23 +75,44 @@ $-base: (
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 0;
+      left: var(--listpanel-offset-x);
       z-index: map.get(v.$z-index, 'panel');
       visibility: var(--listpanel-visibility);
-      width: fn.rem(420);
-      border-right: 1px solid map.get(color.$gray, '30');
-      transform: translateX(var(--listpanel-offset-x));
+      width: map.get($-base, 'width');
+      border-right: 1px solid var(--listpanel-toggle-border-color);
 
       &.is-closed {
-        --listpanel-offset-x: #{map.get($-base, 'offset-x', 'closed')};
+        --listpanel-offset-x: #{map.get($-base, 'width') * -1};
         --listpanel-visibility: #{map.get($-base, 'visibility', 'closed')};
         --listpanel-toggle-rotate: #{map.get($-base, 'toggle-rotate', 'closed')};
       }
 
-      @media (prefers-reduced-motion: no-preference) {
-        transition:
-          transform map.get($-base, 'duration') ease-out,
-          visibility map.get($-base, 'duration') ease-out;
+      &.is-toggle-hover {
+        --listpanel-toggle-border-color: #{map.get(
+            $-base,
+            'toggle-border-color',
+            'hover'
+          )};
+      }
+
+      &.is-toggle-active {
+        --listpanel-toggle-border-color: #{map.get(
+            $-base,
+            'toggle-border-color',
+            'active'
+          )};
+      }
+
+      &.is-dragging {
+        --listpanel-visibility: #{map.get($-base, 'visibility', 'default')};
+      }
+
+      &:not(.is-dragging) {
+        @media (prefers-reduced-motion: no-preference) {
+          transition:
+            left map.get($-base, 'duration') ease-out,
+            visibility map.get($-base, 'duration') ease-out;
+        }
       }
     }
   }
@@ -138,6 +159,19 @@ $-base: (
     }
   }
 
+  .location {
+    position: absolute;
+    right: var(--listpanel-padding-x);
+    bottom: calc(100% + #{fn.rem(10)});
+
+    @include mx.mq($min: map.get($-base, 'pc')) {
+      position: fixed;
+      right: fn.rem(20);
+      bottom: fn.rem(28);
+      visibility: visible;
+    }
+  }
+
   .handle {
     @include mx.flex(flex, row, center, center);
     @include mx.focus-ring($offset: -6px);
@@ -161,14 +195,6 @@ $-base: (
 
     @include mx.pressed {
       --listpanel-handle-color: #{map.get($-base, 'handle-color', 'active')};
-    }
-
-    @include mx.disabled {
-      --listpanel-handle-color: #{map.get($-base, 'handle-color', 'default')};
-
-      @include mx.pressed {
-        --listpanel-handle-color: #{map.get($-base, 'handle-color', 'default')};
-      }
     }
 
     @include mx.mq($min: map.get($-base, 'pc')) {
@@ -222,15 +248,18 @@ $-base: (
     touch-action: var(--listpanel-scroll-touch);
 
     &.is-min {
-      --listpanel-scroll-touch: #{map.get($-base, 'scroll-touch', 'min')};
+      --listpanel-scroll-touch: #{map.get($-base, 'scroll-touch', 'locked')};
     }
 
-    &.is-loading {
-      --listpanel-scroll-overflow: #{map.get(
-          $-base,
-          'scroll-overflow',
-          'loading'
-        )};
+    @each $state in ('fit', 'loading') {
+      &.is-#{$state} {
+        --listpanel-scroll-overflow: #{map.get(
+            $-base,
+            'scroll-overflow',
+            'locked'
+          )};
+        --listpanel-scroll-touch: #{map.get($-base, 'scroll-touch', 'locked')};
+      }
     }
 
     @include mx.mq($min: map.get($-base, 'pc')) {
@@ -266,29 +295,14 @@ $-base: (
 
       position: absolute;
       top: 50%;
-      left: calc(100% + 1px);
+      left: 100%;
       visibility: visible;
+      touch-action: pan-y pinch-zoom;
       background: map.get(color.$surface, 'white');
       border: 1px solid var(--listpanel-toggle-border-color);
       border-left-width: 0;
       border-radius: 0 map.get(v.$radius, 'm') map.get(v.$radius, 'm') 0;
       transform: translateY(-50%);
-
-      @include mx.hover-only {
-        --listpanel-toggle-border-color: #{map.get(
-            $-base,
-            'toggle-border-color',
-            'hover'
-          )};
-      }
-
-      @include mx.pressed {
-        --listpanel-toggle-border-color: #{map.get(
-            $-base,
-            'toggle-border-color',
-            'active'
-          )};
-      }
     }
   }
 

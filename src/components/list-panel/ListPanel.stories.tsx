@@ -146,6 +146,7 @@ const meta = preview.meta({
     onFilterChange: () => {},
     onSelect: () => {},
     onRefresh: fn(),
+    onLocate: fn(),
   },
   argTypes: {
     target: { control: 'inline-radio', options: ['gas', 'ev'] },

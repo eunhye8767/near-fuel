@@ -5,10 +5,10 @@
 - 시안: V2GasRefreshWhite, V2GasSheetMin, V2GasEmpty, V2GasLoading, V2Ev, V2Pc
 - 파일: src/components/list-panel/ListPanel.tsx, ListPanel.module.scss, ListPanel.stories.tsx, ListPanel.stories.module.scss
 - 사용 컴포넌트: Tab, CircleButton, UpdateInfo, FilterChip, StationItem, Skeleton, SvgIcon
-- 훅: useSheetDrag
+- 훅: useSheetDrag, usePanelDrag
 - layer: components
 - 데이터 요청과 필터 결과 계산: 사용하는 화면에서 작성
-- 지도와 현재 위치로 이동 버튼: 사용하는 화면에서 작성
+- 지도: 사용하는 화면에서 작성
 
 ## props
 | 이름 | 값 | 기본값 | 내용 |
@@ -26,6 +26,7 @@
 | loading | boolean | false | 스켈레톤 노출 |
 | empty | ReactNode | 필수 | stations가 0개일 때 표시할 Empty |
 | onRefresh | () => void | 필수 | 새로고침 클릭 시 실행 |
+| onLocate | () => void | 필수 | 현재 위치로 이동 클릭 시 실행 |
 | onHeightChange | (height: number, isDragging: boolean) => void | 없음 | 시트 높이 px, 처음 표시와 높이 변경 시 실행, 손잡이가 화면에 출력되지 않으면 실행 안 함 |
 
 - Station: id와 StationItem의 name, distance, address, value, href
@@ -44,6 +45,8 @@ target별 문구
 div.listpanel
 ├ div.title
 ├ section.sheet id aria-label
+│ ├ div.location
+│ │ └ CircleButton, 현재 위치로 이동
 │ ├ button.handle, 모바일과 태블릿 전용
 │ └ Tab.tab, action은 새로고침 CircleButton
 │   └ 패널 .tabpanel
@@ -60,11 +63,12 @@ div.listpanel
 ```
 - Tab: aria-label "찾을 곳"
 - 새로고침: CircleButton bordered refresh, icon refresh-line
+- 현재 위치로 이동: CircleButton, icon my-location-line, aria-label "현재 위치로 이동", 로딩, 빈 화면, 최소 높이, PC 닫힘에서도 출력, 항상 클릭 가능
 - Skeleton fallback: ol.stations 안에 StationItem loading 3장
 - stations 0개: ol 대신 div.empty 안에 empty 출력
 - FilterChip과 .scroll: key={target}, 탭 변경 시 스크롤 위치 초기화
-- 최상위 인라인 style: 높이 변경 후 --listpanel-height에 px 값 출력
-- 상태 클래스: 최상위 is-closed, .sheet is-dragging, .scroll is-min, loading이 true이면 .scroll is-loading
+- 최상위 인라인 style: 높이 변경 후 --listpanel-height에 px 값 출력, 끄는 중 --listpanel-offset-x에 px 값 출력
+- 상태 클래스: 최상위 is-closed, 끄는 중이면 최상위 is-dragging, 여닫기 버튼 마우스 hover이면 최상위 is-toggle-hover, 여닫기 버튼 누르는 중이면 최상위 is-toggle-active, .sheet is-dragging, .scroll is-min, 내용이 스크롤 영역 안에 모두 들어가면 .scroll is-fit, loading이 true이면 .scroll is-loading
 - id: useId로 생성
 
 ## 사용하는 화면의 구조
@@ -87,6 +91,7 @@ main
 | 타이틀 | 최소 높이 164, 세로 배치, 세로 가운데, 좌우 여백, 배경 gray 20 |
 | 시트 | position absolute, 왼쪽 0, 오른쪽 0, 아래 0, z-index panel 5, 세로 배치, 높이 --listpanel-height 기본 50%, 배경 white, 위쪽 모서리 radius l 12 |
 | 높이 전환 | 0.3초 ease-out, 동작 줄이기 미설정이고 끌기 중이 아닐 때만 적용 |
+| 현재 위치로 이동 | position absolute, 시트 위 10, 오른쪽은 화면 좌우 여백 |
 | 손잡이 | 너비 100%, 높이 26, 줄어들지 않음 |
 | 손잡이 막대 | ::before, 36×4, 가운데, 배경 --listpanel-handle-color 기본 gray 20, 모서리 radius full, 배경색 전환 0.2초, 접근성 대비 3:1 미달 허용 |
 | 탭 영역 | 세로 배치, 간격 12, 좌우 여백, 남은 높이 채움, 최소 높이 0 |
@@ -102,28 +107,30 @@ main
 PC 1024 이상
 | 대상 | 값 |
 | --- | --- |
-| 최상위 | position absolute, 왼쪽 0, 위 0, 아래 0, z-index panel 5, 너비 420, 세로 배치, 오른쪽 테두리 1px gray 30, transform translateX(--listpanel-offset-x) 기본 0, visibility --listpanel-visibility 기본 visible |
+| 최상위 | position absolute, 위 0, 아래 0, z-index panel 5, 너비 420, 세로 배치, 오른쪽 테두리 1px --listpanel-toggle-border-color 기본 gray 30, left --listpanel-offset-x 기본 0, visibility --listpanel-visibility 기본 visible |
 | 시트 | 일반 배치, 남은 높이 채움, 최소 높이 0, 모서리 0, --listpanel-height 적용 없음 |
+| 현재 위치로 이동 | position fixed, 화면 오른쪽 20, 아래 28, 패널 여닫기와 관계없이 고정, visibility visible |
 | 손잡이 | 출력 숨김 |
 | 탭 영역 | 위 여백 26, 손잡이 높이와 같은 값 |
-| 여닫기 버튼 | position absolute, 왼쪽 calc(100% + 1px), 위 50%, 세로 가운데, visibility visible, 24×56, 배경 white, 테두리 1px gray 30, 왼쪽 테두리 0, 모서리 0 8 8 0 |
+| 여닫기 버튼 | position absolute, 왼쪽 100%, 패널 오른쪽 테두리를 덮어 버튼 구간의 구분선 없음, 위 50%, 세로 가운데, visibility visible, 24×56, 배경 white, 테두리 1px --listpanel-toggle-border-color 기본 gray 30, 왼쪽 테두리 0, 모서리 0 8 8 0, touch-action pan-y pinch-zoom |
 | 여닫기 아이콘 | 크기 16, gray 80, 왼쪽 방향, 회전 --listpanel-toggle-rotate 기본 0도 |
 | 포커스 링 | 여닫기 버튼 2px blue 70, 간격 -3px로 안쪽 표시 |
 
 상태별 값
 | 상태 | 대상 | 값 |
 | --- | --- | --- |
-| 로딩 중, is-loading | 스크롤 영역 | 세로 스크롤 hidden |
-| 로딩 중, aria-disabled="true" | 손잡이 막대 | gray 20, hover와 active 포함 |
+| 내용이 영역 안에 모두 들어감, is-fit | 스크롤 영역 | 세로 스크롤 hidden, touch-action pinch-zoom |
+| 로딩 중, is-loading | 스크롤 영역 | 세로 스크롤 hidden, touch-action pinch-zoom |
 | 손잡이 hover, 손잡이 active | 손잡이 막대 | gray 40 |
 | 끌기 중, is-dragging | 손잡이 막대 | gray 40, 탭과 필터를 잡고 끌 때 포함 |
-| PC 닫힘, is-closed | 최상위 | transform translateX(-100%), visibility hidden |
+| PC 닫힘, is-closed | 최상위 | left -420, visibility hidden |
 | PC 닫힘, is-closed | 여닫기 버튼 | visibility visible, 왼쪽 값 변경 없음, 최상위와 함께 이동해 화면 왼쪽 끝에 표시 |
 | PC 닫힘, is-closed | 여닫기 아이콘 | 180도 회전 |
-| hover | 여닫기 버튼 | 테두리 gray 40 |
-| active | 여닫기 버튼 | 테두리 gray 50 |
+| PC 끌기 중, is-dragging | 최상위 | visibility visible, 전환 없음 |
+| 여닫기 버튼 마우스 hover, is-toggle-hover | 최상위 오른쪽 테두리, 여닫기 버튼 테두리 | gray 40 |
+| 여닫기 버튼 누르는 중, is-toggle-active | 최상위 오른쪽 테두리, 여닫기 버튼 테두리 | gray 50 |
 - 닫힘: 모바일과 태블릿 화면에는 적용 없음
-- 여닫기 전환: 최상위 transform과 visibility, 여닫기 아이콘 transform, 0.3초 ease-out, 동작 줄이기 미설정일 때만 적용
+- 여닫기 전환: 최상위 left와 visibility, 여닫기 아이콘 transform, 0.3초 ease-out, 동작 줄이기 미설정일 때만 적용
 - 닫을 때는 이동이 끝난 뒤 숨김, 열 때는 이동 시작과 함께 표시
 
 touch-action
@@ -133,7 +140,9 @@ touch-action
 | FilterChip | pan-x pinch-zoom |
 | 스크롤 영역 | pan-y pinch-zoom |
 | 스크롤 영역, 최소 높이, is-min | pinch-zoom |
-- PC 1024 이상은 모두 auto
+| 스크롤 영역, 내용이 영역 안에 모두 들어감, is-fit | pinch-zoom |
+| 스크롤 영역, 로딩 중, is-loading | pinch-zoom |
+- PC 1024 이상은 여닫기 버튼을 제외하고 모두 auto
 
 ## 시트 높이 변경
 높이
@@ -147,20 +156,32 @@ touch-action
 - 최소, 최대 측정: 끌기 시작, 손잡이 클릭, main과 타이틀 크기 변경 시
 - main과 타이틀 크기 변경: 현재 높이가 범위 밖일 때만 범위 안 값으로 변경
 - 탭, 새로고침, 필터, 카드 선택, 목록 개수 변경: 높이 유지
-- 로딩 중: 끌기와 손잡이로 높이 변경 없음, 끄는 중에 로딩이 시작되면 그 시점의 높이로 끌기 종료
+- 끌기와 손잡이 클릭: 목록 상태와 관계없이 높이 변경
 
 끌기
 | 시작 위치 | 세로 | 가로 |
 | --- | --- | --- |
 | 손잡이, 탭, 새로고침, 기준 정보 | 시트 높이 변경 | 동작 없음 |
 | 필터 | 시트 높이 변경 | 칩만 스크롤 |
-| 목록, 최소보다 높음 | 목록만 스크롤 | 동작 없음 |
-| 목록, 최소 | 시트 높이 변경 | 동작 없음 |
+| 목록, 스크롤 가능 | 목록만 스크롤 | 동작 없음 |
+| 목록, 최소이거나 스크롤 막힘 | 시트 높이 변경 | 동작 없음 |
+| 현재 위치로 이동 | 시트 높이 변경 없음 | 동작 없음 |
+- 목록 스크롤 막힘: .scroll is-fit 또는 is-loading
 - 5px 이상 움직인 시점의 방향으로 구분, 손을 뗄 때까지 방향 유지
+- 시트 높이 변경 끌기: 끄는 중에 목록이 스크롤 가능해져도 손을 뗄 때까지 유지
+- 목록 스크롤 끌기: 끄는 중에 목록 스크롤이 막히면 종료
 - 터치, 펜, 마우스 지원, 기본 포인터 하나만 처리
 - 목록만 스크롤: 터치와 펜은 브라우저 기본 스크롤, 마우스는 끈 거리만큼 스크롤
-- 끌기 후 클릭: 1회 무시, 다음 pointerdown이나 keydown에서 해제, 마우스는 가로로 끈 경우 포함
+- 끌기 후 클릭: 끌기로 판정된 시점부터 적용, 끌기가 끝난 방식과 관계없이 1회 무시, 다음 pointerdown이나 keydown에서 해제, 마우스는 가로로 끈 경우 포함
 - 마우스를 누르는 동안 글자 선택과 링크 끌기 방지
+
+## PC 여닫기 끌기
+- 대상: PC 1024 이상의 여닫기 버튼, 버튼을 잡고 끌 때만 적용
+- 열림에서 왼쪽으로 끌면 접힘, 닫힘에서 오른쪽으로 끌면 펼쳐짐
+- 끄는 중: 패널과 여닫기 버튼이 포인터를 따라 이동, 이동 범위는 패널 너비만큼 왼쪽부터 0까지
+- 놓을 때: 끌기 시작 위치에서 패널 너비의 1/10 이상 이동했으면 반대 상태로 변경, 미만이면 원래 상태로 복귀
+- 놓은 뒤 이동: 여닫기 전환 0.3초 ease-out 사용, 동작 줄이기 설정 시 전환 없음
+- 클릭, Enter, Space: 열림과 닫힘 전환
 
 ## 동작과 접근성
 - 손잡이, 여닫기 버튼: button type="button", aria-label "목록 패널", aria-expanded, aria-controls는 시트 id
@@ -169,10 +190,10 @@ touch-action
 - 손잡이 클릭, Enter, Space: 최소이면 처음 높이로, 최소보다 높으면 최소로 변경
 - 최소로 변경 시: 목록 스크롤 위치 0
 - 최소에서 목록 안 요소에 키보드 포커스: 처음 높이로 변경, 브라우저 기본 포커스 스크롤 다음 프레임에 포커스된 요소가 있는 카드의 위쪽을 스크롤 영역 위쪽에 애니메이션 없이 맞춤, 카드 밖 요소이면 이동 없음
-- loading true: 목록 스크롤 안 됨, 끌기와 손잡이로 높이 변경 없음, 손잡이 aria-disabled="true", 손잡이 키보드 포커스 유지
+- 스크롤 영역의 scrollHeight가 clientHeight보다 크지 않으면 is-fit, 처음 표시와 스크롤 영역, Skeleton 내용 요소의 크기 변경과 교체 시 다시 측정
+- loading true: 목록 스크롤만 막음
 - 목록 밖에서 selectedId 변경: 해당 카드가 보이도록 목록만 스크롤, 전부 보이면 이동 없음, 최소 높이에서는 실행 안 함
 - 목록의 카드를 직접 눌러 선택: 스크롤 없음
-- 여닫기 버튼 클릭: 포커스는 여닫기 버튼에 유지
 - PC 닫힘: 타이틀과 목록은 Tab 키 이동과 낭독 제외
 - 동작 줄이기: 높이 전환, 카드 위치 이동, 패널 이동, 여닫기 아이콘 회전 애니메이션 없음
 
