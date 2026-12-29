@@ -25,6 +25,7 @@ import StationItem, {
 import Tab from '@/components/tab/Tab';
 import UpdateInfo from '@/components/update-info/UpdateInfo';
 import { usePanelDrag } from '@/hooks/usePanelDrag';
+import { useScrollFit } from '@/hooks/useScrollFit';
 import { useSheetDrag } from '@/hooks/useSheetDrag';
 import styles from './ListPanel.module.scss';
 
@@ -43,7 +44,7 @@ interface ListPanelProps {
   // 선택한 탭, gas 주유소, ev 충전소
   target: Target;
   onTargetChange: (target: Target) => void;
-  // 데이터를 받아온 시각
+  // 데이터 조회 시각
   fetchedAt: Date;
   filters: FilterChipItem[];
   selectedFilters: string[];
@@ -52,13 +53,13 @@ interface ListPanelProps {
   // 선택한 카드 id
   selectedId?: string;
   onSelect: (id: string) => void;
-  // 스켈레톤 노출
+  // 로딩 여부
   loading?: boolean;
-  // stations가 0개일 때 표시할 Empty
+  // 결과 없음 화면
   empty: ReactNode;
   onRefresh: () => void;
   onLocate: () => void;
-  // 시트 높이 px, 처음 표시와 높이 변경 시 실행
+  // 바텀 시트 높이 변경 콜백
   onHeightChange?: (height: number, isDragging: boolean) => void;
 }
 
@@ -69,7 +70,7 @@ const TAB_ITEMS = [
   { value: 'gas', label: '주유소' },
   { value: 'ev', label: '전기' },
 ];
-// target별 접근성 이름
+// 주유소, 충전소별 aria-label
 const TARGET_LABELS = Object.freeze({
   gas: {
     list: '주유소 목록',
@@ -83,10 +84,10 @@ const TARGET_LABELS = Object.freeze({
   },
 });
 const SKELETON_KEYS = [0, 1, 2];
-// 보이는 영역 판정 허용 오차 px
+// 표시 영역 허용 오차 px
 const VISIBLE_TOLERANCE = 1;
 
-// 보이는 영역 밖으로 잘린 카드만 목록 세로 이동
+// 가려진 카드 위치로 스크롤
 function revealCard(container: HTMLElement, card: HTMLElement) {
   const area = container.getBoundingClientRect();
   const target = card.getBoundingClientRect();
@@ -134,19 +135,19 @@ export default function ListPanel({
   const scrollRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const cardRefs = useRef(new Map<string, HTMLLIElement>());
-  // 목록에서 직접 누른 카드 id
+  // 목록에서 선택한 카드 id
   const pressedIdRef = useRef<string | null>(null);
   const previousIdRef = useRef(selectedId);
-  // 포커스 카드 위치 이동 대기 프레임
+  // requestAnimationFrame id
   const focusFrameRef = useRef(0);
-  // PC 패널 닫힘
+  // PC 패널 닫힘 여부
   const [isClosed, setIsClosed] = useState(false);
-  // PC 여닫기 버튼 마우스 hover
+  // PC 토글 버튼 hover 여부
   const [isToggleHover, setIsToggleHover] = useState(false);
-  // PC 여닫기 버튼 누르는 중
+  // PC 토글 버튼 active 여부
   const [isToggleActive, setIsToggleActive] = useState(false);
-  // 내용이 스크롤 영역 안에 모두 들어감
-  const [isFit, setIsFit] = useState(false);
+  // 탭 변경 시 스크롤 영역 재측정
+  const isFit = useScrollFit(scrollRef, target);
   const { height, isMin, isDragging, toggleHeight, isMinSheet } = useSheetDrag({
     rootRef,
     titleRef,
@@ -172,7 +173,7 @@ export default function ListPanel({
     if (container && card && !isMinSheet()) revealCard(container, card);
   });
 
-  // 목록 밖에서 바뀐 선택만 카드 위치로 스크롤
+  // 외부에서 선택한 카드 위치로 스크롤
   useEffect(() => {
     if (previousIdRef.current === selectedId) return;
 
@@ -184,38 +185,10 @@ export default function ListPanel({
     if (selectedId !== undefined && !isPressed) revealSelected(selectedId);
   }, [selectedId]);
 
-  // 언마운트 시 대기 중인 카드 위치 이동 취소
+  // 언마운트 시 requestAnimationFrame 취소
   useEffect(() => () => cancelAnimationFrame(focusFrameRef.current), []);
 
-  // .scroll은 target 변경 시 다시 생성
-  useEffect(() => {
-    const scroll = scrollRef.current;
-    // Skeleton 최상위
-    const content = scroll?.firstElementChild;
-
-    if (!scroll || !content) return;
-
-    const resizeObserver = new ResizeObserver(() => {
-      setIsFit(scroll.scrollHeight <= scroll.clientHeight);
-    });
-    // Skeleton이 교체한 내용 요소 다시 관찰
-    const observe = () => {
-      resizeObserver.disconnect();
-      resizeObserver.observe(scroll);
-      [...content.children].forEach((child) => resizeObserver.observe(child));
-    };
-    const mutationObserver = new MutationObserver(observe);
-
-    observe();
-    mutationObserver.observe(content, { childList: true });
-
-    return () => {
-      mutationObserver.disconnect();
-      resizeObserver.disconnect();
-    };
-  }, [target]);
-
-  // 여닫기 버튼 밖에서 놓은 경우 포함
+  // 버튼 외부 pointerup 처리
   useEffect(() => {
     if (!isToggleActive) return;
 
@@ -235,7 +208,7 @@ export default function ListPanel({
     onSelect(id);
   };
 
-  // 최소 높이에서 키보드 포커스 시 처음 높이로 변경
+  // 키보드 포커스 시 바텀 시트 초기 높이로 변경
   const handleListFocus = (event: FocusEvent<HTMLDivElement>) => {
     const { target: focused } = event;
 
@@ -243,7 +216,7 @@ export default function ListPanel({
 
     toggleHeight();
     cancelAnimationFrame(focusFrameRef.current);
-    // 브라우저 기본 포커스 스크롤 이후 카드 위쪽 맞춤
+    // 브라우저 기본 스크롤 이후 실행
     focusFrameRef.current = requestAnimationFrame(() => {
       const container = scrollRef.current;
       const card = [...cardRefs.current.values()].find((element) =>

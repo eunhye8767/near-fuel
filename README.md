@@ -134,6 +134,7 @@
       │   ├── icon/             SvgIcon
       │   ├── list-panel/       목록 패널
       │   ├── page-title/       페이지 제목
+      │   ├── search/           주소 검색 팝업
       │   ├── select/           선택 목록
       │   ├── skeleton/         로딩 전환
       │   ├── station-item/     주유소, 충전소 카드
@@ -145,6 +146,7 @@
       │   ├── useEscapeKey.ts   Esc 키 입력 처리
       │   ├── useFocusTrap.ts   모달 안 포커스 순환
       │   ├── usePanelDrag.ts   패널 끌어서 여닫기
+      │   ├── useScrollFit.ts   스크롤 영역 내용 넘침 여부
       │   ├── useScrollLock.ts  모달 뒤 화면 스크롤 고정
       │   └── useSheetDrag.ts   하단 시트 높이 변경
       ├── lib/                  ← 예정, API 호출 함수, 좌표 변환
@@ -2176,6 +2178,67 @@ EV_API_KEY=한국환경공단 API 키
 
   </details>
 
+  - `useScrollFit` 용도: 스크롤 영역의 내용이 영역 안에 모두 들어가는지 확인, 스크롤 영역과 Skeleton 내용 요소의 크기 변경과 교체 시 다시 측정
+  - 사용법: 스크롤 영역 ref와 스크롤 영역을 다시 생성하는 값을 전달하고 반환 값으로 스크롤 막힘 클래스 출력
+  - 옵션: scrollRef는 첫 자식이 Skeleton 최상위인 스크롤 영역, key는 바뀌면 스크롤 영역을 다시 찾아 측정하는 값
+  - 반환 값: scrollHeight가 clientHeight보다 크지 않으면 true
+
+  ```tsx
+  import { useScrollFit } from '@/hooks/useScrollFit';
+
+  const isFit = useScrollFit(scrollRef, target);
+  ```
+
+  <details>
+  <summary>8.14.8. <code>src/hooks/useScrollFit.ts</code> 소스 보기</summary>
+
+   ```ts
+   // src/hooks/useScrollFit.ts
+
+   import { useEffect, useState, type RefObject } from 'react';
+
+   export function useScrollFit(
+     // 스크롤 영역
+     scrollRef: RefObject<HTMLElement | null>,
+     // 재측정 의존성 값
+     key?: unknown,
+   ) {
+     // 콘텐츠 전체 표시 여부
+     const [isFit, setIsFit] = useState(false);
+
+     useEffect(() => {
+       const scroll = scrollRef.current;
+       // Skeleton 루트 요소
+       const content = scroll?.firstElementChild;
+
+       if (!scroll || !content) return;
+
+       const resizeObserver = new ResizeObserver(() => {
+         setIsFit(scroll.scrollHeight <= scroll.clientHeight);
+       });
+       // 콘텐츠 변경 시 크기 재측정
+       const observe = () => {
+         resizeObserver.disconnect();
+         resizeObserver.observe(scroll);
+         [...content.children].forEach((child) => resizeObserver.observe(child));
+       };
+       const mutationObserver = new MutationObserver(observe);
+
+       observe();
+       mutationObserver.observe(content, { childList: true });
+
+       return () => {
+         mutationObserver.disconnect();
+         resizeObserver.disconnect();
+       };
+     }, [scrollRef, key]);
+
+     return isFit;
+   }
+   ```
+
+  </details>
+
 </details>
 
 <details>
@@ -2638,7 +2701,7 @@ EV_API_KEY=한국환경공단 API 키
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
 | ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo, Skeleton |
-| components | 3 | ui를 조합하는 컴포넌트: Alert, Empty, ListPanel, PageTitle, StationItem |
+| components | 3 | ui를 조합하는 컴포넌트: Alert, Empty, ListPanel, PageTitle, Search, StationItem |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 
 - 순서 선언: @layer reset, ui, components;는 global.scss 맨 위에 한 번만 작성
@@ -2740,6 +2803,4 @@ EV_API_KEY=한국환경공단 API 키
 - [ ] 휘발유, 경유 등 유종 선택
 - [ ] 위치 권한이 없을 때 거리 기준, 길찾기 출발지
 - [ ] 오피넷 반경 검색 응답에 주소 포함 여부
-- [ ] 검색어 최소 글자 수
-- [ ] 검색 결과 없음 문구 위치
 - [ ] GS칼텍스 로고 이미지

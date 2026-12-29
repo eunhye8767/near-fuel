@@ -5,7 +5,7 @@
 - 시안: V2GasRefreshWhite, V2GasSheetMin, V2GasEmpty, V2GasLoading, V2Ev, V2Pc
 - 파일: src/components/list-panel/ListPanel.tsx, ListPanel.module.scss, ListPanel.stories.tsx, ListPanel.stories.module.scss
 - 사용 컴포넌트: Tab, CircleButton, UpdateInfo, FilterChip, StationItem, Skeleton, SvgIcon
-- 훅: useSheetDrag, usePanelDrag
+- 훅: useSheetDrag, usePanelDrag, useScrollFit
 - layer: components
 - 데이터 요청과 필터 결과 계산: 사용하는 화면에서 작성
 - 지도: 사용하는 화면에서 작성
@@ -97,7 +97,7 @@ main
 | 탭 영역 | 세로 배치, 간격 12, 좌우 여백, 남은 높이 채움, 최소 높이 0 |
 | 패널 | 세로 배치, 간격 12, 남은 높이 채움, 최소 높이 0 |
 | 필터 | 좌우 margin은 좌우 여백 * -1, 줄어들지 않음 |
-| 스크롤 영역 | 세로 배치, 남은 높이 채움, 최소 높이 0, 세로 스크롤 --listpanel-scroll-overflow 기본 auto, 아래 여백 16, 스크롤바 숨김, overscroll-behavior contain |
+| 스크롤 영역 | 세로 배치, 남은 높이 채움, 최소 높이 0, 세로 스크롤 --listpanel-scroll-overflow 기본 auto, 아래 여백 16, 스크롤바 숨김, overscroll-behavior none |
 | 스켈레톤 | 세로 배치, flex 1 0 auto |
 | 목록 | 세로 배치, 카드 간격 8 |
 | 빈 화면 | 세로 배치, 세로 가운데, 남은 높이 채움 |

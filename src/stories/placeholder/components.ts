@@ -9,11 +9,6 @@ export interface PlaceholderItem {
 
 // 출처 삭제된 화면산출물 common.ts
 export const COMPONENTS = {
-  Search: {
-    name: '검색',
-    detail: '모바일 화면, PC 팝업',
-    note: '헤더, 입력칸, 결과 아이템 포함',
-  },
   Map: {
     name: '지도',
     detail: '마커, 내 위치',

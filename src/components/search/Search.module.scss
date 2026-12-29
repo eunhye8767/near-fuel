@@ -1,0 +1,322 @@
+// src/components/search/Search.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$-base: (
+  'duration': 0.2s,
+  'padding': fn.rem(20),
+  'icon-size': fn.rem(20),
+  'row-padding': fn.rem(14) fn.rem(20),
+  'row-border': 1px solid map.get(color.$gray, '10'),
+  'pointer-events': (
+    'default': auto,
+    'closing': none,
+  ),
+  'bg-color': (
+    'default': map.get(color.$surface, 'white'),
+    'hover': fn.dim(2, map.get(color.$gray, '90')),
+    'active': fn.dim(4, map.get(color.$gray, '90')),
+  ),
+  'field-bg-color': (
+    'default': map.get(color.$surface, 'input'),
+    'focus': map.get(color.$surface, 'white'),
+  ),
+  'field-border-color': (
+    'default': transparent,
+    'focus': map.get(color.$blue, '70'),
+  ),
+  'scroll-overflow': (
+    'default': auto,
+    'locked': hidden,
+  ),
+  'scroll-touch': (
+    'default': auto,
+    'locked': pinch-zoom,
+  ),
+);
+
+@layer components {
+  .dim {
+    @include mx.flex;
+
+    --search-pointer-events: #{map.get($-base, 'pointer-events', 'default')};
+    --search-bg-color: #{map.get($-base, 'bg-color', 'default')};
+    --search-field-bg-color: #{map.get($-base, 'field-bg-color', 'default')};
+    --search-field-border-color: #{map.get(
+        $-base,
+        'field-border-color',
+        'default'
+      )};
+    --search-scroll-overflow: #{map.get($-base, 'scroll-overflow', 'default')};
+    --search-scroll-touch: #{map.get($-base, 'scroll-touch', 'default')};
+
+    position: fixed;
+    inset: 0;
+    z-index: map.get(v.$z-index, 'dialog');
+    overflow: hidden auto;
+    overscroll-behavior: none;
+    pointer-events: var(--search-pointer-events);
+    background: map.get(color.$surface, 'dim');
+    animation: fade-in map.get($-base, 'duration') ease-out both;
+
+    &.is-closing {
+      --search-pointer-events: #{map.get($-base, 'pointer-events', 'closing')};
+
+      animation: fade-out map.get($-base, 'duration') ease-in both;
+    }
+  }
+
+  .search {
+    @include mx.flex($direction: column);
+
+    width: min(90vw, fn.rem(480));
+    height: calc(var(--vh, 1vh) * 90);
+    height: 90dvh;
+    max-height: fn.rem(640);
+    margin: auto;
+    overflow: hidden;
+    background: map.get(color.$surface, 'white');
+    border-radius: map.get(v.$radius, 'xl');
+    animation: fade-in map.get($-base, 'duration') ease-out both;
+
+    &.is-closing {
+      animation: fade-out map.get($-base, 'duration') ease-in both;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation-name: fade-in, scale-in;
+
+      &.is-closing {
+        animation-name: fade-out, scale-out;
+      }
+    }
+  }
+
+  .header {
+    @include mx.flex(flex, row, center, space-between);
+
+    flex-shrink: 0;
+    padding: map.get($-base, 'padding');
+  }
+
+  .title {
+    @include typo.body('l', 700);
+  }
+
+  .close {
+    @include mx.flex(flex, row, center, center);
+    @include mx.size(fn.rem(36));
+    @include mx.focus-ring;
+
+    margin: fn.rem(8) * -1;
+  }
+
+  .close-icon {
+    --svgicon-size: #{map.get($-base, 'icon-size')};
+  }
+
+  .controls {
+    @include mx.flex($direction: column);
+
+    flex-shrink: 0;
+    gap: fn.rem(4);
+    padding: 0 map.get($-base, 'padding') fn.rem(4);
+    border-bottom: fn.rem(8) solid map.get(color.$gray, '10');
+  }
+
+  .field {
+    @include mx.flex(flex, row, center);
+
+    gap: fn.rem(8);
+    height: fn.rem(48);
+    padding: 0 fn.rem(10);
+    background: var(--search-field-bg-color);
+    border: fn.rem(2) solid var(--search-field-border-color);
+    border-radius: map.get(v.$radius, 'm');
+
+    &:focus-within {
+      --search-field-bg-color: #{map.get($-base, 'field-bg-color', 'focus')};
+      --search-field-border-color: #{map.get(
+          $-base,
+          'field-border-color',
+          'focus'
+        )};
+    }
+  }
+
+  .search-icon {
+    --svgicon-size: #{map.get($-base, 'icon-size')};
+
+    color: map.get(color.$gray, '70');
+  }
+
+  .input {
+    @include typo.body('m');
+
+    flex: 1 1 0;
+    align-self: stretch;
+    min-width: 0;
+    outline: none;
+
+    &::placeholder {
+      color: map.get(color.$gray, '70');
+    }
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  .clear {
+    @include mx.flex(flex, row, center, center);
+    @include mx.size(fn.rem(32));
+    @include mx.focus-ring;
+
+    margin-right: fn.rem(6) * -1;
+  }
+
+  .clear-icon {
+    --svgicon-size: #{map.get($-base, 'icon-size')};
+
+    color: map.get(color.$gray, '60');
+  }
+
+  .message {
+    @include typo.body('s');
+  }
+
+  .scroll {
+    @include mx.flex($direction: column);
+    @include mx.scrollbar-hidden;
+
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden var(--search-scroll-overflow);
+    overscroll-behavior: none;
+    touch-action: var(--search-scroll-touch);
+
+    @each $state in ('fit', 'loading') {
+      &.is-#{$state} {
+        --search-scroll-overflow: #{map.get(
+            $-base,
+            'scroll-overflow',
+            'locked'
+          )};
+        --search-scroll-touch: #{map.get($-base, 'scroll-touch', 'locked')};
+      }
+    }
+  }
+
+  .skeleton {
+    @include mx.flex($direction: column);
+
+    flex: 1 0 auto;
+  }
+
+  .placeholder {
+    padding: map.get($-base, 'row-padding');
+    border-bottom: map.get($-base, 'row-border');
+  }
+
+  .result {
+    @include mx.flex($align: flex-start);
+    @include mx.focus-ring($offset: fn.rem(2) * -1);
+
+    gap: fn.rem(12);
+    width: 100%;
+    padding: map.get($-base, 'row-padding');
+    text-align: left;
+    background: var(--search-bg-color);
+    border-bottom: map.get($-base, 'row-border');
+
+    @include mx.hover-only {
+      --search-bg-color: #{map.get($-base, 'bg-color', 'hover')};
+    }
+
+    @include mx.pressed {
+      --search-bg-color: #{map.get($-base, 'bg-color', 'active')};
+    }
+  }
+
+  .info {
+    @include mx.flex($direction: column);
+    @include mx.text-break;
+
+    flex: 1 1 0;
+    gap: fn.rem(2);
+    min-width: 0;
+  }
+
+  .name {
+    @include typo.body('m');
+
+    &:not(:only-child) {
+      margin-bottom: fn.rem(2);
+    }
+  }
+
+  @each $name in ('address', 'text', 'distance') {
+    .#{$name} {
+      @include typo.body('s', $color: map.get(color.$gray, '70'));
+    }
+  }
+
+  .jibun {
+    @include mx.flex($align: baseline);
+
+    gap: fn.rem(6);
+  }
+
+  .badge {
+    @include typo.body('xs', $color: map.get(color.$gray, '70'));
+
+    flex-shrink: 0;
+    padding: fn.rem(1) fn.rem(5);
+    border: 1px solid map.get(color.$gray, '30');
+    border-radius: map.get(v.$radius, 'xs');
+  }
+
+  .distance {
+    flex-shrink: 0;
+  }
+
+  .more {
+    padding: fn.rem(16) map.get($-base, 'padding');
+  }
+
+  .empty {
+    @include mx.flex($direction: column, $justify: center);
+
+    flex: 1 1 auto;
+    padding: 0 map.get($-base, 'padding');
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes scale-in {
+    from {
+      transform: scale(0.95);
+    }
+  }
+
+  @keyframes scale-out {
+    to {
+      transform: scale(0.95);
+    }
+  }
+}

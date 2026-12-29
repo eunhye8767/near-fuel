@@ -28,7 +28,7 @@ $-base: (
     gap: fn.rem(6);
     width: fit-content;
     max-width: 100%;
-    min-height: fn.rem(44);
+    min-height: fn.rem(40);
 
     @include mx.hover-only {
       --button-text-color: #{map.get($-base, 'text-color', 'hover')};

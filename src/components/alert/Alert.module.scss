@@ -18,10 +18,6 @@ $-base: (
     'default': transparent,
     'scrollable': map.get(color.$gray, '10'),
   ),
-  'overscroll': (
-    'default': none,
-    'scrollable': auto,
-  ),
 );
 
 @layer components {
@@ -30,7 +26,6 @@ $-base: (
 
     --alert-pointer-events: #{map.get($-base, 'pointer-events', 'default')};
     --alert-track-color: #{map.get($-base, 'track-color', 'default')};
-    --alert-overscroll: #{map.get($-base, 'overscroll', 'default')};
 
     position: fixed;
     inset: 0;
@@ -94,8 +89,6 @@ $-base: (
     @include mx.scrollbar(
       $thumb-color: map.get(color.$gray, '60'),
       $track-color: var(--alert-track-color),
-      // 딤 스크롤 연결
-      $overscroll: var(--alert-overscroll),
       $inset: map.get($-base, 'padding')
     );
     @include mx.focus-ring;
@@ -106,7 +99,6 @@ $-base: (
 
     &.is-scrollable {
       --alert-track-color: #{map.get($-base, 'track-color', 'scrollable')};
-      --alert-overscroll: #{map.get($-base, 'overscroll', 'scrollable')};
     }
   }
 

@@ -45,7 +45,7 @@ ButtonBase, 6종 공통
 | CircleButton | bordered | boolean | false | 테두리 표시 |
 | CircleButton | refresh | boolean | false | 클릭 시 아이콘 1회 회전 |
 | TileButton | children | ReactNode | 필수 | 글자 |
-| MoreButton | aria-expanded | boolean | 필수 | 펼침 상태 |
+| MoreButton | aria-expanded | boolean | 없음 | 펼침 상태, 다음 결과를 추가하는 더보기는 미전달 |
 | MoreButton | aria-controls | string | 없음 | 펼침 영역 id |
 | MoreButton | children | ReactNode | 필수 | 글자 |
 
@@ -67,7 +67,7 @@ ButtonBase 출력
 | CapsuleButton | SvgIcon.icon 왼쪽 아이콘, span.text, address는 SvgIcon.icon chevron-down-line 추가 |
 | CircleButton | SvgIcon.icon icon |
 | TileButton | SvgIcon.icon send-line, span.text |
-| MoreButton | span.text, SvgIcon.icon chevron-down-line |
+| MoreButton | span.text |
 - 아이콘: SvgIcon, aria-hidden="true", noShrink
 - CapsuleButton 왼쪽 아이콘: address는 map-pin-line, refresh는 refresh-line
 - 옵션 data 속성: BoxButton secondary는 data-variant="secondary", s는 data-size="s", CapsuleButton refresh는 data-variant="refresh", CircleButton bordered는 data-bordered
@@ -91,11 +91,11 @@ ButtonBase 출력
 | 컴포넌트 | 값 | 전환 0.2초 |
 | --- | --- | --- |
 | BoxButton | 높이 48, 최대 너비 100%, 좌우 여백 12, 테두리 1px blue 70, 모서리 radius m 8, 배경 white, 글자 body m 16 blue 70 | 배경, 테두리 |
-| TextButton | 너비 내용 맞춤, 최대 너비 100%, 최소 높이 44, 간격 6, 배경 없음, 글자 body m 16, 아이콘 20, 글자와 아이콘 blue 70 | 없음 |
+| TextButton | 너비 내용 맞춤, 최대 너비 100%, 최소 높이 40, 간격 6, 배경 없음, 글자 body m 16, 아이콘 20, 글자와 아이콘 blue 70 | 없음 |
 | CapsuleButton | 높이 40, 너비 내용 맞춤, 최대 너비 100%, 줄어들지 않음, 간격 6, 여백 왼쪽 12 오른쪽 12, 테두리 1px gray 30, 모서리 radius full, 배경 white, 글자 body m 16, 아이콘 18, 글자와 아이콘 gray 90 | 배경, 테두리 |
 | CircleButton | 너비와 높이 48, 줄어들지 않음, 테두리 1px transparent, 모서리 radius full, 배경 white, 아이콘 24 gray 90 | 배경, 테두리 |
 | TileButton | 너비와 높이 72, 세로 배치, 줄어들지 않음, 간격 4, 모서리 radius l 12, 배경 gray 10, 글자 body m 16, 글자 최대 너비 100%, 아이콘 24, 글자와 아이콘 gray 80 | 배경 |
-| MoreButton | 너비 100%, 높이 48, 좌우 여백 12, 간격 4, 테두리 1px gray 30, 모서리 radius m 8, 배경 white, 글자 body m 16, 아이콘 20, 글자와 아이콘 gray 90 | 배경, 테두리, transform |
+| MoreButton | 너비 100%, 높이 48, 좌우 여백 12, 테두리 1px gray 30, 모서리 radius m 8, 배경 white, 글자 body m 16 gray 90 | 배경, 테두리, transform |
 
 옵션별 값
 | 컴포넌트 | 옵션 | 값 |
@@ -116,7 +116,7 @@ ButtonBase 출력
 | CircleButton | 테두리 없음 | 아이콘 gray 100, 배경 gray 90 투명도 6% | 아이콘 gray 100, 배경 gray 90 투명도 10% | 배경 gray 10, 아이콘 gray 40 |
 | CircleButton | bordered | 아이콘 gray 90, 테두리 gray 40, 배경 gray 90 투명도 6% | 아이콘 gray 100, 테두리 gray 50, 배경 gray 90 투명도 10% | 테두리 gray 20, 배경 gray 10, 아이콘 gray 40 |
 | TileButton | 없음 | 글자와 아이콘 gray 90, 배경 gray 10 투명도 50% | 글자와 아이콘 gray 100, 배경 gray 10에 gray 90 6% 혼합 | 글자와 아이콘 gray 40 |
-| MoreButton | 없음 | 테두리 gray 40, 배경 gray 90 투명도 6% | 테두리 gray 50, 배경 gray 90 투명도 10%, 크기 0.98 | 테두리 gray 20, 배경 gray 10, 글자와 아이콘 gray 40 |
+| MoreButton | 없음 | 테두리 gray 40, 배경 gray 90 투명도 6% | 테두리 gray 50, 배경 gray 90 투명도 10%, 크기 0.98 | 테두리 gray 20, 배경 gray 10, 글자 gray 40 |
 
 ## 동작과 접근성
 - 비활성 버튼: button disabled 속성 출력, 클릭과 hover, active 반응 없음

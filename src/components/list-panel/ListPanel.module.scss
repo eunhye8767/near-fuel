@@ -244,7 +244,7 @@ $-base: (
     min-height: 0;
     padding-bottom: fn.rem(16);
     overflow: hidden var(--listpanel-scroll-overflow);
-    overscroll-behavior: contain;
+    overscroll-behavior: none;
     touch-action: var(--listpanel-scroll-touch);
 
     &.is-min {
@@ -300,7 +300,7 @@ $-base: (
       touch-action: pan-y pinch-zoom;
       background: map.get(color.$surface, 'white');
       border: 1px solid var(--listpanel-toggle-border-color);
-      border-left-width: 0;
+      border-left: 0;
       border-radius: 0 map.get(v.$radius, 'm') map.get(v.$radius, 'm') 0;
       transform: translateY(-50%);
     }
