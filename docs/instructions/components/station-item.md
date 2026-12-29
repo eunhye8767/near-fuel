@@ -1,0 +1,92 @@
+# StationItem
+
+## 기준
+- 공통 기준: .claude/rules/component.md
+- 시안: V2ActLogo, V2Ev의 목록 카드
+- 파일: src/components/station-item/StationItem.tsx, StationItem.module.scss, StationItem.stories.tsx, StationItem.stories.module.scss
+- 사용 컴포넌트: TileButton
+- layer: components
+
+## props
+| 이름 | 값 | 기본값 | 내용 |
+| --- | --- | --- | --- |
+| target | 'gas', 'ev' | 필수 | gas 주유소, ev 충전소 |
+| name | string | 필수 | 주유소, 충전소 이름 |
+| distance | number | 없음 | 거리, km 단위, 내 위치를 모르면 전달하지 않음 |
+| address | string | 필수 | 주소 |
+| value | number | 필수 | gas는 가격, ev는 최대 출력 |
+| href | string | 필수 | 카카오맵 길찾기 주소 |
+| selected | boolean | false | 선택 상태 |
+| onSelect | () => void | 필수 | 카드 클릭 시 실행 |
+| className | string | 없음 | 최상위 추가 클래스 |
+
+표시 형식
+| 대상 | 형식 | 예 |
+| --- | --- | --- |
+| distance | 소수 첫째 자리까지, 뒤에 km | 0.5km |
+| value, target gas | 천 단위 쉼표, 뒤에 원/ℓ | 1,650원/ℓ |
+| value, target ev | 천 단위 쉼표, 앞에 최대, 뒤에 kW | 최대 100kW |
+- distance가 undefined이면 span.distance 출력 없음, 0은 0.0km로 출력
+
+## 구조
+```
+div.stationitem
+├ button.select-button type="button" aria-pressed
+│ ├ span.name
+│ ├ span.location
+│ │ ├ span.distance
+│ │ └ span.address
+│ │   └ span.text
+│ └ span.value
+└ TileButton
+```
+- 선택 상태: 최상위 div에 is-selected 클래스, button에 aria-pressed="true"
+- TileButton: as="a", href, target="_blank", aria-label "{name} 길찾기", 글자 "길찾기"
+- 거리와 주소 사이 구분 점: .address의 ::before, 거리가 없으면 .address가 첫 span이 되어 출력 없음
+- 누르는 영역: .select-button의 ::after, 카드 기준 위 0 오른쪽 88 아래 0 왼쪽 0, 오른쪽 88은 길찾기 너비 72와 카드 여백 16의 합
+- li와 카드 사이 간격: 사용하는 목록에서 작성
+
+## 스타일
+기본 값
+| 대상 | 값 |
+| --- | --- |
+| 카드 | 가로 배치, 세로 가운데, 간격 12, 여백 상하좌우 16, 배경 white, 테두리 1px gray 10, inset 테두리 0, 모서리 radius l 12 |
+| 카드 전환 | 배경, 테두리, inset 테두리 0.2초 |
+| 선택 버튼 | 세로 배치, 간격 2, 남은 너비 채움, 최소 너비 0, 글자 왼쪽 정렬, 모서리 radius l 12 |
+| 이름 | body xxl 22 500, 줄 높이 1.2, 글자색 body 기본값 gray 90, 1줄 말줄임 |
+| 위치 | 가로 배치, 세로 가운데 |
+| 거리 | body m 16 400, 줄 높이 1.2, gray 70, 줄어들지 않음 |
+| 주소 | 가로 배치, 세로 가운데, 최소 너비 0 |
+| 구분 점 | mx.separator-dot, 크기 2, 좌우 여백 4, gray 70, 모서리 radius full, 줄어들지 않음 |
+| 주소 글자 | body m 16 400, 줄 높이 1.2, gray 70, 1줄 말줄임 |
+| 가격, 출력 | body xxl 22 700, 줄 높이 1.2, 글자색 body 기본값 gray 90, 위 여백 4 |
+| 길찾기 버튼 | 크기와 색은 TileButton 값 |
+| 포커스 링 | 선택 버튼 2px blue 70, 간격 6px |
+
+상태별 값
+| 상태 | 대상 | 값 |
+| --- | --- | --- |
+| 선택 안 됨, 선택 버튼 hover | 카드 | 배경 gray 90 투명도 2% |
+| 선택 안 됨, 선택 버튼 active | 카드 | 배경 gray 90 투명도 4% |
+| 선택됨, is-selected | 카드 | 테두리 blue 70, inset 테두리 1px blue 70 |
+- 선택됨은 hover와 active에서 값 변화 없음
+- 선택 전환 시 카드 크기 변화 없음
+- 길찾기 버튼 hover와 active: 카드 배경 변화 없음
+
+## 동작과 접근성
+- 선택 버튼 클릭: onSelect 실행, 선택된 카드도 실행, 선택 해제 동작 없음
+- 길찾기 클릭: 새 창으로 이동, onSelect 실행 없음
+- 선택 버튼: button type="button", aria-pressed로 선택 상태 전달
+- 길찾기: aria-label "{name} 길찾기 새 창 열림" 출력
+- 카드 hover: hover 가능한 정밀 포인터 기기에서만 적용
+
+## 스토리
+- title "Components/StationItem", layout centered
+- 너비 360 래퍼 안에 출력, 카드 클릭 시 Controls의 selected를 true로 변경
+- Controls: target inline-radio
+
+| 스토리 | 내용 |
+| --- | --- |
+| Default | target gas, name "한빛주유소", distance 0.5, address "서울 구로구 디지털로 127", value 1650, href "https://map.kakao.com/", selected false |
+| Ellipsis | name "한빛에너지 직영 디지털대로 셀프주유소", address "서울특별시 구로구 디지털로34길 127 한빛빌딩" |
+| NoDistance | distance undefined |

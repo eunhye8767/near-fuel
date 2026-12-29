@@ -1,0 +1,7 @@
+// src/components/station-item/StationItem.stories.module.scss
+
+@use 'abstracts/functions' as fn;
+
+.container {
+  width: fn.rem(360);
+}

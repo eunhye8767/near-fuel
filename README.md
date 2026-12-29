@@ -134,6 +134,7 @@
       │   ├── icon/             SvgIcon
       │   ├── page-title/       페이지 제목
       │   ├── select/           선택 목록
+      │   ├── station-item/     주유소, 충전소 카드
       │   ├── tab/              탭
       │   └── update-info/      기준 정보
       ├── hooks/                공통, 위치, 지도 훅
@@ -2054,7 +2055,7 @@ EV_API_KEY=한국환경공단 API 키
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
 | ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo |
-| components | 3 | ui를 조합하는 컴포넌트: Alert, Empty, PageTitle |
+| components | 3 | ui를 조합하는 컴포넌트: Alert, Empty, PageTitle, StationItem |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 
 - 순서 선언: @layer reset, ui, components;는 global.scss 맨 위에 한 번만 작성

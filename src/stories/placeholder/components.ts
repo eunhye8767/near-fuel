@@ -9,10 +9,6 @@ export interface PlaceholderItem {
 
 // 출처 삭제된 화면산출물 common.ts
 export const COMPONENTS = {
-  StationItem: {
-    name: '목록 아이템',
-    detail: '주유소, 충전소 카드',
-  },
   Skeleton: {
     name: '스켈레톤',
     detail: '목록 로딩',
