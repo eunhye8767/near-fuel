@@ -4,7 +4,7 @@
 
 import { useEffect } from 'react';
 
-// dvh 미지원 브라우저 주소창 오차 보정용 --vh 노출
+// dvh 미지원 브라우저용 --vh 설정
 export default function ViewportHeight() {
   useEffect(() => {
     const setVh = () => {

@@ -714,7 +714,7 @@ EV_API_KEY=한국환경공단 API 키
 
    import { useEffect } from 'react';
 
-   // dvh 미지원 브라우저 주소창 오차 보정용 --vh 노출
+   // dvh 미지원 브라우저용 --vh 설정
    export default function ViewportHeight() {
      useEffect(() => {
        const setVh = () => {
@@ -1172,7 +1172,7 @@ EV_API_KEY=한국환경공단 API 키
      motion?: boolean;
      // logo 폴더 사용
      logo?: boolean;
-     // flex 부모 안 크기 유지
+     // flex 축소 방지
      noShrink?: boolean;
      // 추가 클래스
      className?: string;
@@ -1337,7 +1337,7 @@ EV_API_KEY=한국환경공단 API 키
      if (lockCount > 1) return;
 
      const { body, documentElement: root } = document;
-     // 화면 밀림 보정용 스크롤바 폭
+     // 레이아웃 이동 방지용 스크롤바 너비
      const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
 
      savedScrollY = window.scrollY;
@@ -1355,7 +1355,7 @@ EV_API_KEY=한국환경공단 API 키
      body.classList.remove(LOCK_CLASS);
      root.style.removeProperty('--scroll-y');
      root.style.removeProperty('--scrollbar-w');
-     // 고정 해제 후 기존 스크롤 위치 복원
+     // 기존 스크롤 위치 복원
      window.scrollTo(0, savedScrollY);
    }
 
@@ -1398,7 +1398,7 @@ EV_API_KEY=한국환경공단 API 키
      '[tabindex]',
    ].join(',');
 
-   // 화면에 보이는 요소만, 순서는 문서 순서
+   // 포커스 가능한 요소 목록
    function getFocusables(container: HTMLElement) {
      return [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
        (element) => element.tabIndex >= 0 && element.getClientRects().length > 0,
@@ -1407,9 +1407,9 @@ EV_API_KEY=한국환경공단 API 키
 
    export function useFocusTrap(
      active: boolean,
-     // 포커스 순환 영역
+     // 포커스 트랩 영역
      containerRef: RefObject<HTMLElement | null>,
-     // 활성화 시 포커스 대상
+     // 초기 포커스 요소
      initialFocusRef: RefObject<HTMLElement | null>,
    ) {
      useEffect(() => {
@@ -1475,7 +1475,7 @@ EV_API_KEY=한국환경공단 API 키
 
    export function useEscapeKey(active: boolean, onEscape: () => void) {
      const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
-       // 한글 조합 취소용 Esc 제외
+       // 한글 조합 중 Esc 입력 제외
        if (event.key === 'Escape' && !event.isComposing) onEscape();
      });
 
@@ -1516,7 +1516,7 @@ EV_API_KEY=한국환경공단 API 키
      const [previous, setPrevious] = useState(value);
      const [direction, setDirection] = useState<Direction>(null);
 
-     // 렌더링 중 이전 값 갱신
+     // 값 변경 시 이동 방향 갱신
      if (value !== previous) {
        setPrevious(value);
        setDirection(value > previous ? 'right' : 'left');
@@ -1545,7 +1545,7 @@ EV_API_KEY=한국환경공단 API 키
 
    import { useEffect, type RefObject } from 'react';
 
-   // 드래그 판정 이동 거리 px
+   // 드래그 임계값 px
    const DRAG_THRESHOLD = 5;
 
    export function useDragScroll(ref: RefObject<HTMLElement | null>) {
@@ -1554,7 +1554,7 @@ EV_API_KEY=한국환경공단 API 키
 
        if (!element) return;
 
-       // 누른 마우스 포인터, 없으면 null
+       // 활성 포인터 id
        let pointerId: number | null = null;
        let startX = 0;
        let startScrollLeft = 0;
@@ -1562,7 +1562,7 @@ EV_API_KEY=한국환경공단 API 키
        let isClickBlocked = false;
 
        const handlePointerDown = (event: PointerEvent) => {
-         // 포인터 종류 구분 없이 클릭 무시 해제
+         // 클릭 방지 초기화
          isClickBlocked = false;
 
          // 터치, 펜은 브라우저 기본 스크롤
@@ -1577,7 +1577,7 @@ EV_API_KEY=한국환경공단 API 키
        const handlePointerMove = (event: PointerEvent) => {
          if (event.pointerId !== pointerId) return;
 
-         // 영역 밖에서 버튼을 놓은 경우
+         // 영역 외부 pointerup 처리
          if (event.buttons === 0) {
            pointerId = null;
            isDragging = false;
@@ -1588,7 +1588,7 @@ EV_API_KEY=한국환경공단 API 키
 
          if (!isDragging && Math.abs(distance) > DRAG_THRESHOLD) {
            isDragging = true;
-           // 누를 때 고정하면 클릭 대상이 영역으로 바뀌어 하위 버튼 클릭 누락
+           // 드래그 시작 시점에 포인터 캡처
            element.setPointerCapture(event.pointerId);
          }
 
@@ -1603,7 +1603,7 @@ EV_API_KEY=한국환경공단 API 키
          isDragging = false;
        };
 
-       // 드래그 후 클릭 1회 무시
+       // 드래그 후 클릭 이벤트 방지
        const handleClick = (event: MouseEvent) => {
          if (!isClickBlocked) return;
 
@@ -1612,12 +1612,12 @@ EV_API_KEY=한국환경공단 API 키
          event.stopPropagation();
        };
 
-       // 키 입력 시 클릭 무시 해제
+       // 키 입력 시 클릭 방지 초기화
        const handleKeyDown = () => {
          isClickBlocked = false;
        };
 
-       // 누르는 동안 글자 선택 방지
+       // 드래그 중 텍스트 선택 방지
        const handleSelectStart = (event: Event) => {
          if (pointerId !== null) event.preventDefault();
        };
@@ -1625,7 +1625,7 @@ EV_API_KEY=한국환경공단 API 키
        element.addEventListener('pointerdown', handlePointerDown);
        element.addEventListener('pointermove', handlePointerMove);
        element.addEventListener('pointerup', handlePointerUp);
-       // 하위 요소 클릭 처리 전 실행
+       // 캡처링 단계 클릭 처리
        element.addEventListener('click', handleClick, true);
        element.addEventListener('keydown', handleKeyDown);
        element.addEventListener('selectstart', handleSelectStart);
@@ -1680,40 +1680,40 @@ EV_API_KEY=한국환경공단 API 키
      type RefObject,
    } from 'react';
 
-   // 끌기 판정 이동 거리 px
+   // 드래그 임계값 px
    const DRAG_THRESHOLD = 5;
-   // main 높이 대비 처음 높이
+   // main 높이 대비 초기 높이 비율
    const INITIAL_RATIO = 0.5;
-   // 최소 높이에서 보이는 목록 높이 px, 카드 높이 114의 15%
+   // 최소 높이의 목록 표시 높이 px, 카드 높이 114의 15%
    const MIN_LIST_HEIGHT = 17;
-   // 타이틀과 시트 사이 px, 간격 10 + 현재 위치로 이동 버튼 48 + 간격 10
+   // 타이틀과 바텀 시트 사이 간격 px, 현재 위치 버튼 48 포함
    const BUTTON_SPACE = 10 + 48 + 10;
-   // 최소 높이 판정 허용 오차 px
+   // 최소 높이 허용 오차 px
    const MIN_TOLERANCE = 1;
 
    interface SheetDragOptions {
-     // main 바로 아래 최상위 요소
+     // 컴포넌트 루트 요소
      rootRef: RefObject<HTMLElement | null>;
      titleRef: RefObject<HTMLElement | null>;
      sheetRef: RefObject<HTMLElement | null>;
      handleRef: RefObject<HTMLElement | null>;
      // 세로 스크롤 영역
      scrollRef: RefObject<HTMLElement | null>;
-     // 끌기 제외 요소
+     // 드래그 제외 요소
      ignoreRef?: RefObject<HTMLElement | null>;
-     // 목록 스크롤 막힘
+     // 목록 스크롤 비활성화 여부
      isScrollLocked?: boolean;
      onHeightChange?: (height: number, isDragging: boolean) => void;
    }
 
    interface SheetState {
-     // 높이 px, 변경 전은 null
+     // 바텀 시트 높이 px
      height: number | null;
      isMin: boolean;
      isDragging: boolean;
    }
 
-   // sheet 시트 높이 변경, scroll 마우스 목록 스크롤, none 동작 없음
+   // sheet 높이 변경, scroll 목록 스크롤, none 드래그 없음
    type DragMode = 'sheet' | 'scroll' | 'none';
 
    function clamp(height: number, { min, max }: { min: number; max: number }) {
@@ -1736,15 +1736,15 @@ EV_API_KEY=한국환경공단 API 키
        isDragging: false,
      });
      const rangeRef = useRef({ min: 0, max: 0 });
-     // 같은 값 중복 전달 방지
+     // 마지막으로 전달한 값
      const reportedRef = useRef({ height: -1, isDragging: false });
-     // 진행 중인 목록 스크롤 끌기 종료 함수
+     // 목록 드래그 스크롤 종료 함수
      const endScrollRef = useRef<(() => void) | null>(null);
 
-     // 손잡이 출력 여부로 시트 배치 판단
+     // 바텀 시트 표시 여부
      const isSheet = () => Boolean(handleRef.current?.getClientRects().length);
 
-     // 높이 범위 갱신과 처음 높이 반환, 시트 배치가 아니면 null
+     // 최소, 최대 높이 계산
      const measure = () => {
        const main = rootRef.current?.parentElement;
        const title = titleRef.current;
@@ -1767,7 +1767,7 @@ EV_API_KEY=한국환경공단 API 키
      const applyHeight = (
        height: number,
        isDragging: boolean,
-       // 처음 높이 유지 시 null
+       // 인라인 스타일 높이 px
        styleHeight: number | null = height,
      ) => {
        const isMin = height <= rangeRef.current.min + MIN_TOLERANCE;
@@ -1783,7 +1783,7 @@ EV_API_KEY=한국환경공단 API 키
        }
      };
 
-     // 최소이면 처음 높이, 최소보다 높으면 최소
+     // 최소 높이, 초기 높이 토글
      const toggleHeight = () => {
        const initial = measure();
 
@@ -1842,7 +1842,7 @@ EV_API_KEY=한국환경공단 API 키
 
        if (!sheet) return;
 
-       // 누른 포인터, 없으면 null
+       // 활성 포인터 id
        let pointerId: number | null = null;
        let isMouse = false;
        let isInList = false;
@@ -1851,13 +1851,13 @@ EV_API_KEY=한국환경공단 API 키
        let startHeight = 0;
        let startScrollTop = 0;
        let lastHeight = 0;
-       // 방향 판정 전은 null
+       // 드래그 모드
        let mode: DragMode | null = null;
        let isClickBlocked = false;
 
        const getMode = (distanceX: number, distanceY: number): DragMode => {
          if (Math.abs(distanceX) >= Math.abs(distanceY)) return 'none';
-         // 최소 높이이거나 목록 스크롤이 막히면 목록에서도 높이 변경
+         // 목록 스크롤 비활성화 시 시트 드래그
          if (!isInList || !isListScrollable()) return 'sheet';
 
          // 터치, 펜은 브라우저 기본 스크롤
@@ -1872,7 +1872,7 @@ EV_API_KEY=한국환경공단 API 키
        };
 
        const handlePointerDown = (event: PointerEvent) => {
-         // 포인터 종류 구분 없이 클릭 무시 해제
+         // 클릭 방지 초기화
          isClickBlocked = false;
 
          if (ignoreRef?.current?.contains(event.target as Node)) return;
@@ -1890,7 +1890,7 @@ EV_API_KEY=한국환경공단 API 키
        const handlePointerMove = (event: PointerEvent) => {
          if (event.pointerId !== pointerId) return;
 
-         // 화면 밖에서 버튼을 놓은 경우
+         // 화면 외부 pointerup 처리
          if (event.buttons === 0) {
            finish();
            return;
@@ -1903,7 +1903,7 @@ EV_API_KEY=한국환경공단 API 키
            if (Math.hypot(distanceX, distanceY) < DRAG_THRESHOLD) return;
 
            mode = getMode(distanceX, distanceY);
-           // 가로로 끈 마우스 클릭 포함, 터치는 짧은 가로 흔들림의 탭 허용
+           // 드래그 후 클릭 방지 여부
            isClickBlocked = mode !== 'none' || isMouse;
 
            if (mode === 'none') return;
@@ -1911,13 +1911,13 @@ EV_API_KEY=한국환경공단 API 키
            startDrag();
            startHeight = sheet.getBoundingClientRect().height;
            startScrollTop = scrollRef.current?.scrollTop ?? 0;
-           // 누를 때 고정하면 클릭 대상이 시트로 바뀌어 하위 버튼 클릭 누락
+           // 드래그 시작 시점에 포인터 캡처
            sheet.setPointerCapture(event.pointerId);
          }
 
          if (mode === 'none') return;
 
-         // useDragScroll 전달 방지
+         // useDragScroll 이벤트 전파 방지
          event.stopPropagation();
 
          if (mode === 'sheet') {
@@ -1935,7 +1935,7 @@ EV_API_KEY=한국환경공단 API 키
          if (event.pointerId === pointerId) finish();
        };
 
-       // 끌기 후 클릭 1회 무시
+       // 드래그 후 클릭 이벤트 방지
        const handleClick = (event: MouseEvent) => {
          if (!isClickBlocked) return;
 
@@ -1944,12 +1944,12 @@ EV_API_KEY=한국환경공단 API 키
          event.stopPropagation();
        };
 
-       // 키 입력 시 클릭 무시 해제
+       // 키 입력 시 클릭 방지 초기화
        const handleKeyDown = () => {
          isClickBlocked = false;
        };
 
-       // 마우스로 누르는 동안 글자 선택, 링크 끌기 방지
+       // 드래그 중 텍스트 선택, 링크 드래그 방지
        const preventMouseDefault = (event: Event) => {
          if (pointerId !== null && isMouse) event.preventDefault();
        };
@@ -1958,11 +1958,11 @@ EV_API_KEY=한국환경공단 API 키
          if (mode === 'scroll') finish();
        };
        sheet.addEventListener('pointerdown', handlePointerDown);
-       // 시트 밖으로 빠르게 벗어난 이동 포함, 하위 요소보다 먼저 실행
+       // 바텀 시트 외부 포인터 이동 처리
        document.addEventListener('pointermove', handlePointerMove, true);
        document.addEventListener('pointerup', handlePointerUp, true);
        document.addEventListener('pointercancel', handlePointerCancel, true);
-       // 하위 요소 클릭 처리 전 실행
+       // 캡처링 단계 클릭 처리
        sheet.addEventListener('click', handleClick, true);
        sheet.addEventListener('keydown', handleKeyDown);
        sheet.addEventListener('selectstart', preventMouseDefault);
@@ -1981,7 +1981,7 @@ EV_API_KEY=한국환경공단 API 키
        };
      }, [sheetRef, scrollRef, ignoreRef]);
 
-     // 끄는 중에 목록 스크롤이 막히면 목록 스크롤 끌기만 종료
+     // 스크롤 비활성화 시 목록 드래그 종료
      useEffect(() => {
        if (isScrollLocked) endScrollRef.current?.();
      }, [isScrollLocked]);
@@ -2016,17 +2016,17 @@ EV_API_KEY=한국환경공단 API 키
 
    import { useEffect, useEffectEvent, useState, type RefObject } from 'react';
 
-   // 끌기 판정 이동 거리 px
+   // 드래그 임계값 px
    const DRAG_THRESHOLD = 5;
-   // 상태 변경 이동 거리, 패널 너비 대비 비율
+   // 패널 너비 대비 토글 임계값 비율
    const CHANGE_RATIO = 0.1;
 
    interface PanelDragOptions {
-     // 이동하는 패널
+     // 드래그 대상 패널
      panelRef: RefObject<HTMLElement | null>;
-     // 끌기 시작 버튼
+     // 드래그 핸들
      handleRef: RefObject<HTMLElement | null>;
-     // 현재 닫힘 여부
+     // 패널 닫힘 여부
      isClosed: boolean;
      onClosedChange: (isClosed: boolean) => void;
    }
@@ -2037,10 +2037,10 @@ EV_API_KEY=한국환경공단 API 키
      isClosed,
      onClosedChange,
    }: PanelDragOptions) {
-     // 끄는 중의 패널 위치 px, 끌기 중이 아니면 null
+     // 드래그 중 패널 위치 px
      const [offset, setOffset] = useState<number | null>(null);
 
-     // 패널 너비의 1/10 이상 이동 시 반대 상태, 미만이면 원래 상태
+     // 임계값 이상 드래그 시 패널 토글
      const changeClosed = useEffectEvent((distance: number, width: number) => {
        const threshold = width * CHANGE_RATIO;
        const isChanged = isClosed
@@ -2058,11 +2058,11 @@ EV_API_KEY=한국환경공단 API 키
 
        if (!panel || !handle) return;
 
-       // 누른 포인터, 없으면 null
+       // 활성 포인터 id
        let pointerId: number | null = null;
        let startX = 0;
        let startY = 0;
-       // 끌기 판정 전은 null
+       // 드래그 시작 위치 px
        let startLeft: number | null = null;
        let width = 0;
        let lastLeft = 0;
@@ -2073,14 +2073,14 @@ EV_API_KEY=한국환경공단 API 키
          startLeft = null;
        };
 
-       // 놓은 위치로 상태 변경
+       // 드래그 종료 처리
        const release = () => {
          if (startLeft !== null) changeClosed(lastLeft - startLeft, width);
 
          finish();
        };
 
-       // 원래 상태로 복귀
+       // 드래그 취소 처리
        const cancel = () => {
          if (startLeft !== null) setOffset(null);
 
@@ -2088,7 +2088,7 @@ EV_API_KEY=한국환경공단 API 키
        };
 
        const handlePointerDown = (event: PointerEvent) => {
-         // 포인터 종류 구분 없이 클릭 무시 해제
+         // 클릭 방지 초기화
          isClickBlocked = false;
 
          if (!event.isPrimary || event.button !== 0) return;
@@ -2102,7 +2102,7 @@ EV_API_KEY=한국환경공단 API 키
        const handlePointerMove = (event: PointerEvent) => {
          if (event.pointerId !== pointerId) return;
 
-         // 화면 밖에서 버튼을 놓은 경우
+         // 화면 외부 pointerup 처리
          if (event.buttons === 0) {
            release();
            return;
@@ -2114,7 +2114,7 @@ EV_API_KEY=한국환경공단 API 키
          if (startLeft === null) {
            if (Math.hypot(distanceX, distanceY) < DRAG_THRESHOLD) return;
 
-           // 세로 이동은 끌기 처리 종료
+           // 세로 드래그 제외
            if (Math.abs(distanceX) <= Math.abs(distanceY)) {
              finish();
              return;
@@ -2126,7 +2126,7 @@ EV_API_KEY=한국환경공단 API 키
            handle.setPointerCapture(event.pointerId);
          }
 
-         // 패널 너비만큼 왼쪽부터 0까지
+         // 패널 이동 범위 제한
          lastLeft = Math.min(Math.max(startLeft + distanceX, width * -1), 0);
          setOffset(lastLeft);
        };
@@ -2139,7 +2139,7 @@ EV_API_KEY=한국환경공단 API 키
          if (event.pointerId === pointerId) cancel();
        };
 
-       // 끌기 후 클릭 1회 무시
+       // 드래그 후 클릭 이벤트 방지
        const handleClick = (event: MouseEvent) => {
          if (!isClickBlocked) return;
 
@@ -2148,17 +2148,17 @@ EV_API_KEY=한국환경공단 API 키
          event.stopPropagation();
        };
 
-       // 키 입력 시 클릭 무시 해제
+       // 키 입력 시 클릭 방지 초기화
        const handleKeyDown = () => {
          isClickBlocked = false;
        };
 
        handle.addEventListener('pointerdown', handlePointerDown);
-       // 버튼 밖으로 빠르게 벗어난 이동 포함
+       // 버튼 외부 포인터 이동 처리
        document.addEventListener('pointermove', handlePointerMove);
        document.addEventListener('pointerup', handlePointerUp);
        document.addEventListener('pointercancel', handlePointerCancel);
-       // 버튼 클릭 처리 전 실행
+       // 캡처링 단계 클릭 처리
        handle.addEventListener('click', handleClick, true);
        handle.addEventListener('keydown', handleKeyDown);
 

@@ -20,7 +20,7 @@ import styles from './Alert.module.scss';
 
 interface AlertProps {
   open: boolean;
-  // 딤 클릭, Esc 키, 닫기 버튼
+  // 닫기 요청 콜백
   onClose: () => void;
   title: string;
   // 줄바꿈 \n
@@ -41,21 +41,21 @@ export default function Alert({
   closeLabel = '닫기',
   confirmLabel,
 }: AlertProps) {
-  // 서버 렌더링 시 portal 제외
+  // 클라이언트 렌더링 여부
   const isClient = useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
   );
   const isOpened = open && isClient;
-  // 닫힘 애니메이션 종료까지 유지
+  // 얼럿 마운트 여부
   const [isMounted, setIsMounted] = useState(false);
   const [isScrollable, setIsScrollable] = useState(false);
   const alertRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const descriptionRef = useRef<HTMLParagraphElement>(null);
   const confirmRef = useRef<HTMLElement>(null);
-  // 얼럿 안에서 누른 채 딤에서 뗀 경우 닫힘 방지
+  // 딤 영역 mousedown 여부
   const isDimPressed = useRef(false);
   const titleId = useId();
   const descriptionId = useId();

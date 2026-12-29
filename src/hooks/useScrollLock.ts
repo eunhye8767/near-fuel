@@ -13,7 +13,7 @@ function lockScroll() {
   if (lockCount > 1) return;
 
   const { body, documentElement: root } = document;
-  // 화면 밀림 보정용 스크롤바 폭
+  // 레이아웃 이동 방지용 스크롤바 너비
   const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
 
   savedScrollY = window.scrollY;
@@ -31,7 +31,7 @@ function unlockScroll() {
   body.classList.remove(LOCK_CLASS);
   root.style.removeProperty('--scroll-y');
   root.style.removeProperty('--scrollbar-w');
-  // 고정 해제 후 기존 스크롤 위치 복원
+  // 기존 스크롤 위치 복원
   window.scrollTo(0, savedScrollY);
 }
 

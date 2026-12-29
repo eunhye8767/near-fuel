@@ -7,7 +7,7 @@ export interface StationItemBaseProps {
   // gas 주유소, ev 충전소
   target: 'gas' | 'ev';
   name: string;
-  // km 단위, 내 위치를 모르면 미전달
+  // 거리 km
   distance?: number;
   address: string;
   // gas 가격, ev 최대 출력
@@ -19,14 +19,14 @@ export interface StationItemBaseProps {
   className?: string;
 }
 
-// 스켈레톤 노출 시 className 외의 값 생략 가능
+// 로딩 여부에 따른 props 타입
 type StationItemProps =
   | (StationItemBaseProps & { loading?: false })
   | (Partial<StationItemBaseProps> & { loading: true });
 
 const DIRECTIONS_TEXT = '길찾기';
 
-// target별 value 앞뒤 문구
+// 주유소, 충전소별 값 앞뒤 문구
 const VALUE_TEXTS = Object.freeze({
   gas: { prefix: '', suffix: '원/ℓ' },
   ev: { prefix: '최대 ', suffix: 'kW' },

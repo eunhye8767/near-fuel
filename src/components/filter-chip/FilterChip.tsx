@@ -29,14 +29,14 @@ interface FilterChipProps {
   // 선택한 칩 value 목록
   value: string[];
   onChange: (value: string[]) => void;
-  // 최상위 추가 클래스
+  // 루트 요소 추가 클래스
   className?: string;
 }
 
-// 보이는 영역 판정 허용 오차 px
+// 표시 영역 허용 오차 px
 const VISIBLE_TOLERANCE = 1;
 
-// 보이는 영역 밖으로 잘린 칩만 가로 이동
+// 가려진 칩 위치로 스크롤
 function revealChip(
   container: HTMLElement,
   chip: HTMLElement,
@@ -50,7 +50,7 @@ function revealChip(
   if (!isStartCut && !isEndCut) return;
 
   const style = getComputedStyle(container);
-  // 잘린 쪽 칩 끝을 scroll-padding 안쪽 경계에 맞춤
+  // scroll-padding을 반영한 스크롤 거리
   const distance = isStartCut
     ? target.left - (area.left + (parseFloat(style.scrollPaddingLeft) || 0))
     : target.right - (area.right - (parseFloat(style.scrollPaddingRight) || 0));
@@ -61,7 +61,7 @@ function revealChip(
   });
 }
 
-// 동작 줄이기 미설정 시 애니메이션 이동
+// 부드러운 스크롤 적용 여부
 function isSmoothScroll() {
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -75,7 +75,7 @@ export default function FilterChip({
 }: FilterChipProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  // 포커스 이동 판정 대기 프레임
+  // requestAnimationFrame id
   const focusFrameRef = useRef(0);
 
   useDragScroll(containerRef);
@@ -87,7 +87,7 @@ export default function FilterChip({
     if (container && chip) revealChip(container, chip, smooth);
   };
 
-  // 처음 표시 시 선택한 첫 칩
+  // 초기 선택 칩 위치로 스크롤
   const revealFirstSelected = useEffectEvent(() => {
     reveal(
       items.findIndex((item) => value.includes(item.value)),
@@ -99,7 +99,7 @@ export default function FilterChip({
     let isMounted = true;
 
     revealFirstSelected();
-    // 웹폰트 적용 후 칩 너비 변경 반영
+    // 웹폰트 로드 후 스크롤 위치 보정
     document.fonts.ready.then(() => {
       if (isMounted) revealFirstSelected();
     });
@@ -109,7 +109,7 @@ export default function FilterChip({
     };
   }, []);
 
-  // 언마운트 시 대기 중인 포커스 판정 취소
+  // 언마운트 시 requestAnimationFrame 취소
   useEffect(() => () => cancelAnimationFrame(focusFrameRef.current), []);
 
   const handleClick = (itemValue: string, index: number) => {
@@ -121,12 +121,12 @@ export default function FilterChip({
     reveal(index, isSmoothScroll());
   };
 
-  // 키보드 포커스 칩만 이동
+  // 키보드 포커스 시 칩 위치로 스크롤
   const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
     const chip = event.target;
 
     cancelAnimationFrame(focusFrameRef.current);
-    // 브라우저 기본 포커스 스크롤 이후 판정
+    // 브라우저 기본 스크롤 이후 실행
     focusFrameRef.current = requestAnimationFrame(() => {
       const container = containerRef.current;
 

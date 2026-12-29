@@ -11,13 +11,13 @@ interface CircleButtonProps extends Omit<
   ButtonBaseProps,
   'aria-label' | 'children'
 > {
-  // 글자 없는 버튼 이름
+  // 스크린 리더용 버튼 이름
   'aria-label': string;
   // 아이콘 파일명
   icon: string;
-  // 테두리
+  // 테두리 표시 여부
   bordered?: boolean;
-  // 클릭 시 아이콘 1회 회전
+  // 클릭 시 아이콘 회전 여부
   refresh?: boolean;
 }
 
@@ -29,7 +29,7 @@ export default function CircleButton({
   className,
   ...props
 }: CircleButtonProps) {
-  // 아이콘 key, 변경 시 회전 재시작
+  // 아이콘 애니메이션 재실행용 key
   const [spinCount, setSpinCount] = useState(0);
 
   const handleClick = (

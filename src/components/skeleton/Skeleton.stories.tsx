@@ -49,5 +49,5 @@ const meta = preview.meta({
   ),
 });
 
-// Controls의 loading을 false로 바꿔 스켈레톤 해제 확인
+// 로딩 완료 전환 확인용
 export const Default = meta.story();

@@ -39,5 +39,5 @@ const meta = preview.meta({
   render: (args) => PageTitleExample(args),
 });
 
-// 주유소 내 주변
+// 주유소
 export const Default = meta.story();

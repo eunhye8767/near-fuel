@@ -8,40 +8,40 @@ import {
   type RefObject,
 } from 'react';
 
-// 끌기 판정 이동 거리 px
+// 드래그 임계값 px
 const DRAG_THRESHOLD = 5;
-// main 높이 대비 처음 높이
+// main 높이 대비 초기 높이 비율
 const INITIAL_RATIO = 0.5;
-// 최소 높이에서 보이는 목록 높이 px, 카드 높이 114의 15%
+// 최소 높이의 목록 표시 높이 px, 카드 높이 114의 15%
 const MIN_LIST_HEIGHT = 17;
-// 타이틀과 시트 사이 px, 간격 10 + 현재 위치로 이동 버튼 48 + 간격 10
+// 타이틀과 바텀 시트 사이 간격 px, 현재 위치 버튼 48 포함
 const BUTTON_SPACE = 10 + 48 + 10;
-// 최소 높이 판정 허용 오차 px
+// 최소 높이 허용 오차 px
 const MIN_TOLERANCE = 1;
 
 interface SheetDragOptions {
-  // main 바로 아래 최상위 요소
+  // 컴포넌트 루트 요소
   rootRef: RefObject<HTMLElement | null>;
   titleRef: RefObject<HTMLElement | null>;
   sheetRef: RefObject<HTMLElement | null>;
   handleRef: RefObject<HTMLElement | null>;
   // 세로 스크롤 영역
   scrollRef: RefObject<HTMLElement | null>;
-  // 끌기 제외 요소
+  // 드래그 제외 요소
   ignoreRef?: RefObject<HTMLElement | null>;
-  // 목록 스크롤 막힘
+  // 목록 스크롤 비활성화 여부
   isScrollLocked?: boolean;
   onHeightChange?: (height: number, isDragging: boolean) => void;
 }
 
 interface SheetState {
-  // 높이 px, 변경 전은 null
+  // 바텀 시트 높이 px
   height: number | null;
   isMin: boolean;
   isDragging: boolean;
 }
 
-// sheet 시트 높이 변경, scroll 마우스 목록 스크롤, none 동작 없음
+// sheet 높이 변경, scroll 목록 스크롤, none 드래그 없음
 type DragMode = 'sheet' | 'scroll' | 'none';
 
 function clamp(height: number, { min, max }: { min: number; max: number }) {
@@ -64,15 +64,15 @@ export function useSheetDrag({
     isDragging: false,
   });
   const rangeRef = useRef({ min: 0, max: 0 });
-  // 같은 값 중복 전달 방지
+  // 마지막으로 전달한 값
   const reportedRef = useRef({ height: -1, isDragging: false });
-  // 진행 중인 목록 스크롤 끌기 종료 함수
+  // 목록 드래그 스크롤 종료 함수
   const endScrollRef = useRef<(() => void) | null>(null);
 
-  // 손잡이 출력 여부로 시트 배치 판단
+  // 바텀 시트 표시 여부
   const isSheet = () => Boolean(handleRef.current?.getClientRects().length);
 
-  // 높이 범위 갱신과 처음 높이 반환, 시트 배치가 아니면 null
+  // 최소, 최대 높이 계산
   const measure = () => {
     const main = rootRef.current?.parentElement;
     const title = titleRef.current;
@@ -95,7 +95,7 @@ export function useSheetDrag({
   const applyHeight = (
     height: number,
     isDragging: boolean,
-    // 처음 높이 유지 시 null
+    // 인라인 스타일 높이 px
     styleHeight: number | null = height,
   ) => {
     const isMin = height <= rangeRef.current.min + MIN_TOLERANCE;
@@ -111,7 +111,7 @@ export function useSheetDrag({
     }
   };
 
-  // 최소이면 처음 높이, 최소보다 높으면 최소
+  // 최소 높이, 초기 높이 토글
   const toggleHeight = () => {
     const initial = measure();
 
@@ -170,7 +170,7 @@ export function useSheetDrag({
 
     if (!sheet) return;
 
-    // 누른 포인터, 없으면 null
+    // 활성 포인터 id
     let pointerId: number | null = null;
     let isMouse = false;
     let isInList = false;
@@ -179,13 +179,13 @@ export function useSheetDrag({
     let startHeight = 0;
     let startScrollTop = 0;
     let lastHeight = 0;
-    // 방향 판정 전은 null
+    // 드래그 모드
     let mode: DragMode | null = null;
     let isClickBlocked = false;
 
     const getMode = (distanceX: number, distanceY: number): DragMode => {
       if (Math.abs(distanceX) >= Math.abs(distanceY)) return 'none';
-      // 최소 높이이거나 목록 스크롤이 막히면 목록에서도 높이 변경
+      // 목록 스크롤 비활성화 시 시트 드래그
       if (!isInList || !isListScrollable()) return 'sheet';
 
       // 터치, 펜은 브라우저 기본 스크롤
@@ -200,7 +200,7 @@ export function useSheetDrag({
     };
 
     const handlePointerDown = (event: PointerEvent) => {
-      // 포인터 종류 구분 없이 클릭 무시 해제
+      // 클릭 방지 초기화
       isClickBlocked = false;
 
       if (ignoreRef?.current?.contains(event.target as Node)) return;
@@ -218,7 +218,7 @@ export function useSheetDrag({
     const handlePointerMove = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return;
 
-      // 화면 밖에서 버튼을 놓은 경우
+      // 화면 외부 pointerup 처리
       if (event.buttons === 0) {
         finish();
         return;
@@ -231,7 +231,7 @@ export function useSheetDrag({
         if (Math.hypot(distanceX, distanceY) < DRAG_THRESHOLD) return;
 
         mode = getMode(distanceX, distanceY);
-        // 가로로 끈 마우스 클릭 포함, 터치는 짧은 가로 흔들림의 탭 허용
+        // 드래그 후 클릭 방지 여부
         isClickBlocked = mode !== 'none' || isMouse;
 
         if (mode === 'none') return;
@@ -239,13 +239,13 @@ export function useSheetDrag({
         startDrag();
         startHeight = sheet.getBoundingClientRect().height;
         startScrollTop = scrollRef.current?.scrollTop ?? 0;
-        // 누를 때 고정하면 클릭 대상이 시트로 바뀌어 하위 버튼 클릭 누락
+        // 드래그 시작 시점에 포인터 캡처
         sheet.setPointerCapture(event.pointerId);
       }
 
       if (mode === 'none') return;
 
-      // useDragScroll 전달 방지
+      // useDragScroll 이벤트 전파 방지
       event.stopPropagation();
 
       if (mode === 'sheet') {
@@ -263,7 +263,7 @@ export function useSheetDrag({
       if (event.pointerId === pointerId) finish();
     };
 
-    // 끌기 후 클릭 1회 무시
+    // 드래그 후 클릭 이벤트 방지
     const handleClick = (event: MouseEvent) => {
       if (!isClickBlocked) return;
 
@@ -272,12 +272,12 @@ export function useSheetDrag({
       event.stopPropagation();
     };
 
-    // 키 입력 시 클릭 무시 해제
+    // 키 입력 시 클릭 방지 초기화
     const handleKeyDown = () => {
       isClickBlocked = false;
     };
 
-    // 마우스로 누르는 동안 글자 선택, 링크 끌기 방지
+    // 드래그 중 텍스트 선택, 링크 드래그 방지
     const preventMouseDefault = (event: Event) => {
       if (pointerId !== null && isMouse) event.preventDefault();
     };
@@ -286,11 +286,11 @@ export function useSheetDrag({
       if (mode === 'scroll') finish();
     };
     sheet.addEventListener('pointerdown', handlePointerDown);
-    // 시트 밖으로 빠르게 벗어난 이동 포함, 하위 요소보다 먼저 실행
+    // 바텀 시트 외부 포인터 이동 처리
     document.addEventListener('pointermove', handlePointerMove, true);
     document.addEventListener('pointerup', handlePointerUp, true);
     document.addEventListener('pointercancel', handlePointerCancel, true);
-    // 하위 요소 클릭 처리 전 실행
+    // 캡처링 단계 클릭 처리
     sheet.addEventListener('click', handleClick, true);
     sheet.addEventListener('keydown', handleKeyDown);
     sheet.addEventListener('selectstart', preventMouseDefault);
@@ -309,7 +309,7 @@ export function useSheetDrag({
     };
   }, [sheetRef, scrollRef, ignoreRef]);
 
-  // 끄는 중에 목록 스크롤이 막히면 목록 스크롤 끌기만 종료
+  // 스크롤 비활성화 시 목록 드래그 종료
   useEffect(() => {
     if (isScrollLocked) endScrollRef.current?.();
   }, [isScrollLocked]);

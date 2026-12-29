@@ -43,7 +43,7 @@ interface SvgIconProps extends HTMLAttributes<HTMLSpanElement> {
   motion?: boolean;
   // logo 폴더 사용
   logo?: boolean;
-  // flex 부모 안 크기 유지
+  // flex 축소 방지
   noShrink?: boolean;
   // 추가 클래스
   className?: string;

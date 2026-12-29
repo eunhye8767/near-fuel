@@ -45,7 +45,7 @@ export const NoResult = meta.story({
   },
 });
 
-// 오류, 문구 확정 전, map-route 아이콘 표시 확인
+// 오류
 export const ApiError = meta.story({
   args: {
     type: 'error',

@@ -25,14 +25,14 @@ interface SelectProps {
   // 선택한 option value
   value: string;
   onChange: (value: string) => void;
-  // 최상위 추가 클래스
+  // 루트 요소 추가 클래스
   className?: string;
 }
 
-// 닫힘 상태에서 선택 항목으로 여는 키
+// 옵션 목록을 여는 키
 const OPEN_KEYS = Object.freeze(['Enter', ' ', 'ArrowDown', 'ArrowUp']);
 
-// 입력한 글자로 시작하는 다음 항목 index, 없으면 -1
+// 입력 문자로 옵션 검색
 function findByChar(
   options: SelectOption[],
   event: KeyboardEvent<HTMLButtonElement>,
@@ -66,17 +66,17 @@ export default function Select({
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isOpened, setIsOpened] = useState(false);
-  // 키보드 커서 항목 index
+  // 활성 옵션 index
   const [cursor, setCursor] = useState(0);
-  // 키보드 조작 시 커서 배경 표시
+  // 활성 옵션 배경 표시 여부
   const [isCursorShown, setIsCursorShown] = useState(false);
-  // 일치하는 value가 없으면 첫 항목
+  // 선택한 옵션 index, 기본값 첫 번째 옵션
   const selectedIndex = Math.max(
     options.findIndex((option) => option.value === value),
     0,
   );
 
-  // 바깥 pointerdown 시 선택 변경 없이 닫기
+  // 외부 클릭 시 옵션 목록 닫기
   useEffect(() => {
     if (!isOpened) return;
 
@@ -197,11 +197,11 @@ export default function Select({
       open(selectedIndex, false);
     }
 
-    // 클릭 시 포커스를 주지 않는 브라우저 대응
+    // Safari 버튼 클릭 포커스 대응
     triggerRef.current?.focus();
   };
 
-  // 항목 누를 때 트리거 포커스 유지
+  // 옵션 클릭 시 트리거 포커스 유지
   const handleListMouseDown = (event: MouseEvent<HTMLUListElement>) => {
     event.preventDefault();
   };

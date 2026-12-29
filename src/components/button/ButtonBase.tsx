@@ -17,18 +17,18 @@ export interface ButtonBaseProps {
   target?: HTMLAttributeAnchorTarget;
   // href 미입력 시 비활성 처리
   disabled?: boolean;
-  // disabled와 동일 처리
+  // 비활성화 여부
   'aria-disabled'?: boolean | 'true' | 'false';
   onClick?: MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>;
   'aria-label'?: string;
   className?: string;
   children?: ReactNode;
   ref?: RefCallback<HTMLElement>;
-  // CSS 어트리뷰트 셀렉터용
+  // data 속성
   [key: `data-${string}`]: string | undefined;
 }
 
-// 공통 태그 선택, 새 창 안내
+// 버튼 공통 컴포넌트
 export default function ButtonBase({
   as = 'button',
   href,

@@ -18,7 +18,7 @@ function TypoList({ id }: { id: string }) {
 
   return (
     <ul data-typo={id}>
-      {/* 큰 크기부터 노출 */}
+      {/* 글자 크기 내림차순 정렬 */}
       {[...(scale[id] ?? [])].reverse().map(([size]) => (
         <li key={size} className={styles.item}>
           <p className={styles.label}>

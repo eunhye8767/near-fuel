@@ -33,7 +33,7 @@ function readTokens(prefix: string): Tokens {
   );
 }
 
-// 런타임 변경 없음
+// 빈 구독 함수
 const subscribe = () => () => {};
 
 export default function useGuideTokens(prefix: string) {

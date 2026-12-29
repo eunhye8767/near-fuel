@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent } from 'react';
 
 export function useEscapeKey(active: boolean, onEscape: () => void) {
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    // 한글 조합 취소용 Esc 제외
+    // 한글 조합 중 Esc 입력 제외
     if (event.key === 'Escape' && !event.isComposing) onEscape();
   });
 

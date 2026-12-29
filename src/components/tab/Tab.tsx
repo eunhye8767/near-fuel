@@ -25,7 +25,7 @@ interface TabProps {
   'aria-label': string;
   // 탭 목록 오른쪽 버튼
   action?: ReactNode;
-  // 최상위 추가 클래스
+  // 루트 요소 추가 클래스
   className?: string;
   // 패널 추가 클래스
   panelClassName?: string;
@@ -33,7 +33,7 @@ interface TabProps {
   children: ReactNode;
 }
 
-// 키별 이동 위치, 끝에서 반대쪽 끝으로
+// 키별 이동할 탭 index
 const KEY_TARGETS: Record<string, (index: number, count: number) => number> = {
   ArrowLeft: (index, count) => (index - 1 + count) % count,
   ArrowRight: (index, count) => (index + 1) % count,
@@ -53,7 +53,7 @@ export default function Tab({
 }: TabProps) {
   const id = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  // 일치하는 value가 없으면 첫 탭
+  // 선택한 탭 index, 기본값 첫 번째 탭
   const selectedIndex = Math.max(
     items.findIndex((item) => item.value === value),
     0,

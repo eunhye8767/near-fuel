@@ -2,17 +2,17 @@
 
 import { useEffect, useEffectEvent, useState, type RefObject } from 'react';
 
-// 끌기 판정 이동 거리 px
+// 드래그 임계값 px
 const DRAG_THRESHOLD = 5;
-// 상태 변경 이동 거리, 패널 너비 대비 비율
+// 패널 너비 대비 토글 임계값 비율
 const CHANGE_RATIO = 0.1;
 
 interface PanelDragOptions {
-  // 이동하는 패널
+  // 드래그 대상 패널
   panelRef: RefObject<HTMLElement | null>;
-  // 끌기 시작 버튼
+  // 드래그 핸들
   handleRef: RefObject<HTMLElement | null>;
-  // 현재 닫힘 여부
+  // 패널 닫힘 여부
   isClosed: boolean;
   onClosedChange: (isClosed: boolean) => void;
 }
@@ -23,10 +23,10 @@ export function usePanelDrag({
   isClosed,
   onClosedChange,
 }: PanelDragOptions) {
-  // 끄는 중의 패널 위치 px, 끌기 중이 아니면 null
+  // 드래그 중 패널 위치 px
   const [offset, setOffset] = useState<number | null>(null);
 
-  // 패널 너비의 1/10 이상 이동 시 반대 상태, 미만이면 원래 상태
+  // 임계값 이상 드래그 시 패널 토글
   const changeClosed = useEffectEvent((distance: number, width: number) => {
     const threshold = width * CHANGE_RATIO;
     const isChanged = isClosed
@@ -44,11 +44,11 @@ export function usePanelDrag({
 
     if (!panel || !handle) return;
 
-    // 누른 포인터, 없으면 null
+    // 활성 포인터 id
     let pointerId: number | null = null;
     let startX = 0;
     let startY = 0;
-    // 끌기 판정 전은 null
+    // 드래그 시작 위치 px
     let startLeft: number | null = null;
     let width = 0;
     let lastLeft = 0;
@@ -59,14 +59,14 @@ export function usePanelDrag({
       startLeft = null;
     };
 
-    // 놓은 위치로 상태 변경
+    // 드래그 종료 처리
     const release = () => {
       if (startLeft !== null) changeClosed(lastLeft - startLeft, width);
 
       finish();
     };
 
-    // 원래 상태로 복귀
+    // 드래그 취소 처리
     const cancel = () => {
       if (startLeft !== null) setOffset(null);
 
@@ -74,7 +74,7 @@ export function usePanelDrag({
     };
 
     const handlePointerDown = (event: PointerEvent) => {
-      // 포인터 종류 구분 없이 클릭 무시 해제
+      // 클릭 방지 초기화
       isClickBlocked = false;
 
       if (!event.isPrimary || event.button !== 0) return;
@@ -88,7 +88,7 @@ export function usePanelDrag({
     const handlePointerMove = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return;
 
-      // 화면 밖에서 버튼을 놓은 경우
+      // 화면 외부 pointerup 처리
       if (event.buttons === 0) {
         release();
         return;
@@ -100,7 +100,7 @@ export function usePanelDrag({
       if (startLeft === null) {
         if (Math.hypot(distanceX, distanceY) < DRAG_THRESHOLD) return;
 
-        // 세로 이동은 끌기 처리 종료
+        // 세로 드래그 제외
         if (Math.abs(distanceX) <= Math.abs(distanceY)) {
           finish();
           return;
@@ -112,7 +112,7 @@ export function usePanelDrag({
         handle.setPointerCapture(event.pointerId);
       }
 
-      // 패널 너비만큼 왼쪽부터 0까지
+      // 패널 이동 범위 제한
       lastLeft = Math.min(Math.max(startLeft + distanceX, width * -1), 0);
       setOffset(lastLeft);
     };
@@ -125,7 +125,7 @@ export function usePanelDrag({
       if (event.pointerId === pointerId) cancel();
     };
 
-    // 끌기 후 클릭 1회 무시
+    // 드래그 후 클릭 이벤트 방지
     const handleClick = (event: MouseEvent) => {
       if (!isClickBlocked) return;
 
@@ -134,17 +134,17 @@ export function usePanelDrag({
       event.stopPropagation();
     };
 
-    // 키 입력 시 클릭 무시 해제
+    // 키 입력 시 클릭 방지 초기화
     const handleKeyDown = () => {
       isClickBlocked = false;
     };
 
     handle.addEventListener('pointerdown', handlePointerDown);
-    // 버튼 밖으로 빠르게 벗어난 이동 포함
+    // 버튼 외부 포인터 이동 처리
     document.addEventListener('pointermove', handlePointerMove);
     document.addEventListener('pointerup', handlePointerUp);
     document.addEventListener('pointercancel', handlePointerCancel);
-    // 버튼 클릭 처리 전 실행
+    // 캡처링 단계 클릭 처리
     handle.addEventListener('click', handleClick, true);
     handle.addEventListener('keydown', handleKeyDown);
 

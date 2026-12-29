@@ -12,13 +12,13 @@ import styles from './Skeleton.module.scss';
 
 interface SkeletonProps {
   loading: boolean;
-  // 스켈레톤으로 표시할 내용, 전역 .skeleton 클래스 사용
+  // 로딩 중 표시할 콘텐츠
   fallback: ReactNode;
   children: ReactNode;
   className?: string;
 }
 
-// loading 스켈레톤 노출, leaving 스켈레톤 해제 중, done 스켈레톤 종료
+// loading 로딩 중, leaving 전환 중, done 완료
 type Phase = 'loading' | 'leaving' | 'done';
 
 // global.scss .skeleton의 keyframes 이름
@@ -47,10 +47,10 @@ export default function Skeleton({
   );
 
   if (loading && phase !== 'loading') setPhase('loading');
-  // 동작 줄이기 설정에서는 animationiteration 이벤트 없음
+  // 동작 줄이기 설정 시 전환 생략
   if (!loading && phase === 'loading' && isReducedMotion) setPhase('done');
 
-  // 빛이 끝까지 지나간 시점에 스켈레톤 해제 시작
+  // 애니메이션 1회 반복 후 전환 시작
   const handleAnimationIteration = (event: AnimationEvent<HTMLDivElement>) => {
     if (!loading && event.animationName === SHINE_NAME) setPhase('leaving');
   };

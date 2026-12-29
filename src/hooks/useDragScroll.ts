@@ -2,7 +2,7 @@
 
 import { useEffect, type RefObject } from 'react';
 
-// 드래그 판정 이동 거리 px
+// 드래그 임계값 px
 const DRAG_THRESHOLD = 5;
 
 export function useDragScroll(ref: RefObject<HTMLElement | null>) {
@@ -11,7 +11,7 @@ export function useDragScroll(ref: RefObject<HTMLElement | null>) {
 
     if (!element) return;
 
-    // 누른 마우스 포인터, 없으면 null
+    // 활성 포인터 id
     let pointerId: number | null = null;
     let startX = 0;
     let startScrollLeft = 0;
@@ -19,7 +19,7 @@ export function useDragScroll(ref: RefObject<HTMLElement | null>) {
     let isClickBlocked = false;
 
     const handlePointerDown = (event: PointerEvent) => {
-      // 포인터 종류 구분 없이 클릭 무시 해제
+      // 클릭 방지 초기화
       isClickBlocked = false;
 
       // 터치, 펜은 브라우저 기본 스크롤
@@ -34,7 +34,7 @@ export function useDragScroll(ref: RefObject<HTMLElement | null>) {
     const handlePointerMove = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return;
 
-      // 영역 밖에서 버튼을 놓은 경우
+      // 영역 외부 pointerup 처리
       if (event.buttons === 0) {
         pointerId = null;
         isDragging = false;
@@ -45,7 +45,7 @@ export function useDragScroll(ref: RefObject<HTMLElement | null>) {
 
       if (!isDragging && Math.abs(distance) > DRAG_THRESHOLD) {
         isDragging = true;
-        // 누를 때 고정하면 클릭 대상이 영역으로 바뀌어 하위 버튼 클릭 누락
+        // 드래그 시작 시점에 포인터 캡처
         element.setPointerCapture(event.pointerId);
       }
 
@@ -60,7 +60,7 @@ export function useDragScroll(ref: RefObject<HTMLElement | null>) {
       isDragging = false;
     };
 
-    // 드래그 후 클릭 1회 무시
+    // 드래그 후 클릭 이벤트 방지
     const handleClick = (event: MouseEvent) => {
       if (!isClickBlocked) return;
 
@@ -69,12 +69,12 @@ export function useDragScroll(ref: RefObject<HTMLElement | null>) {
       event.stopPropagation();
     };
 
-    // 키 입력 시 클릭 무시 해제
+    // 키 입력 시 클릭 방지 초기화
     const handleKeyDown = () => {
       isClickBlocked = false;
     };
 
-    // 누르는 동안 글자 선택 방지
+    // 드래그 중 텍스트 선택 방지
     const handleSelectStart = (event: Event) => {
       if (pointerId !== null) event.preventDefault();
     };
@@ -82,7 +82,7 @@ export function useDragScroll(ref: RefObject<HTMLElement | null>) {
     element.addEventListener('pointerdown', handlePointerDown);
     element.addEventListener('pointermove', handlePointerMove);
     element.addEventListener('pointerup', handlePointerUp);
-    // 하위 요소 클릭 처리 전 실행
+    // 캡처링 단계 클릭 처리
     element.addEventListener('click', handleClick, true);
     element.addEventListener('keydown', handleKeyDown);
     element.addEventListener('selectstart', handleSelectStart);

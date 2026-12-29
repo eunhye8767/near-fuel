@@ -11,7 +11,7 @@ const FOCUSABLE = [
   '[tabindex]',
 ].join(',');
 
-// 화면에 보이는 요소만, 순서는 문서 순서
+// 포커스 가능한 요소 목록
 function getFocusables(container: HTMLElement) {
   return [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
     (element) => element.tabIndex >= 0 && element.getClientRects().length > 0,
@@ -20,9 +20,9 @@ function getFocusables(container: HTMLElement) {
 
 export function useFocusTrap(
   active: boolean,
-  // 포커스 순환 영역
+  // 포커스 트랩 영역
   containerRef: RefObject<HTMLElement | null>,
-  // 활성화 시 포커스 대상
+  // 초기 포커스 요소
   initialFocusRef: RefObject<HTMLElement | null>,
 ) {
   useEffect(() => {

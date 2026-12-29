@@ -48,5 +48,5 @@ export const Ellipsis = meta.story({
   },
 });
 
-// 내 위치를 모르는 경우
+// 거리 정보 없음
 export const NoDistance = meta.story({ args: { distance: undefined } });

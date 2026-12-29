@@ -19,21 +19,21 @@ interface EmptyProps {
   icon?: string;
   // 줄바꿈 \n
   title: string;
-  // 제목 안 강조 문자열
+  // 제목 강조 키워드
   highlight?: string;
   // 줄바꿈 \n
   message?: string;
-  // 제목 첫 줄 검색어
+  // 제목에 표시할 검색어
   keyword?: string;
   button?: EmptyButton;
 }
 
-// type별 알림 role
+// 결과 없음, 오류별 role
 const ROLES = Object.freeze({ empty: 'status', error: 'alert' });
-// 오류 아이콘, icon prop과 관계없이 고정
+// 오류 화면 아이콘
 const ERROR_ICON = 'map-route';
 
-// 첫 번째 일치 1회 강조, 없으면 제목 그대로
+// 제목 키워드 강조 표시
 function renderTitle(title: string, highlight?: string) {
   const index = highlight ? title.indexOf(highlight) : -1;
 

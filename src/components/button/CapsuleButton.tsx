@@ -31,7 +31,7 @@ export default function CapsuleButton({
   ...props
 }: CapsuleButtonProps) {
   const config = VARIANTS[variant];
-  // 아이콘 key, 변경 시 회전 재시작
+  // 아이콘 애니메이션 재실행용 key
   const [spinCount, setSpinCount] = useState(0);
 
   const handleClick = (
