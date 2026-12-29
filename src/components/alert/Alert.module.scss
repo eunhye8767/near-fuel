@@ -18,6 +18,10 @@ $-base: (
     'default': transparent,
     'scrollable': map.get(color.$gray, '10'),
   ),
+  'overscroll': (
+    'default': none,
+    'scrollable': auto,
+  ),
 );
 
 @layer components {
@@ -26,6 +30,7 @@ $-base: (
 
     --alert-pointer-events: #{map.get($-base, 'pointer-events', 'default')};
     --alert-track-color: #{map.get($-base, 'track-color', 'default')};
+    --alert-overscroll: #{map.get($-base, 'overscroll', 'default')};
 
     position: fixed;
     inset: 0;
@@ -33,7 +38,7 @@ $-base: (
     overflow: hidden auto;
 
     // 뒤 화면 스크롤 연결 방지
-    overscroll-behavior: contain;
+    overscroll-behavior: none;
     pointer-events: var(--alert-pointer-events);
     background: map.get(color.$surface, 'dim');
     animation: fade-in map.get($-base, 'duration') ease-out both;
@@ -90,7 +95,7 @@ $-base: (
       $thumb-color: map.get(color.$gray, '60'),
       $track-color: var(--alert-track-color),
       // 딤 스크롤 연결
-      $overscroll: auto,
+      $overscroll: var(--alert-overscroll),
       $inset: map.get($-base, 'padding')
     );
     @include mx.focus-ring;
@@ -101,6 +106,7 @@ $-base: (
 
     &.is-scrollable {
       --alert-track-color: #{map.get($-base, 'track-color', 'scrollable')};
+      --alert-overscroll: #{map.get($-base, 'overscroll', 'scrollable')};
     }
   }
 
