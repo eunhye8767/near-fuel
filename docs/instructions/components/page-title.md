@@ -42,7 +42,7 @@ header.pagetitle
 | 첫째 줄 | 가로 배치, 세로 가운데, 간격 위아래 0 좌우 12, 너비가 부족하면 Select 다음 줄 이동 |
 | 제목 글자 | title m 30 700, 줄 높이 typo.$page-title-line-height 44, 자간 typo.$title-tracking -0.02em, 어그로, 글자색 body 기본값 gray 90 |
 | 둘째 줄 | 너비가 부족하면 단어 단위 줄바꿈 |
-| 안내 문구 | 가로 배치, body s 14 400, 줄 높이 1.4, 자간 -0.04em, gray 70 |
+| 안내 문구 | 가로 배치, 글자 크기 --pagetitle-notice-size 기본 body s 14, 화면 너비 v.$mobile-min 320 이하 body xs 12, 굵기 400, 줄 높이 body s 14 × 1.4로 고정, 자간 -0.04em, gray 70 |
 | 안내 문구 앞 표시 | ::before content '*', 줄어들지 않음 |
 - 제목 줄 높이: Select 글자 줄 높이와 같은 typo.$page-title-line-height 사용
 

@@ -3,9 +3,17 @@
 @use 'sass:map';
 @use 'abstracts/functions' as fn;
 @use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
 @use 'base/color' as color;
 @use 'base/fonts' as fonts;
 @use 'base/typography' as typo;
+
+$-base: (
+  'notice-size': (
+    'default': fn.rem(map.get(typo.$body, 's')),
+    'small': fn.rem(map.get(typo.$body, 'xs')),
+  ),
+);
 
 @layer components {
   .pagetitle {
@@ -37,15 +45,21 @@
   .notice {
     @include mx.flex;
     @include typo.style(
-      map.get(typo.$body, 's'),
+      var(--pagetitle-notice-size),
       400,
-      1.4,
+      fn.rem(map.get(typo.$body, 's') * 1.4),
       $color: map.get(color.$gray, '70')
     );
+
+    --pagetitle-notice-size: #{map.get($-base, 'notice-size', 'default')};
 
     &::before {
       flex-shrink: 0;
       content: '*';
+    }
+
+    @include mx.mq($max: v.$mobile-min) {
+      --pagetitle-notice-size: #{map.get($-base, 'notice-size', 'small')};
     }
   }
 }

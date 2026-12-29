@@ -18,6 +18,9 @@ $breakpoint: (
   'pc': 1024px,
 );
 
+// ---- mobile-min ----
+$mobile-min: 320px;
+
 // ---- screen-padding-x ----
 $screen-padding-x: (
   'mobile': fn.rem(16),
