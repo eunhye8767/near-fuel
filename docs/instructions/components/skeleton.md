@@ -7,7 +7,6 @@
 - 회색 막대: src/styles/global.scss의 전역 클래스 .skeleton, layer reset
 - 전환 컴포넌트 layer: ui
 - 데이터 요청과 검색 결과 적용: 사용하는 화면에서 작성
-- 사용 방법: README 11.4
 
 ## 전역 .skeleton
 사용 방법
@@ -35,6 +34,23 @@
 | fallback | ReactNode | 필수 | 스켈레톤으로 표시할 내용, 안에 전역 .skeleton 사용 |
 | children | ReactNode | 필수 | 데이터 도착 후 표시할 내용 |
 | className | string | 없음 | 최상위 추가 클래스 |
+
+```tsx
+<Skeleton
+  loading={isLoading}
+  fallback={
+    <ul className={styles.list}>
+      <li><StationItem loading /></li>
+    </ul>
+  }
+>
+  <ul className={styles.list}>
+    <li><StationItem {...station} /></li>
+  </ul>
+</Skeleton>
+```
+- fallback의 태그와 클래스는 children과 같게 작성
+- StationItem은 loading만 전달하면 전역 .skeleton이 적용된 카드 출력
 
 ## 구조
 ```

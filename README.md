@@ -12,14 +12,12 @@
 6. [외부 API](#6-외부-api)
 7. [환경 변수](#7-환경-변수)
 8. [세팅](#8-세팅)
-9. [화면 목록](#9-화면-목록)
-10. [동작 명세](#10-동작-명세)
-11. [코딩 컨벤션](#11-코딩-컨벤션)
-12. [커밋 컨벤션](#12-커밋-컨벤션)
-13. [배포](#13-배포)
-14. [검수 기기](#14-검수-기기)
-15. [트러블슈팅](#15-트러블슈팅)
-16. [확인 필요](#16-확인-필요)
+9. [동작 명세](#9-동작-명세)
+10. [코딩 컨벤션](#10-코딩-컨벤션)
+11. [커밋 컨벤션](#11-커밋-컨벤션)
+12. [배포](#12-배포)
+13. [검수 기기](#13-검수-기기)
+14. [트러블슈팅](#14-트러블슈팅)
 
 ---
 
@@ -38,15 +36,18 @@
 ## 2. 작업 순서
 
 <details>
-<summary>2.1. 작업 순서 보기</summary>
+<summary><b>2.1. 준비</b></summary>
 
-  ### 2.1.1. 준비
   - [x] 시안 확정
   - [x] 개발 환경 확정
   - [x] 카카오, 오피넷, 공공데이터포털 API 키 발급
   - [x] 카카오 JavaScript SDK 도메인에 localhost 등록
 
-  ### 2.1.2. 세팅
+</details>
+
+<details>
+<summary><b>2.2. 세팅</b></summary>
+
   - [x] Next.js 프로젝트 생성
   - [x] GitHub 저장소 연결
   - [x] `.env.local` 환경 변수 등록
@@ -55,18 +56,30 @@
   - [x] Stylelint, Prettier, VS Code 설정
   - [x] SVG 컴포넌트 설정
 
-  ### 2.1.3. 화면
+</details>
+
+<details>
+<summary><b>2.3. 화면</b></summary>
+
   - [ ] Mock 데이터 기반 컴포넌트 마크업
   - [ ] 로딩, 빈 화면, 위치 권한, 검색 결과 없음 상태 화면
   - [ ] PC 화면
   - [ ] 시안 대비 확인
 
-  ### 2.1.4. 기능
+</details>
+
+<details>
+<summary><b>2.4. 기능</b></summary>
+
   - [ ] 오피넷, 환경공단 데이터 연결
   - [ ] 카카오맵, 말풍선, 주소 자동 변경
   - [ ] 위치 검색, 더보기
 
-  ### 2.1.5. 마무리
+</details>
+
+<details>
+<summary><b>2.5. 마무리</b></summary>
+
   - [ ] Vercel 배포
   - [ ] 카카오에 배포 주소 등록
   - [ ] SEO 설정, 공유 이미지, sitemap, robots, 대표 주소
@@ -101,7 +114,7 @@
 ## 5. 폴더 구조
 
 <details>
-<summary>5.1. 폴더 구조 보기</summary>
+<summary><b>5.1. 폴더 구조 보기</b></summary>
 
   ```
   near-fuel/
@@ -118,54 +131,16 @@
   ├── stylelint.config.mjs      Stylelint 설정
   ├── .prettierrc               Prettier 설정
   ├── .gitignore                git 제외 목록
-  ├── docs/
-  │   ├── design/               시안 내보내기 파일
-  │   └── instructions/         작업 지시문
+  ├── docs/                     시안, 작업 지시문
   └── src/
-      ├── app/
-      │   ├── layout.tsx        루트 레이아웃
-      │   ├── page.tsx          메인 페이지
-      │   └── api/              ← 예정, 외부 API 호출 Route Handler
+      ├── app/                  페이지, 레이아웃, 외부 API 호출
       ├── components/           화면 컴포넌트, tsx, module.scss
-      │   ├── alert/            얼럿
-      │   ├── button/           버튼
-      │   ├── empty/            빈 화면, 오류 안내
-      │   ├── filter-chip/      필터 칩
-      │   ├── icon/             SvgIcon
-      │   ├── list-panel/       목록 패널
-      │   ├── page-title/       페이지 제목
-      │   ├── search/           주소 검색 팝업
-      │   ├── select/           선택 목록
-      │   ├── skeleton/         로딩 전환
-      │   ├── station-item/     주유소, 충전소 카드
-      │   ├── tab/              탭
-      │   └── update-info/      기준 정보
       ├── hooks/                공통, 위치, 지도 훅
-      │   ├── useDirection.ts   이전 값 대비 이동 방향
-      │   ├── useDragScroll.ts  마우스 드래그 가로 스크롤
-      │   ├── useEscapeKey.ts   Esc 키 입력 처리
-      │   ├── useFocusTrap.ts   모달 안 포커스 순환
-      │   ├── usePanelDrag.ts   패널 끌어서 여닫기
-      │   ├── useScrollFit.ts   스크롤 영역 내용 넘침 여부
-      │   ├── useScrollLock.ts  모달 뒤 화면 스크롤 고정
-      │   └── useSheetDrag.ts   하단 시트 높이 변경
       ├── lib/                  ← 예정, API 호출 함수, 좌표 변환
       ├── types/                ← 예정, API 응답 타입
       ├── styles/               SCSS 전체
-      │   ├── abstracts/        변수, 함수, mixin
-      │   ├── base/             color, fonts, typography
-      │   ├── components/       버튼 공통 mixin
-      │   └── global.scss       리셋, base 진입점
       ├── stories/              Storybook 전용 스토리
       └── assets/               폰트, 아이콘
-          └── images/
-              ├── icon/         단색 아이콘
-              ├── logo/         상표 로고
-              └── motion/       모션 아이콘
-                  ├── location-radius.svg  목록 빈 화면
-                  ├── map-route.svg        오류
-                  ├── refresh-line.svg     SvgIcon 사용 예시
-                  └── search-status.svg    주소 검색 버튼
   ```
 
 </details>
@@ -180,59 +155,67 @@
 | 오피넷 | 주유소 가격 | 좌표계 KATEC, WGS84 변환 필요 |
 | 한국환경공단 | 전기 충전소 | 공공데이터포털에서 키 발급 |
 
-### 6.1. 오피넷 요청, 응답
+<details>
+<summary><b>6.1. 오피넷 요청, 응답</b></summary>
 
-- 작성 예정
+  - 작성 예정
 
-#### 6.1.1. 상표 코드
+  #### 6.1.1. 상표 코드
 
-- 출처: 오피넷 주유소 상세정보(ID) 오픈 API 반환값 POLL_DIV_CD, https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=1
+  - 출처: 오피넷 주유소 상세정보(ID) 오픈 API 반환값 POLL_DIV_CD, https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=1
 
-| 오피넷 코드 | 상표 | 시안 칩 | 로고 필요 |
-|---|---|---|---|
-| SKE | SK에너지 | SK에너지 | 필요 |
-| GSC | GS칼텍스 | GS칼텍스 | 필요 |
-| HDO | 현대오일뱅크 | 현대오일뱅크 | 필요 |
-| SOL | S-OIL | S-OIL | 필요 |
-| RTE | 자영알뜰 | 알뜰 | 필요, 알뜰 로고 하나 |
-| RTX | 고속도로알뜰 | 알뜰 | 위와 같음 |
-| NHO | 농협알뜰 | 알뜰 | 위와 같음 |
-| ETC | 자가상표 | 자가상표 | 없음, 주유소 아이콘 |
-| E1G | E1 | 없음 | 미정 |
-| SKG | SK가스 | 없음 | 미정 |
+  | 오피넷 코드 | 상표 | 시안 칩 | 로고 필요 |
+  |---|---|---|---|
+  | SKE | SK에너지 | SK에너지 | 필요 |
+  | GSC | GS칼텍스 | GS칼텍스 | 필요 |
+  | HDO | 현대오일뱅크 | 현대오일뱅크 | 필요 |
+  | SOL | S-OIL | S-OIL | 필요 |
+  | RTE | 자영알뜰 | 알뜰 | 필요, 알뜰 로고 하나 |
+  | RTX | 고속도로알뜰 | 알뜰 | 위와 같음 |
+  | NHO | 농협알뜰 | 알뜰 | 위와 같음 |
+  | ETC | 자가상표 | 자가상표 | 없음, 주유소 아이콘 |
+  | E1G | E1 | 없음 | 미정 |
+  | SKG | SK가스 | 없음 | 미정 |
 
-### 6.2. 한국환경공단 요청, 응답
+</details>
 
-- 작성 예정
+<details>
+<summary><b>6.2. 한국환경공단 요청, 응답</b></summary>
 
-#### 6.2.1. 가격 미표시 사유
+  - 작성 예정
 
-- 한국환경공단 충전기 정보 API에 요금 항목 없음
-- 충전소별 요금을 전국 단위로 제공하는 API 없음
-- 요금은 운영사, 충전 속도, 회원 여부에 따라 다름
-- 요금표를 직접 관리하면 갱신 부담 발생
-- 전기 탭은 가까운순 정렬과 최대 출력 표시로 대체
+  #### 6.2.1. 가격 미표시 사유
+
+  - 사유: 한국환경공단 API에서 요금 정보 미제공
+  - 대체: 가까운순 정렬, 최대 출력 표시
+
+</details>
 
 ---
 
 ## 7. 환경 변수
 
-- 파일: git에서 제외된 `.env.local`
+<details>
+<summary><b>7.1. 환경 변수 보기</b></summary>
 
-| 이름 | 용도 | 공개 범위 |
-|------|------|------|
-| `NEXT_PUBLIC_KAKAO_MAP_KEY` | 카카오 JavaScript 키, 지도 표시 | 브라우저, 등록 도메인만 허용 |
-| `KAKAO_REST_KEY` | 카카오 REST API 키, 위치 검색 | 서버 |
-| `OPINET_API_KEY` | 오피넷, 주유소 가격 | 서버 |
-| `EV_API_KEY` | 한국환경공단, 전기 충전소 | 서버 |
+  - 파일: git에서 제외된 `.env.local`
 
-```
-# .env.local
-NEXT_PUBLIC_KAKAO_MAP_KEY=카카오 JavaScript 키
-KAKAO_REST_KEY=카카오 REST API 키
-OPINET_API_KEY=오피넷 API 키
-EV_API_KEY=한국환경공단 API 키
-```
+  | 이름 | 용도 | 공개 범위 |
+  |------|------|------|
+  | `NEXT_PUBLIC_KAKAO_MAP_KEY` | 카카오 JavaScript 키, 지도 표시 | 브라우저, 등록 도메인만 허용 |
+  | `KAKAO_REST_KEY` | 카카오 REST API 키, 위치 검색 | 서버 |
+  | `OPINET_API_KEY` | 오피넷, 주유소 가격 | 서버 |
+  | `EV_API_KEY` | 한국환경공단, 전기 충전소 | 서버 |
+
+  ```
+  # .env.local
+  NEXT_PUBLIC_KAKAO_MAP_KEY=카카오 JavaScript 키
+  KAKAO_REST_KEY=카카오 REST API 키
+  OPINET_API_KEY=오피넷 API 키
+  EV_API_KEY=한국환경공단 API 키
+  ```
+
+</details>
 
 ---
 
@@ -481,11 +464,7 @@ EV_API_KEY=한국환경공단 API 키
   - 전역 스타일: `layout.tsx`에서 `global.scss` 한 번만 import
   - 컴포넌트 스타일: 컴포넌트별 `.module.scss` 사용
   - 경로 기준: `next.config.ts`의 `sassOptions.loadPaths`에 `src/styles` 등록
-  - 크기 단위: `fn.rem(16)`으로 px 값을 rem으로 변환
   - 화면 높이: `100dvh` 사용, 미지원 브라우저는 `calc(var(--vh, 1vh) * 100)` 적용
-  - 타이포: 본문 `typo.body('m')`, 제목 `typo.title('m')` 사용
-  - 굵기: `typo.$font-weight`의 regular 400, medium 500, semibold 600, bold 700을 `typo.body('m', 'semibold')`처럼 이름으로 지정
-  - 불러오기: 모듈 상단에 아래 이름으로 선언
 
   | 용도 | 선언 | 사용 |
   |------|------|------|
@@ -496,216 +475,7 @@ EV_API_KEY=한국환경공단 API 키
   | 컬러 | `@use 'base/color' as color;` | `color.$변수명` |
 
   <details>
-  <summary>8.8.1. <code>src/styles/global.scss</code> 소스 보기</summary>
-
-   ```scss
-   // src/styles/global.scss
-   // 전역 스타일
-
-   @use 'sass:color' as sass-color;
-   @use 'sass:map';
-   @use 'base/color' as color;
-   @use 'base/fonts' as fonts;
-   @use 'base/typography' as typo;
-   @use 'abstracts/mixins' as mx;
-   @use 'abstracts/variables' as v;
-   @layer reset, ui, components;
-
-   $-field-tags: 'button', 'input', 'select', 'textarea';
-   $-skeleton: (
-     'bar-color': map.get(color.$gray, '10'),
-     'shine-color': sass-color.mix(
-         map.get(color.$surface, 'white'),
-         map.get(color.$gray, '10'),
-         50%
-       ),
-   );
-
-   @layer reset {
-     @each $selector in '*', '*::before', '*::after' {
-       #{$selector} {
-         box-sizing: border-box;
-         padding: 0;
-         margin: 0;
-       }
-     }
-
-     html {
-       text-size-adjust: 100%;
-       font-family: fonts.$family;
-       line-height: 1.5;
-       word-break: keep-all;
-       overflow-wrap: break-word;
-
-       // 터치 하이라이트 제거
-       -webkit-tap-highlight-color: transparent;
-     }
-
-     body {
-       @include typo.body($color: map.get(color.$text, 'default'));
-
-       // 모바일 주소창 높이 반영
-       min-height: 100vh;
-       min-height: calc(var(--vh, 1vh) * 100);
-       min-height: 100dvh;
-       background: map.get(color.$surface, 'white');
-     }
-
-     @each $tag in 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' {
-       #{$tag} {
-         font-size: inherit;
-         font-weight: inherit;
-       }
-     }
-
-     @each $tag in 'ul', 'ol' {
-       #{$tag} {
-         list-style: none;
-       }
-     }
-
-     a {
-       color: inherit;
-       text-decoration: none;
-
-       // iOS 자동 링크 스타일 초기화, 인라인 스타일 우선 적용 방지
-       &[x-apple-data-detectors] {
-         font: inherit !important;
-         color: inherit !important;
-         text-decoration: none !important;
-       }
-     }
-
-     @each $tag in 'img', 'svg', 'video', 'canvas' {
-       #{$tag} {
-         display: block;
-         max-width: 100%;
-       }
-     }
-
-     @each $tag in 'img', 'video' {
-       #{$tag} {
-         height: auto;
-       }
-     }
-
-     @each $tag in $-field-tags {
-       #{$tag} {
-         font: inherit;
-         color: inherit;
-         letter-spacing: inherit;
-         appearance: none;
-         background: none;
-         border: 0;
-         border-radius: 0;
-       }
-     }
-
-     // iOS 포커스 시 확대 방지
-     @supports (-webkit-touch-callout: none) {
-       @each $tag in $-field-tags {
-         #{$tag} {
-           font-size: max(16px, 1em);
-         }
-       }
-     }
-
-     button {
-       // 두 번 탭 확대 방지
-       touch-action: manipulation;
-
-       // 길게 누를 때 글자 선택 방지
-       user-select: none;
-
-       &:not(:disabled) {
-         cursor: pointer;
-       }
-     }
-
-     textarea {
-       resize: vertical;
-     }
-
-     // 자동완성 노란 배경 제거
-     @each $tag in 'input', 'select', 'textarea' {
-       #{$tag}:autofill {
-         -webkit-text-fill-color: map.get(color.$text, 'default');
-         transition: background-color 100000s;
-       }
-     }
-
-     table {
-       width: 100%;
-       border-collapse: collapse;
-
-       th {
-         font-weight: inherit;
-         text-align: left;
-       }
-     }
-
-     fieldset {
-       border: 0;
-     }
-
-     [hidden] {
-       display: none !important;
-     }
-
-     .sr-only {
-       @include mx.sr-only;
-     }
-
-     .skeleton {
-       position: relative;
-       max-width: 100%;
-       min-height: 1lh;
-
-       &::before {
-         position: absolute;
-         inset: calc((1lh - 1em) / 2) 0;
-         content: '';
-         background: linear-gradient(
-             90deg,
-             map.get($-skeleton, 'bar-color') 34%,
-             map.get($-skeleton, 'shine-color') 46% 54%,
-             map.get($-skeleton, 'bar-color') 66%
-           )
-           100% 0 / 300% 100%;
-         border-radius: map.get(v.$radius, 's');
-
-         @media (prefers-reduced-motion: no-preference) {
-           animation: skeleton 1.2s linear infinite;
-         }
-       }
-
-       &[data-shape='box']::before {
-         inset: 0;
-         border-radius: inherit;
-       }
-     }
-
-     @keyframes skeleton {
-       to {
-         background-position: 0 0;
-       }
-     }
-
-     // body 스크롤 고정
-     .scroll-lock {
-       position: fixed;
-       top: calc(var(--scroll-y) * -1);
-       width: 100%;
-       padding-right: var(--scrollbar-w);
-       overflow: hidden;
-     }
-   }
-   ```
-
-  </details>
-
-  <details>
-  <summary>8.8.2. <code>src/components/ViewportHeight.tsx</code> 소스 보기</summary>
+  <summary>8.8.1. <code>src/components/ViewportHeight.tsx</code> 소스 보기</summary>
 
    ```tsx
    // src/components/ViewportHeight.tsx
@@ -1305,946 +1075,9 @@ EV_API_KEY=한국환경공단 API 키
 </details>
 
 <details>
-<summary><b>8.14. 훅</b></summary>
+<summary><b>8.14. Storybook</b></summary>
 
-  - `useScrollLock` 용도: 모달이 열린 동안 body 스크롤 고정, 닫힘 시 기존 스크롤 위치 복원
-  - 고정 스타일: `global.scss`의 `.scroll-lock`
-  - 모달 중첩: 열린 모달 수를 기준으로 마지막 모달이 닫힐 때 해제
-  - 사용법: 모달 컴포넌트에서 열림 상태 값을 인수로 전달
-
-  ```tsx
-  import { useScrollLock } from '@/hooks/useScrollLock';
-
-  useScrollLock(open);
-  ```
-
-  <details>
-  <summary>8.14.1. <code>src/hooks/useScrollLock.ts</code> 소스 보기</summary>
-
-   ```ts
-   // src/hooks/useScrollLock.ts
-
-   import { useEffect } from 'react';
-
-   const LOCK_CLASS = 'scroll-lock';
-
-   // 동시에 열린 모달 수
-   let lockCount = 0;
-   let savedScrollY = 0;
-
-   function lockScroll() {
-     lockCount += 1;
-     if (lockCount > 1) return;
-
-     const { body, documentElement: root } = document;
-     // 레이아웃 이동 방지용 스크롤바 너비
-     const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
-
-     savedScrollY = window.scrollY;
-     root.style.setProperty('--scroll-y', `${savedScrollY}px`);
-     root.style.setProperty('--scrollbar-w', `${scrollbarWidth}px`);
-     body.classList.add(LOCK_CLASS);
-   }
-
-   function unlockScroll() {
-     lockCount -= 1;
-     if (lockCount > 0) return;
-
-     const { body, documentElement: root } = document;
-
-     body.classList.remove(LOCK_CLASS);
-     root.style.removeProperty('--scroll-y');
-     root.style.removeProperty('--scrollbar-w');
-     // 기존 스크롤 위치 복원
-     window.scrollTo(0, savedScrollY);
-   }
-
-   export function useScrollLock(open: boolean) {
-     useEffect(() => {
-       if (!open) return;
-
-       lockScroll();
-
-       return () => unlockScroll();
-     }, [open]);
-   }
-   ```
-
-  </details>
-
-  - `useFocusTrap` 용도: 모달이 열린 동안 Tab, Shift+Tab 포커스를 모달 안에서 순환, 닫힘 시 열기 전 포커스 요소로 복귀
-  - 사용법: 활성화 상태, 순환 영역 ref, 처음 포커스할 요소 ref를 순서대로 전달
-
-  ```tsx
-  import { useFocusTrap } from '@/hooks/useFocusTrap';
-
-  useFocusTrap(open, containerRef, initialFocusRef);
-  ```
-
-  <details>
-  <summary>8.14.2. <code>src/hooks/useFocusTrap.ts</code> 소스 보기</summary>
-
-   ```ts
-   // src/hooks/useFocusTrap.ts
-
-   import { useEffect, type RefObject } from 'react';
-
-   const FOCUSABLE = [
-     'a[href]',
-     'button:not(:disabled)',
-     'input:not(:disabled)',
-     'select:not(:disabled)',
-     'textarea:not(:disabled)',
-     '[tabindex]',
-   ].join(',');
-
-   // 포커스 가능한 요소 목록
-   function getFocusables(container: HTMLElement) {
-     return [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-       (element) => element.tabIndex >= 0 && element.getClientRects().length > 0,
-     );
-   }
-
-   export function useFocusTrap(
-     active: boolean,
-     // 포커스 트랩 영역
-     containerRef: RefObject<HTMLElement | null>,
-     // 초기 포커스 요소
-     initialFocusRef: RefObject<HTMLElement | null>,
-   ) {
-     useEffect(() => {
-       if (!active) return;
-
-       const previous = document.activeElement;
-
-       initialFocusRef.current?.focus({ preventScroll: true });
-
-       const handleKeyDown = (event: KeyboardEvent) => {
-         const container = containerRef.current;
-
-         if (event.key !== 'Tab' || !container) return;
-
-         const focusables = getFocusables(container);
-         const first = focusables[0];
-         const last = focusables[focusables.length - 1];
-         const current = document.activeElement;
-         const isInside = container.contains(current);
-
-         if (!first) {
-           event.preventDefault();
-         } else if (event.shiftKey && (current === first || !isInside)) {
-           event.preventDefault();
-           last.focus();
-         } else if (!event.shiftKey && (current === last || !isInside)) {
-           event.preventDefault();
-           first.focus();
-         }
-       };
-
-       document.addEventListener('keydown', handleKeyDown);
-
-       return () => {
-         document.removeEventListener('keydown', handleKeyDown);
-
-         if (previous instanceof HTMLElement) {
-           previous.focus({ preventScroll: true });
-         }
-       };
-     }, [active, containerRef, initialFocusRef]);
-   }
-   ```
-
-  </details>
-
-  - `useEscapeKey` 용도: 활성화 상태에서 Esc 키 입력 시 전달한 함수 실행
-  - 사용법: 활성화 상태, 실행할 함수를 순서대로 전달
-
-  ```tsx
-  import { useEscapeKey } from '@/hooks/useEscapeKey';
-
-  useEscapeKey(open, onClose);
-  ```
-
-  <details>
-  <summary>8.14.3. <code>src/hooks/useEscapeKey.ts</code> 소스 보기</summary>
-
-   ```ts
-   // src/hooks/useEscapeKey.ts
-
-   import { useEffect, useEffectEvent } from 'react';
-
-   export function useEscapeKey(active: boolean, onEscape: () => void) {
-     const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
-       // 한글 조합 중 Esc 입력 제외
-       if (event.key === 'Escape' && !event.isComposing) onEscape();
-     });
-
-     useEffect(() => {
-       if (!active) return;
-
-       const listener = (event: KeyboardEvent) => handleKeyDown(event);
-
-       document.addEventListener('keydown', listener);
-
-       return () => document.removeEventListener('keydown', listener);
-     }, [active]);
-   }
-   ```
-
-  </details>
-
-  - `useDirection` 용도: 숫자 값의 이전 값과 비교해 이동 방향 반환, 'left', 'right', 첫 렌더링은 null, 같은 값으로 다시 렌더링되면 마지막 방향 유지
-  - 사용법: 비교할 숫자 값을 전달하고 'left', 'right', null 중 하나를 받음
-
-  ```tsx
-  import { useDirection } from '@/hooks/useDirection';
-
-  const direction = useDirection(selectedIndex);
-  ```
-
-  <details>
-  <summary>8.14.4. <code>src/hooks/useDirection.ts</code> 소스 보기</summary>
-
-   ```ts
-   // src/hooks/useDirection.ts
-
-   import { useState } from 'react';
-
-   export type Direction = 'left' | 'right' | null;
-
-   export function useDirection(value: number): Direction {
-     const [previous, setPrevious] = useState(value);
-     const [direction, setDirection] = useState<Direction>(null);
-
-     // 값 변경 시 이동 방향 갱신
-     if (value !== previous) {
-       setPrevious(value);
-       setDirection(value > previous ? 'right' : 'left');
-     }
-
-     return direction;
-   }
-   ```
-
-  </details>
-
-  - `useDragScroll` 용도: 가로 스크롤 영역을 마우스로 끌어 스크롤, 5px 넘게 움직이면 손을 뗀 뒤 클릭 1회 무시, 터치는 브라우저 기본 스크롤
-  - 사용법: 가로 스크롤 영역의 ref를 인수로 전달
-
-  ```tsx
-  import { useDragScroll } from '@/hooks/useDragScroll';
-
-  useDragScroll(containerRef);
-  ```
-
-  <details>
-  <summary>8.14.5. <code>src/hooks/useDragScroll.ts</code> 소스 보기</summary>
-
-   ```ts
-   // src/hooks/useDragScroll.ts
-
-   import { useEffect, type RefObject } from 'react';
-
-   // 드래그 임계값 px
-   const DRAG_THRESHOLD = 5;
-
-   export function useDragScroll(ref: RefObject<HTMLElement | null>) {
-     useEffect(() => {
-       const element = ref.current;
-
-       if (!element) return;
-
-       // 활성 포인터 id
-       let pointerId: number | null = null;
-       let startX = 0;
-       let startScrollLeft = 0;
-       let isDragging = false;
-       let isClickBlocked = false;
-
-       const handlePointerDown = (event: PointerEvent) => {
-         // 클릭 방지 초기화
-         isClickBlocked = false;
-
-         // 터치, 펜은 브라우저 기본 스크롤
-         if (event.pointerType !== 'mouse' || event.button !== 0) return;
-
-         pointerId = event.pointerId;
-         startX = event.clientX;
-         startScrollLeft = element.scrollLeft;
-         isDragging = false;
-       };
-
-       const handlePointerMove = (event: PointerEvent) => {
-         if (event.pointerId !== pointerId) return;
-
-         // 영역 외부 pointerup 처리
-         if (event.buttons === 0) {
-           pointerId = null;
-           isDragging = false;
-           return;
-         }
-
-         const distance = event.clientX - startX;
-
-         if (!isDragging && Math.abs(distance) > DRAG_THRESHOLD) {
-           isDragging = true;
-           // 드래그 시작 시점에 포인터 캡처
-           element.setPointerCapture(event.pointerId);
-         }
-
-         if (isDragging) element.scrollLeft = startScrollLeft - distance;
-       };
-
-       const handlePointerUp = (event: PointerEvent) => {
-         if (event.pointerId !== pointerId) return;
-
-         isClickBlocked = isDragging;
-         pointerId = null;
-         isDragging = false;
-       };
-
-       // 드래그 후 클릭 이벤트 방지
-       const handleClick = (event: MouseEvent) => {
-         if (!isClickBlocked) return;
-
-         isClickBlocked = false;
-         event.preventDefault();
-         event.stopPropagation();
-       };
-
-       // 키 입력 시 클릭 방지 초기화
-       const handleKeyDown = () => {
-         isClickBlocked = false;
-       };
-
-       // 드래그 중 텍스트 선택 방지
-       const handleSelectStart = (event: Event) => {
-         if (pointerId !== null) event.preventDefault();
-       };
-
-       element.addEventListener('pointerdown', handlePointerDown);
-       element.addEventListener('pointermove', handlePointerMove);
-       element.addEventListener('pointerup', handlePointerUp);
-       // 캡처링 단계 클릭 처리
-       element.addEventListener('click', handleClick, true);
-       element.addEventListener('keydown', handleKeyDown);
-       element.addEventListener('selectstart', handleSelectStart);
-
-       return () => {
-         element.removeEventListener('pointerdown', handlePointerDown);
-         element.removeEventListener('pointermove', handlePointerMove);
-         element.removeEventListener('pointerup', handlePointerUp);
-         element.removeEventListener('click', handleClick, true);
-         element.removeEventListener('keydown', handleKeyDown);
-         element.removeEventListener('selectstart', handleSelectStart);
-       };
-     }, [ref]);
-   }
-   ```
-
-  </details>
-
-  - `useSheetDrag` 용도: 모바일, 태블릿 하단 시트의 높이를 끌기와 손잡이로 변경, 손잡이가 화면에 출력되지 않으면 실행 안 함
-  - 높이 범위: 최소는 시트 위쪽부터 세로 스크롤 영역 위쪽까지 + 17px, 최대는 main 높이에서 타이틀 높이와 68px를 뺀 값
-  - 사용법: 최상위, 타이틀, 시트, 손잡이, 세로 스크롤 영역, 끌기 제외 요소의 ref를 전달하고 height를 시트 높이에 적용, 최상위는 main 바로 아래에 배치
-  - 옵션: isScrollLocked는 목록 스크롤 막힘 여부, 기본 false, true이면 목록에서 시작한 세로 끌기도 높이 변경, 끄는 중에 true로 바뀌면 목록 스크롤 끌기만 종료
-  - 옵션: ignoreRef는 끌기에서 제외할 요소의 ref, 선택
-  - 반환 값: height는 변경 전 null, isMin, isDragging, toggleHeight는 손잡이 클릭 시 실행, isMinSheet는 시트가 최소 높이인지 확인
-
-  ```tsx
-  import { useSheetDrag } from '@/hooks/useSheetDrag';
-
-  const { height, isMin, isDragging, toggleHeight, isMinSheet } = useSheetDrag({
-    rootRef,
-    titleRef,
-    sheetRef,
-    handleRef,
-    scrollRef,
-    ignoreRef: locationRef,
-    isScrollLocked: isFit || loading,
-    onHeightChange,
-  });
-  ```
-
-  <details>
-  <summary>8.14.6. <code>src/hooks/useSheetDrag.ts</code> 소스 보기</summary>
-
-   ```ts
-   // src/hooks/useSheetDrag.ts
-
-   import {
-     useEffect,
-     useEffectEvent,
-     useRef,
-     useState,
-     type RefObject,
-   } from 'react';
-
-   // 드래그 임계값 px
-   const DRAG_THRESHOLD = 5;
-   // main 높이 대비 초기 높이 비율
-   const INITIAL_RATIO = 0.5;
-   // 최소 높이의 목록 표시 높이 px, 카드 높이 114의 15%
-   const MIN_LIST_HEIGHT = 17;
-   // 타이틀과 바텀 시트 사이 간격 px, 현재 위치 버튼 48 포함
-   const BUTTON_SPACE = 10 + 48 + 10;
-   // 최소 높이 허용 오차 px
-   const MIN_TOLERANCE = 1;
-
-   interface SheetDragOptions {
-     // 컴포넌트 루트 요소
-     rootRef: RefObject<HTMLElement | null>;
-     titleRef: RefObject<HTMLElement | null>;
-     sheetRef: RefObject<HTMLElement | null>;
-     handleRef: RefObject<HTMLElement | null>;
-     // 세로 스크롤 영역
-     scrollRef: RefObject<HTMLElement | null>;
-     // 드래그 제외 요소
-     ignoreRef?: RefObject<HTMLElement | null>;
-     // 목록 스크롤 비활성화 여부
-     isScrollLocked?: boolean;
-     onHeightChange?: (height: number, isDragging: boolean) => void;
-   }
-
-   interface SheetState {
-     // 바텀 시트 높이 px
-     height: number | null;
-     isMin: boolean;
-     isDragging: boolean;
-   }
-
-   // sheet 높이 변경, scroll 목록 스크롤, none 드래그 없음
-   type DragMode = 'sheet' | 'scroll' | 'none';
-
-   function clamp(height: number, { min, max }: { min: number; max: number }) {
-     return Math.min(Math.max(height, min), max);
-   }
-
-   export function useSheetDrag({
-     rootRef,
-     titleRef,
-     sheetRef,
-     handleRef,
-     scrollRef,
-     ignoreRef,
-     isScrollLocked = false,
-     onHeightChange,
-   }: SheetDragOptions) {
-     const [state, setState] = useState<SheetState>({
-       height: null,
-       isMin: false,
-       isDragging: false,
-     });
-     const rangeRef = useRef({ min: 0, max: 0 });
-     // 마지막으로 전달한 값
-     const reportedRef = useRef({ height: -1, isDragging: false });
-     // 목록 드래그 스크롤 종료 함수
-     const endScrollRef = useRef<(() => void) | null>(null);
-
-     // 바텀 시트 표시 여부
-     const isSheet = () => Boolean(handleRef.current?.getClientRects().length);
-
-     // 최소, 최대 높이 계산
-     const measure = () => {
-       const main = rootRef.current?.parentElement;
-       const title = titleRef.current;
-       const sheet = sheetRef.current;
-       const scroll = scrollRef.current;
-
-       if (!main || !title || !sheet || !scroll || !isSheet()) return null;
-
-       const min =
-         scroll.getBoundingClientRect().top -
-         sheet.getBoundingClientRect().top +
-         MIN_LIST_HEIGHT;
-       const max = main.clientHeight - title.offsetHeight - BUTTON_SPACE;
-
-       rangeRef.current = { min, max: Math.max(min, max) };
-
-       return main.clientHeight * INITIAL_RATIO;
-     };
-
-     const applyHeight = (
-       height: number,
-       isDragging: boolean,
-       // 인라인 스타일 높이 px
-       styleHeight: number | null = height,
-     ) => {
-       const isMin = height <= rangeRef.current.min + MIN_TOLERANCE;
-       const reported = reportedRef.current;
-
-       setState({ height: styleHeight, isMin, isDragging });
-
-       if (isMin && scrollRef.current) scrollRef.current.scrollTop = 0;
-
-       if (reported.height !== height || reported.isDragging !== isDragging) {
-         reportedRef.current = { height, isDragging };
-         onHeightChange?.(height, isDragging);
-       }
-     };
-
-     // 최소 높이, 초기 높이 토글
-     const toggleHeight = () => {
-       const initial = measure();
-
-       if (initial === null) return;
-
-       applyHeight(
-         state.isMin ? clamp(initial, rangeRef.current) : rangeRef.current.min,
-         false,
-       );
-     };
-
-     const isMinSheet = () => state.isMin && isSheet();
-
-     const handleResize = useEffectEvent(() => {
-       const initial = measure();
-
-       if (initial === null) return;
-
-       const current = state.height ?? initial;
-       const next = clamp(current, rangeRef.current);
-
-       applyHeight(next, state.isDragging, next === current ? state.height : next);
-     });
-
-     const isDragReady = useEffectEvent(() => isSheet());
-     const isListScrollable = useEffectEvent(
-       () => !state.isMin && !isScrollLocked,
-     );
-     const startDrag = useEffectEvent(() => {
-       measure();
-     });
-     const changeHeight = useEffectEvent((height: number, isDragging: boolean) => {
-       const next = clamp(height, rangeRef.current);
-
-       applyHeight(next, isDragging);
-
-       return next;
-     });
-
-     useEffect(() => {
-       const main = rootRef.current?.parentElement;
-       const title = titleRef.current;
-
-       if (!main || !title) return;
-
-       const observer = new ResizeObserver(() => handleResize());
-
-       observer.observe(main);
-       observer.observe(title);
-
-       return () => observer.disconnect();
-     }, [rootRef, titleRef]);
-
-     useEffect(() => {
-       const sheet = sheetRef.current;
-
-       if (!sheet) return;
-
-       // 활성 포인터 id
-       let pointerId: number | null = null;
-       let isMouse = false;
-       let isInList = false;
-       let startX = 0;
-       let startY = 0;
-       let startHeight = 0;
-       let startScrollTop = 0;
-       let lastHeight = 0;
-       // 드래그 모드
-       let mode: DragMode | null = null;
-       let isClickBlocked = false;
-
-       const getMode = (distanceX: number, distanceY: number): DragMode => {
-         if (Math.abs(distanceX) >= Math.abs(distanceY)) return 'none';
-         // 목록 스크롤 비활성화 시 시트 드래그
-         if (!isInList || !isListScrollable()) return 'sheet';
-
-         // 터치, 펜은 브라우저 기본 스크롤
-         return isMouse ? 'scroll' : 'none';
-       };
-
-       const finish = () => {
-         if (mode === 'sheet') changeHeight(lastHeight, false);
-
-         pointerId = null;
-         mode = null;
-       };
-
-       const handlePointerDown = (event: PointerEvent) => {
-         // 클릭 방지 초기화
-         isClickBlocked = false;
-
-         if (ignoreRef?.current?.contains(event.target as Node)) return;
-
-         if (!event.isPrimary || event.button !== 0 || !isDragReady()) return;
-
-         pointerId = event.pointerId;
-         isMouse = event.pointerType === 'mouse';
-         isInList = Boolean(scrollRef.current?.contains(event.target as Node));
-         startX = event.clientX;
-         startY = event.clientY;
-         mode = null;
-       };
-
-       const handlePointerMove = (event: PointerEvent) => {
-         if (event.pointerId !== pointerId) return;
-
-         // 화면 외부 pointerup 처리
-         if (event.buttons === 0) {
-           finish();
-           return;
-         }
-
-         const distanceX = event.clientX - startX;
-         const distanceY = event.clientY - startY;
-
-         if (mode === null) {
-           if (Math.hypot(distanceX, distanceY) < DRAG_THRESHOLD) return;
-
-           mode = getMode(distanceX, distanceY);
-           // 드래그 후 클릭 방지 여부
-           isClickBlocked = mode !== 'none' || isMouse;
-
-           if (mode === 'none') return;
-
-           startDrag();
-           startHeight = sheet.getBoundingClientRect().height;
-           startScrollTop = scrollRef.current?.scrollTop ?? 0;
-           // 드래그 시작 시점에 포인터 캡처
-           sheet.setPointerCapture(event.pointerId);
-         }
-
-         if (mode === 'none') return;
-
-         // useDragScroll 이벤트 전파 방지
-         event.stopPropagation();
-
-         if (mode === 'sheet') {
-           lastHeight = changeHeight(startHeight - distanceY, true);
-         } else if (scrollRef.current) {
-           scrollRef.current.scrollTop = startScrollTop - distanceY;
-         }
-       };
-
-       const handlePointerUp = (event: PointerEvent) => {
-         if (event.pointerId === pointerId) finish();
-       };
-
-       const handlePointerCancel = (event: PointerEvent) => {
-         if (event.pointerId === pointerId) finish();
-       };
-
-       // 드래그 후 클릭 이벤트 방지
-       const handleClick = (event: MouseEvent) => {
-         if (!isClickBlocked) return;
-
-         isClickBlocked = false;
-         event.preventDefault();
-         event.stopPropagation();
-       };
-
-       // 키 입력 시 클릭 방지 초기화
-       const handleKeyDown = () => {
-         isClickBlocked = false;
-       };
-
-       // 드래그 중 텍스트 선택, 링크 드래그 방지
-       const preventMouseDefault = (event: Event) => {
-         if (pointerId !== null && isMouse) event.preventDefault();
-       };
-
-       endScrollRef.current = () => {
-         if (mode === 'scroll') finish();
-       };
-       sheet.addEventListener('pointerdown', handlePointerDown);
-       // 바텀 시트 외부 포인터 이동 처리
-       document.addEventListener('pointermove', handlePointerMove, true);
-       document.addEventListener('pointerup', handlePointerUp, true);
-       document.addEventListener('pointercancel', handlePointerCancel, true);
-       // 캡처링 단계 클릭 처리
-       sheet.addEventListener('click', handleClick, true);
-       sheet.addEventListener('keydown', handleKeyDown);
-       sheet.addEventListener('selectstart', preventMouseDefault);
-       sheet.addEventListener('dragstart', preventMouseDefault);
-
-       return () => {
-         endScrollRef.current = null;
-         sheet.removeEventListener('pointerdown', handlePointerDown);
-         document.removeEventListener('pointermove', handlePointerMove, true);
-         document.removeEventListener('pointerup', handlePointerUp, true);
-         document.removeEventListener('pointercancel', handlePointerCancel, true);
-         sheet.removeEventListener('click', handleClick, true);
-         sheet.removeEventListener('keydown', handleKeyDown);
-         sheet.removeEventListener('selectstart', preventMouseDefault);
-         sheet.removeEventListener('dragstart', preventMouseDefault);
-       };
-     }, [sheetRef, scrollRef, ignoreRef]);
-
-     // 스크롤 비활성화 시 목록 드래그 종료
-     useEffect(() => {
-       if (isScrollLocked) endScrollRef.current?.();
-     }, [isScrollLocked]);
-
-     return { ...state, toggleHeight, isMinSheet };
-   }
-   ```
-
-  </details>
-
-  - `usePanelDrag` 용도: PC 패널을 여닫기 버튼으로 끌어서 접고 펼침, 놓을 때 끌기 시작 위치에서 패널 너비의 1/10 이상 이동했으면 반대 상태로 변경, 여닫기 버튼이 화면에 출력되지 않으면 실행 안 함
-  - 사용법: 패널과 여닫기 버튼의 ref, 닫힘 여부와 변경 함수를 전달하고 offset이 null이 아니면 패널 위치에 적용
-  - 옵션: panelRef는 이동하는 패널, handleRef는 끌기 시작 버튼, isClosed는 현재 닫힘 여부, onClosedChange는 놓은 뒤 바뀐 닫힘 여부로 실행
-  - 반환 값: offset은 끄는 중의 패널 위치 px, 끌기 중이 아니면 null
-
-  ```tsx
-  import { usePanelDrag } from '@/hooks/usePanelDrag';
-
-  const { offset } = usePanelDrag({
-    panelRef: rootRef,
-    handleRef: toggleRef,
-    isClosed,
-    onClosedChange: setIsClosed,
-  });
-  ```
-
-  <details>
-  <summary>8.14.7. <code>src/hooks/usePanelDrag.ts</code> 소스 보기</summary>
-
-   ```ts
-   // src/hooks/usePanelDrag.ts
-
-   import { useEffect, useEffectEvent, useState, type RefObject } from 'react';
-
-   // 드래그 임계값 px
-   const DRAG_THRESHOLD = 5;
-   // 패널 너비 대비 토글 임계값 비율
-   const CHANGE_RATIO = 0.1;
-
-   interface PanelDragOptions {
-     // 드래그 대상 패널
-     panelRef: RefObject<HTMLElement | null>;
-     // 드래그 핸들
-     handleRef: RefObject<HTMLElement | null>;
-     // 패널 닫힘 여부
-     isClosed: boolean;
-     onClosedChange: (isClosed: boolean) => void;
-   }
-
-   export function usePanelDrag({
-     panelRef,
-     handleRef,
-     isClosed,
-     onClosedChange,
-   }: PanelDragOptions) {
-     // 드래그 중 패널 위치 px
-     const [offset, setOffset] = useState<number | null>(null);
-
-     // 임계값 이상 드래그 시 패널 토글
-     const changeClosed = useEffectEvent((distance: number, width: number) => {
-       const threshold = width * CHANGE_RATIO;
-       const isChanged = isClosed
-         ? distance >= threshold
-         : distance <= threshold * -1;
-
-       setOffset(null);
-
-       if (isChanged) onClosedChange(!isClosed);
-     });
-
-     useEffect(() => {
-       const panel = panelRef.current;
-       const handle = handleRef.current;
-
-       if (!panel || !handle) return;
-
-       // 활성 포인터 id
-       let pointerId: number | null = null;
-       let startX = 0;
-       let startY = 0;
-       // 드래그 시작 위치 px
-       let startLeft: number | null = null;
-       let width = 0;
-       let lastLeft = 0;
-       let isClickBlocked = false;
-
-       const finish = () => {
-         pointerId = null;
-         startLeft = null;
-       };
-
-       // 드래그 종료 처리
-       const release = () => {
-         if (startLeft !== null) changeClosed(lastLeft - startLeft, width);
-
-         finish();
-       };
-
-       // 드래그 취소 처리
-       const cancel = () => {
-         if (startLeft !== null) setOffset(null);
-
-         finish();
-       };
-
-       const handlePointerDown = (event: PointerEvent) => {
-         // 클릭 방지 초기화
-         isClickBlocked = false;
-
-         if (!event.isPrimary || event.button !== 0) return;
-
-         pointerId = event.pointerId;
-         startX = event.clientX;
-         startY = event.clientY;
-         startLeft = null;
-       };
-
-       const handlePointerMove = (event: PointerEvent) => {
-         if (event.pointerId !== pointerId) return;
-
-         // 화면 외부 pointerup 처리
-         if (event.buttons === 0) {
-           release();
-           return;
-         }
-
-         const distanceX = event.clientX - startX;
-         const distanceY = event.clientY - startY;
-
-         if (startLeft === null) {
-           if (Math.hypot(distanceX, distanceY) < DRAG_THRESHOLD) return;
-
-           // 세로 드래그 제외
-           if (Math.abs(distanceX) <= Math.abs(distanceY)) {
-             finish();
-             return;
-           }
-
-           isClickBlocked = true;
-           width = panel.offsetWidth;
-           startLeft = panel.offsetLeft;
-           handle.setPointerCapture(event.pointerId);
-         }
-
-         // 패널 이동 범위 제한
-         lastLeft = Math.min(Math.max(startLeft + distanceX, width * -1), 0);
-         setOffset(lastLeft);
-       };
-
-       const handlePointerUp = (event: PointerEvent) => {
-         if (event.pointerId === pointerId) release();
-       };
-
-       const handlePointerCancel = (event: PointerEvent) => {
-         if (event.pointerId === pointerId) cancel();
-       };
-
-       // 드래그 후 클릭 이벤트 방지
-       const handleClick = (event: MouseEvent) => {
-         if (!isClickBlocked) return;
-
-         isClickBlocked = false;
-         event.preventDefault();
-         event.stopPropagation();
-       };
-
-       // 키 입력 시 클릭 방지 초기화
-       const handleKeyDown = () => {
-         isClickBlocked = false;
-       };
-
-       handle.addEventListener('pointerdown', handlePointerDown);
-       // 버튼 외부 포인터 이동 처리
-       document.addEventListener('pointermove', handlePointerMove);
-       document.addEventListener('pointerup', handlePointerUp);
-       document.addEventListener('pointercancel', handlePointerCancel);
-       // 캡처링 단계 클릭 처리
-       handle.addEventListener('click', handleClick, true);
-       handle.addEventListener('keydown', handleKeyDown);
-
-       return () => {
-         handle.removeEventListener('pointerdown', handlePointerDown);
-         document.removeEventListener('pointermove', handlePointerMove);
-         document.removeEventListener('pointerup', handlePointerUp);
-         document.removeEventListener('pointercancel', handlePointerCancel);
-         handle.removeEventListener('click', handleClick, true);
-         handle.removeEventListener('keydown', handleKeyDown);
-       };
-     }, [panelRef, handleRef]);
-
-     return { offset };
-   }
-   ```
-
-  </details>
-
-  - `useScrollFit` 용도: 스크롤 영역의 내용이 영역 안에 모두 들어가는지 확인, 스크롤 영역과 Skeleton 내용 요소의 크기 변경과 교체 시 다시 측정
-  - 사용법: 스크롤 영역 ref와 스크롤 영역을 다시 생성하는 값을 전달하고 반환 값으로 스크롤 막힘 클래스 출력
-  - 옵션: scrollRef는 첫 자식이 Skeleton 최상위인 스크롤 영역, key는 바뀌면 스크롤 영역을 다시 찾아 측정하는 값
-  - 반환 값: scrollHeight가 clientHeight보다 크지 않으면 true
-
-  ```tsx
-  import { useScrollFit } from '@/hooks/useScrollFit';
-
-  const isFit = useScrollFit(scrollRef, target);
-  ```
-
-  <details>
-  <summary>8.14.8. <code>src/hooks/useScrollFit.ts</code> 소스 보기</summary>
-
-   ```ts
-   // src/hooks/useScrollFit.ts
-
-   import { useEffect, useState, type RefObject } from 'react';
-
-   export function useScrollFit(
-     // 스크롤 영역
-     scrollRef: RefObject<HTMLElement | null>,
-     // 재측정 의존성 값
-     key?: unknown,
-   ) {
-     // 콘텐츠 전체 표시 여부
-     const [isFit, setIsFit] = useState(false);
-
-     useEffect(() => {
-       const scroll = scrollRef.current;
-       // Skeleton 루트 요소
-       const content = scroll?.firstElementChild;
-
-       if (!scroll || !content) return;
-
-       const resizeObserver = new ResizeObserver(() => {
-         setIsFit(scroll.scrollHeight <= scroll.clientHeight);
-       });
-       // 콘텐츠 변경 시 크기 재측정
-       const observe = () => {
-         resizeObserver.disconnect();
-         resizeObserver.observe(scroll);
-         [...content.children].forEach((child) => resizeObserver.observe(child));
-       };
-       const mutationObserver = new MutationObserver(observe);
-
-       observe();
-       mutationObserver.observe(content, { childList: true });
-
-       return () => {
-         mutationObserver.disconnect();
-         resizeObserver.disconnect();
-       };
-     }, [scrollRef, key]);
-
-     return isFit;
-   }
-   ```
-
-  </details>
-
-</details>
-
-<details>
-<summary><b>8.15. Storybook</b></summary>
-
-  ### 8.15.1. 설치
+  ### 8.14.1. 설치
 
   ```
   pnpm create storybook@latest --type nextjs --builder vite --features a11y --no-dev
@@ -2267,7 +1100,7 @@ EV_API_KEY=한국환경공단 API 키
   - `.storybook/preview.tsx` 삭제, [`preview.ts`](#storybook-preview) 생성
   - 정리 사유: 예제 스토리와 ESLint 플러그인은 설치 옵션으로 끌 수 없음
 
-  ### 8.15.2. 패키지 추가
+  ### 8.14.2. 패키지 추가
 
   ```
   pnpm exec storybook add storybook-addon-pseudo-states
@@ -2279,7 +1112,7 @@ EV_API_KEY=한국환경공단 API 키
   - `vite-plugin-svgr`: svg를 React 컴포넌트로 변환
   - `@svgr/plugin-svgo`: 아이콘 svg 최적화
 
-  ### 8.15.3. 설정
+  ### 8.14.3. 설정
 
   ```jsonc
   // tsconfig.json
@@ -2300,7 +1133,7 @@ EV_API_KEY=한국환경공단 API 키
   - 설정 변경 후 `pnpm storybook` 재실행
 
   <details>
-  <summary>8.15.3.1. <code>.storybook/main.ts</code> 소스 보기</summary>
+  <summary>8.14.3.1. <code>.storybook/main.ts</code> 소스 보기</summary>
 
    ```ts
    // .storybook/main.ts
@@ -2402,7 +1235,7 @@ EV_API_KEY=한국환경공단 API 키
 
   <a id="storybook-preview"></a>
   <details>
-  <summary>8.15.3.2. <code>.storybook/preview.ts</code> 소스 보기</summary>
+  <summary>8.14.3.2. <code>.storybook/preview.ts</code> 소스 보기</summary>
 
    ```ts
    // .storybook/preview.ts
@@ -2438,7 +1271,7 @@ EV_API_KEY=한국환경공단 API 키
   </details>
 
   <details>
-  <summary>8.15.3.3. <code>.storybook/manager.ts</code> 소스 보기</summary>
+  <summary>8.14.3.3. <code>.storybook/manager.ts</code> 소스 보기</summary>
 
    ```ts
    // .storybook/manager.ts
@@ -2479,7 +1312,7 @@ EV_API_KEY=한국환경공단 API 키
 
   </details>
 
-  ### 8.15.4. 스토리 작성
+  ### 8.14.4. 스토리 작성
 
   - 위치: 컴포넌트 파일 옆 `[컴포넌트명].stories.tsx`
   - Foundation 위치: 컴포넌트가 없어 `src/stories/foundation/`에 작성
@@ -2494,7 +1327,7 @@ EV_API_KEY=한국환경공단 API 키
   - 버튼 스토리: Controls에 as, href 추가
 
     <details>
-    <summary>8.15.4.1. 기본 컴포넌트 예시 보기</summary>
+    <summary>8.14.4.1. 기본 컴포넌트 예시 보기</summary>
 
       1. 컴포넌트 작성
 
@@ -2567,86 +1400,73 @@ EV_API_KEY=한국환경공단 API 키
 
 ---
 
-## 9. 화면 목록
+## 9. 동작 명세
 
 <details>
-<summary>9.1. 화면 21개 보기</summary>
+<summary><b>9.1. 위치 값</b></summary>
 
-  ### 9.1.1. 주유소
-  - [ ] 기본
-  - [ ] 로딩
-  - [ ] 선택
-  - [ ] 브랜드 선택
-  - [ ] 빈 화면
-  - [ ] 오류
-  - [ ] 목록 펼침
-  - [ ] 반경 선택
-  - [ ] 검색 후
-  - [ ] 지도 이동 후
-
-  ### 9.1.2. 전기
-  - [ ] 기본
-  - [ ] 충전 타입 선택
-  - [ ] 빈 화면
-
-  ### 9.1.3. 위치 권한
-  - [ ] 안내
-  - [ ] 권한 없음
-
-  ### 9.1.4. 위치 검색
-  - [ ] 기본
-  - [ ] 지하철역
-  - [ ] 건물
-  - [ ] 주소
-  - [ ] 더보기
-  - [ ] 결과 없음
-
-  PC: 같은 스토리를 PC 화면 너비로 확인
-
-</details>
-
----
-
-## 10. 동작 명세
-
-<details>
-<summary>10.1. 동작 명세 보기</summary>
-
-  ### 10.1.1. 위치 값
   - 최초 진입 시 동일한 GPS 값, 기준 값 2개 관리
   - 내 위치 버튼 선택 시 기준 값을 GPS 값으로 재설정
 
-  ### 10.1.2. 거리, 타이틀
+</details>
+
+<details>
+<summary><b>9.2. 거리, 타이틀</b></summary>
+
   - 거리 기준: GPS 위치
   - 반경: 1, 2, 3km 중 기본 3km
   - 타이틀: 기본 "내 주변 3km", 기준 위치 변경 시 "이 주변 3km"
 
-  ### 10.1.3. 목록 갱신
+</details>
+
+<details>
+<summary><b>9.3. 목록 갱신</b></summary>
+
   - 검색 위치 선택, 새로고침 버튼 선택 시 갱신
   - 1시간 단위 자동 갱신
   - 지도 이동 후 주소는 정지 시 자동 변경
   - 지도 이동 후 목록은 "이 위치에서 다시 찾기" 선택 시 갱신
 
-  ### 10.1.4. 필터
+</details>
+
+<details>
+<summary><b>9.4. 필터</b></summary>
+
   - 주유소: 브랜드
   - 전기: DC콤보, NACS, AC완속, 차데모 충전 타입
 
-  ### 10.1.5. 위치 검색
+</details>
+
+<details>
+<summary><b>9.5. 위치 검색</b></summary>
+
   - 카카오 키워드, 주소 검색
   - 가까운 순 정렬
   - 도로명, 지번 주소 함께 표시
   - 더보기 선택 시 15개 단위 추가
   - 마지막 페이지에서 더보기 버튼 숨김
 
-  ### 10.1.6. 지도 말풍선
+</details>
+
+<details>
+<summary><b>9.6. 지도 말풍선</b></summary>
+
   - 겹침 여부와 관계없이 전체 표시
   - 선택한 말풍선 최상단 표시
 
-  ### 10.1.7. 길찾기
+</details>
+
+<details>
+<summary><b>9.7. 길찾기</b></summary>
+
   - 카카오맵 링크 연결
   - 출발지 GPS 위치, 도착지 선택 주유소
 
-  ### 10.1.8. 위치 권한
+</details>
+
+<details>
+<summary><b>9.8. 위치 권한</b></summary>
+
   - 차단 상태 최초 진입 시 안내 팝업
   - 팝업 닫은 뒤 안내 문구, 주소 검색 버튼 표시
 
@@ -2654,153 +1474,82 @@ EV_API_KEY=한국환경공단 API 키
 
 ---
 
-## 11. 코딩 컨벤션
+## 10. 코딩 컨벤션
 
-### 11.1. CSS 변수 이름
-- 형식: --컴포넌트-상태-대상-속성, 최대 4단어
-- 컴포넌트: 컴포넌트 이름을 소문자로 붙여 한 단어
-- 상태: hover, active, disabled, selected 등, 없으면 생략
-- 대상: text, icon, bg, border 등, 컴포넌트 자체면 생략
-- 속성: color, size, gap, radius 등
-- 선언 위치: 컴포넌트 최상위
-- 커스텀: 추가 클래스에서 변수 값만 변경
+<details>
+<summary><b>10.1. 코딩 컨벤션 보기</b></summary>
 
-| 컴포넌트 | 첫 칸 | 컴포넌트 | 첫 칸 |
-|---|---|---|---|
-| BoxButton | button | PageTitle | pagetitle |
-| TextButton | button | UpdateInfo | updateinfo |
-| CircleButton | button | StationItem | stationitem |
-| TileButton | button | Skeleton | skeleton |
-| CapsuleButton | button | Empty | empty |
-| MoreButton | button | Alert | alert |
-| Tab | tab | ListPanel | listpanel |
-| FilterChip | filterchip | Search | search |
-| Select | select | Map | map |
+  - CSS 변수: `--컴포넌트-상태-대상-속성`, 예: `--button-hover-border-color`
+  - 옵션: data 속성, 예: `data-size="s"`
+  - 상태: `is-` 클래스, 예: `is-selected`
+  - CSS layer 순서: reset, ui, components
 
-| 종류 | 예시 |
-|---|---|
-| 크기 | --button-height, --empty-icon-size |
-| 간격 | --button-padding-right, --empty-icon-margin |
-| 색 | --button-text-color, --button-border-color |
-| 상태 색 | --button-hover-border-color, --button-disabled-text-color |
-| 동작 | --select-arrow-rotate, --select-list-visibility |
-
-### 11.2. 옵션·상태 표시
-| 구분 | 방식 | 예 |
-|---|---|---|
-| 옵션, props로 정해지는 값 | data 속성 | data-variant="secondary", data-size="s", data-type="error", data-bordered, data-no-shrink |
-| 동작으로 바뀌는 상태 | is- 클래스 | is-playing, is-opened, is-selected, is-active |
-| 비활성 | button은 disabled 속성, a는 aria-disabled 속성 | disabled, aria-disabled="true" |
-| 바깥에서 하는 커스텀 | className | 사용하는 곳의 추가 클래스, 최상위에만 전달 |
-
-- data 속성은 기본값이 아닐 때만 출력, boolean은 true일 때만 출력
-- 셀렉터: 컴포넌트 클래스 하나 + data 속성, 상태 클래스는 대상 클래스와 결합, 예: .box-button[data-size='s'], .icon.is-playing
-
-### 11.3. CSS layer
-| layer | 순서 | 대상 |
-|---|---|---|
-| reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
-| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo, Skeleton |
-| components | 3 | ui를 조합하는 컴포넌트: Alert, Empty, ListPanel, PageTitle, Search, StationItem |
-| layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
-
-- 순서 선언: @layer reset, ui, components;는 global.scss 맨 위에 한 번만 작성
-- @font-face: layer 밖에 유지
-- 컴포넌트 .module.scss: @use, map, 변수는 layer 밖, 스타일 규칙은 대상에 맞는 @layer ui { } 또는 @layer components { } 안에 작성
-- 조합 컴포넌트에서 ui 컴포넌트를 커스텀하는 클래스: @layer components { } 안에 작성
-- 스토리 전용 .module.scss: layer 밖에 작성
-
-### 11.4. 로딩 표시
-1. 막대가 필요한 자리에 전역 클래스 skeleton 추가
-
-| 자리 | 작성 |
-|---|---|
-| 글자 | 글자 스타일 클래스 + skeleton |
-| 버튼, 이미지 | skeleton + data-shape="box" |
-
-```tsx
-<span className={`${styles.name} skeleton`} />
-<TileButton as="a" data-shape="box" className="skeleton">길찾기</TileButton>
-```
-
-2. 목록을 Skeleton으로 한 번 감싸기
-
-```tsx
-<Skeleton
-  loading={isLoading}
-  fallback={
-    <ul className={styles.list}>
-      <li><StationItem loading /></li>
-    </ul>
-  }
->
-  <ul className={styles.list}>
-    <li><StationItem {...station} /></li>
-  </ul>
-</Skeleton>
-```
-
-| 이름 | 내용 |
-|---|---|
-| loading | 데이터를 불러오는 중이면 true |
-| fallback | 데이터 도착 전에 표시할 스켈레톤 |
-| children | 데이터 도착 후 표시할 내용 |
-
-- fallback의 태그와 클래스는 children과 같게 작성
-- StationItem은 loading만 전달하면 1번이 적용된 카드 출력
+</details>
 
 ---
 
-## 12. 커밋 컨벤션
+## 11. 커밋 컨벤션
 
-- 형식: [Conventional Commits](https://www.conventionalcommits.org/ko/v1.0.0/) 기준 `타입: 제목`
+<details>
+<summary><b>11.1. 커밋 컨벤션 보기</b></summary>
 
-| 타입 | 용도 | 예시 |
-|------|------|------|
-| `feat` | 새 기능 | `feat: 주유소 목록 카드 추가` |
-| `fix` | 버그 수정 | `fix: 말풍선 겹침 수정` |
-| `docs` | 문서 | `docs: SCSS 설정 방법 추가` |
-| `style` | 동작 변화 없는 코드 포맷 | `style: SCSS 속성 정렬` |
-| `refactor` | 기능 변화 없는 리팩터링 | `refactor: 거리 계산 함수 분리` |
-| `chore` | 패키지, 설정 | `chore: sass 설치` |
+  - 형식: [Conventional Commits](https://www.conventionalcommits.org/ko/v1.0.0/) 기준 `타입: 제목`
+
+  | 타입 | 용도 | 예시 |
+  |------|------|------|
+  | `feat` | 새 기능 | `feat: 주유소 목록 카드 추가` |
+  | `fix` | 버그 수정 | `fix: 말풍선 겹침 수정` |
+  | `docs` | 문서 | `docs: SCSS 설정 방법 추가` |
+  | `style` | 동작 변화 없는 코드 포맷 | `style: SCSS 속성 정렬` |
+  | `refactor` | 기능 변화 없는 리팩터링 | `refactor: 거리 계산 함수 분리` |
+  | `chore` | 패키지, 설정 | `chore: sass 설치` |
+
+</details>
 
 ---
 
-## 13. 배포
+## 12. 배포
 
 - 작성 예정
 
 ---
 
-## 14. 검수 기기
+## 13. 검수 기기
 
 - 작성 예정
 
 ---
 
-## 15. 트러블슈팅
+## 14. 트러블슈팅
 
-### 15.1. pnpm 빌드 스크립트 차단
-- 문제: 패키지 설치 시 `Ignored build scripts` 경고, pnpm이 패키지의 설치 스크립트 실행을 기본 차단
-- 해결: `pnpm approve-builds` 실행 후 필요한 패키지만 선택해 허용, 결과는 `pnpm-workspace.yaml`에 자동 저장
+<details>
+<summary><b>14.1. pnpm 빌드 스크립트 차단</b></summary>
 
-### 15.2. Sass 값 tsx 전달
-- 문제: Next.js 16 기본 번들러 Turbopack에서 CSS Modules의 `:export` 미지원
-- 해결: `guide.scss`에서 Sass 맵을 CSS 변수로 출력, tsx에서 `getComputedStyle`로 조회
+  - 문제: 패키지 설치 시 `Ignored build scripts` 경고, pnpm이 패키지의 설치 스크립트 실행을 기본 차단
+  - 해결: `pnpm approve-builds` 실행 후 필요한 패키지만 선택해 허용, 결과는 `pnpm-workspace.yaml`에 자동 저장
 
-### 15.3. Foundation 컬러 값 표기
-- 문제: 프로덕션 빌드의 CSS 압축으로 컬러 값이 `_color.scss`와 다르게 표시, `rgba(0, 0, 0, 0.4)` → `#0006`
-- 해결: `guide.scss`에서 값을 `'#{$value}'` 문자열로 출력해 압축 제외, `useGuideTokens.ts`에서 `slice(1, -1)`로 따옴표 제거
+</details>
 
-### 15.4. Storybook svg 변환
-- 문제: `@storybook/nextjs-vite` 11.1.0에서 `image.exclude` 옵션 미적용으로 아이콘 svg가 `next/image`로 처리
-- 해결: `main.ts`에서 플러그인 내부 옵션명 `excludeFiles` 사용
+<details>
+<summary><b>14.2. Sass 값 tsx 전달</b></summary>
 
----
+  - 문제: Next.js 16 기본 번들러 Turbopack에서 CSS Modules의 `:export` 미지원
+  - 해결: `guide.scss`에서 Sass 맵을 CSS 변수로 출력, tsx에서 `getComputedStyle`로 조회
 
-## 16. 확인 필요
+</details>
 
-- [ ] 휘발유, 경유 등 유종 선택
-- [ ] 위치 권한이 없을 때 거리 기준, 길찾기 출발지
-- [ ] 오피넷 반경 검색 응답에 주소 포함 여부
-- [ ] GS칼텍스 로고 이미지
+<details>
+<summary><b>14.3. Foundation 컬러 값 표기</b></summary>
+
+  - 문제: 프로덕션 빌드의 CSS 압축으로 컬러 값이 `_color.scss`와 다르게 표시, `rgba(0, 0, 0, 0.4)` → `#0006`
+  - 해결: `guide.scss`에서 값을 `'#{$value}'` 문자열로 출력해 압축 제외, `useGuideTokens.ts`에서 `slice(1, -1)`로 따옴표 제거
+
+</details>
+
+<details>
+<summary><b>14.4. Storybook svg 변환</b></summary>
+
+  - 문제: `@storybook/nextjs-vite` 11.1.0에서 `image.exclude` 옵션 미적용으로 아이콘 svg가 `next/image`로 처리
+  - 해결: `main.ts`에서 플러그인 내부 옵션명 `excludeFiles` 사용
+
+</details>

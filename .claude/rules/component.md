@@ -39,8 +39,48 @@
 | touch-action | Safari caniuse 기준 미지원 | 사용 가능, 터치 입력에만 적용되어 마우스와 트랙패드를 쓰는 Safari에는 영향 없음 | https://caniuse.com/css-touch-action |
 | dragstart 이벤트 | 삼성 인터넷 caniuse 기준 미지원 | 마우스 전용 동작에만 사용 | https://caniuse.com/dragndrop |
 
+## CSS 변수 이름
+- 형식: --컴포넌트-상태-대상-속성, 최대 4단어
+- 컴포넌트: 컴포넌트 이름을 소문자로 붙여 한 단어
+- 상태: hover, active, disabled, selected 등, 없으면 생략
+- 대상: text, icon, bg, border 등, 컴포넌트 자체면 생략
+- 속성: color, size, gap, radius 등
+- 선언 위치: 컴포넌트 최상위
+- 커스텀: 추가 클래스에서 변수 값만 변경
+
+| 컴포넌트 | 첫 칸 | 컴포넌트 | 첫 칸 |
+|---|---|---|---|
+| BoxButton | button | PageTitle | pagetitle |
+| TextButton | button | UpdateInfo | updateinfo |
+| CircleButton | button | StationItem | stationitem |
+| TileButton | button | Skeleton | skeleton |
+| CapsuleButton | button | Empty | empty |
+| MoreButton | button | Alert | alert |
+| Tab | tab | ListPanel | listpanel |
+| FilterChip | filterchip | Search | search |
+| Select | select | Map | map |
+
+| 종류 | 예시 |
+|---|---|
+| 크기 | --button-height, --empty-icon-size |
+| 간격 | --button-padding-right, --empty-icon-margin |
+| 색 | --button-text-color, --button-border-color |
+| 상태 색 | --button-hover-border-color, --button-disabled-text-color |
+| 동작 | --select-arrow-rotate, --select-list-visibility |
+
+## 옵션, 상태 표시
+| 구분 | 방식 | 예 |
+|---|---|---|
+| 옵션, props로 정해지는 값 | data 속성 | data-variant="secondary", data-size="s", data-type="error", data-bordered, data-no-shrink |
+| 동작으로 바뀌는 상태 | is- 클래스 | is-playing, is-opened, is-selected, is-active |
+| 비활성 | button은 disabled 속성, a는 aria-disabled 속성 | disabled, aria-disabled="true" |
+| 바깥에서 하는 커스텀 | className | 사용하는 곳의 추가 클래스, 최상위에만 전달 |
+
+- data 속성은 기본값이 아닐 때만 출력, boolean은 true일 때만 출력
+- 셀렉터: 컴포넌트 클래스 하나 + data 속성, 상태 클래스는 대상 클래스와 결합, 예: .box-button[data-size='s'], .icon.is-playing
+
 ## 변수
-- 이름: README 11.1 CSS 변수 이름 기준, -- 뒤 하이픈으로 나뉜 단어는 최대 4개, 예: --a-b-c-d, 공통 mixin을 쓰는 묶음은 묶음 공통 이름 사용
+- 이름: 위 CSS 변수 이름 기준, -- 뒤 하이픈으로 나뉜 단어는 최대 4개, 예: --a-b-c-d, 공통 mixin을 쓰는 묶음은 묶음 공통 이름 사용
 - Sass 값: 각 컴포넌트 .module.scss 안에 내부 변수 $-base map 하나만 선언, 개별 Sass 변수와 지역 변수 작성 금지, 작성할 키가 없으면 $-base 생략
 - $-base 키: 두 곳 이상에서 쓰는 값과 상태, 옵션에 따라 바뀌는 값만 작성, 한 곳에서만 쓰는 값은 그 속성에 직접 작성, 직접 작성하는 값도 색, 모서리, z-index처럼 토큰이 있는 값은 토큰 사용
 - 상태, 옵션에 따라 바뀌는 값: 속성 이름 키 아래 'default'와 상태, 옵션 이름의 하위 map으로 작성, 예: 'track-color': ('default': transparent, 'scrollable': map.get(color.$gray, '10')), 하위 map에는 'default'와 다른 값만 작성, 같은 값 중복 금지
@@ -65,8 +105,22 @@
 - 화면 좌우, 위아래 여백은 화면 작업 때 사용하는 곳에서 지정
 
 ## layer
-- 위치와 작성 방식은 README 11.3 기준
+| layer | 순서 | 대상 |
+|---|---|---|
+| reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
+| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo, Skeleton |
+| components | 3 | ui를 조합하는 컴포넌트: Alert, Empty, ListPanel, PageTitle, Search, StationItem |
+| layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
+
+- 순서 선언: @layer reset, ui, components;는 global.scss 맨 위에 한 번만 작성
+- @font-face: layer 밖에 유지
+- 컴포넌트 .module.scss: @use, map, 변수는 layer 밖, 스타일 규칙은 대상에 맞는 @layer ui { } 또는 @layer components { } 안에 작성
+- 조합 컴포넌트에서 ui 컴포넌트를 커스텀하는 클래스: @layer components { } 안에 작성
+- 스토리 전용 .module.scss: layer 밖에 작성
 
 ## README 동기화
 - README에 소스가 실린 파일을 수정하면 README 소스도 같은 내용으로 변경
-- 새 컴포넌트 추가 시 README 폴더 구조, 11.1 변수 표, 11.3 layer 표 갱신
+- README에 훅, 컴포넌트의 목록과 소스 새로 추가 금지
+- README 폴더 구조의 src는 바로 아래 폴더까지만 작성
+- README에 항목을 추가하면 번호별로 details로 묶고 기본값은 접힘
+- 새 컴포넌트 추가 시 이 문서의 CSS 변수 이름 표, layer 표 갱신
