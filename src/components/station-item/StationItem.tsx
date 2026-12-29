@@ -3,7 +3,7 @@
 import TileButton from '@/components/button/TileButton';
 import styles from './StationItem.module.scss';
 
-interface StationItemBaseProps {
+export interface StationItemBaseProps {
   // gas 주유소, ev 충전소
   target: 'gas' | 'ev';
   name: string;

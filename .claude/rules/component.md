@@ -36,6 +36,8 @@
 | focus() preventScroll 옵션 | 삼성 인터넷 미지원 | 사용 가능, 삼성 인터넷은 옵션만 무시하고 포커스 이동은 실행 | https://developer.mozilla.org/docs/Web/API/HTMLElement/focus |
 | KeyboardEvent.isComposing | Safari, iOS Safari 부분 지원 | 사용 가능, IME 조합을 끝내는 키 입력에서 false 반환 | https://developer.mozilla.org/docs/Web/API/KeyboardEvent/isComposing |
 | selectstart 이벤트 | iOS Safari 미지원 | 마우스 전용 동작에만 사용, 터치의 글자 선택 방지는 user-select: none 적용 | https://developer.mozilla.org/docs/Web/API/Node/selectstart_event |
+| touch-action | Safari caniuse 기준 미지원 | 사용 가능, 터치 입력에만 적용되어 마우스와 트랙패드를 쓰는 Safari에는 영향 없음 | https://caniuse.com/css-touch-action |
+| dragstart 이벤트 | 삼성 인터넷 caniuse 기준 미지원 | 마우스 전용 동작에만 사용 | https://caniuse.com/dragndrop |
 
 ## 변수
 - 이름: README 11.1 CSS 변수 이름 기준, -- 뒤 하이픈으로 나뉜 단어는 최대 4개, 예: --a-b-c-d, 공통 mixin을 쓰는 묶음은 묶음 공통 이름 사용

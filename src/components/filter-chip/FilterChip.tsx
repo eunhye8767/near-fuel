@@ -7,7 +7,7 @@ import SvgIcon from '@/components/icon/SvgIcon';
 import { useDragScroll } from '@/hooks/useDragScroll';
 import styles from './FilterChip.module.scss';
 
-type FilterChipItem = {
+export type FilterChipItem = {
   value: string;
   label: string;
 } & (
@@ -29,6 +29,8 @@ interface FilterChipProps {
   // 선택한 칩 value 목록
   value: string[];
   onChange: (value: string[]) => void;
+  // 최상위 추가 클래스
+  className?: string;
 }
 
 // 보이는 영역 판정 허용 오차 px
@@ -69,6 +71,7 @@ export default function FilterChip({
   items,
   value,
   onChange,
+  className,
 }: FilterChipProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -138,7 +141,7 @@ export default function FilterChip({
       ref={containerRef}
       role="group"
       aria-label={ariaLabel}
-      className={styles.filterchip}
+      className={[styles.filterchip, className].filter(Boolean).join(' ')}
       onFocus={handleFocus}
     >
       {items.map((item, index) => {

@@ -46,7 +46,7 @@ div.select
 | 트리거 글자 | title m 30 700, 줄 높이 typo.$page-title-line-height 44, 자간 typo.$title-tracking -0.02em, 어그로, blue 70 |
 | 밑줄 | 트리거 글자 ::after, 글자 상자 아래 끝에서 위로 6, 왼쪽 0, 너비 글자 너비, 두께 3, blue 70 |
 | 화살표 | 크기 22, blue 70, 회전 0도 |
-| 목록 | 래퍼 아래 끝에서 위로 3 겹친 위치, 왼쪽 0, z-index dropdown 2000, 너비 108, 테두리 2px blue 70, 모서리 radius xl 16, 배경 white, overflow hidden |
+| 목록 | 래퍼 아래 끝에서 위로 3 겹친 위치, 왼쪽 0, z-index dropdown 10, 너비 108, 테두리 2px blue 70, 모서리 radius xl 16, 배경 white, overflow hidden |
 | 목록 닫힘 | visibility hidden, clip-path inset(0 0 100% 0) |
 | 항목 | cursor pointer, 배경 없음, 두 번째 항목부터 위 테두리 1px gray 10 |
 | 항목 내용 | 가로 배치, 세로 가운데, 양 끝 정렬, 간격 4, 최소 높이 48, 여백 위아래 11 좌우 14, title xs 22 700, 줄 높이 1, 자간 typo.$title-tracking -0.02em, 어그로, gray 90 |

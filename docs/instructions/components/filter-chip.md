@@ -14,6 +14,7 @@
 | items | FilterChipItem[] | 필수 | 칩 목록 |
 | value | string[] | 필수 | 선택한 칩 value 목록 |
 | onChange | (value: string[]) => void | 필수 | 칩 클릭 시 바뀐 value 목록으로 실행 |
+| className | string | 없음 | 최상위 추가 클래스 |
 
 FilterChipItem
 | 이름 | 값 | 기본값 | 내용 |

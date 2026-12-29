@@ -1,0 +1,303 @@
+// src/components/list-panel/ListPanel.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+
+$-base: (
+  'pc': map.get(v.$breakpoint, 'pc'),
+  'gap': fn.rem(12),
+  'handle-height': fn.rem(26),
+  'radius': map.get(v.$radius, 'l'),
+  'duration': 0.3s,
+  'offset-x': (
+    'default': 0,
+    'closed': -100%,
+  ),
+  'visibility': (
+    'default': visible,
+    'closed': hidden,
+  ),
+  'scroll-touch': (
+    'default': pan-y pinch-zoom,
+    'min': pinch-zoom,
+  ),
+  'scroll-overflow': (
+    'default': auto,
+    'loading': hidden,
+  ),
+  'handle-color': (
+    'default': map.get(color.$gray, '20'),
+    'active': map.get(color.$gray, '40'),
+  ),
+  'toggle-rotate': (
+    'default': 0deg,
+    'closed': 180deg,
+  ),
+  'toggle-border-color': (
+    'default': map.get(color.$gray, '30'),
+    'hover': map.get(color.$gray, '40'),
+    'active': map.get(color.$gray, '50'),
+  ),
+);
+
+@layer components {
+  .listpanel {
+    --listpanel-height: 50%;
+    --listpanel-padding-x: #{map.get(v.$screen-padding-x, 'mobile')};
+    --listpanel-offset-x: #{map.get($-base, 'offset-x', 'default')};
+    --listpanel-visibility: #{map.get($-base, 'visibility', 'default')};
+    --listpanel-scroll-touch: #{map.get($-base, 'scroll-touch', 'default')};
+    --listpanel-scroll-overflow: #{map.get(
+        $-base,
+        'scroll-overflow',
+        'default'
+      )};
+    --listpanel-handle-color: #{map.get($-base, 'handle-color', 'default')};
+    --listpanel-toggle-rotate: #{map.get($-base, 'toggle-rotate', 'default')};
+    --listpanel-toggle-border-color: #{map.get(
+        $-base,
+        'toggle-border-color',
+        'default'
+      )};
+
+    @each $screen, $min in v.$breakpoint {
+      @include mx.mq($min: $min) {
+        --listpanel-padding-x: #{map.get(v.$screen-padding-x, $screen)};
+      }
+    }
+
+    @include mx.mq($min: map.get($-base, 'pc')) {
+      @include mx.flex($direction: column);
+
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: map.get(v.$z-index, 'panel');
+      visibility: var(--listpanel-visibility);
+      width: fn.rem(420);
+      border-right: 1px solid map.get(color.$gray, '30');
+      transform: translateX(var(--listpanel-offset-x));
+
+      &.is-closed {
+        --listpanel-offset-x: #{map.get($-base, 'offset-x', 'closed')};
+        --listpanel-visibility: #{map.get($-base, 'visibility', 'closed')};
+        --listpanel-toggle-rotate: #{map.get($-base, 'toggle-rotate', 'closed')};
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition:
+          transform map.get($-base, 'duration') ease-out,
+          visibility map.get($-base, 'duration') ease-out;
+      }
+    }
+  }
+
+  .title {
+    @include mx.flex($direction: column, $justify: center);
+
+    min-height: fn.rem(164);
+    padding: 0 var(--listpanel-padding-x);
+    background: map.get(color.$gray, '20');
+  }
+
+  .sheet {
+    @include mx.flex($direction: column);
+
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: map.get(v.$z-index, 'panel');
+    height: var(--listpanel-height);
+    touch-action: pinch-zoom;
+    background: map.get(color.$surface, 'white');
+    border-radius: map.get($-base, 'radius') map.get($-base, 'radius') 0 0;
+
+    &:not(.is-dragging) {
+      @media (prefers-reduced-motion: no-preference) {
+        transition: height map.get($-base, 'duration') ease-out;
+      }
+    }
+
+    &.is-dragging {
+      --listpanel-handle-color: #{map.get($-base, 'handle-color', 'active')};
+    }
+
+    @include mx.mq($min: map.get($-base, 'pc')) {
+      position: static;
+      z-index: auto;
+      flex: 1 1 0;
+      height: auto;
+      min-height: 0;
+      touch-action: auto;
+      border-radius: 0;
+    }
+  }
+
+  .handle {
+    @include mx.flex(flex, row, center, center);
+    @include mx.focus-ring($offset: -6px);
+
+    flex-shrink: 0;
+    width: 100%;
+    height: map.get($-base, 'handle-height');
+
+    &::before {
+      @include mx.size(fn.rem(36), fn.rem(4));
+
+      content: '';
+      background: var(--listpanel-handle-color);
+      border-radius: map.get(v.$radius, 'full');
+      transition: background-color 0.2s;
+    }
+
+    @include mx.hover-only {
+      --listpanel-handle-color: #{map.get($-base, 'handle-color', 'active')};
+    }
+
+    @include mx.pressed {
+      --listpanel-handle-color: #{map.get($-base, 'handle-color', 'active')};
+    }
+
+    @include mx.disabled {
+      --listpanel-handle-color: #{map.get($-base, 'handle-color', 'default')};
+
+      @include mx.pressed {
+        --listpanel-handle-color: #{map.get($-base, 'handle-color', 'default')};
+      }
+    }
+
+    @include mx.mq($min: map.get($-base, 'pc')) {
+      display: none;
+    }
+  }
+
+  .tab {
+    @include mx.flex($direction: column);
+
+    flex: 1 1 0;
+    gap: map.get($-base, 'gap');
+    min-height: 0;
+    padding-inline: var(--listpanel-padding-x);
+
+    @include mx.mq($min: map.get($-base, 'pc')) {
+      padding-top: map.get($-base, 'handle-height');
+    }
+  }
+
+  .tabpanel {
+    @include mx.flex($direction: column);
+
+    flex: 1 1 0;
+    gap: map.get($-base, 'gap');
+    min-height: 0;
+  }
+
+  .filter {
+    flex-shrink: 0;
+    margin-inline: calc(var(--listpanel-padding-x) * -1);
+  }
+
+  .chips {
+    touch-action: pan-x pinch-zoom;
+
+    @include mx.mq($min: map.get($-base, 'pc')) {
+      touch-action: auto;
+    }
+  }
+
+  .scroll {
+    @include mx.flex($direction: column);
+    @include mx.scrollbar-hidden;
+
+    flex: 1 1 0;
+    min-height: 0;
+    padding-bottom: fn.rem(16);
+    overflow: hidden var(--listpanel-scroll-overflow);
+    overscroll-behavior: contain;
+    touch-action: var(--listpanel-scroll-touch);
+
+    &.is-min {
+      --listpanel-scroll-touch: #{map.get($-base, 'scroll-touch', 'min')};
+    }
+
+    &.is-loading {
+      --listpanel-scroll-overflow: #{map.get(
+          $-base,
+          'scroll-overflow',
+          'loading'
+        )};
+    }
+
+    @include mx.mq($min: map.get($-base, 'pc')) {
+      touch-action: auto;
+    }
+  }
+
+  .skeleton {
+    @include mx.flex($direction: column);
+
+    flex: 1 0 auto;
+  }
+
+  .stations {
+    @include mx.flex($direction: column);
+
+    gap: fn.rem(8);
+  }
+
+  .empty {
+    @include mx.flex($direction: column, $justify: center);
+
+    flex: 1 1 auto;
+  }
+
+  .toggle {
+    display: none;
+
+    @include mx.mq($min: map.get($-base, 'pc')) {
+      @include mx.flex(flex, row, center, center);
+      @include mx.size(fn.rem(24), fn.rem(56));
+      @include mx.focus-ring($offset: -3px);
+
+      position: absolute;
+      top: 50%;
+      left: calc(100% + 1px);
+      visibility: visible;
+      background: map.get(color.$surface, 'white');
+      border: 1px solid var(--listpanel-toggle-border-color);
+      border-left-width: 0;
+      border-radius: 0 map.get(v.$radius, 'm') map.get(v.$radius, 'm') 0;
+      transform: translateY(-50%);
+
+      @include mx.hover-only {
+        --listpanel-toggle-border-color: #{map.get(
+            $-base,
+            'toggle-border-color',
+            'hover'
+          )};
+      }
+
+      @include mx.pressed {
+        --listpanel-toggle-border-color: #{map.get(
+            $-base,
+            'toggle-border-color',
+            'active'
+          )};
+      }
+    }
+  }
+
+  .toggle-icon {
+    color: map.get(color.$gray, '80');
+    transform: rotate(var(--listpanel-toggle-rotate));
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform map.get($-base, 'duration') ease-out;
+    }
+  }
+}

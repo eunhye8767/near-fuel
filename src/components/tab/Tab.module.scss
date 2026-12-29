@@ -38,10 +38,18 @@ $-base: (
     --tab-item-width: calc((100% - #{map.get($-base, 'padding')} * 2) / var(--tab-count));
   }
 
+  .header {
+    @include mx.flex(flex, row, center);
+
+    gap: fn.rem(8);
+  }
+
   .list {
     @include mx.flex;
 
     position: relative;
+    flex: 1 1 0;
+    min-width: 0;
     padding: map.get($-base, 'padding');
     background: map.get(color.$gray, '10');
     border-radius: map.get($-base, 'radius');

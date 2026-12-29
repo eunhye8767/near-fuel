@@ -70,6 +70,9 @@
     - 요소 사이 간격은 부모 gap 단축 속성으로 지정, row-gap, column-gap 사용 금지, 한 요소만 간격이 다르면 해당 요소에 margin 추가
     - 줄바꿈 기본값은 global.scss html 규칙의 word-break: keep-all, overflow-wrap: break-word, 띄어쓰기 없는 긴 문자열이 들어가는 영역은 mx.text-break 적용
     - <a>로 출력되는 요소의 링크 셀렉터는 :any-link 사용, :is(a) 금지
+    - 화면 너비에 따른 배치 변경은 CSS 미디어쿼리로 작성, JS로 화면 너비를 확인해 컴포넌트를 나누는 방식 금지
+    - position absolute, fixed는 기준이 되는 위치값과 함께 작성, 위치값 없이 단독 사용 금지
+    - z-index는 _variables.scss의 $z-index 값 사용, 5 단위로 100 미만 값만 추가, 숫자 직접 작성 금지, 컴포넌트 안에서만 쓰는 -1은 예외
 15. W3C 표준 검사 오류 0건
     - HTML은 Nu Html Checker, CSS는 W3C CSS Validator 기준
     - 온라인 검사기를 쓸 수 없으면 같은 검사기를 로컬에서 실행

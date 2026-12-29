@@ -9,11 +9,6 @@ export interface PlaceholderItem {
 
 // 출처 삭제된 화면산출물 common.ts
 export const COMPONENTS = {
-  ListPanel: {
-    name: '목록 패널',
-    detail: '모바일 바텀시트, PC 패널',
-    note: '반응형 단일 컴포넌트\n탭, 필터 칩, 기준 정보, 목록 아이템 포함',
-  },
   Search: {
     name: '검색',
     detail: '모바일 화면, PC 팝업',

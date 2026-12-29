@@ -1,0 +1,20 @@
+// src/components/list-panel/ListPanel.stories.module.scss
+
+@use 'sass:map';
+@use 'abstracts/mixins' as mx;
+@use 'base/color' as color;
+
+.container {
+  @include mx.flex($direction: column);
+
+  position: relative;
+  width: calc(100vw - 2rem);
+  height: calc(100dvh - 2rem);
+  overflow: hidden;
+}
+
+.map {
+  flex: 1 1 0;
+  background: map.get(color.$gray, '10');
+  isolation: isolate;
+}

@@ -14,6 +14,9 @@
 | value | string | 필수 | 선택한 탭 value |
 | onChange | (value: string) => void | 필수 | 다른 탭 선택 시 실행 |
 | aria-label | string | 필수 | 탭 목록 이름 |
+| action | ReactNode | 없음 | 탭 목록 오른쪽 버튼 |
+| className | string | 없음 | 최상위 추가 클래스 |
+| panelClassName | string | 없음 | 패널 추가 클래스 |
 | children | ReactNode | 필수 | 선택한 탭의 패널 내용 |
 - items가 빈 배열이면 출력 없음
 - value와 일치하는 탭이 없으면 첫 탭을 선택한 탭으로 표시
@@ -21,9 +24,11 @@
 ## 구조
 ```
 div.tab
-├ div.list role="tablist"
-│ ├ span.capsule aria-hidden="true"
-│ └ button.item type="button" role="tab", items 수만큼 반복
+├ div.header
+│ ├ div.list role="tablist"
+│ │ ├ span.capsule aria-hidden="true"
+│ │ └ button.item type="button" role="tab", items 수만큼 반복
+│ └ action
 └ div.panel role="tabpanel"
 ```
 - 최상위 인라인 style: --tab-count에 탭 개수, --tab-index에 선택한 탭 index 출력
@@ -38,7 +43,8 @@ div.tab
 기본 값
 | 대상 | 값 |
 | --- | --- |
-| 탭 목록 | 가로 배치, position relative, 여백 4, 배경 gray 10, 모서리 radius full |
+| 헤더 | 가로 배치, 세로 가운데, 간격 8 |
+| 탭 목록 | 가로 배치, position relative, 남은 너비 채움, 최소 너비 0, 여백 4, 배경 gray 10, 모서리 radius full |
 | 캡슐 | position absolute, 위 4, 높이 40, 너비 탭 목록 안쪽 너비를 탭 개수로 나눈 값, 선택한 탭 index 위치, 배경 white, 모서리 radius full |
 | 탭 | position relative, 같은 너비, 최소 너비 0, 높이 40, 배경 없음, 모서리 radius full, 글자 body m 16 500, 줄 높이 1.5, gray 70 |
 | 탭 전환 | 글자색, 배경 0.2초 |

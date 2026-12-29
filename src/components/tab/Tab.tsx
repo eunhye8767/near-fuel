@@ -23,6 +23,12 @@ interface TabProps {
   value: string;
   onChange: (value: string) => void;
   'aria-label': string;
+  // 탭 목록 오른쪽 버튼
+  action?: ReactNode;
+  // 최상위 추가 클래스
+  className?: string;
+  // 패널 추가 클래스
+  panelClassName?: string;
   // 선택한 탭의 패널 내용
   children: ReactNode;
 }
@@ -40,6 +46,9 @@ export default function Tab({
   value,
   onChange,
   'aria-label': ariaLabel,
+  action,
+  className,
+  panelClassName,
   children,
 }: TabProps) {
   const id = useId();
@@ -75,7 +84,7 @@ export default function Tab({
 
   return (
     <div
-      className={styles.tab}
+      className={[styles.tab, className].filter(Boolean).join(' ')}
       style={
         {
           '--tab-count': items.length,
@@ -83,47 +92,50 @@ export default function Tab({
         } as CSSProperties
       }
     >
-      <div role="tablist" aria-label={ariaLabel} className={styles.list}>
-        <span
-          aria-hidden="true"
-          className={[styles.capsule, direction && styles[`is-${direction}`]]
-            .filter(Boolean)
-            .join(' ')}
-        />
-        {items.map((item, index) => {
-          const isSelected = index === selectedIndex;
+      <div className={styles.header}>
+        <div role="tablist" aria-label={ariaLabel} className={styles.list}>
+          <span
+            aria-hidden="true"
+            className={[styles.capsule, direction && styles[`is-${direction}`]]
+              .filter(Boolean)
+              .join(' ')}
+          />
+          {items.map((item, index) => {
+            const isSelected = index === selectedIndex;
 
-          return (
-            <button
-              key={item.value}
-              ref={(element) => {
-                tabRefs.current[index] = element;
-              }}
-              type="button"
-              role="tab"
-              id={getTabId(index)}
-              aria-selected={isSelected}
-              aria-controls={panelId}
-              tabIndex={isSelected ? 0 : -1}
-              className={[styles.item, isSelected && styles['is-selected']]
-                .filter(Boolean)
-                .join(' ')}
-              onClick={() => {
-                if (!isSelected) onChange(item.value);
-              }}
-              onKeyDown={(event) => handleKeyDown(event, index)}
-            >
-              {item.label}
-            </button>
-          );
-        })}
+            return (
+              <button
+                key={item.value}
+                ref={(element) => {
+                  tabRefs.current[index] = element;
+                }}
+                type="button"
+                role="tab"
+                id={getTabId(index)}
+                aria-selected={isSelected}
+                aria-controls={panelId}
+                tabIndex={isSelected ? 0 : -1}
+                className={[styles.item, isSelected && styles['is-selected']]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => {
+                  if (!isSelected) onChange(item.value);
+                }}
+                onKeyDown={(event) => handleKeyDown(event, index)}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+        {action}
       </div>
       <div
         role="tabpanel"
         id={panelId}
         aria-labelledby={getTabId(selectedIndex)}
         tabIndex={0}
-        className={styles.panel}
+        className={[styles.panel, panelClassName].filter(Boolean).join(' ')}
       >
         {children}
       </div>

@@ -27,6 +27,7 @@ $screen-padding-x: (
 
 // ---- z-index ----
 $z-index: (
-  'dropdown': 2000,
-  'dialog': 3000,
+  'panel': 5,
+  'dropdown': 10,
+  'dialog': 15,
 );
