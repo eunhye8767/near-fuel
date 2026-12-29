@@ -1,0 +1,102 @@
+// src/components/map-marker/MapMarker.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$-base: (
+  'border-width': fn.rem(2),
+  'tail-height': fn.rem(12),
+  'symbol-size': fn.rem(28),
+  'duration': 0.2s,
+  'bg-color': (
+    'default': map.get(color.$marker, 'background'),
+    'selected': map.get(color.$marker, 'selected-background'),
+  ),
+  'border-color': (
+    'default': map.get(color.$marker, 'border'),
+    'selected': map.get(color.$marker, 'selected-border'),
+  ),
+  'text-color': (
+    'default': map.get(color.$marker, 'text'),
+    'selected': map.get(color.$marker, 'selected-text'),
+  ),
+);
+
+@layer ui {
+  .mapmarker {
+    @include mx.flex(flex, column, center);
+
+    --mapmarker-bg-color: #{map.get($-base, 'bg-color', 'default')};
+    --mapmarker-border-color: #{map.get($-base, 'border-color', 'default')};
+    --mapmarker-text-color: #{map.get($-base, 'text-color', 'default')};
+
+    gap: map.get($-base, 'tail-height');
+
+    &.is-selected {
+      --mapmarker-bg-color: #{map.get($-base, 'bg-color', 'selected')};
+      --mapmarker-border-color: #{map.get($-base, 'border-color', 'selected')};
+      --mapmarker-text-color: #{map.get($-base, 'text-color', 'selected')};
+    }
+  }
+
+  .bubble {
+    @include mx.flex(flex, row, center, center);
+    @include mx.focus-ring;
+    @include typo.body('m', 700, var(--mapmarker-text-color));
+
+    position: relative;
+    width: max-content;
+    min-height: fn.rem(32);
+    padding: fn.rem(2) fn.rem(10) 0;
+    background: var(--mapmarker-bg-color);
+    border: map.get($-base, 'border-width') solid var(--mapmarker-border-color);
+    border-radius: map.get(v.$radius, 'xl');
+    transition:
+      background-color map.get($-base, 'duration'),
+      border-color map.get($-base, 'duration'),
+      color map.get($-base, 'duration');
+
+    &::after {
+      position: absolute;
+      inset: 0 0
+        (map.get($-base, 'border-width') + map.get($-base, 'tail-height') + map.get($-base, 'symbol-size')) * -1;
+      content: '';
+    }
+  }
+
+  .tail {
+    @include mx.size(fn.rem(20), map.get($-base, 'tail-height'));
+
+    position: absolute;
+    bottom: map.get($-base, 'tail-height') * -1;
+    left: 50%;
+    overflow: visible;
+    fill: var(--mapmarker-bg-color);
+    stroke: var(--mapmarker-border-color);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    transform: translateX(-50%);
+    transition:
+      fill map.get($-base, 'duration'),
+      stroke map.get($-base, 'duration');
+  }
+
+  .symbol {
+    @include mx.flex(flex, row, center, center);
+    @include mx.size(map.get($-base, 'symbol-size'));
+
+    background: map.get(color.$surface, 'white');
+    border: 1px solid map.get(color.$marker, 'logo-border');
+    border-radius: map.get(v.$radius, 'full');
+  }
+
+  .icon {
+    --svgicon-size: #{fn.rem(20)};
+
+    color: map.get(color.$marker, 'text');
+  }
+}

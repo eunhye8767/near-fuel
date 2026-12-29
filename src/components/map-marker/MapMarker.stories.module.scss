@@ -1,0 +1,10 @@
+// src/components/map-marker/MapMarker.stories.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'base/color' as color;
+
+.container {
+  padding: fn.rem(40);
+  background: map.get(color.$gray, '20');
+}

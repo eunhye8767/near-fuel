@@ -160,11 +160,12 @@ export default function FilterChip({
               .join(' ')}
             onClick={() => handleClick(item.value, index)}
           >
-            {item.icon !== undefined ? (
-              <SvgIcon name={item.icon} noShrink className={styles.icon} />
-            ) : (
-              <SvgIcon name={item.logo} logo noShrink />
-            )}
+            <SvgIcon
+              name={item.icon ?? item.logo}
+              logo={item.logo !== undefined}
+              noShrink
+              className={styles.icon}
+            />
             <span className={styles.text}>{item.label}</span>
           </button>
         );

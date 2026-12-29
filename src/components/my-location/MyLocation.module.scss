@@ -1,0 +1,58 @@
+// src/components/my-location/MyLocation.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+
+@layer ui {
+  .mylocation {
+    @include mx.size(fn.rem(64));
+
+    position: relative;
+  }
+
+  .halo {
+    position: absolute;
+    inset: 0;
+    background: map.get(color.$marker, 'location-halo');
+    border-radius: map.get(v.$radius, 'full');
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+  }
+
+  @each $name in ('heading', 'dot') {
+    .#{$name} {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+    }
+  }
+
+  .heading {
+    @include mx.size(fn.rem(40));
+
+    transform: rotate(var(--mylocation-heading-rotate));
+
+    path {
+      fill: map.get(color.$marker, 'location-heading');
+    }
+  }
+
+  .dot {
+    @include mx.size(fn.rem(18));
+
+    background: map.get(color.$marker, 'location');
+    border: fn.rem(3) solid map.get(color.$gray, '0');
+    border-radius: map.get(v.$radius, 'full');
+  }
+
+  @keyframes glow {
+    from {
+      opacity: 0.4;
+    }
+  }
+}
