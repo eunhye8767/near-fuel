@@ -134,6 +134,7 @@
       │   ├── icon/             SvgIcon
       │   ├── page-title/       페이지 제목
       │   ├── select/           선택 목록
+      │   ├── skeleton/         로딩 전환
       │   ├── station-item/     주유소, 충전소 카드
       │   ├── tab/              탭
       │   └── update-info/      기준 정보
@@ -496,14 +497,24 @@ EV_API_KEY=한국환경공단 API 키
    // src/styles/global.scss
    // 전역 스타일
 
+   @use 'sass:color' as sass-color;
    @use 'sass:map';
    @use 'base/color' as color;
    @use 'base/fonts' as fonts;
    @use 'base/typography' as typo;
    @use 'abstracts/mixins' as mx;
+   @use 'abstracts/variables' as v;
    @layer reset, ui, components;
 
    $-field-tags: 'button', 'input', 'select', 'textarea';
+   $-skeleton: (
+     'bar-color': map.get(color.$gray, '10'),
+     'shine-color': sass-color.mix(
+         map.get(color.$surface, 'white'),
+         map.get(color.$gray, '10'),
+         50%
+       ),
+   );
 
    @layer reset {
      @each $selector in '*', '*::before', '*::after' {
@@ -638,6 +649,41 @@ EV_API_KEY=한국환경공단 API 키
 
      .sr-only {
        @include mx.sr-only;
+     }
+
+     .skeleton {
+       position: relative;
+       max-width: 100%;
+       min-height: 1lh;
+
+       &::before {
+         position: absolute;
+         inset: calc((1lh - 1em) / 2) 0;
+         content: '';
+         background: linear-gradient(
+             90deg,
+             map.get($-skeleton, 'bar-color') 34%,
+             map.get($-skeleton, 'shine-color') 46% 54%,
+             map.get($-skeleton, 'bar-color') 66%
+           )
+           100% 0 / 300% 100%;
+         border-radius: map.get(v.$radius, 's');
+
+         @media (prefers-reduced-motion: no-preference) {
+           animation: skeleton 1.2s linear infinite;
+         }
+       }
+
+       &[data-shape='box']::before {
+         inset: 0;
+         border-radius: inherit;
+       }
+     }
+
+     @keyframes skeleton {
+       to {
+         background-position: 0 0;
+       }
      }
 
      // body 스크롤 고정
@@ -2054,7 +2100,7 @@ EV_API_KEY=한국환경공단 API 키
 | layer | 순서 | 대상 |
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
-| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo |
+| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo, Skeleton |
 | components | 3 | ui를 조합하는 컴포넌트: Alert, Empty, PageTitle, StationItem |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 
@@ -2063,6 +2109,45 @@ EV_API_KEY=한국환경공단 API 키
 - 컴포넌트 .module.scss: @use, map, 변수는 layer 밖, 스타일 규칙은 대상에 맞는 @layer ui { } 또는 @layer components { } 안에 작성
 - 조합 컴포넌트에서 ui 컴포넌트를 커스텀하는 클래스: @layer components { } 안에 작성
 - 스토리 전용 .module.scss: layer 밖에 작성
+
+### 11.4. 로딩 표시
+1. 막대가 필요한 자리에 전역 클래스 skeleton 추가
+
+| 자리 | 작성 |
+|---|---|
+| 글자 | 글자 스타일 클래스 + skeleton |
+| 버튼, 이미지 | skeleton + data-shape="box" |
+
+```tsx
+<span className={`${styles.name} skeleton`} />
+<TileButton as="a" data-shape="box" className="skeleton">길찾기</TileButton>
+```
+
+2. 목록을 Skeleton으로 한 번 감싸기
+
+```tsx
+<Skeleton
+  loading={isLoading}
+  fallback={
+    <ul className={styles.list}>
+      <li><StationItem loading /></li>
+    </ul>
+  }
+>
+  <ul className={styles.list}>
+    <li><StationItem {...station} /></li>
+  </ul>
+</Skeleton>
+```
+
+| 이름 | 내용 |
+|---|---|
+| loading | 데이터를 불러오는 중이면 true |
+| fallback | 데이터 도착 전에 표시할 스켈레톤 |
+| children | 데이터 도착 후 표시할 내용 |
+
+- fallback의 태그와 클래스는 children과 같게 작성
+- StationItem은 loading만 전달하면 1번이 적용된 카드 출력
 
 ---
 

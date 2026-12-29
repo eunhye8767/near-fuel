@@ -1,0 +1,14 @@
+// src/components/skeleton/Skeleton.stories.module.scss
+
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+
+.container {
+  width: fn.rem(360);
+}
+
+.list {
+  @include mx.flex($direction: column);
+
+  gap: fn.rem(8);
+}

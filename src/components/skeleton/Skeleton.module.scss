@@ -1,0 +1,33 @@
+// src/components/skeleton/Skeleton.module.scss
+
+@use 'sass:map';
+@use 'base/color' as color;
+
+@layer ui {
+  .skeleton {
+    position: relative;
+  }
+
+  .fallback.is-leaving {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: map.get(color.$surface, 'white');
+    animation: leave 0.5s ease-in-out forwards;
+
+    :global(.skeleton)::before {
+      animation: none;
+    }
+  }
+
+  @keyframes leave {
+    from {
+      clip-path: inset(0);
+    }
+
+    to {
+      clip-path: inset(0 0 0 100%);
+    }
+  }
+}

@@ -9,10 +9,6 @@ export interface PlaceholderItem {
 
 // 출처 삭제된 화면산출물 common.ts
 export const COMPONENTS = {
-  Skeleton: {
-    name: '스켈레톤',
-    detail: '목록 로딩',
-  },
   ListPanel: {
     name: '목록 패널',
     detail: '모바일 바텀시트, PC 패널',

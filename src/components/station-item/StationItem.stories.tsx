@@ -29,6 +29,7 @@ const meta = preview.meta({
     value: 1650,
     href: 'https://map.kakao.com/',
     selected: false,
+    loading: false,
     onSelect: () => {},
   },
   argTypes: {

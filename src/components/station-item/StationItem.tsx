@@ -3,7 +3,7 @@
 import TileButton from '@/components/button/TileButton';
 import styles from './StationItem.module.scss';
 
-interface StationItemProps {
+interface StationItemBaseProps {
   // gas 주유소, ev 충전소
   target: 'gas' | 'ev';
   name: string;
@@ -19,23 +19,51 @@ interface StationItemProps {
   className?: string;
 }
 
+// 스켈레톤 노출 시 className 외의 값 생략 가능
+type StationItemProps =
+  | (StationItemBaseProps & { loading?: false })
+  | (Partial<StationItemBaseProps> & { loading: true });
+
+const DIRECTIONS_TEXT = '길찾기';
+
 // target별 value 앞뒤 문구
 const VALUE_TEXTS = Object.freeze({
   gas: { prefix: '', suffix: '원/ℓ' },
   ev: { prefix: '최대 ', suffix: 'kW' },
 });
 
-export default function StationItem({
-  target,
-  name,
-  distance,
-  address,
-  value,
-  href,
-  selected = false,
-  onSelect,
-  className,
-}: StationItemProps) {
+export default function StationItem(props: StationItemProps) {
+  if (props.loading) {
+    return (
+      <div
+        aria-hidden="true"
+        className={[styles.stationitem, props.className]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <span className={styles['select-button']}>
+          <span className={`${styles.name} skeleton`} />
+          <span className={`${styles.text} skeleton`} />
+          <span className={`${styles.value} skeleton`} />
+        </span>
+        <TileButton as="a" data-shape="box" className="skeleton">
+          {DIRECTIONS_TEXT}
+        </TileButton>
+      </div>
+    );
+  }
+
+  const {
+    target,
+    name,
+    distance,
+    address,
+    value,
+    href,
+    selected = false,
+    onSelect,
+    className,
+  } = props;
   const { prefix, suffix } = VALUE_TEXTS[target];
 
   return (
@@ -51,7 +79,12 @@ export default function StationItem({
       <button
         type="button"
         aria-pressed={selected}
-        className={styles['select-button']}
+        className={[
+          styles['select-button'],
+          !selected && styles['is-selectable'],
+        ]
+          .filter(Boolean)
+          .join(' ')}
         onClick={onSelect}
       >
         <span className={styles.name}>{name}</span>
@@ -73,9 +106,9 @@ export default function StationItem({
         as="a"
         href={href}
         target="_blank"
-        aria-label={`${name} 길찾기`}
+        aria-label={`${name} ${DIRECTIONS_TEXT}`}
       >
-        길찾기
+        {DIRECTIONS_TEXT}
       </TileButton>
     </div>
   );

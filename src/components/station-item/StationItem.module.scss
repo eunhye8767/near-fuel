@@ -8,7 +8,6 @@
 @use 'base/typography' as typo;
 
 $-base: (
-  'padding': fn.rem(16),
   'radius': map.get(v.$radius, 'l'),
   'line-height': 1.2,
   'text-color': map.get(color.$gray, '70'),
@@ -21,7 +20,7 @@ $-base: (
     'selected': 1px,
   ),
   'bg-color': (
-    'default': map.get(color.$surface, 'white'),
+    'default': transparent,
     'hover': fn.dim(2, map.get(color.$gray, '90')),
     'active': fn.dim(4, map.get(color.$gray, '90')),
   ),
@@ -38,28 +37,16 @@ $-base: (
 
     position: relative;
     gap: fn.rem(12);
-    padding: map.get($-base, 'padding');
-    background: var(--stationitem-bg-color);
+    padding: fn.rem(16);
+    background: map.get(color.$surface, 'white');
     border: 1px solid var(--stationitem-border-color);
     border-radius: map.get($-base, 'radius');
     box-shadow: inset 0 0 0 var(--stationitem-border-inset)
       var(--stationitem-border-color);
+    isolation: isolate;
     transition:
-      background-color map.get($-base, 'duration'),
       border-color map.get($-base, 'duration'),
       box-shadow map.get($-base, 'duration');
-
-    &:not(.is-selected) {
-      &:has(.select-button:active) {
-        --stationitem-bg-color: #{map.get($-base, 'bg-color', 'active')};
-      }
-
-      @media (any-hover: hover) and (any-pointer: fine) {
-        &:has(.select-button:hover:not(:active)) {
-          --stationitem-bg-color: #{map.get($-base, 'bg-color', 'hover')};
-        }
-      }
-    }
 
     &.is-selected {
       --stationitem-border-color: #{map.get($-base, 'border-color', 'selected')};
@@ -79,8 +66,22 @@ $-base: (
 
     &::after {
       position: absolute;
-      inset: 0 (fn.rem(72) + map.get($-base, 'padding')) 0 0;
+      inset: 0;
+      z-index: -1;
       content: '';
+      background: var(--stationitem-bg-color);
+      border-radius: map.get($-base, 'radius');
+      transition: background-color map.get($-base, 'duration');
+    }
+
+    &.is-selectable {
+      @include mx.hover-only {
+        --stationitem-bg-color: #{map.get($-base, 'bg-color', 'hover')};
+      }
+
+      @include mx.pressed {
+        --stationitem-bg-color: #{map.get($-base, 'bg-color', 'active')};
+      }
     }
   }
 

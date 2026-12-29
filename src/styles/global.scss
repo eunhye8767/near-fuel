@@ -1,14 +1,24 @@
 // src/styles/global.scss
 // 전역 스타일
 
+@use 'sass:color' as sass-color;
 @use 'sass:map';
 @use 'base/color' as color;
 @use 'base/fonts' as fonts;
 @use 'base/typography' as typo;
 @use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
 @layer reset, ui, components;
 
 $-field-tags: 'button', 'input', 'select', 'textarea';
+$-skeleton: (
+  'bar-color': map.get(color.$gray, '10'),
+  'shine-color': sass-color.mix(
+      map.get(color.$surface, 'white'),
+      map.get(color.$gray, '10'),
+      50%
+    ),
+);
 
 @layer reset {
   @each $selector in '*', '*::before', '*::after' {
@@ -143,6 +153,41 @@ $-field-tags: 'button', 'input', 'select', 'textarea';
 
   .sr-only {
     @include mx.sr-only;
+  }
+
+  .skeleton {
+    position: relative;
+    max-width: 100%;
+    min-height: 1lh;
+
+    &::before {
+      position: absolute;
+      inset: calc((1lh - 1em) / 2) 0;
+      content: '';
+      background: linear-gradient(
+          90deg,
+          map.get($-skeleton, 'bar-color') 34%,
+          map.get($-skeleton, 'shine-color') 46% 54%,
+          map.get($-skeleton, 'bar-color') 66%
+        )
+        100% 0 / 300% 100%;
+      border-radius: map.get(v.$radius, 's');
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: skeleton 1.2s linear infinite;
+      }
+    }
+
+    &[data-shape='box']::before {
+      inset: 0;
+      border-radius: inherit;
+    }
+  }
+
+  @keyframes skeleton {
+    to {
+      background-position: 0 0;
+    }
   }
 
   // body 스크롤 고정
