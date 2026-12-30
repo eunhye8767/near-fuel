@@ -1,0 +1,12 @@
+// src/components/map/Map.stories.module.scss
+
+@use 'abstracts/mixins' as mx;
+
+.container {
+  @include mx.flex($direction: column);
+
+  position: relative;
+  width: calc(100vw - 2rem);
+  height: calc(100dvh - 2rem);
+  overflow: hidden;
+}

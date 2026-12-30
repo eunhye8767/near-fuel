@@ -3,14 +3,12 @@
 import SvgIcon from '@/components/icon/SvgIcon';
 import styles from './MapMarker.module.scss';
 
-type MapMarkerProps = {
+export type MapMarkerItem = {
   // gas 주유소, ev 충전소
   target: 'gas' | 'ev';
   name: string;
   // gas 가격, ev 최대 출력
   value: number;
-  selected?: boolean;
-  onSelect: () => void;
 } & (
   | {
       // icon 폴더 파일명
@@ -23,6 +21,11 @@ type MapMarkerProps = {
       logo: string;
     }
 );
+
+type MapMarkerProps = MapMarkerItem & {
+  selected?: boolean;
+  onSelect: () => void;
+};
 
 // 주유소, 충전소별 표시 문구
 const VALUE_TEXTS = Object.freeze({

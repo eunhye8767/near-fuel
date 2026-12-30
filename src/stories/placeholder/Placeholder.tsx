@@ -1,7 +1,13 @@
 // src/stories/placeholder/Placeholder.tsx
 
-import type { PlaceholderItem } from './components';
 import styles from './Placeholder.module.scss';
+
+export interface PlaceholderItem {
+  // 컴포넌트 이름
+  name: string;
+  detail: string;
+  note?: string;
+}
 
 export default function Placeholder({ name, detail, note }: PlaceholderItem) {
   return (

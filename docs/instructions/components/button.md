@@ -112,9 +112,9 @@ ButtonBase 출력
 | BoxButton | secondary | 테두리 gray 40, 배경 gray 90 투명도 6% | 테두리 gray 50, 배경 gray 90 투명도 10% | 테두리 gray 20, 배경 gray 10, 글자 gray 40 |
 | TextButton | 없음 | 글자와 아이콘 blue 80 | 글자와 아이콘 blue 90 | 배경 없음, 글자와 아이콘 gray 40 |
 | CapsuleButton | address | 테두리 gray 40, 배경 gray 90 투명도 6% | 테두리 gray 50, 배경 gray 90 투명도 10% | 테두리 gray 20, 배경 gray 10, 글자와 아이콘 gray 40 |
-| CapsuleButton | refresh | 글자와 아이콘 blue 80, 테두리 gray 40, 배경 blue 70 투명도 6% | 글자와 아이콘 blue 90, 테두리 gray 50, 배경 blue 70 투명도 10% | 테두리 gray 20, 배경 gray 10, 글자와 아이콘 gray 40 |
-| CircleButton | 테두리 없음 | 아이콘 gray 100, 배경 gray 90 투명도 6% | 아이콘 gray 100, 배경 gray 90 투명도 10% | 배경 gray 10, 아이콘 gray 40 |
-| CircleButton | bordered | 아이콘 gray 90, 테두리 gray 40, 배경 gray 90 투명도 6% | 아이콘 gray 100, 테두리 gray 50, 배경 gray 90 투명도 10% | 테두리 gray 20, 배경 gray 10, 아이콘 gray 40 |
+| CapsuleButton | refresh | 글자와 아이콘 blue 80, 테두리 gray 40, 배경 white에 blue 70 6% 혼합 | 글자와 아이콘 blue 90, 테두리 gray 50, 배경 white에 blue 70 10% 혼합 | 테두리 gray 20, 배경 gray 10, 글자와 아이콘 gray 40 |
+| CircleButton | 테두리 없음 | 아이콘 gray 100, 배경 white에 gray 90 6% 혼합 | 아이콘 gray 100, 배경 white에 gray 90 10% 혼합 | 배경 gray 10, 아이콘 gray 40 |
+| CircleButton | bordered | 아이콘 gray 90, 테두리 gray 40, 배경 white에 gray 90 6% 혼합 | 아이콘 gray 100, 테두리 gray 50, 배경 white에 gray 90 10% 혼합 | 테두리 gray 20, 배경 gray 10, 아이콘 gray 40 |
 | TileButton | 없음 | 글자와 아이콘 gray 90, 배경 gray 10 투명도 50% | 글자와 아이콘 gray 100, 배경 gray 10에 gray 90 6% 혼합 | 글자와 아이콘 gray 40 |
 | MoreButton | 없음 | 테두리 gray 40, 배경 gray 90 투명도 6% | 테두리 gray 50, 배경 gray 90 투명도 10%, 크기 0.98 | 테두리 gray 20, 배경 gray 10, 글자 gray 40 |
 

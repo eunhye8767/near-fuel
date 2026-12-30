@@ -98,6 +98,7 @@
 
 ## 색
 - 시안 색상 코드는 src/styles/base/_color.scss의 같은 값 토큰으로 변환, 직접 쓴 색상 코드 금지, 사용자가 확정한 BoxButton primary 비활성 색은 예외
+- 지도 위에 표시하는 요소의 배경은 hover, active 상태에서도 불투명 색 사용
 
 ## 그림자
 - 효과용 box-shadow 금지, 테두리 대체용 inset만 허용
@@ -110,7 +111,7 @@
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
 | ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo, Skeleton, MapMarker, MyLocation |
-| components | 3 | ui를 조합하는 컴포넌트: Alert, Empty, ListPanel, PageTitle, Search, StationItem |
+| components | 3 | ui를 조합하는 컴포넌트: Alert, Empty, ListPanel, Map, PageTitle, Search, StationItem |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 
 - 순서 선언: @layer reset, ui, components;는 global.scss 맨 위에 한 번만 작성

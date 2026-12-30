@@ -8,7 +8,7 @@
 - 훅: useSheetDrag, usePanelDrag, useScrollFit
 - layer: components
 - 데이터 요청과 필터 결과 계산: 사용하는 화면에서 작성
-- 지도: 사용하는 화면에서 작성
+- 지도: Map 컴포넌트 사용
 
 ## props
 | 이름 | 값 | 기본값 | 내용 |
@@ -89,7 +89,7 @@ main
 | 좌우 여백 | --listpanel-padding-x, 화면 좌우 여백, 모바일 16, 태블릿 768 이상 24, PC 1024 이상 32 |
 | 최상위 | 일반 배치, position 지정 없음 |
 | 타이틀 | 최소 높이 164, 세로 배치, 세로 가운데, 좌우 여백, 배경 gray 20 |
-| 시트 | position absolute, 왼쪽 0, 오른쪽 0, 아래 0, z-index panel 5, 세로 배치, 높이 --listpanel-height 기본 50%, 배경 white, 위쪽 모서리 radius l 12 |
+| 시트 | position absolute, 왼쪽 0, 오른쪽 0, 아래 0, z-index panel 5, 세로 배치, 높이 --listpanel-height 기본 50%, 배경 white, 모서리 0 |
 | 높이 전환 | 0.3초 ease-out, 동작 줄이기 미설정이고 끌기 중이 아닐 때만 적용 |
 | 현재 위치로 이동 | position absolute, 시트 위 10, 오른쪽은 화면 좌우 여백 |
 | 손잡이 | 너비 100%, 높이 26, 줄어들지 않음 |
@@ -108,7 +108,7 @@ PC 1024 이상
 | 대상 | 값 |
 | --- | --- |
 | 최상위 | position absolute, 위 0, 아래 0, z-index panel 5, 너비 420, 세로 배치, 오른쪽 테두리 1px --listpanel-toggle-border-color 기본 gray 30, left --listpanel-offset-x 기본 0, visibility --listpanel-visibility 기본 visible |
-| 시트 | 일반 배치, 남은 높이 채움, 최소 높이 0, 모서리 0, --listpanel-height 적용 없음 |
+| 시트 | 일반 배치, 남은 높이 채움, 최소 높이 0, --listpanel-height 적용 없음 |
 | 현재 위치로 이동 | position fixed, 화면 오른쪽 20, 아래 28, 패널 여닫기와 관계없이 고정, visibility visible |
 | 손잡이 | 출력 숨김 |
 | 탭 영역 | 위 여백 26, 손잡이 높이와 같은 값 |

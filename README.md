@@ -137,7 +137,7 @@
       ├── components/           화면 컴포넌트, tsx, module.scss
       ├── hooks/                공통, 위치, 지도 훅
       ├── lib/                  ← 예정, API 호출 함수, 좌표 변환
-      ├── types/                ← 예정, API 응답 타입
+      ├── types/                카카오맵 타입, API 응답 타입
       ├── styles/               SCSS 전체
       ├── stories/              Storybook 전용 스토리
       └── assets/               폰트, 아이콘

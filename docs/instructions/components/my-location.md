@@ -5,7 +5,7 @@
 - 시안: V2GasRefreshWhite, V2ActLogo, V2Ev, V2EvSelect의 지도 내 위치 표시
 - 파일: src/components/my-location/MyLocation.tsx, MyLocation.module.scss, MyLocation.stories.tsx, MyLocation.stories.module.scss
 - layer: ui
-- 카카오맵 연동: 지도 작업에서 작성
+- 카카오맵 연동: Map에서 처리
 
 ## props
 | 이름 | 값 | 기본값 | 내용 |

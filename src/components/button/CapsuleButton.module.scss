@@ -1,5 +1,6 @@
 // src/components/button/CapsuleButton.module.scss
 
+@use 'sass:color' as sass-color;
 @use 'sass:map';
 @use 'abstracts/functions' as fn;
 @use 'abstracts/mixins' as mx;
@@ -36,11 +37,19 @@ $-base: (
   ),
   'hover-bg-color': (
     'default': fn.dim(6, map.get(color.$gray, '90')),
-    'refresh': fn.dim(6, map.get(color.$blue, '70')),
+    'refresh': sass-color.mix(
+        map.get(color.$blue, '70'),
+        map.get(color.$surface, 'white'),
+        6%
+      ),
   ),
   'active-bg-color': (
     'default': fn.dim(10, map.get(color.$gray, '90')),
-    'refresh': fn.dim(10, map.get(color.$blue, '70')),
+    'refresh': sass-color.mix(
+        map.get(color.$blue, '70'),
+        map.get(color.$surface, 'white'),
+        10%
+      ),
   ),
 );
 

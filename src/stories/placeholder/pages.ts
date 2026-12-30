@@ -1,6 +1,6 @@
 // src/stories/placeholder/pages.ts
 
-import type { PlaceholderItem } from './components';
+import type { PlaceholderItem } from './Placeholder';
 
 // 출처 삭제된 화면산출물 screens.ts
 export const PAGES = {

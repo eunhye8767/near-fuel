@@ -1,0 +1,51 @@
+// src/components/map/Map.module.scss
+
+@use 'sass:map';
+@use 'sass:math';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+
+@layer components {
+  .map {
+    --map-panel-height: 0;
+
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    background: map.get(color.$gray, '10');
+    isolation: isolate;
+  }
+
+  .canvas {
+    position: absolute;
+    inset: 0 0 var(--map-panel-height);
+
+    @include mx.mq($min: map.get(v.$breakpoint, 'pc')) {
+      --map-panel-height: 0;
+    }
+  }
+
+  .overlay {
+    @include mx.size(0);
+
+    position: relative;
+  }
+
+  .marker {
+    position: absolute;
+    bottom: math.div(fn.rem(28), 2) * -1;
+    left: 0;
+    width: max-content;
+    transform: translateX(-50%);
+  }
+
+  .location {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translate(-50%, -50%);
+  }
+}

@@ -1,0 +1,145 @@
+# Map
+
+## 기준
+- 공통 기준: .claude/rules/component.md
+- 시안: V2GasRefreshWhite, V2GasSheetMin, V2Ev, V2EvSelect, V2Pc의 지도 영역
+- 카카오맵 문서: https://apis.map.kakao.com/web/documentation/
+- 파일: src/components/map/Map.tsx, MapOverlay.tsx, Map.module.scss, Map.stories.tsx, Map.stories.module.scss
+- 타입: src/types/kakao.d.ts, 사용하는 카카오맵 API만 선언
+- 사용 컴포넌트: MapMarker, MyLocation
+- layer: components
+- 카카오 로고와 저작권 표시: CSS로 위치, 크기, 모양 변경 금지, 가리거나 숨기기 금지
+
+## props
+| 이름 | 값 | 기본값 | 내용 |
+| --- | --- | --- | --- |
+| center | { lat; lng } | 필수 | 기준 위치 |
+| level | number | 5 | 확대 레벨 |
+| markers | MapItem[] | 필수 | 주유소, 충전소 마커 목록 |
+| selectedId | string | 없음 | 선택한 마커 id |
+| onSelect | (id: string) => void | 필수 | 마커 클릭 시 실행 |
+| myLocation | { lat; lng; heading? } | 없음 | 내 위치, 없으면 출력 없음 |
+| panelHeight | number | 0 | 바텀 시트 높이 px, 모바일과 태블릿에만 적용 |
+| panelDragging | boolean | false | 바텀 시트 드래그 여부 |
+| panelWidth | number | 0 | 왼쪽 패널 너비 px, PC 1024 이상에만 적용 |
+| onMove | (center: { lat; lng }) => void | 없음 | 사용자 드래그 이동 후 실행 |
+| onError | () => void | 없음 | 카카오맵 불러오기 실패 시 실행 |
+| ref | Ref<MapHandle> | 없음 | 지도 제어 |
+
+- MapItem: MapMarker.tsx에서 export한 MapMarkerItem과 id, lat, lng, Map.tsx에서 export
+- MapHandle: moveToCenter(), center를 보이는 영역 가운데로 이동, center가 같은 값이어도 다시 이동
+- ref: React 19 prop으로 전달, useImperativeHandle로 연결
+
+## 카카오맵 불러오기
+- next/script Script, strategy afterInteractive
+- src: https://dapi.kakao.com/v2/maps/sdk.js, appkey는 process.env.NEXT_PUBLIC_KAKAO_MAP_KEY, autoload=false
+- onLoad와 onReady에서 kakao.maps.load 실행, 한 번 마운트된 동안 한 번만 실행
+- kakao.maps.load 콜백: SDK 불러오기 완료 state만 변경
+- 지도 생성: SDK 불러오기 완료 후 .canvas ResizeObserver의 첫 실행 다음 프레임에 requestAnimationFrame으로 생성, center, level, panelHeight, panelWidth, isPc는 생성 시점의 최신 값 사용
+- 생성 예약: 생성 전에 ResizeObserver가 다시 실행되어도 한 번만 예약, useEffect 정리 함수에서 취소
+- 크기 비교 기준: 지도를 생성하는 시점의 .canvas 크기
+- 지도 생성, .canvas 크기 변경 처리, 언마운트 시 .canvas 비우기: 같은 useEffect에서 처리
+- 불러오기 실패: Script onError에서 onError 실행
+- 재마운트: next/script가 불러오기 실패 후 두 번째 마운트에서는 onLoad, 이후 마운트에서는 onReady를 실행하므로 kakao 객체가 없으면 onError 실행
+
+## 구조
+```
+div.map
+├ Script
+└ div.canvas, 카카오맵 컨테이너
+  └ CustomOverlay
+    └ div.overlay, MapOverlay에서 생성
+      └ div.marker 또는 div.location
+        └ MapMarker 또는 MyLocation
+```
+- .canvas 안에 React children 출력 없음
+- MapOverlay: 요소 하나를 만들어 CustomOverlay content로 전달, children은 createPortal로 출력
+- MapOverlay: 좌표와 표시 순서 변경 시 setPosition, setZIndex 실행, 언마운트 시 setMap(null) 실행
+- CustomOverlay: clickable true
+- JS Map 객체: 컴포넌트 이름과 겹쳐 globalThis.Map 사용
+- 최상위 인라인 style: 바텀 시트 높이 변경 종료 후 --map-panel-height에 px 값 출력
+
+## 스타일
+| 대상 | 값 |
+| --- | --- |
+| .map | position relative, flex 1 1 0, 최소 높이 0, isolation isolate, overflow hidden, 배경 gray 10 |
+| .canvas | position absolute, 위 0, 오른쪽 0, 왼쪽 0, 아래 --map-panel-height 기본 0, PC 1024 이상 아래 0 |
+| .overlay | position relative, 크기 0 |
+| .marker | position absolute, 너비 max-content, 가로 가운데와 MapMarker 아래 원 가운데를 좌표에 맞춤, 아래 값은 .symbol 크기 28의 절반 |
+| .location | position absolute, MyLocation 가운데를 좌표에 맞춤 |
+- .canvas 아래 값 전환 없음
+- global.scss의 img max-width 100%, height auto: 지도 타일과 카카오 로고 img의 표시 크기가 카카오맵이 지정한 크기와 같아 .canvas img 스타일 없음
+
+## 지도 영역
+모바일, 태블릿
+- 바텀 시트 정지 상태: .canvas 아래를 바텀 시트 위에 맞춤, 로고는 카카오 기본 위치인 왼쪽 아래
+- panelDragging true: .canvas 전체 높이
+- panelHeight 변경: .canvas 전체 높이 표시, 마지막 변경 0.3초 후 바텀 시트 위에 맞춤, 0.3초는 ListPanel 높이 전환 시간
+- 바텀 시트 이동 중 지도 아래 빈 영역 표시 없음
+
+PC 1024 이상
+- .canvas 항상 전체, 패널은 지도 위에 겹침
+- 패널 여닫기에 따른 지도 크기 변경 없음
+- 저작권 표시 위치: PC setCopyrightPosition BOTTOMRIGHT, 1024 미만 BOTTOMLEFT
+- 1024 확인: matchMedia, change 이벤트로 갱신
+
+크기 변경
+- .canvas ResizeObserver에서 relayout 실행
+- 높이 변경: relayout만 실행, 카카오맵 relayout이 위쪽 기준 위치 유지
+- 너비 변경: 카카오맵 relayout이 왼쪽 기준 위치를 유지하므로 relayout 후 moveBy로 지도 내용을 가로로 (변경 후 너비 - 변경 전 너비) / 2만큼 애니메이션 없이 이동, 지도 가로 가운데 좌표 유지
+- 너비와 높이 함께 변경: 가로는 너비 변경 기준, 세로는 위쪽 기준 위치 유지
+- moveBy 가운데 px: .canvas의 clientWidth / 2, clientHeight / 2
+
+## 지도 이동
+- 보이는 영역: .map에서 패널에 가려진 부분을 뺀 영역, 모바일과 태블릿은 아래 panelHeight, PC는 왼쪽 panelWidth
+
+| 시점 | 동작 |
+| --- | --- |
+| 처음 표시 | center를 보이는 영역 가운데에 애니메이션 없이 표시 |
+| panelHeight 처음 받음 | 사용자가 지도를 이동하지 않았으면 애니메이션 없이 가운데 재정렬 |
+| center lat, lng 변경과 moveToCenter | center를 보이는 영역 가운데로 이동 |
+| level 변경 | 보이는 영역 가운데 좌표를 anchor로 setLevel, 지도의 현재 레벨과 같으면 실행 안 함 |
+| selectedId 변경 | 말풍선과 원이 보이는 영역 안에 모두 있으면 이동 없음, 벗어나면 보이는 영역 안쪽 16px까지만 이동 |
+| 마커 키보드 포커스 | selectedId 변경과 같은 기준 |
+| 바텀 시트 높이 변경 | 이동 없음 |
+- 이동: panTo, 동작 줄이기 설정 시 setCenter
+- center 객체만 새로 만들고 값이 같으면 이동 없음
+- 화면 밖 마커에 포커스되어도 .map, .canvas 스크롤 위치 0 유지
+- onMove: dragstart 후 첫 idle에서 실행, 보이는 영역 가운데 좌표 전달
+- 기준 위치 이동, 마커 위치로 이동, 확대 레벨 변경을 코드로 실행할 때 isDraggedRef를 false로 변경, onMove는 사용자 드래그 이동에서만 실행
+
+## 표시 순서
+- 내 위치가 가장 아래, 남쪽 마커일수록 위, 선택 마커가 맨 위
+- CustomOverlay zIndex로 전달, 선택 변경 시 요소 재생성 없음
+
+## 정리
+- 언마운트 시 카카오맵 이벤트, matchMedia, ResizeObserver, 타이머 해제
+- 언마운트 시 .canvas 내용 삭제
+- Strict Mode에서 지도와 마커 중복 생성 없음
+
+## 동작과 접근성
+- 마커: MapMarker button, Tab 이동, Enter와 Space로 선택
+- 내 위치: MyLocation role="img"와 aria-label 사용
+- 마커 포커스 링: 지도 영역과 패널에 가려지지 않음
+- 지도 정보: ListPanel 목록으로 같은 정보 제공
+
+## 미정
+- 카카오맵 불러오기 실패 화면
+- 실제 데이터 기준 확대 레벨
+- PC 패널 여닫기에 따른 panelWidth 전달
+
+## 스토리
+- title "Components/Map", layout centered, 실제 카카오맵 사용
+- 래퍼: ListPanel 스토리와 같은 값
+- 화면 너비: Storybook viewport, 모바일 390×844, PC 1440×900
+- 마커 선택과 Controls selectedId 연동
+- center: lat 37.4852, lng 126.9014, myLocation 같은 좌표
+- 마커: 주유소 7개, 충전소 7개, 반경 3km 안의 서로 다른 좌표, 이름과 값은 ListPanel 스토리와 같음
+
+| 스토리 | 내용 |
+| --- | --- |
+| Default | 주유소, 지도만 출력 |
+| Ev | 충전소, 지도만 출력 |
+| Panel | ListPanel과 함께 출력, 모바일 |
+| Pc | ListPanel과 함께 출력, PC, panelWidth 420 |
+- Panel, Pc: ListPanel을 Map보다 먼저 작성, onHeightChange 값을 panelHeight와 panelDragging에 전달, 카드와 마커 선택 연동, onLocate에서 moveToCenter 실행

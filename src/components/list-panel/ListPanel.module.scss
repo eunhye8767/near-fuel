@@ -11,7 +11,6 @@ $-base: (
   'width': fn.rem(420),
   'gap': fn.rem(12),
   'handle-height': fn.rem(26),
-  'radius': map.get(v.$radius, 'l'),
   'duration': 0.3s,
   'offset-x': (
     'default': 0,
@@ -136,7 +135,6 @@ $-base: (
     height: var(--listpanel-height);
     touch-action: pinch-zoom;
     background: map.get(color.$surface, 'white');
-    border-radius: map.get($-base, 'radius') map.get($-base, 'radius') 0 0;
 
     &:not(.is-dragging) {
       @media (prefers-reduced-motion: no-preference) {
@@ -155,7 +153,6 @@ $-base: (
       height: auto;
       min-height: 0;
       touch-action: auto;
-      border-radius: 0;
     }
   }
 

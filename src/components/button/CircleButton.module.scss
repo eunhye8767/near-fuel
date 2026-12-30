@@ -1,5 +1,6 @@
 // src/components/button/CircleButton.module.scss
 
+@use 'sass:color' as sass-color;
 @use 'sass:map';
 @use 'abstracts/functions' as fn;
 @use 'abstracts/mixins' as mx;
@@ -26,8 +27,16 @@ $-base: (
   ),
   'bg-color': (
     'default': map.get(color.$surface, 'white'),
-    'hover': fn.dim(6, map.get(color.$gray, '90')),
-    'active': fn.dim(10, map.get(color.$gray, '90')),
+    'hover': sass-color.mix(
+        map.get(color.$gray, '90'),
+        map.get(color.$surface, 'white'),
+        6%
+      ),
+    'active': sass-color.mix(
+        map.get(color.$gray, '90'),
+        map.get(color.$surface, 'white'),
+        10%
+      ),
   ),
 );
 
