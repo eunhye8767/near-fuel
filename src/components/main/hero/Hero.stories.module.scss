@@ -1,0 +1,8 @@
+// src/components/main/hero/Hero.stories.module.scss
+
+@use 'sass:map';
+@use 'base/color' as color;
+
+.container {
+  background: map.get(color.$main, 'gray-90');
+}
