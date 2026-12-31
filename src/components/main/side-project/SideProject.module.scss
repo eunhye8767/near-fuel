@@ -1,0 +1,580 @@
+// src/components/main/side-project/SideProject.module.scss
+
+@use 'sass:map';
+@use 'sass:math';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/fonts' as fonts;
+@use 'base/typography' as typo;
+
+$-base: (
+  'color': map.get(color.$text, 'white'),
+  'tracking': -0.02em,
+  'fluid-max-width': 1280,
+  'duration': 0.3s,
+  'label-size': fn.fluid(24, 32),
+  'dot-area': 32,
+  'line-size': 2,
+  'frame-width': 872,
+  'frame-height': 1832,
+  'phone-visible-ratio': 0.88,
+  'device-width': 520,
+  'screen-inset': 14,
+  'screen-width': 492,
+  'screen-height': 1064,
+  'screen-radius': 56,
+  'align': (
+    'default': center,
+    'pc': left,
+  ),
+  'body-areas': (
+    'default': "'label' 'title' 'description' 'steps' 'specs' 'phone'",
+    'pc':
+      "'phone label' 'phone title' 'phone description' 'phone steps' 'phone specs' 'phone links'",
+  ),
+  'label-margin-top': (
+    'default': fn.rem(76),
+    'pc': fn.fluid-height(76, 246),
+  ),
+  'steps-margin-top': (
+    'default': fn.fluid(40, 72),
+    'pc': fn.fluid-height(48, 92),
+  ),
+  'specs-margin-top': (
+    'default': fn.fluid(28, 88),
+    'pc': fn.fluid-height(48, 88),
+  ),
+  'phone-margin-top': (
+    'default': fn.fluid(28, 40),
+    'pc': fn.fluid-height(64, 120),
+  ),
+  'links-grid-area': (
+    'default': phone,
+    'pc': links,
+  ),
+  'dot-left': (
+    'default': 50%,
+    'pc': fn.rem(10),
+  ),
+  'dot-size': (
+    'default': fn.rem(15),
+    'active': fn.rem(31),
+  ),
+  'dot-bg-color': (
+    'default': map.get(color.$text, 'white'),
+    'active': map.get(color.$main, 'blue'),
+  ),
+  'dot-border-width': (
+    'default': 0,
+    'active': fn.rem(7),
+  ),
+  'step-font-weight': (
+    'default': 300,
+    'active': 600,
+  ),
+  'link-bg-color': (
+    'default': map.get(color.$main, 'green'),
+    'hover': map.get(color.$main, 'green-bright'),
+    'active': map.get(color.$main, 'green-dark'),
+    'secondary': map.get(color.$main, 'gray-100'),
+    'secondary-hover': map.get(color.$main, 'gray-80'),
+    'secondary-active': map.get(color.$gray, '100'),
+  ),
+  'link-text-color': (
+    'default': map.get(color.$main, 'gray-100'),
+    'secondary': map.get(color.$text, 'white'),
+  ),
+  'link-scale': (
+    'default': 1,
+    'active': 0.96,
+  ),
+);
+$-base: map.merge(
+  $-base,
+  (
+    'device-height': math.div(
+        map.get($-base, 'device-width') * map.get($-base, 'frame-height'),
+        map.get($-base, 'frame-width')
+      ),
+    'step-font-size': fn.fluid(
+        16,
+        24,
+        $max-width: map.get($-base, 'fluid-max-width')
+      ),
+    'step-padding': fn.rem(map.get($-base, 'dot-area') + 10),
+    'body-columns': (
+      'default': minmax(0, 1fr),
+      'pc': fn.fluid(240, 520, $max-width: map.get($-base, 'fluid-max-width'))
+        1fr,
+    ),
+    'steps-columns': (
+      'default': repeat(3, 1fr),
+      'pc': repeat(
+          2,
+          fn.fluid(64, 200, $max-width: map.get($-base, 'fluid-max-width'))
+        )
+        auto,
+    ),
+  )
+);
+$-base: map.merge(
+  $-base,
+  (
+    'step-leading': calc(map.get($-base, 'step-font-size') * 1.4),
+  )
+);
+$-base: map.merge(
+  $-base,
+  (
+    'step-height': (
+      'default': calc(
+          map.get($-base, 'step-padding') + map.get($-base, 'step-leading') * 2
+        ),
+      'tablet': calc(
+          map.get($-base, 'step-padding') + map.get($-base, 'step-leading')
+        ),
+    ),
+  )
+);
+
+@layer components {
+  .side-project {
+    --sideproject-body-padding-x: #{map.get(v.$screen-padding-x, 'mobile')};
+    --sideproject-align: #{map.get($-base, 'align', 'default')};
+    --sideproject-body-areas: #{map.get($-base, 'body-areas', 'default')};
+    --sideproject-body-columns: #{map.get($-base, 'body-columns', 'default')};
+    --sideproject-label-margin-top: #{map.get(
+        $-base,
+        'label-margin-top',
+        'default'
+      )};
+    --sideproject-steps-margin-top: #{map.get(
+        $-base,
+        'steps-margin-top',
+        'default'
+      )};
+    --sideproject-specs-margin-top: #{map.get(
+        $-base,
+        'specs-margin-top',
+        'default'
+      )};
+    --sideproject-phone-margin-top: #{map.get(
+        $-base,
+        'phone-margin-top',
+        'default'
+      )};
+    --sideproject-links-grid-area: #{map.get(
+        $-base,
+        'links-grid-area',
+        'default'
+      )};
+    --sideproject-steps-columns: #{map.get($-base, 'steps-columns', 'default')};
+    --sideproject-dot-left: #{map.get($-base, 'dot-left', 'default')};
+    --sideproject-dot-size: #{map.get($-base, 'dot-size', 'default')};
+    --sideproject-dot-bg-color: #{map.get($-base, 'dot-bg-color', 'default')};
+    --sideproject-dot-border-width: #{map.get(
+        $-base,
+        'dot-border-width',
+        'default'
+      )};
+    --sideproject-step-font-weight: #{map.get(
+        $-base,
+        'step-font-weight',
+        'default'
+      )};
+    --sideproject-step-height: #{map.get($-base, 'step-height', 'default')};
+    --sideproject-link-bg-color: #{map.get($-base, 'link-bg-color', 'default')};
+    --sideproject-link-text-color: #{map.get(
+        $-base,
+        'link-text-color',
+        'default'
+      )};
+    --sideproject-link-scale: #{map.get($-base, 'link-scale', 'default')};
+
+    background: map.get(color.$main, 'blue');
+
+    @include mx.tablet {
+      --sideproject-body-padding-x: #{map.get(v.$screen-padding-x, 'tablet')};
+      --sideproject-step-height: #{map.get($-base, 'step-height', 'tablet')};
+    }
+
+    @include mx.pc {
+      --sideproject-body-padding-x: #{map.get(v.$screen-padding-x, 'pc')};
+      --sideproject-align: #{map.get($-base, 'align', 'pc')};
+      --sideproject-body-areas: #{map.get($-base, 'body-areas', 'pc')};
+      --sideproject-body-columns: #{map.get($-base, 'body-columns', 'pc')};
+      --sideproject-label-margin-top: #{map.get(
+          $-base,
+          'label-margin-top',
+          'pc'
+        )};
+      --sideproject-steps-margin-top: #{map.get(
+          $-base,
+          'steps-margin-top',
+          'pc'
+        )};
+      --sideproject-specs-margin-top: #{map.get(
+          $-base,
+          'specs-margin-top',
+          'pc'
+        )};
+      --sideproject-phone-margin-top: #{map.get(
+          $-base,
+          'phone-margin-top',
+          'pc'
+        )};
+      --sideproject-links-grid-area: #{map.get($-base, 'links-grid-area', 'pc')};
+      --sideproject-steps-columns: #{map.get($-base, 'steps-columns', 'pc')};
+      --sideproject-dot-left: #{map.get($-base, 'dot-left', 'pc')};
+
+      height: fn.fluid-height(768, 1100);
+    }
+  }
+
+  .body {
+    display: grid;
+    grid-template-areas: var(--sideproject-body-areas);
+    grid-template-columns: var(--sideproject-body-columns);
+    max-width: calc(
+      map.get(v.$main-width, 'content') + var(--sideproject-body-padding-x) * 2
+    );
+    padding-inline: var(--sideproject-body-padding-x);
+    margin-inline: auto;
+
+    @include mx.tablet-max {
+      justify-items: center;
+    }
+
+    @include mx.pc {
+      grid-template-rows: repeat(5, auto) 1fr;
+      gap: 0 fn.fluid(24, 80, $max-width: map.get($-base, 'fluid-max-width'));
+      height: 100%;
+    }
+  }
+
+  .label {
+    @include mx.flex(flex, row, center);
+
+    grid-area: label;
+    gap: fn.rem(6);
+    margin-top: var(--sideproject-label-margin-top);
+  }
+
+  .label-mark {
+    @include typo.style(
+      map.get($-base, 'label-size'),
+      900,
+      1,
+      0,
+      map.get(color.$main, 'green'),
+      fonts.$family-s-core-dream
+    );
+  }
+
+  .label-text {
+    @include typo.style(
+      fn.fluid(18, 24),
+      600,
+      map.get($-base, 'label-size'),
+      0,
+      map.get($-base, 'color'),
+      fonts.$family-s-core-dream
+    );
+  }
+
+  .title {
+    @include typo.style(
+      fn.fluid(26, 48, $max-width: map.get($-base, 'fluid-max-width')),
+      600,
+      1.4,
+      -0.03em,
+      map.get($-base, 'color'),
+      fonts.$family-s-core-dream
+    );
+    @include mx.fluid(margin-top, 12, 19);
+
+    grid-area: title;
+    text-align: var(--sideproject-align);
+  }
+
+  .description {
+    @include mx.fluid(margin-top, 12, 20);
+
+    grid-area: description;
+  }
+
+  @each $name, $weight,
+    $wrap
+      in (
+        'description' 500 pre-line,
+        'spec-term' 600 null,
+        'spec-text' 500 pre-line
+      )
+  {
+    .#{$name} {
+      @include typo.style(
+        fn.fluid(14, 18),
+        $weight,
+        fn.fluid(24, 30),
+        map.get($-base, 'tracking'),
+        map.get($-base, 'color'),
+        fonts.$family-s-core-dream
+      );
+
+      text-align: var(--sideproject-align);
+      white-space: $wrap;
+    }
+  }
+
+  .steps {
+    display: grid;
+    grid-area: steps;
+    grid-template-columns: var(--sideproject-steps-columns);
+    margin-top: var(--sideproject-steps-margin-top);
+
+    @include mx.tablet-max {
+      @include mx.fluid(max-width, 343, 560);
+
+      width: 100%;
+    }
+  }
+
+  .step {
+    @include typo.style(
+      map.get($-base, 'step-font-size'),
+      var(--sideproject-step-font-weight),
+      map.get($-base, 'step-leading'),
+      map.get($-base, 'tracking'),
+      map.get($-base, 'color'),
+      fonts.$family-s-core-dream
+    );
+
+    position: relative;
+    padding-top: map.get($-base, 'step-padding');
+    text-align: var(--sideproject-align);
+
+    &:not(:last-child)::before {
+      position: absolute;
+      top: fn.rem(
+        math.div(map.get($-base, 'dot-area') - map.get($-base, 'line-size'), 2)
+      );
+      left: var(--sideproject-dot-left);
+      width: 100%;
+      height: fn.rem(map.get($-base, 'line-size'));
+      content: '';
+      background: linear-gradient(
+          90deg,
+          map.get($-base, 'color') fn.rem(4),
+          transparent 0
+        )
+        0 0 / #{fn.rem(8)} 100%;
+    }
+
+    &::after {
+      @include mx.size(var(--sideproject-dot-size));
+
+      position: absolute;
+      top: calc(
+        (fn.rem(map.get($-base, 'dot-area')) - var(--sideproject-dot-size)) / 2
+      );
+      left: calc(var(--sideproject-dot-left) - var(--sideproject-dot-size) / 2);
+      content: '';
+      background: var(--sideproject-dot-bg-color);
+      border: var(--sideproject-dot-border-width) solid
+        map.get(color.$main, 'green');
+      border-radius: map.get(v.$radius, 'full');
+    }
+
+    &.is-active {
+      --sideproject-dot-size: #{map.get($-base, 'dot-size', 'active')};
+      --sideproject-dot-bg-color: #{map.get($-base, 'dot-bg-color', 'active')};
+      --sideproject-dot-border-width: #{map.get(
+          $-base,
+          'dot-border-width',
+          'active'
+        )};
+      --sideproject-step-font-weight: #{map.get(
+          $-base,
+          'step-font-weight',
+          'active'
+        )};
+    }
+
+    @include mx.mobile-max {
+      white-space: pre-line;
+    }
+
+    @include mx.tablet {
+      white-space: nowrap;
+    }
+  }
+
+  .specs {
+    display: grid;
+    grid-area: specs;
+    gap: fn.rem(12);
+    margin-top: var(--sideproject-specs-margin-top);
+  }
+
+  .spec {
+    @include mx.pc {
+      display: grid;
+      grid-template-columns:
+        fn.fluid(80, 110, $max-width: map.get($-base, 'fluid-max-width'))
+        1fr;
+    }
+  }
+
+  .phone {
+    grid-area: phone;
+    margin-top: var(--sideproject-phone-margin-top);
+    overflow: hidden;
+
+    @include mx.tablet-max {
+      width: fn.fluid(280, 440);
+      max-width: 100%;
+      max-height: max(
+        fn.rem(240),
+        100svh - calc(
+            var(--sideproject-label-margin-top) + map.get($-base, 'label-size')
+          ) - calc(
+            var(--sideproject-steps-margin-top) + var(--sideproject-step-height)
+          ) - var(--sideproject-phone-margin-top)
+      );
+      aspect-ratio: math.div(
+        map.get($-base, 'frame-width'),
+        map.get($-base, 'frame-height') * map.get($-base, 'phone-visible-ratio')
+      );
+    }
+  }
+
+  .device {
+    position: relative;
+  }
+
+  .screen {
+    position: absolute;
+    top: math.percentage(
+      math.div(
+        map.get($-base, 'screen-inset'),
+        map.get($-base, 'device-height')
+      )
+    );
+    left: math.percentage(
+      math.div(map.get($-base, 'screen-inset'), map.get($-base, 'device-width'))
+    );
+    width: math.percentage(
+      math.div(map.get($-base, 'screen-width'), map.get($-base, 'device-width'))
+    );
+    height: math.percentage(
+      math.div(
+        map.get($-base, 'screen-height'),
+        map.get($-base, 'device-height')
+      )
+    );
+    border-radius: #{math.percentage(
+        math.div(
+          map.get($-base, 'screen-radius'),
+          map.get($-base, 'screen-width')
+        )
+      )} /
+      #{math.percentage(
+        math.div(
+          map.get($-base, 'screen-radius'),
+          map.get($-base, 'screen-height')
+        )
+      )};
+  }
+
+  .frame {
+    position: relative;
+  }
+
+  .links {
+    @include mx.flex;
+
+    grid-area: var(--sideproject-links-grid-area);
+    gap: fn.rem(12);
+    max-width: 100%;
+
+    @include mx.tablet-max {
+      align-self: end;
+      margin-bottom: fn.rem(16);
+    }
+
+    @include mx.pc {
+      margin-top: fn.fluid-height(36, 56);
+    }
+  }
+
+  .link {
+    @include mx.flex(flex, row, center, center);
+    @include mx.fluid(width, 140, 180);
+    @include mx.fluid(height, 48, 56);
+    @include mx.focus-ring(map.get($-base, 'color'));
+
+    min-width: 0;
+    padding-inline: fn.rem(16);
+    background: var(--sideproject-link-bg-color);
+    border-radius: map.get(v.$radius, 'full');
+    transform: scale(var(--sideproject-link-scale));
+    transition:
+      background-color map.get($-base, 'duration'),
+      transform map.get($-base, 'duration');
+
+    &[data-variant='secondary'] {
+      --sideproject-link-bg-color: #{map.get(
+          $-base,
+          'link-bg-color',
+          'secondary'
+        )};
+      --sideproject-link-text-color: #{map.get(
+          $-base,
+          'link-text-color',
+          'secondary'
+        )};
+
+      @include mx.hover-only {
+        --sideproject-link-bg-color: #{map.get(
+            $-base,
+            'link-bg-color',
+            'secondary-hover'
+          )};
+      }
+
+      @include mx.pressed {
+        --sideproject-link-bg-color: #{map.get(
+            $-base,
+            'link-bg-color',
+            'secondary-active'
+          )};
+      }
+    }
+
+    @include mx.hover-only {
+      --sideproject-link-bg-color: #{map.get($-base, 'link-bg-color', 'hover')};
+    }
+
+    @include mx.pressed {
+      --sideproject-link-bg-color: #{map.get($-base, 'link-bg-color', 'active')};
+
+      @media (prefers-reduced-motion: no-preference) {
+        --sideproject-link-scale: #{map.get($-base, 'link-scale', 'active')};
+      }
+    }
+  }
+
+  .link-text {
+    @include typo.style(
+      fn.fluid(16, 18),
+      600,
+      null,
+      map.get($-base, 'tracking'),
+      var(--sideproject-link-text-color),
+      fonts.$family-s-core-dream
+    );
+    @include mx.ellipsis-single;
+  }
+}

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import About from '@/components/main/about/About';
 import Gnb from '@/components/main/gnb/Gnb';
 import Hero from '@/components/main/hero/Hero';
+import SideProject from '@/components/main/side-project/SideProject';
 import styles from './page.module.scss';
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function Home() {
         <main>
           <Hero />
           <About />
+          <SideProject />
         </main>
       </div>
     </div>

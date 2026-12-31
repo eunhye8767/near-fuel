@@ -46,6 +46,17 @@ $-fluid-height: (240, 640);
   @return clamp($min-size, min($width-line, $height-line), $max-size);
 }
 
+// ---- fluid-height ----
+$-fluid-height-range: (768, 1100);
+
+@function fluid-height($min, $max) {
+  @return clamp(
+    rem($min),
+    -fluid-line($min, $max, $-fluid-height-range, 1svh),
+    rem($max)
+  );
+}
+
 // ---- safe ----
 @function safe($side) {
   @return env(safe-area-inset-#{$side});

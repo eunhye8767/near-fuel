@@ -1,0 +1,16 @@
+{
+  "title": "내 주변, 가까운 주유소는?",
+  "description": "주변 최저가 주유소와 전기 충전소를 찾는 서비스입니다.\n기획과 시안부터 직접 진행하고 있습니다.",
+  "steps": ["구조를\n만들고", "디자인을\n입혀", "화면을\n만든다"],
+  "specs": [
+    {
+      "term": "개발환경",
+      "text": "Next.js 16, TypeScript, SCSS Modules\nTanStack Query, Storybook"
+    },
+    { "term": "API", "text": "오피넷, 한국환경공단, 카카오맵" }
+  ],
+  "links": [
+    { "text": "스토리북", "href": "" },
+    { "text": "웹사이트", "href": "", "variant": "secondary" }
+  ]
+}
