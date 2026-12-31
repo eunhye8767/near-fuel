@@ -1,0 +1,127 @@
+// src/components/main/footer/Footer.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/fonts' as fonts;
+@use 'base/typography' as typo;
+
+$-base: (
+  'white-color': map.get(color.$text, 'white'),
+  'duration': 0.3s,
+  'link-scale': (
+    'default': 1,
+    'active': 0.94,
+  ),
+  'link-size': (
+    'default': fn.rem(36),
+    'pc': fn.rem(52),
+  ),
+  'icon-size': (
+    'default': fn.rem(20),
+    'pc': fn.rem(28),
+  ),
+  'image-height': (
+    'default': fn.rem(17),
+    'pc': fn.rem(24),
+  ),
+);
+$-base: map.merge(
+  $-base,
+  (
+    'link-bg-color': (
+      'default': fn.dim(40, map.get($-base, 'white-color')),
+      'hover': map.get($-base, 'white-color'),
+    ),
+  )
+);
+
+@layer components {
+  .footer {
+    --footer-padding-x: #{map.get(v.$screen-padding-x, 'mobile')};
+    --footer-link-bg-color: #{map.get($-base, 'link-bg-color', 'default')};
+    --footer-link-scale: #{map.get($-base, 'link-scale', 'default')};
+    --footer-link-size: #{map.get($-base, 'link-size', 'default')};
+    --footer-icon-size: #{map.get($-base, 'icon-size', 'default')};
+    --footer-image-height: #{map.get($-base, 'image-height', 'default')};
+
+    padding-inline: var(--footer-padding-x);
+    background: map.get(color.$main, 'gray-90');
+
+    @include mx.tablet {
+      --footer-padding-x: #{map.get(v.$screen-padding-x, 'tablet')};
+    }
+
+    @include mx.pc {
+      --footer-padding-x: #{map.get(v.$screen-padding-x, 'pc')};
+      --footer-link-size: #{map.get($-base, 'link-size', 'pc')};
+      --footer-icon-size: #{map.get($-base, 'icon-size', 'pc')};
+      --footer-image-height: #{map.get($-base, 'image-height', 'pc')};
+    }
+  }
+
+  .body {
+    @include mx.flex(flex, row, center, space-between);
+    @include mx.fluid(padding-block, 28, 48);
+
+    max-width: map.get(v.$main-width, 'content');
+    margin-inline: auto;
+    border-top: 1px solid map.get(color.$main, 'gray-70');
+  }
+
+  .copyright {
+    @include typo.style(
+      fn.fluid(14, 16),
+      500,
+      1.5,
+      -0.02em,
+      fn.dim(50, map.get($-base, 'white-color')),
+      fonts.$family-s-core-dream
+    );
+  }
+
+  .links {
+    @include mx.flex;
+
+    gap: fn.rem(12);
+  }
+
+  .link {
+    @include mx.flex(flex, row, center, center);
+    @include mx.size(var(--footer-link-size));
+    @include mx.focus-ring(map.get($-base, 'white-color'));
+
+    position: relative;
+    background: var(--footer-link-bg-color);
+    border-radius: map.get(v.$radius, 'full');
+    transform: scale(var(--footer-link-scale));
+    transition:
+      background-color map.get($-base, 'duration'),
+      transform map.get($-base, 'duration');
+
+    @include mx.hover-only {
+      --footer-link-bg-color: #{map.get($-base, 'link-bg-color', 'hover')};
+    }
+
+    @include mx.pressed {
+      --footer-link-bg-color: #{map.get($-base, 'link-bg-color', 'hover')};
+
+      @media (prefers-reduced-motion: no-preference) {
+        --footer-link-scale: #{map.get($-base, 'link-scale', 'active')};
+      }
+    }
+  }
+
+  .logo-icon {
+    --svgicon-size: var(--footer-icon-size);
+
+    color: map.get(color.$main, 'gray-100');
+  }
+
+  .logo-image {
+    width: auto;
+    height: var(--footer-image-height);
+  }
+}

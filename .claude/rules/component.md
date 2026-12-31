@@ -41,6 +41,7 @@
 | text-wrap: balance | 대상 버전 모두 미지원, 지원 시작은 Chrome 114 2023.05 출시, Edge 114 2023.06 출시, Safari 17.5 2024.05 출시, iOS Safari 17.5 2024.05 출시, 삼성 인터넷 23.0 2023.10 출시 | 사용 가능, 미지원 브라우저는 일반 줄바꿈 적용 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-wrap |
 | SVG mask 속성 | Chrome, Edge, 삼성 인터넷 부분 지원 | 사용 가능, 같은 문서 안의 mask 요소를 url(#id)로 참조하는 방식만 사용 | https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/mask |
 | text-decoration 단축 속성에 두께, 색 함께 지정 | Safari 16.4, iOS Safari 16.4 미지원, 지원 시작은 Safari 26.2 2025.12 출시, iOS Safari 26.2 2025.12 출시 | 사용 금지, text-decoration에는 선 종류만 작성, 두께와 색은 text-decoration-thickness, text-decoration-color로 작성 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-decoration |
+| cursor: default, pointer, not-allowed | iOS Safari 미지원 | 사용 가능, 터치 화면에는 마우스 포인터가 없어 영향 없음 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/cursor |
 
 ## CSS 변수 이름
 - 형식: --컴포넌트-상태-대상-속성, 최대 4단어
@@ -65,7 +66,8 @@
 | MapMarker | mapmarker | MyLocation | mylocation |
 | Gnb | gnb | Hero | hero |
 | About | about | SideProject | sideproject |
-| Archive | archive | | |
+| Archive | archive | Contact | contact |
+| Footer | footer | | |
 
 | 종류 | 예시 |
 |---|---|
@@ -123,7 +125,7 @@
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
 | ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo, Skeleton, MapMarker, MyLocation |
-| components | 3 | ui를 조합하는 컴포넌트: About, Alert, Archive, Empty, Gnb, Hero, ListPanel, Map, PageTitle, Search, SideProject, StationItem |
+| components | 3 | ui를 조합하는 컴포넌트: About, Alert, Archive, Contact, Empty, Footer, Gnb, Hero, ListPanel, Map, PageTitle, Search, SideProject, StationItem |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 
 - 순서 선언: @layer reset, ui, components;는 global.scss 맨 위에 한 번만 작성
