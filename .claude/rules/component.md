@@ -111,6 +111,11 @@
 ## 바깥 여백
 - 화면 좌우, 위아래 여백은 화면 작업 때 사용하는 곳에서 지정
 
+## 가로 넘침
+- 메인 페이지의 가로 넘침은 page.module.scss의 container에서 overflow-x: clip으로 방지
+- 섹션 최상위 요소에 overflow: hidden 사용 금지, 안쪽 요소의 position: sticky가 동작하지 않음
+- 섹션 안쪽에서 스크롤 영역을 만들거나 이미지를 자르는 용도의 overflow는 사용 가능
+
 ## layer
 | layer | 순서 | 대상 |
 |---|---|---|

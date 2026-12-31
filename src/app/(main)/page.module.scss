@@ -15,6 +15,7 @@
 
   max-width: map.get(v.$main-width, 'page');
   margin-inline: auto;
+  overflow-x: clip;
   background: map.get(color.$main, 'gray-90');
   box-shadow: 0 0 fn.rem(80) fn.dim(40);
 }

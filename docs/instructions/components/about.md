@@ -75,7 +75,6 @@ section.about
 ## 스타일
 | 대상 | 값 |
 | --- | --- |
-| about | overflow hidden |
 | photo | position relative, 너비 fn.fluid 160~320, 비율 3:4, 가로 가운데, 모서리 radius l, 아래 여백 사진 높이의 절반 * -1 |
 | content | 배경 $surface white, 위 여백 사진 높이의 절반 |
 | heading | 글자 크기 mx.fluid 100~386, 최대 너비 1280, position relative, 위 여백 -132em |
@@ -107,7 +106,7 @@ section.about
 
 - em 값: fn.em(값, 386)으로 계산, 386은 $-base heading-size, heading 글자 크기와 같은 비율로 변경
 - name 위 여백: top의 em은 name 자신의 글자 크기 기준이라 fn.em(182, 160)으로 작성, heading 386px에서 182px
-- name 가로 가운데: 글자 폭이 화면 너비보다 넓으면 justify-content center로 좌우에 같은 폭만큼 넘치고 about의 overflow hidden으로 넘친 부분 숨김
+- name 가로 가운데: 글자 폭이 화면 너비보다 넓으면 justify-content center로 좌우에 같은 폭만큼 넘침
 - 사진 높이의 절반: $-base photo-overlap, photo-width * 4 / 3 * 0.5로 계산
 - 사진 위 절반의 배경: page의 container 배경 사용
 - body 최대 폭: box-sizing border-box에서 내용 폭 1096 유지를 위해 좌우 여백 합산
