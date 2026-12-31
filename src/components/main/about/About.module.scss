@@ -91,6 +91,8 @@ $-base: map.merge(
         'default'
       )};
 
+    overflow: hidden;
+
     @include mx.tablet {
       --about-body-padding-x: #{map.get(v.$screen-padding-x, 'tablet')};
       --about-info-align: #{map.get($-base, 'info-align', 'tablet')};
@@ -131,6 +133,7 @@ $-base: map.merge(
   }
 
   .name {
+    @include mx.flex(flex, row, stretch, center);
     @include typo.style(
       fn.em(map.get($-base, 'name-size'), map.get($-base, 'heading-size')),
       900,
@@ -144,7 +147,6 @@ $-base: map.merge(
     top: fn.em(182, map.get($-base, 'name-size'));
     right: 0;
     left: 0;
-    text-align: center;
     white-space: nowrap;
   }
 
