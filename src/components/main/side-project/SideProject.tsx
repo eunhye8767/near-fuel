@@ -72,9 +72,12 @@ export default function SideProject() {
               key={link.text}
               className={styles.link}
               href={link.href || undefined}
+              target={link.newWindow ? '_blank' : undefined}
+              rel={link.newWindow ? 'noopener' : undefined}
               data-variant={link.variant}
             >
               <span className={styles['link-text']}>{link.text}</span>
+              {link.newWindow && <span className="sr-only"> 새 창 열림</span>}
             </a>
           ))}
         </div>

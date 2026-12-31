@@ -10,7 +10,11 @@
     { "term": "API", "text": "오피넷, 한국환경공단, 카카오맵" }
   ],
   "links": [
-    { "text": "스토리북", "href": "" },
+    {
+      "text": "스토리북",
+      "href": "https://near-fuel-storybook.vercel.app",
+      "newWindow": true
+    },
     { "text": "웹사이트", "href": "", "variant": "secondary" }
   ]
 }

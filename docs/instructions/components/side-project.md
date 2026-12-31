@@ -32,8 +32,9 @@ section#projects.side-project
   │   ├ Image.screen src/assets/images/main/phone-complete.png alt="완성된 주유소 화면"
   │   └ Image.frame src/assets/images/main/phone-frame.png alt=""
   └ div.links
-    ├ a.link
-    │ └ span.link-text 스토리북
+    ├ a.link target="_blank" rel="noopener"
+    │ ├ span.link-text 스토리북
+    │ └ span.sr-only 새 창 열림
     └ a.link data-variant="secondary"
       └ span.link-text 웹사이트
 ```
@@ -46,8 +47,8 @@ section#projects.side-project
 
 | links text | href | variant |
 | --- | --- | --- |
-| 스토리북 | 미정, 빈 문자열 | 없음 |
-| 웹사이트 | 미정, 빈 문자열 | secondary |
+| 스토리북 | https://near-fuel-storybook.vercel.app, 새 창 | 없음 |
+| 웹사이트 | 빈 문자열, 주유소 페이지 완성 후 /near-fuel | secondary |
 
 - href: 빈 문자열이면 href 없이 출력, side-project.json에 주소를 넣으면 href 출력
 - variant: 값이 있을 때만 data-variant 출력

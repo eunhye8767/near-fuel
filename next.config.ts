@@ -64,6 +64,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // 예전 작업물 주소 이동
+  redirects() {
+    return [
+      {
+        source: '/:folder(pf23|itt|test|pf-bbmarket|work|skills)/:path*',
+        destination: 'https://lab.leh87.kr/:folder/:path*',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
