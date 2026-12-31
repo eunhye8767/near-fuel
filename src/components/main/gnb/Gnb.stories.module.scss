@@ -1,0 +1,10 @@
+// src/components/main/gnb/Gnb.stories.module.scss
+
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+
+.container {
+  @include mx.size(fn.rem(480), fn.rem(148));
+
+  contain: layout;
+}

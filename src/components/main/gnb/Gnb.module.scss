@@ -1,0 +1,173 @@
+// src/components/main/gnb/Gnb.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/fonts' as fonts;
+@use 'base/typography' as typo;
+
+$-base: (
+  'height': fn.rem(48),
+  'padding': fn.rem(12),
+  'radius': map.get(v.$radius, 'full'),
+  'duration': 0.3s,
+  'focus-color': map.get(color.$text, 'white'),
+  'focus-offset': 2px * -1,
+  'home-bg-color': (
+    'default': map.get(color.$main, 'gray-100'),
+    'hover': map.get(color.$main, 'blue-dark'),
+  ),
+  'text-color': (
+    'default': map.get(color.$text, 'white'),
+    'hover': map.get(color.$main, 'green'),
+  ),
+  'text-translate': (
+    'default': fn.rem(2),
+    'hover': fn.rem(5),
+  ),
+  'dot-opacity': (
+    'default': 0,
+    'hover': 1,
+  ),
+  'dot-translate': (
+    'default': fn.rem(10),
+    'hover': 0,
+  ),
+  'scale': (
+    'default': 1,
+    'active': 0.94,
+  ),
+);
+
+@layer components {
+  .gnb {
+    --gnb-home-bg-color: #{map.get($-base, 'home-bg-color', 'default')};
+    --gnb-text-color: #{map.get($-base, 'text-color', 'default')};
+    --gnb-text-translate: #{map.get($-base, 'text-translate', 'default')};
+    --gnb-dot-opacity: #{map.get($-base, 'dot-opacity', 'default')};
+    --gnb-dot-translate: #{map.get($-base, 'dot-translate', 'default')};
+    --gnb-scale: #{map.get($-base, 'scale', 'default')};
+    --gnb-motion-duration: 0s;
+
+    position: fixed;
+    top: fn.rem(50);
+    right: 0;
+    left: 0;
+    z-index: map.get(v.$z-index, 'gnb');
+    width: fit-content;
+    margin-inline: auto;
+
+    @media (prefers-reduced-motion: no-preference) {
+      --gnb-motion-duration: #{map.get($-base, 'duration')};
+    }
+  }
+
+  .nav {
+    @include mx.flex;
+
+    gap: fn.rem(8);
+  }
+
+  .home {
+    @include mx.flex(flex, row, center, center);
+    @include mx.size(map.get($-base, 'height'));
+    @include mx.focus-ring(
+      map.get($-base, 'focus-color'),
+      map.get($-base, 'focus-offset')
+    );
+
+    background: var(--gnb-home-bg-color);
+    border-radius: map.get($-base, 'radius');
+    transform: scale(var(--gnb-scale));
+    transition:
+      background-color map.get($-base, 'duration'),
+      transform var(--gnb-motion-duration);
+
+    @include mx.hover-only {
+      --gnb-home-bg-color: #{map.get($-base, 'home-bg-color', 'hover')};
+    }
+
+    @include mx.pressed {
+      --gnb-home-bg-color: #{map.get($-base, 'home-bg-color', 'hover')};
+      --gnb-scale: #{map.get($-base, 'scale', 'active')};
+    }
+  }
+
+  .icon {
+    --svgicon-size: #{fn.rem(20)};
+
+    color: map.get(color.$text, 'white');
+  }
+
+  .menu {
+    @include mx.flex;
+
+    padding: 0 map.get($-base, 'padding');
+    background: map.get(color.$main, 'gray-100');
+    border-radius: map.get($-base, 'radius');
+  }
+
+  .link {
+    @include mx.flex($align: center);
+    @include mx.focus-ring(
+      map.get($-base, 'focus-color'),
+      map.get($-base, 'focus-offset')
+    );
+
+    position: relative;
+    height: map.get($-base, 'height');
+    padding: 0 map.get($-base, 'padding');
+    border-radius: map.get($-base, 'radius');
+    transform: scale(var(--gnb-scale));
+    transition: transform var(--gnb-motion-duration);
+
+    &::after {
+      @include mx.size(fn.rem(6));
+
+      position: absolute;
+      top: fn.rem(10);
+      right: 0;
+      left: 0;
+      margin-inline: auto;
+      content: '';
+      background: map.get(color.$main, 'green');
+      border-radius: map.get($-base, 'radius');
+      opacity: var(--gnb-dot-opacity);
+      transform: translateY(var(--gnb-dot-translate));
+      transition:
+        opacity map.get($-base, 'duration'),
+        transform var(--gnb-motion-duration);
+    }
+
+    @include mx.hover-only {
+      --gnb-text-color: #{map.get($-base, 'text-color', 'hover')};
+      --gnb-text-translate: #{map.get($-base, 'text-translate', 'hover')};
+      --gnb-dot-opacity: #{map.get($-base, 'dot-opacity', 'hover')};
+      --gnb-dot-translate: #{map.get($-base, 'dot-translate', 'hover')};
+    }
+
+    @include mx.pressed {
+      --gnb-text-color: #{map.get($-base, 'text-color', 'hover')};
+      --gnb-text-translate: #{map.get($-base, 'text-translate', 'hover')};
+      --gnb-dot-opacity: #{map.get($-base, 'dot-opacity', 'hover')};
+      --gnb-dot-translate: #{map.get($-base, 'dot-translate', 'hover')};
+      --gnb-scale: #{map.get($-base, 'scale', 'active')};
+    }
+  }
+
+  .text {
+    @include typo.style(
+      $weight: 600,
+      $tracking: -0.02em,
+      $color: var(--gnb-text-color),
+      $family: fonts.$family-s-core-dream
+    );
+
+    transform: translateY(var(--gnb-text-translate));
+    transition:
+      color map.get($-base, 'duration'),
+      transform var(--gnb-motion-duration);
+  }
+}
