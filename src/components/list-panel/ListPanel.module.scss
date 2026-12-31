@@ -63,8 +63,10 @@ $-base: (
       )};
 
     @each $screen, $min in v.$breakpoint {
-      @include mx.mq($min: $min) {
-        --listpanel-padding-x: #{map.get(v.$screen-padding-x, $screen)};
+      @if map.has-key(v.$screen-padding-x, $screen) {
+        @include mx.mq($min: $min) {
+          --listpanel-padding-x: #{map.get(v.$screen-padding-x, $screen)};
+        }
       }
     }
 

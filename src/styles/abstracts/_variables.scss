@@ -14,12 +14,10 @@ $radius: (
 
 // ---- breakpoint ----
 $breakpoint: (
+  'mobile-min': 360px,
   'tablet': 768px,
   'pc': 1024px,
 );
-
-// ---- mobile-min ----
-$mobile-min: 320px;
 
 // ---- screen-padding-x ----
 $screen-padding-x: (
@@ -32,6 +30,12 @@ $screen-padding-x: (
 $main-width: (
   'page': fn.rem(1600),
   'content': fn.rem(1096),
+);
+
+// ---- gnb ----
+$gnb: (
+  'top': fn.fluid(20, 50),
+  'height': fn.fluid(40, 48),
 );
 
 // ---- z-index ----

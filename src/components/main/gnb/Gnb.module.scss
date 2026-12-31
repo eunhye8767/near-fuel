@@ -9,8 +9,6 @@
 @use 'base/typography' as typo;
 
 $-base: (
-  'height': fn.rem(48),
-  'padding': fn.rem(12),
   'radius': map.get(v.$radius, 'full'),
   'duration': 0.3s,
   'focus-color': map.get(color.$text, 'white'),
@@ -52,7 +50,7 @@ $-base: (
     --gnb-motion-duration: 0s;
 
     position: fixed;
-    top: fn.rem(50);
+    top: map.get(v.$gnb, 'top');
     right: 0;
     left: 0;
     z-index: map.get(v.$z-index, 'gnb');
@@ -66,13 +64,12 @@ $-base: (
 
   .nav {
     @include mx.flex;
-
-    gap: fn.rem(8);
+    @include mx.fluid(gap, 6, 8);
   }
 
   .home {
     @include mx.flex(flex, row, center, center);
-    @include mx.size(map.get($-base, 'height'));
+    @include mx.size(map.get(v.$gnb, 'height'));
     @include mx.focus-ring(
       map.get($-base, 'focus-color'),
       map.get($-base, 'focus-offset')
@@ -96,17 +93,23 @@ $-base: (
   }
 
   .icon {
-    --svgicon-size: #{fn.rem(20)};
+    --svgicon-size: #{fn.fluid(18, 20)};
 
     color: map.get(color.$text, 'white');
   }
 
   .menu {
     @include mx.flex;
+    @include mx.fluid(padding-inline, 8, 12);
 
-    padding: 0 map.get($-base, 'padding');
     background: map.get(color.$main, 'gray-100');
     border-radius: map.get($-base, 'radius');
+  }
+
+  .item[data-hidden-narrow] {
+    @include mx.mq($max: map.get(v.$breakpoint, 'mobile-min') - 1px) {
+      display: none;
+    }
   }
 
   .link {
@@ -115,19 +118,19 @@ $-base: (
       map.get($-base, 'focus-color'),
       map.get($-base, 'focus-offset')
     );
+    @include mx.fluid(padding-inline, 6, 12);
 
     position: relative;
-    height: map.get($-base, 'height');
-    padding: 0 map.get($-base, 'padding');
+    height: map.get(v.$gnb, 'height');
     border-radius: map.get($-base, 'radius');
     transform: scale(var(--gnb-scale));
     transition: transform var(--gnb-motion-duration);
 
     &::after {
       @include mx.size(fn.rem(6));
+      @include mx.fluid(top, 7, 10);
 
       position: absolute;
-      top: fn.rem(10);
       right: 0;
       left: 0;
       margin-inline: auto;
@@ -159,6 +162,7 @@ $-base: (
 
   .text {
     @include typo.style(
+      $size: fn.fluid(14, 16),
       $weight: 600,
       $tracking: -0.02em,
       $color: var(--gnb-text-color),

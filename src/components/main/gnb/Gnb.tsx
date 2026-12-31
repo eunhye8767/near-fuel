@@ -5,7 +5,7 @@ import styles from './Gnb.module.scss';
 
 const MENUS = Object.freeze([
   { label: 'Projects', href: '#projects' },
-  { label: 'Archive', href: '#archive' },
+  { label: 'Archive', href: '#archive', hiddenNarrow: true },
   { label: 'Contact', href: '#contact' },
 ]);
 
@@ -18,7 +18,11 @@ export default function Gnb() {
         </a>
         <ul className={styles.menu}>
           {MENUS.map((menu) => (
-            <li key={menu.href}>
+            <li
+              key={menu.href}
+              className={styles.item}
+              data-hidden-narrow={menu.hiddenNarrow ? '' : undefined}
+            >
               <a className={styles.link} href={menu.href}>
                 <span className={styles.text}>{menu.label}</span>
               </a>

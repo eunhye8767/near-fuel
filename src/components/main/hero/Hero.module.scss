@@ -1,0 +1,159 @@
+// src/components/main/hero/Hero.module.scss
+
+@use 'sass:map';
+@use 'sass:math';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/fonts' as fonts;
+@use 'base/typography' as typo;
+
+$-base: (
+  'editor-width': min(90vw, fn.rem(1280)),
+  'grid-size': fn.rem(80),
+  'grid-line': 1px,
+  'grid-color': fn.dim(12, map.get(color.$surface, 'white')),
+  'title-size': 164,
+  'handle': linear-gradient(
+      map.get(color.$main, 'sky'),
+      map.get(color.$main, 'sky')
+    ),
+  'point': linear-gradient(
+      map.get(color.$surface, 'white'),
+      map.get(color.$surface, 'white')
+    ),
+);
+$-base: map.merge(
+  $-base,
+  (
+    'editor-overlap': calc(
+        map.get($-base, 'editor-width') * math.div(3, 4) * 0.75
+      ),
+    'handle-size': fn.em(18, map.get($-base, 'title-size')),
+    'point-size': fn.em(12, map.get($-base, 'title-size')),
+    'line': (
+      transparent fn.em(8, map.get($-base, 'title-size')),
+      map.get(color.$main, 'sky') 0 fn.em(8 + 3, map.get($-base, 'title-size')),
+      transparent 0,
+    ),
+  )
+);
+
+@layer components {
+  .visual {
+    padding-top: calc(
+      map.get(v.$gnb, 'top') + map.get(v.$gnb, 'height') + fn.fluid(36, 86)
+    );
+    padding-bottom: calc(fn.fluid(32, 59) + map.get($-base, 'editor-overlap'));
+    background:
+      linear-gradient(
+          map.get($-base, 'grid-color') map.get($-base, 'grid-line'),
+          transparent map.get($-base, 'grid-line')
+        )
+        left top / map.get($-base, 'grid-size') map.get($-base, 'grid-size'),
+      linear-gradient(
+          90deg,
+          map.get($-base, 'grid-color') map.get($-base, 'grid-line'),
+          transparent map.get($-base, 'grid-line')
+        )
+        left top / map.get($-base, 'grid-size') map.get($-base, 'grid-size'),
+      map.get(color.$main, 'blue');
+  }
+
+  .title {
+    @include typo.style(
+      fn.fluid(52, map.get($-base, 'title-size')),
+      700,
+      0.8,
+      typo.$title-tracking,
+      map.get(color.$text, 'white'),
+      fonts.$family-aggro
+    );
+    @include mx.flex(flex, column, center);
+
+    position: relative;
+    top: fn.em(14, map.get($-base, 'title-size'));
+    gap: fn.em(13, map.get($-base, 'title-size'));
+  }
+
+  .design {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      inset: (fn.em(31, map.get($-base, 'title-size')) * -1)
+        (fn.em(13, map.get($-base, 'title-size')) * -1)
+        (fn.em(1, map.get($-base, 'title-size')) * -1)
+        (fn.em(10, map.get($-base, 'title-size')) * -1);
+      padding: math.div(
+        map.get($-base, 'handle-size') - map.get($-base, 'point-size'),
+        2
+      );
+      content: '';
+      background:
+        map.get($-base, 'point') left top / map.get($-base, 'point-size')
+          map.get($-base, 'point-size') no-repeat content-box,
+        map.get($-base, 'point') right top / map.get($-base, 'point-size')
+          map.get($-base, 'point-size') no-repeat content-box,
+        map.get($-base, 'point') left bottom / map.get($-base, 'point-size')
+          map.get($-base, 'point-size') no-repeat content-box,
+        map.get($-base, 'point') right bottom / map.get($-base, 'point-size')
+          map.get($-base, 'point-size') no-repeat content-box,
+        map.get($-base, 'handle') left top / map.get($-base, 'handle-size')
+          map.get($-base, 'handle-size') no-repeat,
+        map.get($-base, 'handle') right top / map.get($-base, 'handle-size')
+          map.get($-base, 'handle-size') no-repeat,
+        map.get($-base, 'handle') left bottom / map.get($-base, 'handle-size')
+          map.get($-base, 'handle-size') no-repeat,
+        map.get($-base, 'handle') right bottom / map.get($-base, 'handle-size')
+          map.get($-base, 'handle-size') no-repeat,
+        linear-gradient(map.get($-base, 'line')),
+        linear-gradient(0deg, map.get($-base, 'line')),
+        linear-gradient(90deg, map.get($-base, 'line')),
+        linear-gradient(270deg, map.get($-base, 'line'));
+    }
+  }
+
+  @each $name,
+    $icon
+      in (
+        'brace': (
+            'width': 183,
+            'height': 194,
+            'top': 115,
+            'left': 189,
+          ),
+        'tag': (
+            'width': 220,
+            'height': 134,
+            'top': 276,
+            'left': 433 * -1,
+          )
+      )
+  {
+    .#{$name} {
+      @include mx.size(
+        fn.em(map.get($icon, 'width'), map.get($-base, 'title-size')),
+        fn.em(map.get($icon, 'height'), map.get($-base, 'title-size'))
+      );
+
+      position: absolute;
+      top: fn.em(map.get($icon, 'top'), map.get($-base, 'title-size'));
+      left: calc(
+        50% + fn.em(map.get($icon, 'left'), map.get($-base, 'title-size'))
+      );
+      color: map.get(color.$main, 'lime');
+    }
+  }
+
+  .editor {
+    width: map.get($-base, 'editor-width');
+    aspect-ratio: 4 / 3;
+    margin: calc(map.get($-base, 'editor-overlap') * -1) auto 0;
+    object-fit: cover;
+    background: map.get(color.$main, 'editor-background');
+    border: 1px solid map.get(color.$main, 'editor-border');
+    border-radius: map.get(v.$radius, 'l');
+  }
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Gnb from '@/components/main/gnb/Gnb';
+import Hero from '@/components/main/hero/Hero';
 import styles from './page.module.scss';
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export default function Home() {
     <div className={styles.page}>
       <div className={styles.container}>
         <Gnb />
-        <main></main>
+        <main>
+          <Hero />
+        </main>
       </div>
     </div>
   );

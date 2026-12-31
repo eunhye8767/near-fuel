@@ -1,5 +1,6 @@
 // src/styles/abstracts/_functions.scss
 
+@use 'sass:list';
 @use 'sass:map';
 @use 'sass:math';
 @use '../base/color' as color;
@@ -7,6 +8,32 @@
 // ---- rem ----
 @function rem($px, $root: 16) {
   @return math.div($px, $root) * 1rem;
+}
+
+// ---- em ----
+@function em($px, $size) {
+  @return math.div($px, $size) * 1em;
+}
+
+// ---- fluid ----
+$-fluid-width: (360, 1024);
+$-fluid-height: (240, 640);
+
+@function -fluid-line($min, $max, $range, $unit) {
+  $slope: math.div($max - $min, list.nth($range, 2) - list.nth($range, 1));
+  $start: math.div($min - $slope * list.nth($range, 1), 16) * 1rem;
+  $growth: $slope * 100 * $unit;
+
+  @return calc($start + $growth);
+}
+
+@function fluid($min, $max, $height-unit: 1svh) {
+  $width-line: -fluid-line($min, $max, $-fluid-width, 1vw);
+  $height-line: -fluid-line($min, $max, $-fluid-height, $height-unit);
+  $min-size: math.div($min, 16) * 1rem;
+  $max-size: math.div($max, 16) * 1rem;
+
+  @return clamp($min-size, min($width-line, $height-line), $max-size);
 }
 
 // ---- safe ----

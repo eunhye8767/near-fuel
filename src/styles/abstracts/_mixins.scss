@@ -70,6 +70,12 @@
   #{$prop}: #{$value}dvh;
 }
 
+// ---- fluid (화면 너비와 높이 비율 크기, 최소와 최대는 px) ----
+@mixin fluid($prop, $min, $max) {
+  #{$prop}: fn.fluid($min, $max, 1vh);
+  #{$prop}: fn.fluid($min, $max);
+}
+
 // ---- separator-dot ----
 @mixin separator-dot($size, $color, $margin: fn.rem(4)) {
   &:not(:first-of-type)::before {

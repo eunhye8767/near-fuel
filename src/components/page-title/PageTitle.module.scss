@@ -58,7 +58,7 @@ $-base: (
       content: '*';
     }
 
-    @include mx.mq($max: v.$mobile-min) {
+    @include mx.mq($max: map.get(v.$breakpoint, 'mobile-min') - 1px) {
       --pagetitle-notice-size: #{map.get($-base, 'notice-size', 'small')};
     }
   }

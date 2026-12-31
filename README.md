@@ -466,6 +466,7 @@
   - 컴포넌트 스타일: 컴포넌트별 `.module.scss` 사용
   - 경로 기준: `next.config.ts`의 `sassOptions.loadPaths`에 `src/styles` 등록
   - 화면 높이: `mx.viewport-height` 사용, `100dvh` 미지원 브라우저는 `calc(var(--vh, 1vh) * 100)`, `100vh` 순서로 대체
+  - 반응형 크기: `mx.fluid` 사용, 최소와 최대 사이를 화면 너비 360~1024, 높이 240~640 기준 비율로 계산해 작은 값 적용
 
   | 용도 | 선언 | 사용 |
   |------|------|------|
