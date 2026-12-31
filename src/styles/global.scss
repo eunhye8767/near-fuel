@@ -42,11 +42,8 @@ $-skeleton: (
 
   body {
     @include typo.body($color: map.get(color.$text, 'default'));
+    @include mx.viewport-height(min-height);
 
-    // 모바일 주소창 높이 반영
-    min-height: 100vh;
-    min-height: calc(var(--vh, 1vh) * 100);
-    min-height: 100dvh;
     background: map.get(color.$surface, 'white');
   }
 

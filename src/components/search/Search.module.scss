@@ -73,10 +73,9 @@ $-base: (
 
   .search {
     @include mx.flex($direction: column);
+    @include mx.viewport-height(height, 90);
 
     width: min(90vw, fn.rem(480));
-    height: calc(var(--vh, 1vh) * 90);
-    height: 90dvh;
     max-height: fn.rem(640);
     margin: auto;
     overflow: hidden;

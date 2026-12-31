@@ -63,6 +63,13 @@
   height: $height;
 }
 
+// ---- viewport-height (화면 높이 비율, 모바일 주소창 높이 반영) ----
+@mixin viewport-height($prop: height, $value: 100) {
+  #{$prop}: #{$value}vh;
+  #{$prop}: calc(var(--vh, 1vh) * #{$value});
+  #{$prop}: #{$value}dvh;
+}
+
 // ---- separator-dot ----
 @mixin separator-dot($size, $color, $margin: fn.rem(4)) {
   &:not(:first-of-type)::before {

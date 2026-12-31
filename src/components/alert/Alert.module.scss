@@ -48,13 +48,12 @@ $-base: (
 
   .alert {
     @include mx.flex($direction: column);
+    @include mx.viewport-height(max-height, 90);
 
     flex-shrink: 0;
     gap: fn.rem(12);
     width: min(90vw, fn.rem(360));
     min-height: fn.rem(200);
-    max-height: calc(var(--vh, 1vh) * 90);
-    max-height: 90dvh;
     padding: map.get($-base, 'padding');
     margin: auto;
     background: map.get(color.$surface, 'white');
