@@ -1410,6 +1410,7 @@
       const meta = preview.meta({
         title: 'Components/Button',
         component: Button,
+        parameters: { layout: 'centered' },
         // onClick: 클릭 기록을 Actions 패널에 표시
         args: { disabled: false, children: '주소 검색', onClick: fn() },
         argTypes: { children: { control: 'text' } },
@@ -1436,6 +1437,98 @@
       - 상태별 모양: `:hover`, `:active`, `:focus-visible` 스타일을 컴포넌트 `.module.scss`에 작성해야 표시
       - 클릭 확인: `Default`에서 버튼 클릭 후 하단 `Actions` 패널에서 기록 확인
       - 설명용 최소 코드, 실제 버튼은 `src/components/button/` 참고
+
+    </details>
+
+    <details>
+    <summary>8.14.4.2. 감싸는 마크업 예시 보기</summary>
+
+      ```tsx
+      // src/components/main/gnb/Gnb.stories.tsx
+
+      import preview from '@sb-config/preview';
+      import Gnb from './Gnb';
+      import styles from './Gnb.stories.module.scss';
+
+      const meta = preview.meta({
+        title: 'Components/Gnb',
+        component: Gnb,
+        parameters: { layout: 'centered' },
+        decorators: [
+          (Story) => (
+            <div className={styles.container}>
+              <Story />
+            </div>
+          ),
+        ],
+      });
+
+      export const Default = meta.story();
+      ```
+
+      - 용도: 너비, 배경 등 컴포넌트 바깥 스타일이 필요한 스토리
+      - `<Story />`: `component`에 지정한 컴포넌트 출력 위치
+      - 스타일: `[컴포넌트명].stories.module.scss`에 작성
+
+    </details>
+
+    <details>
+    <summary>8.14.4.3. Controls 연동 예시 보기</summary>
+
+      ```tsx
+      // src/components/tab/Tab.stories.tsx
+
+      import type { ComponentProps } from 'react';
+      import { useArgs } from 'storybook/preview-api';
+      import preview from '@sb-config/preview';
+      import Tab from './Tab';
+      import styles from './Tab.stories.module.scss';
+
+      // 탭 선택과 Controls의 value 연동, 패널에 선택한 탭 이름 표시
+      function TabExample(args: ComponentProps<typeof Tab>) {
+        const [, updateArgs] = useArgs<ComponentProps<typeof Tab>>();
+        const selected = args.items.find((item) => item.value === args.value);
+
+        return (
+          <Tab {...args} onChange={(value) => updateArgs({ value })}>
+            {selected?.label}
+          </Tab>
+        );
+      }
+
+      const meta = preview.meta({
+        title: 'Components/Tab',
+        component: Tab,
+        parameters: { layout: 'centered' },
+        args: {
+          items: [
+            { value: 'gas', label: '주유소' },
+            { value: 'ev', label: '전기' },
+          ],
+          value: 'gas',
+          'aria-label': '찾을 곳',
+          onChange: () => {},
+          children: null,
+        },
+        decorators: [
+          (Story) => (
+            <div className={styles.container}>
+              <Story />
+            </div>
+          ),
+        ],
+        render: (args) => TabExample(args),
+      });
+
+      export const Default = meta.story();
+      ```
+
+      - 용도: 클릭, 선택으로 args 값이 바뀌는 스토리
+      - `[컴포넌트명]Example`: 스토리 파일 안에 작성하는 함수, `render`에서 호출
+      - `useArgs`: 바뀐 값을 Controls에 반영
+      - `<Story />`: `render`가 출력하는 내용의 출력 위치
+      - 스토리별 `render`: meta의 `render` 대신 적용, 예: Map의 Panel, Pc
+      - 조합 출력: 여러 컴포넌트를 함께 출력할 때 Example에서 Fragment로 작성, 예: Map의 PanelExample
 
     </details>
 
