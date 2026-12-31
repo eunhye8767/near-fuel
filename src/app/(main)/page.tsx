@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import About from '@/components/main/about/About';
 import Gnb from '@/components/main/gnb/Gnb';
 import Hero from '@/components/main/hero/Hero';
 import styles from './page.module.scss';
@@ -14,6 +15,7 @@ export default function Home() {
         <Gnb />
         <main>
           <Hero />
+          <About />
         </main>
       </div>
     </div>

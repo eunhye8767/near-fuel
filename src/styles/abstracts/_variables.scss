@@ -19,6 +19,9 @@ $breakpoint: (
   'pc': 1024px,
 );
 
+// ---- fluid-width ----
+$fluid-width: fn.$fluid-width;
+
 // ---- screen-padding-x ----
 $screen-padding-x: (
   'mobile': fn.rem(16),

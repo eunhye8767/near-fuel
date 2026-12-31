@@ -1,0 +1,383 @@
+// src/components/main/about/About.module.scss
+
+@use 'sass:map';
+@use 'sass:math';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/fonts' as fonts;
+@use 'base/typography' as typo;
+
+$-base: (
+  'photo-width': fn.fluid(160, 320),
+  'heading-size': 386,
+  'name-size': 160,
+  'color': map.get(color.$main, 'gray-100'),
+  'tracking': -0.02em,
+  'text-size': fn.fluid(14, 18),
+  'line-height': fn.fluid(24, 28),
+  'duration': 0.3s,
+  'intro-align': (
+    'default': center,
+    'pc': left,
+  ),
+  'intro-columns': (
+    'default': none,
+    'pc': 388fr 708fr,
+  ),
+  'intro-gap': (
+    'default': fn.fluid(32, 40),
+    'pc': 0,
+  ),
+  'info-align': (
+    'default': center,
+    'tablet': left,
+  ),
+  'info-columns': (
+    'default': none,
+    'tablet': max-content 1fr auto,
+    'pc': 388fr 472fr 236fr,
+  ),
+  'info-gap': (
+    'default': fn.fluid(56, 100),
+    'tablet': fn.fluid(16, 48),
+    'pc': 0,
+  ),
+  'list-display': (
+    'default': flex,
+    'tablet': grid,
+  ),
+  'list-gap': (
+    'default': 0 fn.rem(16),
+    'tablet': 0,
+  ),
+  'list-columns': (
+    'default': 1fr,
+    'double': repeat(2, 1fr),
+  ),
+);
+$-base: map.merge(
+  $-base,
+  (
+    'photo-overlap': calc(map.get($-base, 'photo-width') * math.div(4, 3) * 0.5),
+    'resume-color': (
+      'default': map.get($-base, 'color'),
+      'hover': map.get(color.$main, 'blue'),
+    ),
+    'link-decoration-color': (
+      'default': transparent,
+      'hover': map.get($-base, 'color'),
+    ),
+  )
+);
+
+@layer components {
+  .about {
+    --about-body-padding-x: #{map.get(v.$screen-padding-x, 'mobile')};
+    --about-intro-align: #{map.get($-base, 'intro-align', 'default')};
+    --about-intro-columns: #{map.get($-base, 'intro-columns', 'default')};
+    --about-intro-gap: #{map.get($-base, 'intro-gap', 'default')};
+    --about-info-align: #{map.get($-base, 'info-align', 'default')};
+    --about-info-columns: #{map.get($-base, 'info-columns', 'default')};
+    --about-info-gap: #{map.get($-base, 'info-gap', 'default')};
+    --about-list-display: #{map.get($-base, 'list-display', 'default')};
+    --about-list-gap: #{map.get($-base, 'list-gap', 'default')};
+    --about-list-columns: #{map.get($-base, 'list-columns', 'default')};
+    --about-resume-color: #{map.get($-base, 'resume-color', 'default')};
+    --about-link-decoration-color: #{map.get(
+        $-base,
+        'link-decoration-color',
+        'default'
+      )};
+
+    @include mx.tablet {
+      --about-body-padding-x: #{map.get(v.$screen-padding-x, 'tablet')};
+      --about-info-align: #{map.get($-base, 'info-align', 'tablet')};
+      --about-info-columns: #{map.get($-base, 'info-columns', 'tablet')};
+      --about-info-gap: #{map.get($-base, 'info-gap', 'tablet')};
+      --about-list-display: #{map.get($-base, 'list-display', 'tablet')};
+      --about-list-gap: #{map.get($-base, 'list-gap', 'tablet')};
+    }
+
+    @include mx.pc {
+      --about-body-padding-x: #{map.get(v.$screen-padding-x, 'pc')};
+      --about-intro-align: #{map.get($-base, 'intro-align', 'pc')};
+      --about-intro-columns: #{map.get($-base, 'intro-columns', 'pc')};
+      --about-intro-gap: #{map.get($-base, 'intro-gap', 'pc')};
+      --about-info-columns: #{map.get($-base, 'info-columns', 'pc')};
+      --about-info-gap: #{map.get($-base, 'info-gap', 'pc')};
+    }
+  }
+
+  .photo {
+    position: relative;
+    width: map.get($-base, 'photo-width');
+    aspect-ratio: 3 / 4;
+    margin: 0 auto calc(map.get($-base, 'photo-overlap') * -1);
+    border-radius: map.get(v.$radius, 'l');
+  }
+
+  .content {
+    padding-top: map.get($-base, 'photo-overlap');
+    background: map.get(color.$surface, 'white');
+  }
+
+  .heading {
+    @include mx.fluid(font-size, 100, map.get($-base, 'heading-size'), 1280);
+
+    position: relative;
+    margin-top: fn.em(132, map.get($-base, 'heading-size')) * -1;
+  }
+
+  .name {
+    @include typo.style(
+      fn.em(map.get($-base, 'name-size'), map.get($-base, 'heading-size')),
+      900,
+      1.2,
+      0,
+      map.get(color.$main, 'green-light'),
+      fonts.$family-s-core-dream
+    );
+
+    position: absolute;
+    top: fn.em(182, map.get($-base, 'name-size'));
+    right: 0;
+    left: 0;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .title {
+    @include mx.flex(flex, column, center);
+
+    position: relative;
+  }
+
+  .about-writing {
+    width: fn.em(711, map.get($-base, 'heading-size'));
+  }
+
+  .me-writing {
+    width: fn.em(341, map.get($-base, 'heading-size'));
+    margin-top: fn.em(8, map.get($-base, 'heading-size')) * -1;
+  }
+
+  @each $name in 'about-writing', 'me-writing' {
+    .#{$name} {
+      text {
+        @include typo.style(
+          $size: null,
+          $weight: 700,
+          $line-height: null,
+          $tracking: 0,
+          $family: fonts.$family-tvn-enjoystories
+        );
+
+        font-kerning: none;
+        fill: map.get($-base, 'color');
+      }
+    }
+  }
+
+  .body {
+    @include mx.flex(flex, column);
+    @include mx.fluid(gap, 56, 100);
+    @include mx.fluid(padding-top, 48, 111);
+    @include mx.fluid(padding-bottom, 80, 142);
+
+    max-width: calc(
+      map.get(v.$main-width, 'content') + var(--about-body-padding-x) * 2
+    );
+    padding-inline: var(--about-body-padding-x);
+    margin-inline: auto;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: var(--about-intro-columns);
+    gap: var(--about-intro-gap);
+  }
+
+  .profile {
+    display: grid;
+    align-content: start;
+    justify-items: var(--about-intro-align);
+  }
+
+  .greeting {
+    @include typo.style(
+      fn.fluid(28, 44),
+      400,
+      1.4,
+      -0.01em,
+      map.get($-base, 'color'),
+      fonts.$family-s-core-dream
+    );
+
+    text-align: var(--about-intro-align);
+  }
+
+  .greeting-name {
+    font-weight: 600;
+  }
+
+  .resume {
+    @include mx.flex(flex, row, center);
+    @include mx.fluid(margin-top, 24, 35);
+    @include mx.focus-ring;
+
+    @include mx.hover-only {
+      --about-resume-color: #{map.get($-base, 'resume-color', 'hover')};
+
+      @media (prefers-reduced-motion: no-preference) {
+        .resume-icon {
+          animation: resume-icon-move 0.5s infinite alternate;
+        }
+      }
+    }
+  }
+
+  .resume-text {
+    @include mx.flex(flex, row, center);
+    @include mx.separator-dot(fn.rem(4), var(--about-resume-color), fn.rem(6));
+
+    border-bottom: 1px solid var(--about-resume-color);
+    transition:
+      color map.get($-base, 'duration'),
+      border-color map.get($-base, 'duration');
+
+    &:not(:first-of-type)::before {
+      transition: background-color map.get($-base, 'duration');
+    }
+  }
+
+  .resume-icon {
+    --svgicon-size: #{fn.rem(14)};
+
+    margin-left: fn.rem(6);
+    color: var(--about-resume-color);
+    transition: color map.get($-base, 'duration');
+  }
+
+  .description {
+    @include mx.flex(flex, column);
+
+    gap: fn.rem(14);
+  }
+
+  .description-text {
+    @include typo.style(
+      map.get($-base, 'text-size'),
+      400,
+      fn.fluid(25, 32),
+      map.get($-base, 'tracking'),
+      map.get($-base, 'color'),
+      fonts.$family-s-core-dream
+    );
+
+    text-align: var(--about-intro-align);
+
+    @include mx.tablet-max {
+      text-wrap: balance;
+    }
+  }
+
+  .info {
+    display: grid;
+    grid-template-columns: var(--about-info-columns);
+    gap: var(--about-info-gap);
+  }
+
+  .subtitle {
+    @include typo.style(
+      fn.fluid(20, 26),
+      600,
+      1.4,
+      map.get($-base, 'tracking'),
+      map.get($-base, 'color'),
+      fonts.$family-s-core-dream
+    );
+    @include mx.fluid(margin-bottom, 12, 16);
+
+    text-align: var(--about-info-align);
+  }
+
+  @each $name, $weight,
+    $color
+      in (
+        'resume-text' 600 var(--about-resume-color),
+        'term' 600 map.get($-base, 'color'),
+        'link' 400 map.get($-base, 'color'),
+        'item' 400 map.get($-base, 'color')
+      )
+  {
+    .#{$name} {
+      @include typo.style(
+        map.get($-base, 'text-size'),
+        $weight,
+        map.get($-base, 'line-height'),
+        map.get($-base, 'tracking'),
+        $color,
+        fonts.$family-s-core-dream
+      );
+    }
+  }
+
+  .contact {
+    display: grid;
+    justify-items: var(--about-info-align);
+  }
+
+  .contact-item {
+    @include mx.flex;
+  }
+
+  .term {
+    @include mx.mobile-max {
+      @include mx.sr-only;
+    }
+
+    @include mx.tablet {
+      width: fn.rem(64);
+    }
+  }
+
+  .link {
+    @include mx.text-break;
+    @include mx.focus-ring;
+
+    display: block;
+    text-align: var(--about-info-align);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--about-link-decoration-color);
+    text-underline-offset: fn.rem(4);
+    transition: text-decoration-color map.get($-base, 'duration');
+
+    @include mx.hover-only {
+      --about-link-decoration-color: #{map.get(
+          $-base,
+          'link-decoration-color',
+          'hover'
+        )};
+    }
+  }
+
+  .list {
+    @include mx.flex(var(--about-list-display), row, stretch, center, wrap);
+
+    grid-template-columns: var(--about-list-columns);
+    gap: var(--about-list-gap);
+
+    &[data-columns='2'] {
+      --about-list-columns: #{map.get($-base, 'list-columns', 'double')};
+    }
+  }
+
+  @keyframes resume-icon-move {
+    to {
+      transform: translate(fn.rem(3), fn.rem(3) * -1);
+    }
+  }
+}

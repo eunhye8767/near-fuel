@@ -1,0 +1,47 @@
+{
+  "resume": {
+    "href": "https://docs.google.com/document/d/1JRIAwuP6a_TA6dZBqxGneOy-9t4AAEVf/edit?usp=sharing&ouid=117698115659901945537&rtpof=true&sd=true",
+    "labels": ["이력서", "경력기술서"]
+  },
+  "descriptions": [
+    "React(Next.js, TypeScript)와 Vue 3부터 JSP, EJS·Nunjucks까지 다양한 개발 환경에서 커머스, 교육, 공공 분야 프로젝트를 수행해 왔습니다.",
+    "반복되는 UI는 재사용 가능한 공통 컴포넌트로 설계하고, 상태에 따라 동작하는 UI 로직과 인터랙션까지 구현합니다.",
+    "시맨틱 마크업으로 웹 표준과 접근성을 준수하고, AI 도구는 기능 구현, 모션 제작, 검수 등 작업 전반에 활용합니다."
+  ],
+  "contacts": [
+    { "term": "HP", "text": "010-2990-8767", "href": "tel:+82-10-2990-8767" },
+    {
+      "term": "Email",
+      "text": "leh8767@nate.com",
+      "href": "mailto:leh8767@nate.com"
+    },
+    {
+      "term": "Git",
+      "text": "github.com/eunhye8767",
+      "href": "https://github.com/eunhye8767",
+      "newWindow": true
+    },
+    {
+      "term": "Blog",
+      "text": "blog.naver.com/hyunsoul1004",
+      "href": "https://blog.naver.com/hyunsoul1004",
+      "newWindow": true
+    },
+    {
+      "term": "AI",
+      "text": "leh87.kr/itt/motion.html",
+      "href": "https://leh87.kr/itt/motion.html",
+      "newWindow": true
+    }
+  ],
+  "skills": [
+    "React",
+    "Next.js",
+    "TypeScript",
+    "Vue",
+    "JavaScript",
+    "HTML",
+    "SCSS"
+  ],
+  "tools": ["Figma", "VS Code", "Storybook", "Claude"]
+}

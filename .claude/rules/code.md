@@ -5,6 +5,7 @@
 
 # 코드 작성 공통 검토 기준
 1. 하드코딩, 매직넘버 금지, 데이터 기반으로 설계
+   - 링크, 소개 글, 목록처럼 내용이 바뀌는 데이터는 src/data의 JSON 파일로 관리
 2. 시맨틱 태그 우선 사용, 웹 접근성 WCAG 2.2 AA 준수
    - aria는 시맨틱 태그로 해결되지 않을 때만 사용
    - label 연결, 키보드 동작, 포커스 제어 필수
@@ -71,6 +72,7 @@
     - 줄바꿈 기본값은 global.scss html 규칙의 word-break: keep-all, overflow-wrap: break-word, 띄어쓰기 없는 긴 문자열이 들어가는 영역은 mx.text-break 적용
     - <a>로 출력되는 요소의 링크 셀렉터는 :any-link 사용, :is(a) 금지
     - 화면 너비에 따른 배치 변경은 CSS 미디어쿼리로 작성, JS로 화면 너비를 확인해 컴포넌트를 나누는 방식 금지
+    - 화면 너비 구분은 mx.mobile-min, mx.mobile-max, mx.tablet, mx.tablet-max, mx.pc 사용, 해당하는 너비가 없을 때만 mx.mq 사용
     - position absolute, fixed는 기준이 되는 위치값과 함께 작성, 위치값 없이 단독 사용 금지
     - z-index는 _variables.scss의 $z-index 값 사용, 5 단위로 100 미만 값만 추가, 숫자 직접 작성 금지, 컴포넌트 안에서만 쓰는 -1은 예외
 15. W3C 표준 검사 오류 0건

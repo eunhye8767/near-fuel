@@ -16,7 +16,7 @@
 }
 
 // ---- fluid ----
-$-fluid-width: (360, 1024);
+$fluid-width: (360, 1024);
 $-fluid-height: (240, 640);
 
 @function -fluid-line($min, $max, $range, $unit) {
@@ -27,8 +27,18 @@ $-fluid-height: (240, 640);
   @return calc($start + $growth);
 }
 
-@function fluid($min, $max, $height-unit: 1svh) {
-  $width-line: -fluid-line($min, $max, $-fluid-width, 1vw);
+@function fluid(
+  $min,
+  $max,
+  $height-unit: 1svh,
+  $max-width: list.nth($fluid-width, 2)
+) {
+  $width-line: -fluid-line(
+    $min,
+    $max,
+    (list.nth($fluid-width, 1), $max-width),
+    1vw
+  );
   $height-line: -fluid-line($min, $max, $-fluid-height, $height-unit);
   $min-size: math.div($min, 16) * 1rem;
   $max-size: math.div($max, 16) * 1rem;

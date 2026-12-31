@@ -1,5 +1,6 @@
 // src/styles/abstracts/_mixins.scss
 
+@use 'sass:list';
 @use 'sass:map';
 @use './functions' as fn;
 @use './variables' as v;
@@ -25,6 +26,34 @@
 // ---- mobile-min (360 미만) ----
 @mixin mobile-min {
   @include mq($max: map.get(v.$breakpoint, 'mobile-min') - 1px) {
+    @content;
+  }
+}
+
+// ---- mobile-max (767 이하) ----
+@mixin mobile-max {
+  @include mq($max: map.get(v.$breakpoint, 'tablet') - 1px) {
+    @content;
+  }
+}
+
+// ---- tablet (768 이상) ----
+@mixin tablet {
+  @include mq($min: map.get(v.$breakpoint, 'tablet')) {
+    @content;
+  }
+}
+
+// ---- tablet-max (1023 이하) ----
+@mixin tablet-max {
+  @include mq($max: map.get(v.$breakpoint, 'pc') - 1px) {
+    @content;
+  }
+}
+
+// ---- pc (1024 이상) ----
+@mixin pc {
+  @include mq($min: map.get(v.$breakpoint, 'pc')) {
     @content;
   }
 }
@@ -78,9 +107,9 @@
 }
 
 // ---- fluid (화면 너비와 높이 비율 크기, 최소와 최대는 px) ----
-@mixin fluid($prop, $min, $max) {
-  #{$prop}: fn.fluid($min, $max, 1vh);
-  #{$prop}: fn.fluid($min, $max);
+@mixin fluid($prop, $min, $max, $max-width: list.nth(v.$fluid-width, 2)) {
+  #{$prop}: fn.fluid($min, $max, 1vh, $max-width);
+  #{$prop}: fn.fluid($min, $max, $max-width: $max-width);
 }
 
 // ---- separator-dot ----

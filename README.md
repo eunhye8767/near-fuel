@@ -519,14 +519,14 @@
   |------|------|------|
   | Pretendard | 100~900 | `--font-pretendard` |
   | 어그로 | 300, 500, 700 | `--font-aggro` |
-  | S-Core Dream | 300, 500, 600, 900 | `--font-s-core-dream` |
+  | S-Core Dream | 100~900 | `--font-s-core-dream` |
   | tvN 즐거운이야기 | 700 | `--font-tvn-enjoystories` |
 
   - 기본 폰트: Pretendard 16px, 굵기 400, 줄 높이 1.5, 자간 -0.04em, 색 #1d232b
   - 어그로 적용: `typo.title('m')` 사용
   - Pretendard 파일: [GitHub 릴리스 v1.3.9](https://github.com/orioncactus/pretendard/releases/tag/v1.3.9)의 `Pretendard-1.3.9.zip`에서 `public/static/Pretendard-*.otf` 9개를 `src/assets/fonts/`에 저장
   - 어그로 파일: [산돌구름 SB 어그로](https://www.sandollcloud.com/free-font/16929/SB-AggroOTF)에서 OTF 3종을 받아 `SB_AggroOTF_L.otf`, `SB_AggroOTF_M.otf`, `SB_AggroOTF_B.otf`로 이름 변경 후 `src/assets/fonts/`에 저장
-  - S-Core Dream 파일: [산돌구름 에스코어 드림](https://www.sandollcloud.com/free-font/778/S-CoreDream)의 OTF 중 `SCDream3.otf`, `SCDream5.otf`, `SCDream6.otf`, `SCDream9.otf`를 `src/assets/fonts/`에 저장
+  - S-Core Dream 파일: [산돌구름 에스코어 드림](https://www.sandollcloud.com/free-font/778/S-CoreDream)의 OTF `SCDream1.otf`부터 `SCDream9.otf`까지 9개를 `src/assets/fonts/`에 저장
   - tvN 즐거운이야기 파일: [산돌구름 tvN 즐거운이야기](https://www.sandollcloud.com/free-font/771/tvNEnjoystories)의 OTF 중 `tvNEnjoystories-Bold.otf`를 `src/assets/fonts/`에 저장
 
   ```tsx
@@ -574,9 +574,14 @@
 
    export const sCoreDream = localFont({
      src: [
+       { path: '../assets/fonts/SCDream1.otf', weight: '100' },
+       { path: '../assets/fonts/SCDream2.otf', weight: '200' },
        { path: '../assets/fonts/SCDream3.otf', weight: '300' },
+       { path: '../assets/fonts/SCDream4.otf', weight: '400' },
        { path: '../assets/fonts/SCDream5.otf', weight: '500' },
        { path: '../assets/fonts/SCDream6.otf', weight: '600' },
+       { path: '../assets/fonts/SCDream7.otf', weight: '700' },
+       { path: '../assets/fonts/SCDream8.otf', weight: '800' },
        { path: '../assets/fonts/SCDream9.otf', weight: '900' },
      ],
      variable: '--font-s-core-dream',

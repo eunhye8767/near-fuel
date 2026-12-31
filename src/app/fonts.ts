@@ -29,9 +29,14 @@ export const aggro = localFont({
 
 export const sCoreDream = localFont({
   src: [
+    { path: '../assets/fonts/SCDream1.otf', weight: '100' },
+    { path: '../assets/fonts/SCDream2.otf', weight: '200' },
     { path: '../assets/fonts/SCDream3.otf', weight: '300' },
+    { path: '../assets/fonts/SCDream4.otf', weight: '400' },
     { path: '../assets/fonts/SCDream5.otf', weight: '500' },
     { path: '../assets/fonts/SCDream6.otf', weight: '600' },
+    { path: '../assets/fonts/SCDream7.otf', weight: '700' },
+    { path: '../assets/fonts/SCDream8.otf', weight: '800' },
     { path: '../assets/fonts/SCDream9.otf', weight: '900' },
   ],
   variable: '--font-s-core-dream',
