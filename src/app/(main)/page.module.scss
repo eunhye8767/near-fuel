@@ -1,0 +1,20 @@
+// src/app/(main)/page.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+
+.page {
+  background: map.get(color.$main, 'blue-dark');
+}
+
+.container {
+  @include mx.viewport-height(min-height);
+
+  max-width: map.get(v.$main-width, 'page');
+  margin-inline: auto;
+  background: map.get(color.$main, 'gray-90');
+  box-shadow: 0 0 fn.rem(80) fn.dim(40);
+}
