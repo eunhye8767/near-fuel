@@ -3,7 +3,6 @@
 @use 'sass:map';
 @use 'abstracts/functions' as fn;
 @use 'abstracts/mixins' as mx;
-@use 'abstracts/variables' as v;
 @use 'base/color' as color;
 @use 'base/fonts' as fonts;
 @use 'base/typography' as typo;
@@ -58,7 +57,7 @@ $-base: (
       content: '*';
     }
 
-    @include mx.mq($max: map.get(v.$breakpoint, 'mobile-min') - 1px) {
+    @include mx.mobile-min {
       --pagetitle-notice-size: #{map.get($-base, 'notice-size', 'small')};
     }
   }

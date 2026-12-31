@@ -107,7 +107,7 @@ $-base: (
   }
 
   .item[data-hidden-narrow] {
-    @include mx.mq($max: map.get(v.$breakpoint, 'mobile-min') - 1px) {
+    @include mx.mobile-min {
       display: none;
     }
   }

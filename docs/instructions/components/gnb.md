@@ -44,7 +44,7 @@ header.gnb
 | 전환 | 색, 배경, opacity 0.3초, transform 0.3초 |
 - v.$gnb: _variables.scss의 공통 변수, top은 fn.fluid 20~50, height는 fn.fluid 40~48
 - 너비 v.$breakpoint 'mobile-min' 360 미만: Archive 숨김, 홈, Projects, Contact 표시
-- 좁은 화면 숨김: .item[data-hidden-narrow]를 mx.mq($max: map.get(v.$breakpoint, 'mobile-min') - 1px)에서 display: none
+- 좁은 화면 숨김: .item[data-hidden-narrow]를 mx.mobile-min에서 display: none
 - gnb 너비: 메뉴 바깥 좌우 영역의 클릭을 막지 않도록 내용에 맞춤
 - transform 전환 시간: --gnb-motion-duration 기본 0초, prefers-reduced-motion: no-preference에서 0.3초
 

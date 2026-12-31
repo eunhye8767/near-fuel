@@ -22,6 +22,13 @@
   }
 }
 
+// ---- mobile-min (360 미만) ----
+@mixin mobile-min {
+  @include mq($max: map.get(v.$breakpoint, 'mobile-min') - 1px) {
+    @content;
+  }
+}
+
 // ---- 스크린 리더 전용 숨김 처리 ----
 @mixin sr-only {
   position: absolute !important;
