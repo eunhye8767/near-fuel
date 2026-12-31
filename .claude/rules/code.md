@@ -75,6 +75,7 @@
     - 화면 너비 구분은 mx.mobile-min, mx.mobile-max, mx.tablet, mx.tablet-max, mx.pc 사용, 해당하는 너비가 없을 때만 mx.mq 사용
     - position absolute, fixed는 기준이 되는 위치값과 함께 작성, 위치값 없이 단독 사용 금지
     - z-index는 _variables.scss의 $z-index 값 사용, 5 단위로 100 미만 값만 추가, 숫자 직접 작성 금지, 컴포넌트 안에서만 쓰는 -1은 예외
+    - 새로 정하는 점, 아이콘, 로고의 크기는 짝수로 작성
 15. W3C 표준 검사 오류 0건
     - HTML은 Nu Html Checker, CSS는 W3C CSS Validator 기준
     - 온라인 검사기를 쓸 수 없으면 같은 검사기를 로컬에서 실행

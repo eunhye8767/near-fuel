@@ -11,10 +11,6 @@
 $-base: (
   'white-color': map.get(color.$text, 'white'),
   'duration': 0.3s,
-  'link-scale': (
-    'default': 1,
-    'active': 0.94,
-  ),
   'link-size': (
     'default': fn.rem(36),
     'pc': fn.rem(52),
@@ -24,7 +20,7 @@ $-base: (
     'pc': fn.rem(28),
   ),
   'image-height': (
-    'default': fn.rem(17),
+    'default': fn.rem(16),
     'pc': fn.rem(24),
   ),
 );
@@ -42,7 +38,6 @@ $-base: map.merge(
   .footer {
     --footer-padding-x: #{map.get(v.$screen-padding-x, 'mobile')};
     --footer-link-bg-color: #{map.get($-base, 'link-bg-color', 'default')};
-    --footer-link-scale: #{map.get($-base, 'link-scale', 'default')};
     --footer-link-size: #{map.get($-base, 'link-size', 'default')};
     --footer-icon-size: #{map.get($-base, 'icon-size', 'default')};
     --footer-image-height: #{map.get($-base, 'image-height', 'default')};
@@ -96,10 +91,7 @@ $-base: map.merge(
     position: relative;
     background: var(--footer-link-bg-color);
     border-radius: map.get(v.$radius, 'full');
-    transform: scale(var(--footer-link-scale));
-    transition:
-      background-color map.get($-base, 'duration'),
-      transform map.get($-base, 'duration');
+    transition: background-color map.get($-base, 'duration');
 
     @include mx.hover-only {
       --footer-link-bg-color: #{map.get($-base, 'link-bg-color', 'hover')};
@@ -107,10 +99,6 @@ $-base: map.merge(
 
     @include mx.pressed {
       --footer-link-bg-color: #{map.get($-base, 'link-bg-color', 'hover')};
-
-      @media (prefers-reduced-motion: no-preference) {
-        --footer-link-scale: #{map.get($-base, 'link-scale', 'active')};
-      }
     }
   }
 

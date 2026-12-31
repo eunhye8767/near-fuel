@@ -64,18 +64,18 @@ section#projects.side-project
 | description | 위 여백 mx.fluid 12~20, white-space pre-line |
 | description, spec-term, spec-text | S-Core Dream 크기 fn.fluid 14~18, 줄 높이 fn.fluid 24~30, 자간 -0.02em, 색 $text white, 정렬 --sideproject-align, 굵기 spec-term 600, 그 외 500 |
 | steps | grid, 열 --sideproject-steps-columns, 위 여백 --sideproject-steps-margin-top |
-| step | S-Core Dream 크기 fn.fluid 16~24 최대 너비 1280, 굵기 --sideproject-step-font-weight, 줄 높이 글자 크기 * 1.4, 자간 -0.02em, 색 $text white, position relative, 위 안쪽 여백 점 영역 32 + 간격 10, 정렬 --sideproject-align |
+| step | S-Core Dream 크기 fn.fluid 16~24 최대 너비 1280, 굵기 --sideproject-step-font-weight, 줄 높이 글자 크기 * 1.4, 자간 -0.02em, 색 --sideproject-step-color $main blue-light, position relative, 위 안쪽 여백 점 영역 32 + 간격 10, 정렬 --sideproject-align |
 | 점 | step의 ::after, position absolute, 크기 --sideproject-dot-size, 배경 --sideproject-dot-bg-color, 테두리 --sideproject-dot-border-width $main green, 모서리 radius full, 중심 위치는 점 영역 높이 32의 가운데와 --sideproject-dot-left |
 | 선 | 마지막 단계를 제외한 step의 ::before, position absolute, 위 15, 왼쪽 --sideproject-dot-left, 너비 100%, 두께 2, 배경 $text white 4와 투명 4를 반복하는 linear-gradient |
-| 선택된 단계 | step.is-active에서 점 크기 31, 배경 $main blue, 테두리 7, 굵기 600 |
+| 선택된 단계 | step.is-active에서 점 크기 22, 배경 $main blue, 테두리 6, 굵기 500, 글자색 $text white |
 | specs | grid, 간격 12, 위 여백 --sideproject-specs-margin-top |
 | spec-text | white-space pre-line |
 | phone | 위 여백 --sideproject-phone-margin-top, overflow hidden |
 | device | position relative, 높이는 frame 이미지 비율 872:1832 |
 | screen | position absolute, device 너비 520 기준 left 14, top 14, width 492, height 1064, 모서리 56을 device와 screen 크기 대비 백분율로 작성 |
 | frame | position relative |
-| links | mx.flex 가로 배치, 간격 12, 최대 너비 100%, 배치 영역 --sideproject-links-grid-area |
-| link | mx.flex 가로 세로 가운데, 너비 mx.fluid 140~180, min-width 0, 높이 mx.fluid 48~56, 좌우 안쪽 여백 16, 배경 --sideproject-link-bg-color, 모서리 radius full, transform scale --sideproject-link-scale, 배경색과 transform transition 0.3초, mx.focus-ring $text white |
+| links | position relative, mx.flex 가로 배치, 간격 12, 최대 너비 100%, 배치 영역 --sideproject-links-grid-area |
+| link | mx.flex 가로 세로 가운데, 너비 mx.fluid 140~180, min-width 0, 높이 mx.fluid 48~56, 좌우 안쪽 여백 16, 배경 --sideproject-link-bg-color, 모서리 radius full, 배경색 transition 0.3초, mx.focus-ring $text white |
 | link-text | S-Core Dream 크기 fn.fluid 16~18 600, 자간 -0.02em, 색 --sideproject-link-text-color, mx.ellipsis-single |
 
 | 버튼 | 평소 | 마우스 오버 | 누름 |
@@ -83,14 +83,13 @@ section#projects.side-project
 | 스토리북 | 배경 $main green, 글자 $main gray-100 | 배경 $main green-bright | 배경 $main green-dark |
 | 웹사이트 | 배경 $main gray-100, 글자 $text white | 배경 $main gray-80 | 배경 $gray 100 |
 
-- 누름: mx.pressed에서 크기 96%, prefers-reduced-motion: reduce에서는 크기 변화 없이 배경색만 변경
 - 마우스 오버: mx.hover-only 사용, 바뀌는 값은 CSS 변수로 선언하고 마우스 오버, 누름, data-variant 규칙에서 변수만 변경
 - link-text 줄 높이: html의 1.5 상속
 - screen 백분율: device 높이 520 * 1832 / 872 기준으로 top, height를 계산하고 모서리는 가로 56 / 492, 세로 56 / 1064로 계산
 - 폰 아래 선: phone의 overflow hidden으로 device 아래쪽을 파란 영역 아래 선에서 잘라냄
 - z-index: 작성하지 않고 마크업 순서로 표시
 - 점과 선 표시 순서: 마크업 순서로 다음 단계의 점이 앞 단계의 선 위에 표시
-- links 표시 순서: link의 transform이 쌓임 맥락을 만들어 마크업 순서대로 phone 이미지 위에 표시
+- links 표시 순서: links의 position relative로 마크업 순서대로 phone 이미지 위에 표시
 - CSS 변수 기본값: side-project에 선언, 화면 규칙, step의 is-active 규칙, link의 data-variant와 마우스 오버, 누름 규칙에서 변수만 변경
 
 화면별 배치
@@ -132,6 +131,7 @@ section#projects.side-project
 - frame 이미지: alt=""로 낭독 제외
 - 이미지 로드: 지연 로드, sizes는 src/constants/image-width.ts의 IMAGE_WIDTH.phone과 src/constants/breakpoint.ts의 BREAKPOINT.tablet으로 계산
 - href 없는 링크: 포커스 대상에서 제외, 주소를 넣으면 Tab 이동 대상에 포함
+- 선택되지 않은 단계의 명도 대비 3.61:1은 사용자가 확정한 값, 검토에서 위반 항목으로 분류하지 않음
 
 ## 스토리
 - title "Components/SideProject", layout fullscreen

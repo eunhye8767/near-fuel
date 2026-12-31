@@ -59,8 +59,8 @@ $-base: (
     'pc': fn.rem(10),
   ),
   'dot-size': (
-    'default': fn.rem(15),
-    'active': fn.rem(31),
+    'default': fn.rem(16),
+    'active': fn.rem(22),
   ),
   'dot-bg-color': (
     'default': map.get(color.$text, 'white'),
@@ -68,11 +68,15 @@ $-base: (
   ),
   'dot-border-width': (
     'default': 0,
-    'active': fn.rem(7),
+    'active': fn.rem(6),
+  ),
+  'step-color': (
+    'default': map.get(color.$main, 'blue-light'),
+    'active': map.get(color.$text, 'white'),
   ),
   'step-font-weight': (
     'default': 300,
-    'active': 600,
+    'active': 500,
   ),
   'link-bg-color': (
     'default': map.get(color.$main, 'green'),
@@ -85,10 +89,6 @@ $-base: (
   'link-text-color': (
     'default': map.get(color.$main, 'gray-100'),
     'secondary': map.get(color.$text, 'white'),
-  ),
-  'link-scale': (
-    'default': 1,
-    'active': 0.96,
   ),
 );
 $-base: map.merge(
@@ -179,6 +179,7 @@ $-base: map.merge(
         'dot-border-width',
         'default'
       )};
+    --sideproject-step-color: #{map.get($-base, 'step-color', 'default')};
     --sideproject-step-font-weight: #{map.get(
         $-base,
         'step-font-weight',
@@ -191,7 +192,6 @@ $-base: map.merge(
         'link-text-color',
         'default'
       )};
-    --sideproject-link-scale: #{map.get($-base, 'link-scale', 'default')};
 
     background: map.get(color.$main, 'blue');
 
@@ -347,7 +347,7 @@ $-base: map.merge(
       var(--sideproject-step-font-weight),
       map.get($-base, 'step-leading'),
       map.get($-base, 'tracking'),
-      map.get($-base, 'color'),
+      var(--sideproject-step-color),
       fonts.$family-s-core-dream
     );
 
@@ -395,6 +395,7 @@ $-base: map.merge(
           'dot-border-width',
           'active'
         )};
+      --sideproject-step-color: #{map.get($-base, 'step-color', 'active')};
       --sideproject-step-font-weight: #{map.get(
           $-base,
           'step-font-weight',
@@ -495,6 +496,7 @@ $-base: map.merge(
   .links {
     @include mx.flex;
 
+    position: relative;
     grid-area: var(--sideproject-links-grid-area);
     gap: fn.rem(12);
     max-width: 100%;
@@ -519,10 +521,7 @@ $-base: map.merge(
     padding-inline: fn.rem(16);
     background: var(--sideproject-link-bg-color);
     border-radius: map.get(v.$radius, 'full');
-    transform: scale(var(--sideproject-link-scale));
-    transition:
-      background-color map.get($-base, 'duration'),
-      transform map.get($-base, 'duration');
+    transition: background-color map.get($-base, 'duration');
 
     &[data-variant='secondary'] {
       --sideproject-link-bg-color: #{map.get(
@@ -559,10 +558,6 @@ $-base: map.merge(
 
     @include mx.pressed {
       --sideproject-link-bg-color: #{map.get($-base, 'link-bg-color', 'active')};
-
-      @media (prefers-reduced-motion: no-preference) {
-        --sideproject-link-scale: #{map.get($-base, 'link-scale', 'active')};
-      }
     }
   }
 

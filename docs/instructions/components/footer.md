@@ -38,7 +38,7 @@ footer.footer
 | body | mx.flex 가로 배치, 세로 가운데, 양 끝 정렬, 최대 폭 v.$main-width content, 가로 가운데, 위아래 안쪽 여백 mx.fluid 28~48, 위 테두리 1px $main gray-70 |
 | copyright | S-Core Dream 크기 fn.fluid 14~16 500, 줄 높이 1.5, 자간 -0.02em, 색 fn.dim 50 $text white |
 | links | mx.flex 가로 배치, 간격 12 |
-| link | position relative, mx.flex 가로 세로 가운데, 크기 --footer-link-size, 배경 --footer-link-bg-color, 모서리 radius full, transform scale(--footer-link-scale), 배경색과 transform transition 0.3초, mx.focus-ring $text white |
+| link | position relative, mx.flex 가로 세로 가운데, 크기 --footer-link-size, 배경 --footer-link-bg-color, 모서리 radius full, 배경색 transition 0.3초, mx.focus-ring $text white |
 | logo-icon | 크기 --footer-icon-size, 색 $main gray-100 |
 | logo-image | 높이 --footer-image-height, 너비 auto |
 
@@ -46,7 +46,6 @@ footer.footer
 | 대상 | 평소 | 변경 |
 | --- | --- | --- |
 | link 배경 | --footer-link-bg-color fn.dim 40 $text white | 마우스 오버와 누름에서 $text white |
-| link 크기 | --footer-link-scale 1 | 누름에서 0.94 |
 | logo-icon 색 | $main gray-100 | 변경 없음 |
 
 - 투명도 색: fn.dim에 $text white를 기준색으로 전달
@@ -59,7 +58,7 @@ footer.footer
 | body | copyright 왼쪽, links 오른쪽 | 767 이하와 동일 | 767 이하와 동일 |
 | link 크기 | 36 | 767 이하와 동일 | 52 |
 | logo-icon 크기 | 20 | 767 이하와 동일 | 28 |
-| logo-image 높이 | 17 | 767 이하와 동일 | 24 |
+| logo-image 높이 | 16 | 767 이하와 동일 | 24 |
 
 - 화면 구분: mx.tablet, mx.pc
 
@@ -72,7 +71,6 @@ footer.footer
 - 새 창 링크: target="_blank", rel="noopener"
 - sr-only 기준 위치: link의 position relative
 - 마우스 오버: mx.hover-only 사용
-- prefers-reduced-motion: reduce: 크기 변화 없이 배경색만 변경
 
 ## 스토리
 - title "Components/Footer", layout fullscreen
