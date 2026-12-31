@@ -60,7 +60,7 @@ $-base: (
   ),
   'dot-size': (
     'default': fn.rem(16),
-    'active': fn.rem(22),
+    'active': fn.rem(24),
   ),
   'dot-bg-color': (
     'default': map.get(color.$text, 'white'),

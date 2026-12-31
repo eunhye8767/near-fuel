@@ -67,7 +67,7 @@ section#projects.side-project
 | step | S-Core Dream 크기 fn.fluid 16~24 최대 너비 1280, 굵기 --sideproject-step-font-weight, 줄 높이 글자 크기 * 1.4, 자간 -0.02em, 색 --sideproject-step-color $main blue-light, position relative, 위 안쪽 여백 점 영역 32 + 간격 10, 정렬 --sideproject-align |
 | 점 | step의 ::after, position absolute, 크기 --sideproject-dot-size, 배경 --sideproject-dot-bg-color, 테두리 --sideproject-dot-border-width $main green, 모서리 radius full, 중심 위치는 점 영역 높이 32의 가운데와 --sideproject-dot-left |
 | 선 | 마지막 단계를 제외한 step의 ::before, position absolute, 위 15, 왼쪽 --sideproject-dot-left, 너비 100%, 두께 2, 배경 $text white 4와 투명 4를 반복하는 linear-gradient |
-| 선택된 단계 | step.is-active에서 점 크기 22, 배경 $main blue, 테두리 6, 굵기 500, 글자색 $text white |
+| 선택된 단계 | step.is-active에서 점 크기 24, 배경 $main blue, 테두리 6, 굵기 500, 글자색 $text white |
 | specs | grid, 간격 12, 위 여백 --sideproject-specs-margin-top |
 | spec-text | white-space pre-line |
 | phone | 위 여백 --sideproject-phone-margin-top, overflow hidden |
