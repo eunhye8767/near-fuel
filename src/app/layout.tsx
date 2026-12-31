@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import ViewportHeight from '@/components/ViewportHeight';
-import { aggro, pretendard } from './fonts';
+import { aggro, pretendard, sCoreDream, tvnEnjoystories } from './fonts';
 import '@/styles/global.scss';
 
 export const metadata: Metadata = {
@@ -18,7 +18,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="ko" className={`${pretendard.variable} ${aggro.variable}`}>
+    <html
+      lang="ko"
+      className={`${pretendard.variable} ${aggro.variable} ${sCoreDream.variable} ${tvnEnjoystories.variable}`}
+    >
       <body>
         <ViewportHeight />
         {children}

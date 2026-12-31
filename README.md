@@ -398,7 +398,7 @@
 
   import type { Metadata } from 'next';
   import ViewportHeight from '@/components/ViewportHeight';
-  import { aggro, pretendard } from './fonts';
+  import { aggro, pretendard, sCoreDream, tvnEnjoystories } from './fonts';
   import '@/styles/global.scss';
 
   export const metadata: Metadata = {
@@ -416,7 +416,10 @@
 
   export default function RootLayout({ children }: LayoutProps<'/'>) {
     return (
-      <html lang="ko" className={`${pretendard.variable} ${aggro.variable}`}>
+      <html
+        lang="ko"
+        className={`${pretendard.variable} ${aggro.variable} ${sCoreDream.variable} ${tvnEnjoystories.variable}`}
+      >
         <body>
           <ViewportHeight />
           {children}
@@ -517,17 +520,24 @@
   |------|------|------|
   | Pretendard | 100~900 | `--font-pretendard` |
   | 어그로 | 300, 500, 700 | `--font-aggro` |
+  | S-Core Dream | 300, 500, 600, 900 | `--font-s-core-dream` |
+  | tvN 즐거운이야기 | 700 | `--font-tvn-enjoystories` |
 
   - 기본 폰트: Pretendard 16px, 굵기 400, 줄 높이 1.5, 자간 -0.04em, 색 #1d232b
   - 어그로 적용: `typo.title('m')` 사용
   - Pretendard 파일: [GitHub 릴리스 v1.3.9](https://github.com/orioncactus/pretendard/releases/tag/v1.3.9)의 `Pretendard-1.3.9.zip`에서 `public/static/Pretendard-*.otf` 9개를 `src/assets/fonts/`에 저장
   - 어그로 파일: [산돌구름 SB 어그로](https://www.sandollcloud.com/free-font/16929/SB-AggroOTF)에서 OTF 3종을 받아 `SB_AggroOTF_L.otf`, `SB_AggroOTF_M.otf`, `SB_AggroOTF_B.otf`로 이름 변경 후 `src/assets/fonts/`에 저장
+  - S-Core Dream 파일: [산돌구름 에스코어 드림](https://www.sandollcloud.com/free-font/778/S-CoreDream)의 OTF 중 `SCDream3.otf`, `SCDream5.otf`, `SCDream6.otf`, `SCDream9.otf`를 `src/assets/fonts/`에 저장
+  - tvN 즐거운이야기 파일: [산돌구름 tvN 즐거운이야기](https://www.sandollcloud.com/free-font/771/tvNEnjoystories)의 OTF 중 `tvNEnjoystories-Bold.otf`를 `src/assets/fonts/`에 저장
 
   ```tsx
   // src/app/layout.tsx
-  import { aggro, pretendard } from './fonts';
+  import { aggro, pretendard, sCoreDream, tvnEnjoystories } from './fonts';
 
-  <html lang="ko" className={`${pretendard.variable} ${aggro.variable}`}>
+  <html
+    lang="ko"
+    className={`${pretendard.variable} ${aggro.variable} ${sCoreDream.variable} ${tvnEnjoystories.variable}`}
+  >
   ```
 
   <details>
@@ -560,6 +570,29 @@
        { path: '../assets/fonts/SB_AggroOTF_B.otf', weight: '700' },
      ],
      variable: '--font-aggro',
+     preload: false,
+   });
+
+   export const sCoreDream = localFont({
+     src: [
+       { path: '../assets/fonts/SCDream3.otf', weight: '300' },
+       { path: '../assets/fonts/SCDream5.otf', weight: '500' },
+       { path: '../assets/fonts/SCDream6.otf', weight: '600' },
+       { path: '../assets/fonts/SCDream9.otf', weight: '900' },
+     ],
+     variable: '--font-s-core-dream',
+     // OS별 글자 높이 통일
+     declarations: [
+       { prop: 'ascent-override', value: '90%' },
+       { prop: 'descent-override', value: '25.1%' },
+       { prop: 'line-gap-override', value: '0%' },
+     ],
+     preload: false,
+   });
+
+   export const tvnEnjoystories = localFont({
+     src: [{ path: '../assets/fonts/tvNEnjoystories-Bold.otf', weight: '700' }],
+     variable: '--font-tvn-enjoystories',
      preload: false,
    });
    ```
@@ -1243,7 +1276,12 @@
    import addonA11y from '@storybook/addon-a11y';
    import { definePreview } from '@storybook/nextjs-vite';
    import storybookAddonPseudoStates from 'storybook-addon-pseudo-states';
-   import { aggro, pretendard } from '../src/app/fonts';
+   import {
+     aggro,
+     pretendard,
+     sCoreDream,
+     tvnEnjoystories,
+   } from '../src/app/fonts';
    import '../src/styles/global.scss';
 
    export default definePreview({
@@ -1260,7 +1298,12 @@
      },
      // layout.tsx html 폰트 변수 클래스
      beforeAll() {
-       document.documentElement.classList.add(pretendard.variable, aggro.variable);
+       document.documentElement.classList.add(
+         pretendard.variable,
+         aggro.variable,
+         sCoreDream.variable,
+         tvnEnjoystories.variable,
+       );
      },
    });
    ```

@@ -3,7 +3,12 @@
 import addonA11y from '@storybook/addon-a11y';
 import { definePreview } from '@storybook/nextjs-vite';
 import storybookAddonPseudoStates from 'storybook-addon-pseudo-states';
-import { aggro, pretendard } from '../src/app/fonts';
+import {
+  aggro,
+  pretendard,
+  sCoreDream,
+  tvnEnjoystories,
+} from '../src/app/fonts';
 import '../src/styles/global.scss';
 
 export default definePreview({
@@ -20,6 +25,11 @@ export default definePreview({
   },
   // layout.tsx html 폰트 변수 클래스
   beforeAll() {
-    document.documentElement.classList.add(pretendard.variable, aggro.variable);
+    document.documentElement.classList.add(
+      pretendard.variable,
+      aggro.variable,
+      sCoreDream.variable,
+      tvnEnjoystories.variable,
+    );
   },
 });
