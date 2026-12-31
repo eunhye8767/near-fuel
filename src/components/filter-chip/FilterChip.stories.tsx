@@ -10,11 +10,7 @@ import styles from './FilterChip.stories.module.scss';
 function FilterChipExample(args: ComponentProps<typeof FilterChip>) {
   const [, updateArgs] = useArgs<ComponentProps<typeof FilterChip>>();
 
-  return (
-    <div className={styles.container}>
-      <FilterChip {...args} onChange={(value) => updateArgs({ value })} />
-    </div>
-  );
+  return <FilterChip {...args} onChange={(value) => updateArgs({ value })} />;
 }
 
 const meta = preview.meta({
@@ -38,6 +34,13 @@ const meta = preview.meta({
     value: ['s-oil'],
     onChange: () => {},
   },
+  decorators: [
+    (Story) => (
+      <div className={styles.container}>
+        <Story />
+      </div>
+    ),
+  ],
   render: (args) => FilterChipExample(args),
 });
 

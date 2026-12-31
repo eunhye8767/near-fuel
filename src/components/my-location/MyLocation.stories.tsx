@@ -8,11 +8,13 @@ const meta = preview.meta({
   title: 'Components/MyLocation',
   component: MyLocation,
   parameters: { layout: 'centered' },
-  render: (args) => (
-    <div className={styles.container}>
-      <MyLocation {...args} />
-    </div>
-  ),
+  decorators: [
+    (Story) => (
+      <div className={styles.container}>
+        <Story />
+      </div>
+    ),
+  ],
 });
 
 export const Default = meta.story();

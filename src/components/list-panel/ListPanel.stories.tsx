@@ -77,7 +77,7 @@ function ListPanelExample(args: ListPanelProps) {
   const [radius, setRadius] = useState<Radius>('3');
 
   return (
-    <div className={styles.container}>
+    <>
       <ListPanel
         {...args}
         title={
@@ -102,7 +102,7 @@ function ListPanelExample(args: ListPanelProps) {
         onSelect={(selectedId) => updateArgs({ selectedId })}
       />
       <div className={styles.map} />
-    </div>
+    </>
   );
 }
 
@@ -152,6 +152,13 @@ const meta = preview.meta({
     target: { control: 'inline-radio', options: ['gas', 'ev'] },
     fetchedAt: { control: 'date' },
   },
+  decorators: [
+    (Story) => (
+      <div className={styles.container}>
+        <Story />
+      </div>
+    ),
+  ],
   render: (args) => ListPanelExample(args),
 });
 

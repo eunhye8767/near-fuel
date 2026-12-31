@@ -42,11 +42,13 @@ const meta = preview.meta({
       </div>
     ),
   },
-  render: (args) => (
-    <div className={styles.container}>
-      <Skeleton {...args} />
-    </div>
-  ),
+  decorators: [
+    (Story) => (
+      <div className={styles.container}>
+        <Story />
+      </div>
+    ),
+  ],
 });
 
 // 로딩 완료 전환 확인용

@@ -11,9 +11,7 @@ function MapMarkerExample(args: ComponentProps<typeof MapMarker>) {
   const [, updateArgs] = useArgs<ComponentProps<typeof MapMarker>>();
 
   return (
-    <div className={styles.container}>
-      <MapMarker {...args} onSelect={() => updateArgs({ selected: true })} />
-    </div>
+    <MapMarker {...args} onSelect={() => updateArgs({ selected: true })} />
   );
 }
 
@@ -31,6 +29,13 @@ const meta = preview.meta({
   argTypes: {
     target: { control: 'inline-radio', options: ['gas', 'ev'] },
   },
+  decorators: [
+    (Story) => (
+      <div className={styles.container}>
+        <Story />
+      </div>
+    ),
+  ],
   render: (args) => MapMarkerExample(args),
 });
 

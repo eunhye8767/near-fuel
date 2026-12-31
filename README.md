@@ -1365,6 +1365,7 @@
   - Controls로 바꿀 수 있는 옵션, boolean 값만 다른 스토리 작성 금지, 예: size, disabled, 기본 스토리 Controls에서 확인
   - 상태 스토리는 Controls로 바꿀 수 없는 pseudo 상태만 작성, hover, active, focus-visible
   - decorator가 필요한 확인용 스토리는 유지, 예: 말줄임 너비 제한
+  - 감싸는 마크업: `decorators`에 작성, `render`는 Controls 연동, args 변환, 조합 출력에만 사용
   - 기본 스토리 이름: Default
   - 버튼 스토리: Controls에 as, href 추가
 

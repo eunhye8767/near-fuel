@@ -12,11 +12,9 @@ function TabExample(args: ComponentProps<typeof Tab>) {
   const selected = args.items.find((item) => item.value === args.value);
 
   return (
-    <div className={styles.container}>
-      <Tab {...args} onChange={(value) => updateArgs({ value })}>
-        {selected?.label}
-      </Tab>
-    </div>
+    <Tab {...args} onChange={(value) => updateArgs({ value })}>
+      {selected?.label}
+    </Tab>
   );
 }
 
@@ -34,6 +32,13 @@ const meta = preview.meta({
     onChange: () => {},
     children: null,
   },
+  decorators: [
+    (Story) => (
+      <div className={styles.container}>
+        <Story />
+      </div>
+    ),
+  ],
   render: (args) => TabExample(args),
 });
 

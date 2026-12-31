@@ -11,9 +11,7 @@ function StationItemExample(args: ComponentProps<typeof StationItem>) {
   const [, updateArgs] = useArgs<ComponentProps<typeof StationItem>>();
 
   return (
-    <div className={styles.container}>
-      <StationItem {...args} onSelect={() => updateArgs({ selected: true })} />
-    </div>
+    <StationItem {...args} onSelect={() => updateArgs({ selected: true })} />
   );
 }
 
@@ -35,6 +33,13 @@ const meta = preview.meta({
   argTypes: {
     target: { control: 'inline-radio', options: ['gas', 'ev'] },
   },
+  decorators: [
+    (Story) => (
+      <div className={styles.container}>
+        <Story />
+      </div>
+    ),
+  ],
   render: (args) => StationItemExample(args),
 });
 

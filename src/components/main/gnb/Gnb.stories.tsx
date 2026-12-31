@@ -8,11 +8,13 @@ const meta = preview.meta({
   title: 'Components/Gnb',
   component: Gnb,
   parameters: { layout: 'centered' },
-  render: () => (
-    <div className={styles.container}>
-      <Gnb />
-    </div>
-  ),
+  decorators: [
+    (Story) => (
+      <div className={styles.container}>
+        <Story />
+      </div>
+    ),
+  ],
 });
 
 export const Default = meta.story();

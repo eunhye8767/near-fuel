@@ -234,9 +234,7 @@ function MapExample(args: MapProps) {
   const [, updateArgs] = useArgs<MapProps>();
 
   return (
-    <div className={styles.container}>
-      <Map {...args} onSelect={(selectedId) => updateArgs({ selectedId })} />
-    </div>
+    <Map {...args} onSelect={(selectedId) => updateArgs({ selectedId })} />
   );
 }
 
@@ -252,7 +250,7 @@ function PanelExample(args: MapProps) {
   const handleSelect = (selectedId: string) => updateArgs({ selectedId });
 
   return (
-    <div className={styles.container}>
+    <>
       <ListPanel
         title={
           <PageTitle
@@ -292,7 +290,7 @@ function PanelExample(args: MapProps) {
         panelDragging={panel.dragging}
         onSelect={handleSelect}
       />
-    </div>
+    </>
   );
 }
 
@@ -327,6 +325,13 @@ const meta = preview.meta({
     onMove: fn(),
     onError: fn(),
   },
+  decorators: [
+    (Story) => (
+      <div className={styles.container}>
+        <Story />
+      </div>
+    ),
+  ],
   render: (args) => MapExample(args),
 });
 
