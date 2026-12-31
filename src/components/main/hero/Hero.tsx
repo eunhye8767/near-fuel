@@ -3,9 +3,9 @@
 import Image from 'next/image';
 import { Fragment } from 'react';
 import editor from '@/assets/images/main/editor.png';
-import SvgIcon from '@/components/icon/SvgIcon';
 import { IMAGE_WIDTH } from '@/constants/image-width';
 import styles from './Hero.module.scss';
+import HeroTitle from './HeroTitle';
 
 // 코드 창이 최대 너비에 도달하는 화면 너비 px
 const EDITOR_MAX_SCREEN = Math.ceil(
@@ -24,12 +24,7 @@ export default function Hero() {
   return (
     <section className={styles.hero}>
       <div className={styles.visual}>
-        <h1 className={styles.title}>
-          <span className={styles.design}>DESIGN</span> <span>INTO</span>{' '}
-          <span>CODE</span>
-          <SvgIcon name="title-brace" motion className={styles.brace} />
-          <SvgIcon name="title-tag" motion className={styles.tag} />
-        </h1>
+        <HeroTitle />
       </div>
       <Image
         className={styles.editor}

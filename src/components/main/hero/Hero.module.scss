@@ -49,6 +49,12 @@ $-base: map.merge(
       map.get(color.$main, 'sky') 0 fn.em(8 + 3, map.get($-base, 'title-size')),
       transparent 0,
     ),
+    'box-top': fn.em(31, map.get($-base, 'title-size')) * -1,
+    'box-right': fn.em(13, map.get($-base, 'title-size')) * -1,
+    'box-bottom': fn.em(1, map.get($-base, 'title-size')) * -1,
+    'box-left': fn.em(10, map.get($-base, 'title-size')) * -1,
+    'box-y': calc(100% + fn.em(14, map.get($-base, 'title-size'))),
+    'box-x': calc(100% + fn.em(5, map.get($-base, 'title-size'))),
   )
 );
 
@@ -57,6 +63,7 @@ $-base: map.merge(
     --hero-line-direction: #{map.get($-base, 'line-direction', 'default')};
     --hero-word-weight: #{map.get($-base, 'word-weight', 'default')};
     --hero-word-color: #{map.get($-base, 'word-color', 'default')};
+    --hero-scroll-y: 0px;
 
     @include mx.pc {
       --hero-line-direction: #{map.get($-base, 'line-direction', 'pc')};
@@ -104,10 +111,8 @@ $-base: map.merge(
 
     &::before {
       position: absolute;
-      inset: (fn.em(31, map.get($-base, 'title-size')) * -1)
-        (fn.em(13, map.get($-base, 'title-size')) * -1)
-        (fn.em(1, map.get($-base, 'title-size')) * -1)
-        (fn.em(10, map.get($-base, 'title-size')) * -1);
+      inset: map.get($-base, 'box-top') map.get($-base, 'box-right')
+        map.get($-base, 'box-bottom') map.get($-base, 'box-left');
       padding: math.div(
         map.get($-base, 'handle-size') - map.get($-base, 'point-size'),
         2
@@ -134,6 +139,14 @@ $-base: map.merge(
         linear-gradient(0deg, map.get($-base, 'line')),
         linear-gradient(90deg, map.get($-base, 'line')),
         linear-gradient(270deg, map.get($-base, 'line'));
+
+      @media (prefers-reduced-motion: no-preference) {
+        opacity: 0;
+
+        .title.is-playing & {
+          animation: hero-box-resize 2.5s 0.5s both;
+        }
+      }
     }
   }
 
@@ -145,12 +158,48 @@ $-base: map.merge(
             'height': 194,
             'top': 115,
             'left': 189,
+            'origin': 12% 48%,
+            'delay': 3s,
+            'scroll': 0.3 * -1,
+            'paths': (
+                'first-child': (
+                    'name': hero-path-left,
+                    'duration': 3s,
+                    'delay': 3.6s,
+                  ),
+                'last-child': (
+                    'name': hero-path-right,
+                    'duration': 3s,
+                    'delay': 3.6s,
+                  ),
+              ),
           ),
         'tag': (
             'width': 220,
             'height': 134,
             'top': 276,
             'left': 433 * -1,
+            'origin': 88% 36%,
+            'delay': 3.3s,
+            'scroll': 0.15 * -1,
+            'paths': (
+                'first-child': (
+                    'name': hero-path-left,
+                    'duration': 2.4s,
+                    'delay': 4s,
+                  ),
+                'nth-child(2)': (
+                    'name': hero-path-tilt,
+                    'duration': 2.8s,
+                    'delay': 4.3s,
+                    'fill-box': true,
+                  ),
+                'last-child': (
+                    'name': hero-path-right,
+                    'duration': 2.4s,
+                    'delay': 4s,
+                  ),
+              ),
           )
       )
   {
@@ -166,6 +215,38 @@ $-base: map.merge(
         50% + fn.em(map.get($icon, 'left'), map.get($-base, 'title-size'))
       );
       color: map.get(color.$main, 'lime');
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform-origin: map.get($icon, 'origin');
+        scale: 0;
+        translate: 0 calc(var(--hero-scroll-y) * map.get($icon, 'scroll'));
+
+        svg {
+          overflow: visible;
+        }
+
+        .title.is-playing & {
+          animation: hero-symbol-pop 0.5s cubic-bezier(0.34, 1.7, 0.5, 1)
+            map.get($icon, 'delay') both;
+
+          @each $child, $path in map.get($icon, 'paths') {
+            path:#{$child} {
+              @if map.get($path, 'fill-box') {
+                transform-origin: center;
+                transform-box: fill-box;
+              }
+
+              animation: map.get($path, 'name')
+                map.get($path, 'duration')
+                cubic-bezier(0.45, 0, 0.55, 1)
+                map.get($path, 'delay')
+                infinite
+                alternate
+                backwards;
+            }
+          }
+        }
+      }
     }
   }
 
@@ -215,5 +296,84 @@ $-base: map.merge(
   .name {
     --hero-word-weight: #{map.get($-base, 'word-weight', 'name')};
     --hero-word-color: #{map.get($-base, 'word-color', 'name')};
+  }
+
+  @keyframes hero-box-resize {
+    @each $step, $block, $right, $left, $opacity,
+      $timing
+        in (
+          0% 0.5 0.5 0.5 0 cubic-bezier(0.22, 1, 0.36, 1),
+          3% null null null 1 null,
+          20% 0 0.24 0.24 1 cubic-bezier(0.45, 0, 0.4, 1),
+          34% 0 0.44 0.08 null cubic-bezier(0.45, 0, 0.4, 1),
+          47% 0 0.06 0.36 null cubic-bezier(0.45, 0, 0.4, 1),
+          59% 0 0.3 0.16 null cubic-bezier(0.45, 0, 0.4, 1),
+          72% 0 0.62 0 null linear,
+          78% 0 0.62 0 null cubic-bezier(0.3, 0, 0.15, 1),
+          100% 0 0 0 1 null
+        )
+    {
+      #{$step} {
+        @if $block {
+          inset: calc(
+              map.get($-base, 'box-top') + map.get($-base, 'box-y') * $block
+            )
+            calc(
+              map.get($-base, 'box-right') + map.get($-base, 'box-x') * $right
+            )
+            calc(
+              map.get($-base, 'box-bottom') + map.get($-base, 'box-y') * $block
+            )
+            calc(
+              map.get($-base, 'box-left') + map.get($-base, 'box-x') * $left
+            );
+        }
+
+        opacity: $opacity;
+        animation-timing-function: $timing;
+      }
+    }
+  }
+
+  @keyframes hero-symbol-pop {
+    from {
+      rotate: 25deg * -1;
+      scale: 0;
+    }
+
+    to {
+      rotate: 0deg;
+      scale: 1;
+    }
+  }
+
+  @keyframes hero-path-left {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(8px * -1);
+    }
+  }
+
+  @keyframes hero-path-right {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(8px);
+    }
+  }
+
+  @keyframes hero-path-tilt {
+    from {
+      transform: rotate(5deg * -1);
+    }
+
+    to {
+      transform: rotate(7deg);
+    }
   }
 }
