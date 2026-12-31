@@ -12,12 +12,8 @@ $radius: (
   'full': fn.rem(1000),
 );
 
-// ---- breakpoint ----
-$breakpoint: (
-  'mobile-min': 360px,
-  'tablet': 768px,
-  'pc': 1024px,
-);
+// ---- breakpoint (src/constants/breakpoint.ts에서 관리) ----
+$breakpoint: () !default;
 
 // ---- fluid-width ----
 $fluid-width: fn.$fluid-width;

@@ -103,6 +103,7 @@
 - var() 대체값은 공통 mixin에서 공통 기본값을 지정할 때만 사용, 미지원 단위의 같은 속성 2줄 선언은 대상 아님
 - 공통 mixin: 묶음 전체가 쓰는 값만 작성, 일부 컴포넌트만 쓰는 값은 그 컴포넌트에서 선언, global.scss 초기화에 있는 선언 다시 작성 금지
 - transition은 속성이 바뀌는 그 요소에 선언
+- 브레이크포인트 값은 src/constants/breakpoint.ts에서만 수정, SCSS는 v.$breakpoint와 화면 구분 mixin, TS와 TSX는 BREAKPOINT 사용, 숫자 직접 작성 금지
 
 ## 색
 - 시안 색상 코드는 src/styles/base/_color.scss의 같은 값 토큰으로 변환, 직접 쓴 색상 코드 금지, 사용자가 확정한 BoxButton primary 비활성 색은 예외

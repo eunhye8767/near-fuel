@@ -3,6 +3,7 @@
 import { defineMain } from '@storybook/nextjs-vite/node';
 import { mergeConfig } from 'vite';
 import svgr from 'vite-plugin-svgr';
+import { SASS_OPTIONS } from '../sass.config.ts';
 
 // 아이콘, 로고 초기화, 크기는 CSS로 제어
 function svgrPlugin(include: string, currentColor: boolean) {
@@ -74,8 +75,8 @@ export default defineMain({
     return mergeConfig(config, {
       // tsconfig.json @/ 경로
       resolve: { tsconfigPaths: true },
-      // next.config.ts sassOptions와 동일한 @use 경로 기준
-      css: { preprocessorOptions: { scss: { loadPaths: ['src/styles'] } } },
+      // next.config.ts sassOptions와 동일한 Sass 옵션
+      css: { preprocessorOptions: { scss: SASS_OPTIONS } },
       // next.config.ts turbopack.rules와 동일한 폴더별 svg 변환
       plugins: [
         // 아이콘, 색은 CSS로 제어

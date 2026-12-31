@@ -1,6 +1,7 @@
 // next.config.ts
 
 import type { NextConfig } from 'next';
+import { SASS_OPTIONS } from './sass.config.ts';
 
 type TurbopackRule = NonNullable<
   NonNullable<NextConfig['turbopack']>['rules']
@@ -47,10 +48,8 @@ function svgrRule(currentColor: boolean): TurbopackRule {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  // SCSS @use 경로 기준
-  sassOptions: {
-    loadPaths: ['src/styles'],
-  },
+  // SCSS @use 경로 기준, breakpoint 전달
+  sassOptions: SASS_OPTIONS,
   // 폴더별 svg 변환 방식
   turbopack: {
     rules: {

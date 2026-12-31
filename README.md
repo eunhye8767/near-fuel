@@ -324,6 +324,7 @@
   // next.config.ts
 
   import type { NextConfig } from 'next';
+  import { SASS_OPTIONS } from './sass.config.ts';
 
   type TurbopackRule = NonNullable<
     NonNullable<NextConfig['turbopack']>['rules']
@@ -370,10 +371,8 @@
   const nextConfig: NextConfig = {
     cacheComponents: true,
     partialPrefetching: true,
-    // SCSS @use 경로 기준
-    sassOptions: {
-      loadPaths: ['src/styles'],
-    },
+    // SCSS @use 경로 기준, breakpoint 전달
+    sassOptions: SASS_OPTIONS,
     // 폴더별 svg 변환 방식
     turbopack: {
       rules: {
@@ -444,10 +443,10 @@
 
   ```ts
   // next.config.ts
-  // SCSS @use 경로 기준
-  sassOptions: {
-    loadPaths: ['src/styles'],
-  },
+  import { SASS_OPTIONS } from './sass.config.ts';
+
+  // SCSS @use 경로 기준, breakpoint 전달
+  sassOptions: SASS_OPTIONS,
   ```
 
   ```tsx
@@ -504,6 +503,45 @@
 
      return null;
    }
+   ```
+
+  </details>
+
+  <details>
+  <summary>8.8.2. <code>sass.config.ts</code> 소스 보기</summary>
+
+   ```ts
+   // sass.config.ts
+
+   import { BREAKPOINT } from './src/constants/breakpoint.ts';
+
+   // abstracts/variables의 $breakpoint 전달 값
+   const BREAKPOINT_MAP = Object.entries(BREAKPOINT)
+     .map(([key, value]) => `'${key}': ${value}px`)
+     .join(', ');
+
+   // next.config.ts, .storybook/main.ts 공통 Sass 옵션
+   export const SASS_OPTIONS = {
+     // SCSS @use 경로 기준
+     loadPaths: ['src/styles'],
+     additionalData: `@use 'abstracts/variables' with ($breakpoint: (${BREAKPOINT_MAP}));`,
+   };
+   ```
+
+  </details>
+
+  <details>
+  <summary>8.8.3. <code>src/constants/breakpoint.ts</code> 소스 보기</summary>
+
+   ```ts
+   // src/constants/breakpoint.ts
+
+   // 화면 구분 시작 너비 px
+   export const BREAKPOINT = Object.freeze({
+     'mobile-min': 360,
+     tablet: 768,
+     pc: 1024,
+   });
    ```
 
   </details>
@@ -857,6 +895,7 @@
    // next.config.ts
 
    import type { NextConfig } from 'next';
+   import { SASS_OPTIONS } from './sass.config.ts';
 
    type TurbopackRule = NonNullable<
      NonNullable<NextConfig['turbopack']>['rules']
@@ -903,10 +942,8 @@
    const nextConfig: NextConfig = {
      cacheComponents: true,
      partialPrefetching: true,
-     // SCSS @use 경로 기준
-     sassOptions: {
-       loadPaths: ['src/styles'],
-     },
+     // SCSS @use 경로 기준, breakpoint 전달
+     sassOptions: SASS_OPTIONS,
      // 폴더별 svg 변환 방식
      turbopack: {
        rules: {
@@ -1178,6 +1215,7 @@
    import { defineMain } from '@storybook/nextjs-vite/node';
    import { mergeConfig } from 'vite';
    import svgr from 'vite-plugin-svgr';
+   import { SASS_OPTIONS } from '../sass.config.ts';
 
    // 아이콘, 로고 초기화, 크기는 CSS로 제어
    function svgrPlugin(include: string, currentColor: boolean) {
@@ -1249,8 +1287,8 @@
        return mergeConfig(config, {
          // tsconfig.json @/ 경로
          resolve: { tsconfigPaths: true },
-         // next.config.ts sassOptions와 동일한 @use 경로 기준
-         css: { preprocessorOptions: { scss: { loadPaths: ['src/styles'] } } },
+         // next.config.ts sassOptions와 동일한 Sass 옵션
+         css: { preprocessorOptions: { scss: SASS_OPTIONS } },
          // next.config.ts turbopack.rules와 동일한 폴더별 svg 변환
          plugins: [
            // 아이콘, 색은 CSS로 제어
@@ -1265,7 +1303,8 @@
    });
    ```
 
-   - SVG, Sass 경로: `next.config.ts` 값이 적용되지 않아 같은 값 작성, 변경 시 함께 수정
+   - SVG 변환: `next.config.ts` 값이 적용되지 않아 같은 값 작성, 변경 시 함께 수정
+   - Sass 옵션: `next.config.ts`와 `sass.config.ts`를 함께 사용, `sass.config.ts`에서만 수정
    - `resolve.tsconfigPaths`: Storybook에서 경로 별칭 `@/`, `@sb-config/` 사용
 
   </details>
