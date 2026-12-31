@@ -33,10 +33,6 @@ $-base: (
     'default': fn.rem(10),
     'hover': 0,
   ),
-  'scale': (
-    'default': 1,
-    'active': 0.94,
-  ),
 );
 
 @layer components {
@@ -46,7 +42,6 @@ $-base: (
     --gnb-text-translate: #{map.get($-base, 'text-translate', 'default')};
     --gnb-dot-opacity: #{map.get($-base, 'dot-opacity', 'default')};
     --gnb-dot-translate: #{map.get($-base, 'dot-translate', 'default')};
-    --gnb-scale: #{map.get($-base, 'scale', 'default')};
     --gnb-motion-duration: 0s;
 
     position: fixed;
@@ -77,10 +72,7 @@ $-base: (
 
     background: var(--gnb-home-bg-color);
     border-radius: map.get($-base, 'radius');
-    transform: scale(var(--gnb-scale));
-    transition:
-      background-color map.get($-base, 'duration'),
-      transform var(--gnb-motion-duration);
+    transition: background-color map.get($-base, 'duration');
 
     @include mx.hover-only {
       --gnb-home-bg-color: #{map.get($-base, 'home-bg-color', 'hover')};
@@ -88,7 +80,6 @@ $-base: (
 
     @include mx.pressed {
       --gnb-home-bg-color: #{map.get($-base, 'home-bg-color', 'hover')};
-      --gnb-scale: #{map.get($-base, 'scale', 'active')};
     }
   }
 
@@ -123,8 +114,6 @@ $-base: (
     position: relative;
     height: map.get(v.$gnb, 'height');
     border-radius: map.get($-base, 'radius');
-    transform: scale(var(--gnb-scale));
-    transition: transform var(--gnb-motion-duration);
 
     &::after {
       @include mx.size(fn.rem(6));
@@ -144,6 +133,13 @@ $-base: (
         transform var(--gnb-motion-duration);
     }
 
+    &.is-active {
+      --gnb-text-color: #{map.get($-base, 'text-color', 'hover')};
+      --gnb-text-translate: #{map.get($-base, 'text-translate', 'hover')};
+      --gnb-dot-opacity: #{map.get($-base, 'dot-opacity', 'hover')};
+      --gnb-dot-translate: #{map.get($-base, 'dot-translate', 'hover')};
+    }
+
     @include mx.hover-only {
       --gnb-text-color: #{map.get($-base, 'text-color', 'hover')};
       --gnb-text-translate: #{map.get($-base, 'text-translate', 'hover')};
@@ -156,7 +152,6 @@ $-base: (
       --gnb-text-translate: #{map.get($-base, 'text-translate', 'hover')};
       --gnb-dot-opacity: #{map.get($-base, 'dot-opacity', 'hover')};
       --gnb-dot-translate: #{map.get($-base, 'dot-translate', 'hover')};
-      --gnb-scale: #{map.get($-base, 'scale', 'active')};
     }
   }
 
@@ -169,6 +164,7 @@ $-base: (
       $family: fonts.$family-s-core-dream
     );
 
+    text-transform: capitalize;
     transform: translateY(var(--gnb-text-translate));
     transition:
       color map.get($-base, 'duration'),
