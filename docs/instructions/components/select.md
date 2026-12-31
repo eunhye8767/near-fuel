@@ -23,12 +23,12 @@
 div.select
 ├ button.trigger type="button" role="combobox"
 │ ├ span.label, 선택 항목 label
-│ └ SvgIcon.arrow chevron-down-bold
+│ └ SvgIcon.arrow chevron-down2-line
 └ ul.list role="listbox"
   └ li.option role="option", options 수만큼 반복
     └ span.item
       ├ span.text
-      └ SvgIcon.check check-bold, 선택 항목만 출력
+      └ SvgIcon.check check-line, 선택 항목만 출력
 ```
 - 트리거: aria-haspopup="listbox", aria-expanded, aria-controls는 목록 id, 열림 중 aria-activedescendant는 커서 항목 id
 - 트리거 aria-label: "{label} {선택 항목 label}, {label} 변경"
