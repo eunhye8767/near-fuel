@@ -45,12 +45,12 @@ $-base: (
     overscroll-behavior-x: none;
     scroll-padding-inline: var(--filterchip-list-padding-x);
 
-    @each $screen, $min in v.$breakpoint {
-      @if map.has-key(v.$screen-padding-x, $screen) {
-        @include mx.mq($min: $min) {
-          --filterchip-list-padding-x: #{map.get(v.$screen-padding-x, $screen)};
-        }
-      }
+    @include mx.tablet {
+      --filterchip-list-padding-x: #{map.get(v.$screen-padding-x, 'tablet')};
+    }
+
+    @include mx.pc {
+      --filterchip-list-padding-x: #{map.get(v.$screen-padding-x, 'pc')};
     }
   }
 
@@ -76,14 +76,30 @@ $-base: (
 
     &:not(.is-selected) {
       @include mx.hover-only {
-        --filterchip-border-color: #{map.get($-base, 'border-color', 'selected')};
-        --filterchip-border-inset: #{map.get($-base, 'border-inset', 'selected')};
+        --filterchip-border-color: #{map.get(
+            $-base,
+            'border-color',
+            'selected'
+          )};
+        --filterchip-border-inset: #{map.get(
+            $-base,
+            'border-inset',
+            'selected'
+          )};
       }
 
       @include mx.pressed {
         --filterchip-bg-color: #{map.get($-base, 'bg-color', 'active')};
-        --filterchip-border-color: #{map.get($-base, 'border-color', 'selected')};
-        --filterchip-border-inset: #{map.get($-base, 'border-inset', 'selected')};
+        --filterchip-border-color: #{map.get(
+            $-base,
+            'border-color',
+            'selected'
+          )};
+        --filterchip-border-inset: #{map.get(
+            $-base,
+            'border-inset',
+            'selected'
+          )};
       }
     }
 

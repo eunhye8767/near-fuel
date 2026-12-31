@@ -70,7 +70,7 @@ section.hero
 | 화면 | line | word |
 | --- | --- | --- |
 | 기본 | --hero-line-direction column, 세로 배치, 가로 가운데 | 한 줄에 하나, 전체 6줄 |
-| v.$breakpoint 'pc' 이상 | --hero-line-direction row, 가로 배치, 간격 mx.fluid 16~28 | 두 word가 flex 1 1 0으로 같은 너비, 왼쪽 word는 오른쪽 정렬, 오른쪽 word는 왼쪽 정렬 |
+| mx.pc 1024 이상 | --hero-line-direction row, 가로 배치, 간격 mx.fluid 16~28 | 두 word가 flex 1 1 0으로 같은 너비, 왼쪽 word는 오른쪽 정렬, 오른쪽 word는 왼쪽 정렬 |
 
 - PC 가운데 기준: 두 word 사이, 세 줄 모두 같은 기준선 사용
 

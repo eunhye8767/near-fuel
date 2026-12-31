@@ -23,7 +23,6 @@ $-base: (
       map.get(color.$surface, 'white'),
       map.get(color.$surface, 'white')
     ),
-  'pc': map.get(v.$breakpoint, 'pc'),
   'line-direction': (
     'default': column,
     'pc': row,
@@ -59,7 +58,7 @@ $-base: map.merge(
     --hero-word-weight: #{map.get($-base, 'word-weight', 'default')};
     --hero-word-color: #{map.get($-base, 'word-color', 'default')};
 
-    @include mx.mq($min: map.get($-base, 'pc')) {
+    @include mx.pc {
       --hero-line-direction: #{map.get($-base, 'line-direction', 'pc')};
     }
   }
@@ -187,7 +186,7 @@ $-base: map.merge(
   .line {
     @include mx.flex(flex, var(--hero-line-direction), center);
 
-    @include mx.mq($min: map.get($-base, 'pc')) {
+    @include mx.pc {
       @include mx.fluid(gap, 16, 28);
     }
   }
@@ -204,7 +203,7 @@ $-base: map.merge(
 
     white-space: nowrap;
 
-    @include mx.mq($min: map.get($-base, 'pc')) {
+    @include mx.pc {
       flex: 1 1 0;
 
       &:first-child {

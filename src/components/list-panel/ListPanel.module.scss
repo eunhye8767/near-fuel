@@ -7,7 +7,6 @@
 @use 'base/color' as color;
 
 $-base: (
-  'pc': map.get(v.$breakpoint, 'pc'),
   'width': fn.rem(420),
   'gap': fn.rem(12),
   'handle-height': fn.rem(26),
@@ -62,16 +61,14 @@ $-base: (
         'default'
       )};
 
-    @each $screen, $min in v.$breakpoint {
-      @if map.has-key(v.$screen-padding-x, $screen) {
-        @include mx.mq($min: $min) {
-          --listpanel-padding-x: #{map.get(v.$screen-padding-x, $screen)};
-        }
-      }
+    @include mx.tablet {
+      --listpanel-padding-x: #{map.get(v.$screen-padding-x, 'tablet')};
     }
 
-    @include mx.mq($min: map.get($-base, 'pc')) {
+    @include mx.pc {
       @include mx.flex($direction: column);
+
+      --listpanel-padding-x: #{map.get(v.$screen-padding-x, 'pc')};
 
       position: absolute;
       top: 0;
@@ -148,7 +145,7 @@ $-base: (
       --listpanel-handle-color: #{map.get($-base, 'handle-color', 'active')};
     }
 
-    @include mx.mq($min: map.get($-base, 'pc')) {
+    @include mx.pc {
       position: static;
       z-index: auto;
       flex: 1 1 0;
@@ -163,7 +160,7 @@ $-base: (
     right: var(--listpanel-padding-x);
     bottom: calc(100% + #{fn.rem(10)});
 
-    @include mx.mq($min: map.get($-base, 'pc')) {
+    @include mx.pc {
       position: fixed;
       right: fn.rem(20);
       bottom: fn.rem(28);
@@ -196,7 +193,7 @@ $-base: (
       --listpanel-handle-color: #{map.get($-base, 'handle-color', 'active')};
     }
 
-    @include mx.mq($min: map.get($-base, 'pc')) {
+    @include mx.pc {
       display: none;
     }
   }
@@ -209,7 +206,7 @@ $-base: (
     min-height: 0;
     padding-inline: var(--listpanel-padding-x);
 
-    @include mx.mq($min: map.get($-base, 'pc')) {
+    @include mx.pc {
       padding-top: map.get($-base, 'handle-height');
     }
   }
@@ -230,7 +227,7 @@ $-base: (
   .chips {
     touch-action: pan-x pinch-zoom;
 
-    @include mx.mq($min: map.get($-base, 'pc')) {
+    @include mx.pc {
       touch-action: auto;
     }
   }
@@ -261,7 +258,7 @@ $-base: (
       }
     }
 
-    @include mx.mq($min: map.get($-base, 'pc')) {
+    @include mx.pc {
       touch-action: auto;
     }
   }
@@ -287,7 +284,7 @@ $-base: (
   .toggle {
     display: none;
 
-    @include mx.mq($min: map.get($-base, 'pc')) {
+    @include mx.pc {
       @include mx.flex(flex, row, center, center);
       @include mx.size(fn.rem(24), fn.rem(56));
       @include mx.focus-ring($offset: -3px);

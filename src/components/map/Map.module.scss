@@ -4,7 +4,6 @@
 @use 'sass:math';
 @use 'abstracts/functions' as fn;
 @use 'abstracts/mixins' as mx;
-@use 'abstracts/variables' as v;
 @use 'base/color' as color;
 
 @layer components {
@@ -23,7 +22,7 @@
     position: absolute;
     inset: 0 0 var(--map-panel-height);
 
-    @include mx.mq($min: map.get(v.$breakpoint, 'pc')) {
+    @include mx.pc {
       --map-panel-height: 0;
     }
   }
