@@ -235,7 +235,7 @@ export default function Select({
       >
         <span className={styles.label}>{selected.label}</span>
         <SvgIcon
-          name="chevron-down-bold"
+          name="chevron-down2-line"
           noShrink
           className={[styles.arrow, openedClass].filter(Boolean).join(' ')}
         />
@@ -269,7 +269,7 @@ export default function Select({
                 <span className={styles.text}>{option.label}</span>
                 {isSelected && (
                   <SvgIcon
-                    name="check-bold"
+                    name="check-line"
                     noShrink
                     className={styles.check}
                   />
