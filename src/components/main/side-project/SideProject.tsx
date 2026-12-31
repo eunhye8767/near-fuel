@@ -3,21 +3,13 @@
 import Image from 'next/image';
 import phoneComplete from '@/assets/images/main/phone-complete.png';
 import phoneFrame from '@/assets/images/main/phone-frame.png';
+import { BREAKPOINT } from '@/constants/breakpoint';
+import { IMAGE_WIDTH } from '@/constants/image-width';
 import sideProject from '@/data/side-project.json';
 import styles from './SideProject.module.scss';
 
-// 폰 최대 너비 px
-const PHONE_MAX_WIDTH = 520;
-// 폰이 최대 너비에 도달하는 화면 너비 px
-const PHONE_MAX_SCREEN = 1280;
-// 태블릿 시작 화면 너비 px
-const TABLET_SCREEN = 768;
-// 768 이상 폰 너비의 화면 너비 비율 vw
-const PHONE_TABLET_VIEWPORT_WIDTH = 50;
-// 768 미만 폰 너비의 화면 너비 비율 vw
-const PHONE_MOBILE_VIEWPORT_WIDTH = 74;
 // 폰 srcset 선택 기준 너비
-const PHONE_SIZES = `(min-width: ${PHONE_MAX_SCREEN}px) ${PHONE_MAX_WIDTH}px, (min-width: ${TABLET_SCREEN}px) ${PHONE_TABLET_VIEWPORT_WIDTH}vw, ${PHONE_MOBILE_VIEWPORT_WIDTH}vw`;
+const PHONE_SIZES = `(min-width: ${IMAGE_WIDTH.phone.maxScreen}px) ${IMAGE_WIDTH.phone.max}px, (min-width: ${BREAKPOINT.tablet}px) ${IMAGE_WIDTH.phone.tabletViewport}vw, ${IMAGE_WIDTH.phone.mobileViewport}vw`;
 // 선택된 단계 순서
 const ACTIVE_STEP_INDEX = sideProject.steps.length - 1;
 

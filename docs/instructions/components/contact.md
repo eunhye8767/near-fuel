@@ -52,7 +52,7 @@ section#contact.contact aria-labelledby="contact-title"
 
 - 동의: 필수, 조건 문구 수집 동의
 - 최대 글자 수: maxLength로 제한
-- 최소, 최대 글자 수: Contact.tsx의 NAME_MIN_LENGTH, NAME_MAX_LENGTH, EMAIL_MAX_LENGTH, MESSAGE_MIN_LENGTH, MESSAGE_MAX_LENGTH 상수, 조건 문구와 count도 같은 상수 사용
+- 최소, 최대 글자 수: src/constants/contact.ts의 CONTACT_LENGTH 상수, 조건 문구와 count도 같은 상수 사용
 - 이름, 이메일 입력칸 목록: Contact.tsx의 IDENTITY_FIELDS 상수 배열
 - 입력 조건 목록: Contact.tsx의 RULES 상수 배열
 - 세 입력칸 autoComplete: off, 복사와 붙여넣기 제한 없음

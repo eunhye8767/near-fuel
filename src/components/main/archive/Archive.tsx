@@ -2,6 +2,8 @@
 
 import Image, { type StaticImageData } from 'next/image';
 import SvgIcon from '@/components/icon/SvgIcon';
+import { BREAKPOINT } from '@/constants/breakpoint';
+import { IMAGE_WIDTH } from '@/constants/image-width';
 import archive from '@/data/archive.json';
 import styles from './Archive.module.scss';
 
@@ -23,14 +25,8 @@ const TABS = Object.freeze([
 const SELECTED_TAB_INDEX = 0;
 // 선택된 카드 순서
 const ACTIVE_ITEM_INDEX = 0;
-// 1024 이상 카드 너비 px
-const ITEM_PC_WIDTH = 380;
-// 1023 이하 카드 너비 vw
-const ITEM_DEFAULT_WIDTH = 80;
-// PC 시작 화면 너비 px
-const PC_SCREEN = 1024;
 // 썸네일 srcset 선택 기준 너비
-const IMAGE_SIZES = `(min-width: ${PC_SCREEN}px) ${ITEM_PC_WIDTH}px, ${ITEM_DEFAULT_WIDTH}vw`;
+const IMAGE_SIZES = `(min-width: ${BREAKPOINT.pc}px) ${IMAGE_WIDTH.archive.pc}px, ${IMAGE_WIDTH.archive.viewport}vw`;
 
 // 탭별 카드 수
 function countItems(category: string | null) {

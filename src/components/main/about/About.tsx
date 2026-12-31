@@ -5,17 +5,12 @@ import profile from '@/assets/images/main/profile.jpg';
 import WriteAbout from '@/assets/images/motion/write-about.svg';
 import WriteMe from '@/assets/images/motion/write-me.svg';
 import SvgIcon from '@/components/icon/SvgIcon';
+import { IMAGE_WIDTH } from '@/constants/image-width';
 import about from '@/data/about.json';
 import styles from './About.module.scss';
 
-// 사진 최대 너비 px
-const PHOTO_MAX_WIDTH = 320;
-// 사진이 최대 너비에 도달하는 화면 너비 px
-const PHOTO_MAX_SCREEN = 1024;
-// 사진 너비의 화면 너비 비율 vw
-const PHOTO_VIEWPORT_WIDTH = 44;
 // 사진 srcset 선택 기준 너비
-const PHOTO_SIZES = `(min-width: ${PHOTO_MAX_SCREEN}px) ${PHOTO_MAX_WIDTH}px, ${PHOTO_VIEWPORT_WIDTH}vw`;
+const PHOTO_SIZES = `(min-width: ${IMAGE_WIDTH.photo.maxScreen}px) ${IMAGE_WIDTH.photo.max}px, ${IMAGE_WIDTH.photo.viewport}vw`;
 // 기술, 도구 목록
 const LISTS = Object.freeze([
   {

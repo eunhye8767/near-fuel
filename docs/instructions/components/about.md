@@ -147,7 +147,7 @@ section.about
 - SKILLS, TOOLS 목록: ul에 role="list" 지정
 - 새 창 링크: target="_blank", rel="noopener", 링크 안 sr-only "새 창 열림"
 - span 사이 공백: 이력서 링크 접근성 이름 "이력서 경력기술서 새 창 열림" 유지
-- 사진 로드: 지연 로드, sizes는 About.tsx의 PHOTO_ 상수로 계산
+- 사진 로드: 지연 로드, sizes는 src/constants/image-width.ts의 IMAGE_WIDTH.photo로 계산
 
 ## 글씨 애니메이션
 - svg 구조: mask 안 path의 stroke가 text를 드러냄, path id는 write-about-1~10, write-me-1~4

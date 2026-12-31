@@ -2,20 +2,11 @@
 
 import { Fragment } from 'react';
 import SvgIcon from '@/components/icon/SvgIcon';
+import { CONTACT_LENGTH } from '@/constants/contact';
 import styles from './Contact.module.scss';
 
 // 제목 id
 const TITLE_ID = 'contact-title';
-// 이름 최소 글자 수
-const NAME_MIN_LENGTH = 2;
-// 이름 최대 글자 수
-const NAME_MAX_LENGTH = 10;
-// 이메일 최대 글자 수
-const EMAIL_MAX_LENGTH = 254;
-// 제안 내용 최소 글자 수
-const MESSAGE_MIN_LENGTH = 10;
-// 제안 내용 최대 글자 수
-const MESSAGE_MAX_LENGTH = 200;
 // 이름, 이메일 입력칸
 const IDENTITY_FIELDS = Object.freeze([
   {
@@ -23,21 +14,21 @@ const IDENTITY_FIELDS = Object.freeze([
     type: 'text',
     label: '이름',
     placeholder: '이름',
-    maxLength: NAME_MAX_LENGTH,
+    maxLength: CONTACT_LENGTH.name.max,
   },
   {
     name: 'email',
     type: 'email',
     label: '이메일',
     placeholder: 'email@ex.com',
-    maxLength: EMAIL_MAX_LENGTH,
+    maxLength: CONTACT_LENGTH.email.max,
   },
 ]);
 // 입력 조건
 const RULES = Object.freeze([
-  { name: 'name', text: `이름 ${NAME_MIN_LENGTH}자 이상` },
+  { name: 'name', text: `이름 ${CONTACT_LENGTH.name.min}자 이상` },
   { name: 'email', text: '이메일 형식' },
-  { name: 'message', text: `제안 내용 ${MESSAGE_MIN_LENGTH}자 이상` },
+  { name: 'message', text: `제안 내용 ${CONTACT_LENGTH.message.min}자 이상` },
   { name: 'agree', text: '수집 동의' },
 ]);
 
@@ -89,7 +80,7 @@ export default function Contact() {
                 className={styles['message-input']}
                 name="message"
                 placeholder="제안 내용"
-                maxLength={MESSAGE_MAX_LENGTH}
+                maxLength={CONTACT_LENGTH.message.max}
                 autoComplete="off"
                 required
                 aria-describedby={getRuleId('message')}
@@ -113,7 +104,7 @@ export default function Contact() {
               </label>
               <p className={styles.count}>
                 <span className="sr-only">남은 글자 수 </span>
-                {MESSAGE_MAX_LENGTH}/{MESSAGE_MAX_LENGTH}
+                {CONTACT_LENGTH.message.max}/{CONTACT_LENGTH.message.max}
               </p>
             </div>
           </div>

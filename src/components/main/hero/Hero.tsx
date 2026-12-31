@@ -4,18 +4,15 @@ import Image from 'next/image';
 import { Fragment } from 'react';
 import editor from '@/assets/images/main/editor.png';
 import SvgIcon from '@/components/icon/SvgIcon';
+import { IMAGE_WIDTH } from '@/constants/image-width';
 import styles from './Hero.module.scss';
 
-// 코드 창 최대 너비 px
-const EDITOR_MAX_WIDTH = 1280;
-// 코드 창 너비의 화면 너비 비율 vw
-const EDITOR_VIEWPORT_WIDTH = 90;
 // 코드 창이 최대 너비에 도달하는 화면 너비 px
 const EDITOR_MAX_SCREEN = Math.ceil(
-  (EDITOR_MAX_WIDTH * 100) / EDITOR_VIEWPORT_WIDTH,
+  (IMAGE_WIDTH.editor.max * 100) / IMAGE_WIDTH.editor.viewport,
 );
 // 코드 창 srcset 선택 기준 너비
-const EDITOR_SIZES = `(min-width: ${EDITOR_MAX_SCREEN}px) ${EDITOR_MAX_WIDTH}px, ${EDITOR_VIEWPORT_WIDTH}vw`;
+const EDITOR_SIZES = `(min-width: ${EDITOR_MAX_SCREEN}px) ${IMAGE_WIDTH.editor.max}px, ${IMAGE_WIDTH.editor.viewport}vw`;
 // 문구 줄별 왼쪽, 오른쪽 단어
 const PHRASE_LINES = Object.freeze([
   [{ text: '디자인과' }, { text: '구현의' }],

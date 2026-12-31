@@ -130,7 +130,7 @@ section#projects.side-project
 - steps: ol에 role="list" 지정
 - 선택된 단계: aria-current="step"
 - frame 이미지: alt=""로 낭독 제외
-- 이미지 로드: 지연 로드, sizes는 SideProject.tsx의 PHONE_ 상수와 TABLET_SCREEN으로 계산
+- 이미지 로드: 지연 로드, sizes는 src/constants/image-width.ts의 IMAGE_WIDTH.phone과 src/constants/breakpoint.ts의 BREAKPOINT.tablet으로 계산
 - href 없는 링크: 포커스 대상에서 제외, 주소를 넣으면 Tab 이동 대상에 포함
 
 ## 스토리

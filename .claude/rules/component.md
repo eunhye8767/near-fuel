@@ -104,6 +104,9 @@
 - 공통 mixin: 묶음 전체가 쓰는 값만 작성, 일부 컴포넌트만 쓰는 값은 그 컴포넌트에서 선언, global.scss 초기화에 있는 선언 다시 작성 금지
 - transition은 속성이 바뀌는 그 요소에 선언
 - 브레이크포인트 값은 src/constants/breakpoint.ts에서만 수정, SCSS는 v.$breakpoint와 화면 구분 mixin, TS와 TSX는 BREAKPOINT 사용, 숫자 직접 작성 금지
+- 이미지 sizes 계산용 너비는 src/constants/image-width.ts에 작성, 같은 너비가 SCSS에도 있으므로 변경 시 함께 수정
+- 폼 입력 제한 값은 src/constants/contact.ts에 작성, 화면과 서버 검사에서 같은 값 사용
+- 한 컴포넌트에서만 사용하는 상수는 컴포넌트 파일에 유지
 
 ## 색
 - 시안 색상 코드는 src/styles/base/_color.scss의 같은 값 토큰으로 변환, 직접 쓴 색상 코드 금지, 사용자가 확정한 BoxButton primary 비활성 색은 예외

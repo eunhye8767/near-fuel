@@ -80,7 +80,7 @@ section.hero
 - 기호: SvgIcon의 aria-hidden="true"로 낭독 제외
 - 코드 창 이미지: alt=""로 낭독 제외
 - 조절 상자: content가 빈 문자열인 가상 요소로 낭독 제외
-- 코드 창 이미지 로드: preload로 먼저 로드, sizes는 Hero.tsx의 EDITOR_ 상수로 계산
+- 코드 창 이미지 로드: preload로 먼저 로드, sizes는 src/constants/image-width.ts의 IMAGE_WIDTH.editor로 계산
 
 ## 스토리
 - title "Components/Hero", layout fullscreen
