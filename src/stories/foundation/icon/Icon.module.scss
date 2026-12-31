@@ -1,0 +1,81 @@
+// src/stories/foundation/icon/Icon.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+$-base: (
+  'logo-size': fn.rem(48),
+);
+
+@each $name in 'sections', 'section' {
+  .#{$name} {
+    @include mx.flex($direction: column);
+
+    gap: var(--guide-spacing);
+  }
+}
+
+.sub-title {
+  @include mx.flex($align: center);
+  @include typo.body('l', 700);
+
+  gap: fn.rem(12);
+  text-transform: capitalize;
+
+  &::before {
+    @include mx.size(fn.rem(16), fn.rem(2));
+
+    flex-shrink: 0;
+    content: '';
+    background: map.get(color.$text, 'default');
+  }
+}
+
+.items {
+  @include mx.flex($wrap: wrap);
+
+  gap: fn.rem(12);
+}
+
+.item {
+  @include mx.flex($direction: column);
+
+  flex-shrink: 0;
+  gap: fn.rem(4);
+  width: fn.rem(128);
+}
+
+.frame {
+  @include mx.flex($align: center, $justify: center);
+
+  height: fn.rem(96);
+  margin-bottom: fn.rem(4);
+  border: 1px solid map.get(color.$border, 'default');
+  border-radius: map.get(v.$radius, 'm');
+}
+
+.icon {
+  --svgicon-size: #{fn.rem(32)};
+}
+
+.logo {
+  --svgicon-size: #{map.get($-base, 'logo-size')};
+}
+
+.image {
+  width: auto;
+  height: map.get($-base, 'logo-size');
+}
+
+.name {
+  @include mx.text-break;
+  @include typo.body('s', 700);
+}
+
+.format {
+  @include typo.body('xs', $color: map.get(color.$text, 'caption'));
+}
