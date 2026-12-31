@@ -28,6 +28,12 @@ $screen-padding-x: (
   'pc': fn.rem(32),
 );
 
+// ---- main-width ----
+$main-width: (
+  'page': fn.rem(1600),
+  'content': fn.rem(1096),
+);
+
 // ---- z-index ----
 $z-index: (
   'panel': 5,

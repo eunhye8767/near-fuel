@@ -92,3 +92,29 @@ $theme: (
   'blue': map.get($blue, '70'),
   'blue-light': map.get($blue, '10'),
 );
+
+// ---- main ----
+$main: (
+  'blue': #06f,
+  'blue-dark': #0047c2,
+  'lime': #aef900,
+  'green': #82ff52,
+  'green-dark': #6be63c,
+  'green-light': #e4f6dc,
+  'sky': #8fd8ff,
+  'navy': #1a2942,
+  'error': #ff9d94,
+  'gray-10': #c4c4c4,
+  'gray-20': #a6a6a6,
+  'gray-30': #a3a3a3,
+  'gray-40': #8c8c8c,
+  'gray-50': #6b6b6b,
+  'gray-60': #5c5c5c,
+  'gray-70': #4a4a4a,
+  'gray-80': #383838,
+  'gray-90': #282828,
+  'gray-100': #1c1c1c,
+  'editor-background': #041623,
+  'editor-border': #2a3f50,
+  'editor-border-light': #5a6672,
+);
