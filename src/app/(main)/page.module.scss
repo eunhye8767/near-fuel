@@ -13,6 +13,7 @@
 .container {
   @include mx.viewport-height(min-height);
 
+  position: relative;
   max-width: map.get(v.$main-width, 'page');
   margin-inline: auto;
   overflow-x: clip;

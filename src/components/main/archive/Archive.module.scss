@@ -1,0 +1,418 @@
+// src/components/main/archive/Archive.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/fonts' as fonts;
+@use 'base/typography' as typo;
+
+$-base: (
+  'color': map.get(color.$main, 'gray-100'),
+  'tracking': -0.02em,
+  'duration': 0.3s,
+  'motion-duration': 0.5s,
+  'focus-offset': 2px * -1,
+  'align': (
+    'default': center,
+    'pc': left,
+  ),
+  'justify': (
+    'default': center,
+    'pc': flex-start,
+  ),
+  'body-areas': (
+    'default': "'title' 'tabs' 'list' 'controls'",
+    'pc': "'title list' 'tabs list' 'controls list'",
+  ),
+  'body-columns': (
+    'default': minmax(0, 1fr),
+    'pc': fn.rem(304) minmax(0, 1fr),
+  ),
+  'tabs-direction': (
+    'default': row,
+    'pc': column,
+  ),
+  'tabs-gap': (
+    'default': fn.fluid(18, 28),
+    'pc': fn.rem(14),
+  ),
+  'tabs-margin-top': (
+    'default': fn.fluid(16, 24),
+    'pc': fn.rem(40),
+  ),
+  'tab-color': (
+    'default': map.get(color.$main, 'gray-50'),
+    'selected': map.get(color.$main, 'blue'),
+    'hover': map.get(color.$main, 'blue'),
+  ),
+  'tab-font-weight': (
+    'default': 400,
+    'selected': 600,
+  ),
+  'item-width': (
+    'default': 80vw,
+    'pc': fn.rem(380),
+  ),
+  'item-snap-align': (
+    'default': center,
+    'pc': start,
+  ),
+  'item-opacity': (
+    'default': 0.4,
+    'active': 1,
+  ),
+  'image-scale': (
+    'default': 1,
+    'hover': 1.08,
+  ),
+);
+$-base: map.merge(
+  $-base,
+  (
+    'list-padding': (
+      'default': calc((100% - map.get($-base, 'item-width', 'default')) / 2),
+      'pc': 0 fn.rem(120),
+    ),
+    'more-color': (
+      'default': map.get($-base, 'color'),
+      'hover': map.get(color.$main, 'blue'),
+    ),
+    'arrow-color': (
+      'default': map.get($-base, 'color'),
+      'hover': map.get(color.$main, 'blue'),
+      'disabled': map.get(color.$main, 'gray-10'),
+    ),
+  )
+);
+
+@layer components {
+  .archive {
+    --archive-align: #{map.get($-base, 'align', 'default')};
+    --archive-justify: #{map.get($-base, 'justify', 'default')};
+    --archive-body-areas: #{map.get($-base, 'body-areas', 'default')};
+    --archive-body-columns: #{map.get($-base, 'body-columns', 'default')};
+    --archive-tabs-direction: #{map.get($-base, 'tabs-direction', 'default')};
+    --archive-tabs-gap: #{map.get($-base, 'tabs-gap', 'default')};
+    --archive-tabs-margin-top: #{map.get($-base, 'tabs-margin-top', 'default')};
+    --archive-tabs-padding-x: #{map.get(v.$screen-padding-x, 'mobile')};
+    --archive-tab-color: #{map.get($-base, 'tab-color', 'default')};
+    --archive-tab-font-weight: #{map.get($-base, 'tab-font-weight', 'default')};
+    --archive-list-padding: #{map.get($-base, 'list-padding', 'default')};
+    --archive-item-width: #{map.get($-base, 'item-width', 'default')};
+    --archive-item-snap-align: #{map.get($-base, 'item-snap-align', 'default')};
+    --archive-item-opacity: #{map.get($-base, 'item-opacity', 'default')};
+    --archive-image-scale: #{map.get($-base, 'image-scale', 'default')};
+    --archive-more-color: #{map.get($-base, 'more-color', 'default')};
+    --archive-arrow-color: #{map.get($-base, 'arrow-color', 'default')};
+
+    background: map.get(color.$surface, 'white');
+
+    @include mx.tablet {
+      --archive-tabs-padding-x: #{map.get(v.$screen-padding-x, 'tablet')};
+    }
+
+    @include mx.pc {
+      --archive-align: #{map.get($-base, 'align', 'pc')};
+      --archive-justify: #{map.get($-base, 'justify', 'pc')};
+      --archive-body-areas: #{map.get($-base, 'body-areas', 'pc')};
+      --archive-body-columns: #{map.get($-base, 'body-columns', 'pc')};
+      --archive-tabs-direction: #{map.get($-base, 'tabs-direction', 'pc')};
+      --archive-tabs-gap: #{map.get($-base, 'tabs-gap', 'pc')};
+      --archive-tabs-margin-top: #{map.get($-base, 'tabs-margin-top', 'pc')};
+      --archive-list-padding: #{map.get($-base, 'list-padding', 'pc')};
+      --archive-item-width: #{map.get($-base, 'item-width', 'pc')};
+      --archive-item-snap-align: #{map.get($-base, 'item-snap-align', 'pc')};
+    }
+  }
+
+  .body {
+    @include mx.fluid(padding-block, 72, 120);
+
+    display: grid;
+    grid-template-areas: var(--archive-body-areas);
+    grid-template-columns: var(--archive-body-columns);
+
+    @include mx.pc {
+      grid-template-rows: auto auto 1fr;
+      padding-left: max(
+        map.get(v.$screen-padding-x, 'pc'),
+        calc((100% - map.get(v.$main-width, 'content')) / 2)
+      );
+    }
+  }
+
+  .title {
+    @include typo.style(
+      fn.fluid(36, 64, $max-width: 1280),
+      600,
+      1,
+      -0.04em,
+      map.get($-base, 'color'),
+      fonts.$family-s-core-dream
+    );
+
+    grid-area: title;
+    text-align: var(--archive-align);
+  }
+
+  .tabs {
+    @include mx.flex(flex, var(--archive-tabs-direction), flex-start);
+
+    grid-area: tabs;
+    gap: var(--archive-tabs-gap);
+    margin-top: var(--archive-tabs-margin-top);
+
+    @include mx.tablet-max {
+      @include mx.scrollbar-hidden;
+
+      padding-inline: var(--archive-tabs-padding-x);
+      overflow-x: auto;
+    }
+  }
+
+  .tab {
+    @include mx.focus-ring($offset: map.get($-base, 'focus-offset'));
+
+    position: relative;
+
+    &.is-selected {
+      --archive-tab-color: #{map.get($-base, 'tab-color', 'selected')};
+      --archive-tab-font-weight: #{map.get(
+          $-base,
+          'tab-font-weight',
+          'selected'
+        )};
+    }
+
+    @include mx.hover-only {
+      --archive-tab-color: #{map.get($-base, 'tab-color', 'hover')};
+    }
+
+    @include mx.tablet-max {
+      &:first-child {
+        margin-left: auto;
+      }
+
+      &:last-child {
+        margin-right: auto;
+      }
+    }
+  }
+
+  .tab-text {
+    @include typo.style(
+      fn.fluid(16, 22),
+      var(--archive-tab-font-weight),
+      1.4,
+      map.get($-base, 'tracking'),
+      var(--archive-tab-color),
+      fonts.$family-s-core-dream
+    );
+
+    white-space: nowrap;
+    transition: color map.get($-base, 'duration');
+  }
+
+  .tab-count {
+    @include typo.style(
+      fn.fluid(12, 13),
+      var(--archive-tab-font-weight),
+      0,
+      map.get($-base, 'tracking'),
+      var(--archive-tab-color),
+      fonts.$family-s-core-dream
+    );
+
+    vertical-align: super;
+    transition: color map.get($-base, 'duration');
+
+    @include mx.mobile-max {
+      @include mx.sr-only;
+    }
+  }
+
+  .list {
+    @include mx.flex;
+    @include mx.fluid(gap, 12, 24);
+    @include mx.scrollbar-hidden;
+
+    grid-area: list;
+    padding-inline: var(--archive-list-padding);
+    overflow-x: auto;
+    overscroll-behavior-x: none;
+    scroll-snap-type: x mandatory;
+
+    @include mx.tablet-max {
+      @include mx.fluid(margin-top, 20, 32);
+    }
+  }
+
+  .item {
+    flex-shrink: 0;
+    width: var(--archive-item-width);
+    scroll-snap-align: var(--archive-item-snap-align);
+
+    &.is-active {
+      --archive-item-opacity: #{map.get($-base, 'item-opacity', 'active')};
+    }
+
+    @include mx.tablet-max {
+      opacity: var(--archive-item-opacity);
+      transition: opacity map.get($-base, 'duration');
+    }
+  }
+
+  .link {
+    @include mx.focus-ring($offset: map.get($-base, 'focus-offset'));
+
+    position: relative;
+    display: block;
+
+    @include mx.hover-only {
+      --archive-more-color: #{map.get($-base, 'more-color', 'hover')};
+
+      @media (prefers-reduced-motion: no-preference) {
+        --archive-image-scale: #{map.get($-base, 'image-scale', 'hover')};
+
+        .more-icon {
+          animation: more-icon-move map.get($-base, 'motion-duration') infinite
+            alternate;
+        }
+      }
+    }
+  }
+
+  .thumbnail {
+    aspect-ratio: 376 / 287;
+    overflow: hidden;
+    border: 1px solid map.get(color.$main, 'gray-5');
+    border-radius: map.get(v.$radius, 'l');
+  }
+
+  .image {
+    @include mx.size(100%);
+
+    object-fit: cover;
+    transform: scale(var(--archive-image-scale));
+    transition: transform map.get($-base, 'motion-duration');
+  }
+
+  .name {
+    @include typo.style(
+      fn.fluid(20, 24),
+      600,
+      fn.fluid(28, 34),
+      map.get($-base, 'tracking'),
+      map.get($-base, 'color'),
+      fonts.$family-s-core-dream
+    );
+    @include mx.fluid(margin-top, 16, 28);
+
+    text-align: var(--archive-align);
+  }
+
+  .description {
+    @include typo.style(
+      fn.fluid(14, 16),
+      400,
+      fn.fluid(22, 26),
+      map.get($-base, 'tracking'),
+      map.get(color.$main, 'gray-60'),
+      fonts.$family-s-core-dream
+    );
+    @include mx.fluid(margin-top, 4, 12);
+
+    text-align: var(--archive-align);
+    text-wrap: balance;
+  }
+
+  .more {
+    @include mx.flex(flex, row, center, var(--archive-justify));
+    @include mx.fluid(margin-top, 12, 16);
+  }
+
+  .more-text {
+    @include typo.style(
+      fn.fluid(14, 16),
+      600,
+      fn.fluid(22, 24),
+      map.get($-base, 'tracking'),
+      var(--archive-more-color),
+      fonts.$family-s-core-dream
+    );
+
+    border-bottom: 1px solid var(--archive-more-color);
+    transition:
+      color map.get($-base, 'duration'),
+      border-color map.get($-base, 'duration');
+  }
+
+  .more-icon {
+    --svgicon-size: #{fn.fluid(12, 14)};
+
+    margin-left: fn.rem(6);
+    color: var(--archive-more-color);
+    transition: color map.get($-base, 'duration');
+  }
+
+  .controls {
+    @include mx.flex(flex, row, center, var(--archive-justify));
+    @include mx.fluid(gap, 4, 12);
+
+    grid-area: controls;
+
+    @include mx.tablet-max {
+      @include mx.fluid(margin-top, 20, 28);
+    }
+
+    @include mx.pc {
+      align-self: end;
+      margin-left: fn.rem(11) * -1;
+    }
+  }
+
+  .arrow {
+    @include mx.flex(flex, row, center, center);
+    @include mx.size(fn.fluid(44, 48));
+    @include mx.focus-ring($offset: map.get($-base, 'focus-offset'));
+
+    @include mx.hover-only {
+      --archive-arrow-color: #{map.get($-base, 'arrow-color', 'hover')};
+    }
+
+    @include mx.disabled {
+      --archive-arrow-color: #{map.get($-base, 'arrow-color', 'disabled')};
+    }
+  }
+
+  .arrow-icon {
+    --svgicon-size: #{fn.fluid(24, 28)};
+
+    color: var(--archive-arrow-color);
+    transition: color map.get($-base, 'duration');
+  }
+
+  .count {
+    @include typo.style(
+      fn.fluid(14, 16),
+      500,
+      1,
+      map.get($-base, 'tracking'),
+      map.get(color.$main, 'gray-50'),
+      fonts.$family-s-core-dream
+    );
+  }
+
+  .current {
+    font-weight: 600;
+    color: map.get($-base, 'color');
+  }
+
+  @keyframes more-icon-move {
+    to {
+      transform: translate(fn.rem(3), fn.rem(3) * -1);
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import About from '@/components/main/about/About';
+import Archive from '@/components/main/archive/Archive';
 import Gnb from '@/components/main/gnb/Gnb';
 import Hero from '@/components/main/hero/Hero';
 import SideProject from '@/components/main/side-project/SideProject';
@@ -18,6 +19,7 @@ export default function Home() {
           <Hero />
           <About />
           <SideProject />
+          <Archive />
         </main>
       </div>
     </div>

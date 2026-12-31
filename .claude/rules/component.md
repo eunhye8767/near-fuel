@@ -65,6 +65,7 @@
 | MapMarker | mapmarker | MyLocation | mylocation |
 | Gnb | gnb | Hero | hero |
 | About | about | SideProject | sideproject |
+| Archive | archive | | |
 
 | 종류 | 예시 |
 |---|---|
@@ -112,16 +113,17 @@
 - 화면 좌우, 위아래 여백은 화면 작업 때 사용하는 곳에서 지정
 
 ## 가로 넘침
-- 메인 페이지의 가로 넘침은 page.module.scss의 container에서 overflow-x: clip으로 방지
+- 메인 페이지의 가로 넘침은 page.module.scss의 container에서 position: relative와 overflow-x: clip으로 방지
 - 섹션 최상위 요소에 overflow: hidden 사용 금지, 안쪽 요소의 position: sticky가 동작하지 않음
 - 섹션 안쪽에서 스크롤 영역을 만들거나 이미지를 자르는 용도의 overflow는 사용 가능
+- 가로 스크롤 영역 안에 position: absolute 요소나 sr-only를 넣을 때는 스크롤 영역 안쪽 부모에 position: relative 작성
 
 ## layer
 | layer | 순서 | 대상 |
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
 | ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo, Skeleton, MapMarker, MyLocation |
-| components | 3 | ui를 조합하는 컴포넌트: About, Alert, Empty, Gnb, Hero, ListPanel, Map, PageTitle, Search, SideProject, StationItem |
+| components | 3 | ui를 조합하는 컴포넌트: About, Alert, Archive, Empty, Gnb, Hero, ListPanel, Map, PageTitle, Search, SideProject, StationItem |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 
 - 순서 선언: @layer reset, ui, components;는 global.scss 맨 위에 한 번만 작성

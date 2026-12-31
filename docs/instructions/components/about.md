@@ -59,7 +59,7 @@ section.about
 | --- | --- | --- | --- |
 | HP | 010-2990-8767 | tel:+82-10-2990-8767 | 아니요 |
 | Email | leh8767@nate.com | mailto:leh8767@nate.com | 아니요 |
-| Git | github.com/eunhye8767 | https://github.com/eunhye8767 | 예 |
+| GitHub | github.com/eunhye8767 | https://github.com/eunhye8767 | 예 |
 | Blog | blog.naver.com/hyunsoul1004 | https://blog.naver.com/hyunsoul1004 | 예 |
 | AI | leh87.kr/itt/motion.html | https://leh87.kr/itt/motion.html | 예 |
 
@@ -131,7 +131,7 @@ section.about
 | intro | 한 열, 가운데 정렬, 간격 fn.fluid 32~40 | 767 이하와 동일 | 두 열 388fr 708fr, 왼쪽 정렬, 간격 0 |
 | description-text | text-wrap balance | text-wrap balance | 일반 줄바꿈 |
 | info | 한 열, 가운데 정렬, 간격 fn.fluid 56~100 | 세 열 max-content 1fr auto, 열 간격 fn.fluid 16~48, 왼쪽 정렬 | 세 열 388fr 472fr 236fr, 간격 0, 왼쪽 정렬 |
-| term | mx.sr-only | 너비 64 | 너비 64 |
+| term | mx.sr-only | 너비 76 | 너비 76 |
 | list | flex, 가로 배치, 줄바꿈, 가운데, 줄 사이 간격 0, 항목 사이 간격 16 | grid, 간격 0, 한 열 1fr | 768~1023과 동일 |
 | SKILLS list | 767 이하 list와 동일 | data-columns="2"로 같은 너비 두 열 repeat(2, 1fr) | 768~1023과 동일 |
 
