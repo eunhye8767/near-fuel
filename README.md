@@ -206,6 +206,8 @@
   | `KAKAO_REST_KEY` | 카카오 REST API 키, 위치 검색 | 서버 |
   | `OPINET_API_KEY` | 오피넷, 주유소 가격 | 서버 |
   | `EV_API_KEY` | 한국환경공단, 전기 충전소 | 서버 |
+  | `RESEND_API_KEY` | Resend API 키, 제안 메일 전송 | 서버 |
+  | `CONTACT_TO_EMAIL` | 제안 메일을 받는 이메일 주소 | 서버 |
 
   ```
   # .env.local
@@ -213,6 +215,8 @@
   KAKAO_REST_KEY=카카오 REST API 키
   OPINET_API_KEY=오피넷 API 키
   EV_API_KEY=한국환경공단 API 키
+  RESEND_API_KEY=Resend API 키
+  CONTACT_TO_EMAIL=받는 이메일 주소
   ```
 
 </details>
@@ -396,6 +400,7 @@
   // src/app/layout.tsx
 
   import type { Metadata } from 'next';
+  import QueryProvider from '@/components/QueryProvider';
   import ViewportHeight from '@/components/ViewportHeight';
   import { aggro, pretendard, sCoreDream, tvnEnjoystories } from './fonts';
   import '@/styles/global.scss';
@@ -419,7 +424,7 @@
       >
         <body>
           <ViewportHeight />
-          {children}
+          <QueryProvider>{children}</QueryProvider>
         </body>
       </html>
     );
@@ -451,12 +456,13 @@
 
   ```tsx
   // src/app/layout.tsx
+  import QueryProvider from '@/components/QueryProvider';
   import ViewportHeight from '@/components/ViewportHeight';
   import '@/styles/global.scss';
 
   <body>
     <ViewportHeight />
-    {children}
+    <QueryProvider>{children}</QueryProvider>
   </body>
   ```
 
@@ -1328,6 +1334,7 @@
 
    import addonA11y from '@storybook/addon-a11y';
    import { definePreview } from '@storybook/nextjs-vite';
+   import { createElement } from 'react';
    import storybookAddonPseudoStates from 'storybook-addon-pseudo-states';
    import {
      aggro,
@@ -1335,10 +1342,15 @@
      sCoreDream,
      tvnEnjoystories,
    } from '../src/app/fonts';
+   import QueryProvider from '../src/components/QueryProvider';
    import '../src/styles/global.scss';
 
    export default definePreview({
      addons: [storybookAddonPseudoStates(), addonA11y()],
+     // layout.tsx QueryProvider
+     decorators: [
+       (Story) => createElement(QueryProvider, null, createElement(Story)),
+     ],
      parameters: {
        // next/navigation App Router 기준
        nextjs: { appDirectory: true },

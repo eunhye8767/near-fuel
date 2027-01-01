@@ -290,6 +290,7 @@ $-base: map.merge(
   }
 
   .submit {
+    @include mx.flex(flex, row, center, center);
     @include typo.style(
       fn.fluid(16, 18),
       600,
@@ -300,6 +301,7 @@ $-base: map.merge(
     );
     @include mx.focus-ring(map.get($-base, 'surface-color'), 6px * -1);
 
+    gap: fn.rem(6);
     height: var(--contact-submit-height);
     background: var(--contact-submit-bg-color);
     border-radius: map.get($-base, 'radius');
@@ -339,6 +341,29 @@ $-base: map.merge(
           'submit-text-color',
           'disabled'
         )};
+    }
+  }
+
+  .dots {
+    @include mx.flex(flex, row, center);
+
+    gap: fn.rem(4);
+  }
+
+  .dot {
+    @include mx.size(fn.rem(4));
+
+    background: var(--contact-submit-text-color);
+    border-radius: map.get(v.$radius, 'full');
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: contact-dot-move 1.2s var(--contact-dot-delay) infinite both;
+
+      @for $index from 1 through 3 {
+        &:nth-child(#{$index}) {
+          --contact-dot-delay: #{0.2s * ($index - 1)};
+        }
+      }
     }
   }
 
@@ -385,5 +410,14 @@ $-base: map.merge(
     );
 
     white-space: nowrap;
+  }
+
+  @keyframes contact-dot-move {
+    @each $step, $opacity, $y in (0% 0.25 0, 30% 1 4, 60% 0.25 0, 100% 0.25 0) {
+      #{$step} {
+        opacity: $opacity;
+        translate: 0 fn.rem($y) * -1;
+      }
+    }
   }
 }

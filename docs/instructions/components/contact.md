@@ -3,9 +3,11 @@
 ## 기준
 - 공통 기준: .claude/rules/component.md
 - 시안: docs/design/portfolio-main-design.zip의 portfolio-pc.html 제안 폼 영역, 768은 form-tablet.html, 390은 form-mobile.html
-- 파일: src/components/main/contact/Contact.tsx, validate.ts, Contact.module.scss, Contact.stories.tsx
+- 파일: src/components/main/contact/Contact.tsx, ContactToast.tsx, validate.ts, Contact.module.scss, ContactToast.module.scss, Contact.stories.tsx
+- 서버 파일: src/app/api/contact/route.ts
+- 전송 상태 관리: src/components/QueryProvider.tsx의 QueryClient, layout.tsx의 children과 스토리북 전역 decorator에 적용
 - layer: components
-- 범위: 입력값 관리, 입력 검사, 글자 수, 제안 보내기 버튼 활성화, 메일 전송, 보내는 중 표시, 토스트는 작성하지 않음
+- 범위: 입력값 관리, 입력 검사, 글자 수, 제안 보내기 버튼 활성화, 메일 전송, 보내는 중 표시, 토스트
 - 시안의 입력값, 체크된 동의, 충족된 입력 조건: 상태 예시, 출력하지 않음
 
 ## props
@@ -16,7 +18,7 @@
 section#contact.contact aria-labelledby="contact-title"
 ├ h2#contact-title.sr-only 제안 보내기
 └ div.body
-  └ form.form noValidate
+  └ form.form method="post" noValidate
     ├ div.identity
     │ ├ label.sr-only 이름
     │ ├ input.input type="text" name="name" required
@@ -34,11 +36,23 @@ section#contact.contact aria-labelledby="contact-title"
     │   │ └ span.agree-text 답장용 이름·이메일 수집 동의 (3개월)
     │   └ p.count 0/200, 앞에 span.sr-only 입력한 글자 수
     ├ button.submit type="submit" aria-disabled="true", 제안 보내기
+    │ └ span.dots aria-hidden="true", 보내는 중 문구 뒤에 출력
+    │   └ span.dot, 3번 반복
     └ ul.rules role="list" aria-label="입력 조건"
       └ li.rule, 4번 반복, 조건을 충족하면 is-valid
         ├ SvgIcon.rule-icon check-line
         ├ span.rule-text
         └ span.sr-only 충족됨, 충족 안 됨
+```
+
+ContactToast, document.body에 출력
+```
+div role="status"
+├ span.sr-only 보내는 중, 보내는 중에만 출력
+└ div.toast, 표시할 때 is-visible, 실패이면 data-type="error"
+  ├ span.icon-box, 결과가 있을 때 출력
+  │ └ SvgIcon.icon check-line, 실패이면 exclamation-line
+  └ p.text 결과 문구, 결과가 있을 때 출력
 ```
 - 마크업 순서: 모든 화면 동일, 화면별로 form의 grid 열만 변경
 - label과 입력칸 연결: htmlFor와 id, id는 contact-name, contact-email, contact-message, contact-agree
@@ -60,6 +74,16 @@ section#contact.contact aria-labelledby="contact-title"
 - 이름, 이메일 입력칸 목록: Contact.tsx의 IDENTITY_FIELDS 상수 배열
 - 입력 조건 목록: Contact.tsx의 RULES 상수 배열
 - 세 입력칸 autoComplete: off, 복사와 붙여넣기 제한 없음
+- 점 3개: 진행 상태 표시, 사용자가 확정한 예외로 빈 span 사용, 검토에서 위반 항목으로 분류하지 않음
+- 결과별 아이콘과 문구: ContactToast.tsx의 RESULTS 상수
+
+| 결과 | 문구 | 아이콘 |
+| --- | --- | --- |
+| 성공 | 제안을 보냈습니다 | check-line |
+| 실패 | 보내지 못했습니다. 다시 시도해 주세요 | exclamation-line |
+
+- ContactToast 출력 위치: createPortal로 document.body에 출력, translate가 적용된 next-sections 안에서는 position fixed가 화면 기준으로 고정되지 않음
+- ContactToast 출력 시점: 마운트 후 항상 출력
 
 ## 스타일
 | 대상 | 값 |
@@ -82,12 +106,23 @@ section#contact.contact aria-labelledby="contact-title"
 | agree-icon | 크기 14, 색 $main gray-100, clip-path --contact-agree-clip-path, clip-path transition 0.3초 |
 | agree-text | S-Core Dream 크기 14 500, 줄 높이 24, 자간 -0.02em, 색 $text white |
 | count | S-Core Dream 크기 14 500, 줄 높이 24, 자간 -0.02em, 색 $main gray-20, flex-shrink 0, 줄바꿈 없음 |
-| submit | 높이 --contact-submit-height, 배경 --contact-submit-bg-color, 모서리 radius m, transform scale(--contact-submit-scale), 배경색과 transform transition 0.3초 |
+| submit | mx.flex 가로 배치, 가로 세로 가운데, 간격 6, 높이 --contact-submit-height, 배경 --contact-submit-bg-color, 모서리 radius m, transform scale(--contact-submit-scale), 배경색과 transform transition 0.3초 |
 | submit 글자 | S-Core Dream 크기 fn.fluid 16~18 600, 줄 높이 1.4, 자간 -0.02em, 색 --contact-submit-text-color |
+| dots | mx.flex 가로 배치, 간격 4 |
+| dot | 크기 4, 배경 --contact-submit-text-color, 모서리 radius full, 1.2초 반복 애니메이션, 시작 지연 --contact-dot-delay |
 | rules | mx.flex 가로 배치, 세로 가운데, 줄바꿈 wrap, 간격 위아래 8, 좌우 fn.fluid 12~24, 최소 높이 44, 안쪽 여백 위아래 12, 좌우 mx.fluid 12~24, 배경 $main gray-80, 모서리 radius m |
 | rule | mx.flex 가로 배치, 세로 가운데, 간격 4 |
 | rule-icon | 크기 12, flex-shrink 0, 색 --contact-rule-color |
 | rule-text | S-Core Dream 크기 12 500, 줄 높이 1, 자간 -0.02em, 색 --contact-rule-color, 줄바꿈 없음 |
+| toast | position fixed, 왼쪽과 오른쪽 16, 아래 fn.fluid 24~48 + fn.safe(bottom), z-index toast 25, mx.flex 가로 배치, 세로 가운데, 간격 fn.fluid 10~12 |
+| toast 크기 | 너비 fit-content, 최대 너비 100%에서 좌우 16씩 뺀 값, margin-inline auto, 안쪽 여백 위아래 fn.fluid 14~18, 왼쪽 fn.fluid 16~22, 오른쪽 fn.fluid 20~28 |
+| toast 모양 | 배경 $main gray-70, 모서리 radius l, 그림자와 테두리 없음 |
+| toast 전환 | opacity, translate, visibility transition 0.3초 cubic-bezier(0.2, 0.8, 0.3, 1) |
+| icon-box | 크기 fn.fluid 24~28, 가로 세로 가운데, flex-shrink 0, 배경 --contacttoast-icon-bg-color, 모서리 radius full |
+| icon | 크기 fn.fluid 14~16, 색 --contacttoast-icon-color |
+| text | S-Core Dream 크기 fn.fluid 14~18 600, 줄 높이 1.4, 자간 -0.02em, 색 $text white |
+
+- toast 최대 너비: WebKit 16.4는 position fixed의 fit-content 너비에서 왼쪽과 오른쪽 값을 빼지 않으므로 지정
 
 상태별 값
 | 대상 | 평소 | 변경 |
@@ -100,9 +135,15 @@ section#contact.contact aria-labelledby="contact-title"
 | submit | --contact-submit-bg-color $main green, --contact-submit-text-color $main gray-100 | 마우스 오버 배경 $main green-bright, 누름 배경 $main green-dark, 1023 이하는 누름에서 --contact-submit-scale 0.96 추가 |
 | submit 비활성 | - | aria-disabled="true"이면 mx.disabled에서 배경 $main gray-70, 글자 $main gray-20, 누름 배경과 크기 변경 없음 |
 | submit 포커스 | - | mx.focus-ring $main gray-100, offset 6px * -1 |
+| submit 보내는 중 | 제안 보내기 | 문구 "보내는 중"과 dots, 비활성 색, 크기 변경 없음 |
+| dot 움직임 | 0%, 60%, 100%에서 투명도 0.25와 제자리 | 30%에서 투명도 1과 위로 4, dot마다 0.2초씩 늦게 시작 |
 | rule | --contact-rule-color $main gray-30 | is-valid에서 $text white, transition 없음 |
+| toast | --contacttoast-opacity 0, --contacttoast-offset-y 24, --contacttoast-visibility hidden | is-visible에서 투명도 1, 이동 0, visible |
+| icon-box, icon | --contacttoast-icon-bg-color $main green, --contacttoast-icon-color $main gray-100 | data-type="error"에서 배경 $main error-strong, 아이콘 $text white |
 
 - CSS 변수 기본값: contact에 선언, 화면 규칙, 포커스 규칙, agree-input의 :checked 규칙과 바로 다음 agree-icon 규칙, submit의 마우스 오버, 누름, 비활성 규칙, rule의 is-valid 규칙에서 변수만 변경
+- --contact-dot-delay: dot마다 :nth-child 규칙에서 선언
+- ContactToast의 CSS 변수 기본값: toast에 선언, is-visible과 data-type="error" 규칙에서 변수만 변경
 - 자동완성 글자색: input, message-input의 :autofill에서 -webkit-text-fill-color $text white
 - 자동완성 글자색 이유: autocomplete off를 무시하는 브라우저에서 global.scss의 어두운 글자색이 어두운 배경에 출력되는 것을 방지
 
@@ -133,13 +174,51 @@ section#contact.contact aria-labelledby="contact-title"
 - 한글 조합 중 count: 브라우저가 조합을 마칠 때 최대 글자 수를 넘은 글자를 제거하므로 조합 중에는 최대 글자 수로 출력
 - form noValidate: 브라우저 기본 검사 메시지 미출력
 - required: 필수 입력을 보조 기술에 전달하는 용도
-- submit 활성화: 네 입력 조건을 모두 충족하면 aria-disabled 미출력, 하나라도 충족하지 않으면 aria-disabled="true" 출력
+- submit 활성화: 네 입력 조건을 모두 충족하고 보내는 중이 아니면 aria-disabled 미출력, 그 외에는 aria-disabled="true" 출력
 - submit의 aria-disabled: 누른 뒤 비활성으로 바뀌는 버튼은 포커스 유지를 위해 disabled 대신 aria-disabled 사용, 검토에서 위반 항목으로 분류하지 않음
-- form submit 이벤트: preventDefault로 페이지 새로 고침 방지, 조건을 충족하지 않으면 동작 없음
+- hydration 전 submit: disabled 출력으로 Enter와 클릭 전송 방지, hydration 후 disabled 미출력, 확인 방법은 Alert.tsx의 isClient와 동일
+- hydration 전 입력값: 마운트 시 form의 입력칸과 동의 값을 한 번 읽어 반영
+- form method="post": JS 없이 전송될 때 입력값이 주소에 추가되는 것을 방지
+- form submit 이벤트: preventDefault로 페이지 새로 고침 방지, 조건을 충족하지 않거나 보내는 중이면 동작 없음
+- 전송: useMutation으로 /api/contact에 JSON을 POST로 요청, networkMode always, 재시도 없음, 요청 제한 시간 20초
+- networkMode always: 기본값 online은 오프라인에서 요청을 시작하지 않아 보내는 중 상태가 유지됨
+- 보내는 중 최소 표시 시간: 성공과 실패 모두 1.5초, 응답이 더 늦으면 응답까지
+- 보내는 중 입력: 입력칸 3개는 readOnly, 동의는 변경을 반영하지 않음
+- 성공: 입력값과 동의를 초기값으로 변경
+- 실패: 입력값과 동의 유지
+- 전송 전후 포커스: 누른 버튼 또는 Enter를 누른 입력칸에 유지
+- role="status": 보내는 중에는 이전 결과 문구를 제거하고 "보내는 중" 출력, 결과가 나오면 "보내는 중"을 제거하고 결과 문구 출력
+- 토스트 표시 시간: 4초, 문구는 사라지는 전환이 끝난 뒤에도 다음 전송 전까지 유지
+- 토스트 표시 중 다시 전송: 전환 없이 숨김, 타이머 초기화
+- 토스트 타이머: 언마운트 시 해제
 - is-valid: 조건을 충족한 li.rule에 출력, 충족하지 않으면 제거
 - autoComplete off: 사용자가 확정한 값, WCAG 1.3.5 위반 항목으로 분류하지 않음
 - 마우스 오버: mx.hover-only 사용
-- prefers-reduced-motion: reduce: agree-icon의 clip-path transition 없음, 1023 이하 submit은 누름에서 색만 변경하고 크기 변경 없음
+- prefers-reduced-motion: reduce: agree-icon의 clip-path transition 없음, 1023 이하 submit은 누름에서 색만 변경하고 크기 변경 없음, dot은 움직임 없이 표시, toast는 이동과 전환 없이 표시
+
+## 서버 전송
+- POST만 작성, 입력값 저장 없음
+- 본문 확인 순서: Content-Type application/json, JSON 형식, 각 값의 타입, validateContact 순서로 확인
+- 입력값 정리: 이름, 이메일, 제안 내용은 앞뒤 공백 제거, 이름의 줄바꿈과 제어 문자는 공백으로 변경
+- 메일 전송: resend 사용, 제한 시간 10초, 예외와 반환값의 error를 모두 확인
+- 환경 변수: README 7.1의 RESEND_API_KEY, CONTACT_TO_EMAIL
+
+| 메일 | 값 |
+| --- | --- |
+| from | Portfolio <onboarding@resend.dev> |
+| to | CONTACT_TO_EMAIL |
+| replyTo | 입력한 이메일 |
+| subject | [포트폴리오] {이름}님의 제안 |
+| text | 이름, 이메일, 제안 내용을 줄로 구분, HTML 본문 미사용 |
+
+| 경우 | 응답 |
+| --- | --- |
+| 전송 성공 | 200 |
+| 본문 형식 오류, 입력 조건 미충족 | 400 |
+| 환경 변수 없음, 전송 실패, 시간 초과 | 500 |
+
+- 응답 본문: 모든 경우에 없음
+- 서버 로그: 오류 종류만 기록, 이름, 이메일, 제안 내용 기록 금지
 
 ## 스토리
 - title "Components/Contact", layout fullscreen

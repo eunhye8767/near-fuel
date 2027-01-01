@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import QueryProvider from '@/components/QueryProvider';
 import ViewportHeight from '@/components/ViewportHeight';
 import { aggro, pretendard, sCoreDream, tvnEnjoystories } from './fonts';
 import '@/styles/global.scss';
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     >
       <body>
         <ViewportHeight />
-        {children}
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );

@@ -2,15 +2,35 @@
 
 'use client';
 
-import { Fragment, type SubmitEvent } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type SubmitEvent,
+} from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { useImmer } from 'use-immer';
 import SvgIcon from '@/components/icon/SvgIcon';
 import { CONTACT_LENGTH } from '@/constants/contact';
+import ContactToast from './ContactToast';
 import { validateContact, type ContactValues } from './validate';
 import styles from './Contact.module.scss';
 
+// form의 입력칸과 동의
+interface ContactElements extends HTMLFormControlsCollection {
+  name: HTMLInputElement;
+  email: HTMLInputElement;
+  message: HTMLTextAreaElement;
+  agree: HTMLInputElement;
+}
+
 // 제목 id
 const TITLE_ID = 'contact-title';
+// 요청 제한 시간 ms
+const REQUEST_TIMEOUT = 20000;
+// 보내는 중 최소 표시 시간 ms
+const MIN_PENDING_DURATION = 1500;
 // 초기 입력값
 const INITIAL_VALUES: ContactValues = Object.freeze({
   name: '',
@@ -53,8 +73,56 @@ function getRuleId(name: string) {
   return `contact-${name}-rule`;
 }
 
+// 제안 메일 전송 요청
+async function requestContact(values: ContactValues) {
+  const response = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(values),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT),
+  });
+
+  if (!response.ok) throw new Error(`${response.status}`);
+}
+
+// 보내는 중 최소 표시 시간까지 대기
+function waitPending() {
+  return new Promise((resolve) => {
+    setTimeout(resolve, MIN_PENDING_DURATION);
+  });
+}
+
+// 전송 요청과 최소 표시 시간을 모두 마친 결과
+async function sendContact(values: ContactValues) {
+  const [result] = await Promise.allSettled([
+    requestContact(values),
+    waitPending(),
+  ]);
+
+  if (result.status === 'rejected') throw result.reason;
+}
+
+const subscribe = () => () => {};
+
 export default function Contact() {
+  const formRef = useRef<HTMLFormElement>(null);
+  // 전송 중복 방지용 전송 중 여부
+  const isSendingRef = useRef(false);
+  // 클라이언트 렌더링 여부
+  const isClient = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const [values, updateValues] = useImmer(INITIAL_VALUES);
+  const { mutate, status, isPending } = useMutation({
+    mutationFn: sendContact,
+    networkMode: 'always',
+    onSuccess: () => updateValues(INITIAL_VALUES),
+    onSettled: () => {
+      isSendingRef.current = false;
+    },
+  });
   // 입력 조건별 충족 여부
   const validity = validateContact(values);
   const isValid = Object.values(validity).every(Boolean);
@@ -63,6 +131,22 @@ export default function Contact() {
     values.message.length,
     CONTACT_LENGTH.message.max,
   );
+
+  // 마운트 전에 입력한 값 반영
+  useEffect(() => {
+    const form = formRef.current;
+
+    if (!form) return;
+
+    const { name, email, message, agree } = form.elements as ContactElements;
+
+    updateValues({
+      name: name.value,
+      email: email.value,
+      message: message.value,
+      agree: agree.checked,
+    });
+  }, [updateValues]);
 
   const handleTextChange = (
     name: Exclude<keyof ContactValues, 'agree'>,
@@ -73,12 +157,19 @@ export default function Contact() {
     });
   };
   const handleAgreeChange = (isChecked: boolean) => {
+    if (isPending) return;
+
     updateValues((draft) => {
       draft.agree = isChecked;
     });
   };
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!isValid || isSendingRef.current) return;
+
+    isSendingRef.current = true;
+    mutate(values);
   };
 
   return (
@@ -87,7 +178,13 @@ export default function Contact() {
         제안 보내기
       </h2>
       <div className={styles.body}>
-        <form className={styles.form} noValidate onSubmit={handleSubmit}>
+        <form
+          ref={formRef}
+          className={styles.form}
+          method="post"
+          noValidate
+          onSubmit={handleSubmit}
+        >
           <div className={styles.identity}>
             {IDENTITY_FIELDS.map((field) => (
               <Fragment key={field.name}>
@@ -104,6 +201,7 @@ export default function Contact() {
                   maxLength={field.maxLength}
                   autoComplete="off"
                   required
+                  readOnly={isPending}
                   aria-describedby={getRuleId(field.name)}
                   onChange={(event) =>
                     handleTextChange(field.name, event.target.value)
@@ -126,6 +224,7 @@ export default function Contact() {
                 maxLength={CONTACT_LENGTH.message.max}
                 autoComplete="off"
                 required
+                readOnly={isPending}
                 aria-describedby={getRuleId('message')}
                 onChange={(event) =>
                   handleTextChange('message', event.target.value)
@@ -161,9 +260,21 @@ export default function Contact() {
           <button
             className={styles.submit}
             type="submit"
-            aria-disabled={!isValid || undefined}
+            disabled={!isClient}
+            aria-disabled={(isClient && (!isValid || isPending)) || undefined}
           >
-            제안 보내기
+            {isPending ? (
+              <>
+                보내는 중
+                <span className={styles.dots} aria-hidden="true">
+                  <span className={styles.dot} />
+                  <span className={styles.dot} />
+                  <span className={styles.dot} />
+                </span>
+              </>
+            ) : (
+              '제안 보내기'
+            )}
           </button>
           <ul role="list" className={styles.rules} aria-label="입력 조건">
             {RULES.map((rule) => (
@@ -187,6 +298,7 @@ export default function Contact() {
           </ul>
         </form>
       </div>
+      {isClient && <ContactToast status={status} />}
     </section>
   );
 }

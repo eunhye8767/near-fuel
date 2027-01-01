@@ -1,0 +1,108 @@
+// src/components/main/contact/ContactToast.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/fonts' as fonts;
+@use 'base/typography' as typo;
+
+$-base: (
+  'side': fn.rem(16),
+  'motion': 0.3s cubic-bezier(0.2, 0.8, 0.3, 1),
+  'opacity': (
+    'default': 0,
+    'visible': 1,
+  ),
+  'offset-y': (
+    'default': fn.rem(24),
+    'visible': 0,
+  ),
+  'visibility': (
+    'default': hidden,
+    'visible': visible,
+  ),
+  'icon-bg-color': (
+    'default': map.get(color.$main, 'green'),
+    'error': map.get(color.$main, 'error-strong'),
+  ),
+  'icon-color': (
+    'default': map.get(color.$main, 'gray-100'),
+    'error': map.get(color.$text, 'white'),
+  ),
+);
+
+@layer components {
+  .toast {
+    @include mx.flex(flex, row, center);
+
+    --contacttoast-opacity: #{map.get($-base, 'opacity', 'default')};
+    --contacttoast-offset-y: #{map.get($-base, 'offset-y', 'default')};
+    --contacttoast-visibility: #{map.get($-base, 'visibility', 'default')};
+    --contacttoast-icon-bg-color: #{map.get($-base, 'icon-bg-color', 'default')};
+    --contacttoast-icon-color: #{map.get($-base, 'icon-color', 'default')};
+
+    position: fixed;
+    right: map.get($-base, 'side');
+    bottom: calc(#{fn.fluid(24, 48)} + #{fn.safe(bottom)});
+    left: map.get($-base, 'side');
+    z-index: map.get(v.$z-index, 'toast');
+    visibility: var(--contacttoast-visibility);
+    gap: fn.fluid(10, 12);
+    width: fit-content;
+    max-width: calc(100% - #{map.get($-base, 'side')} * 2);
+    padding: fn.fluid(14, 18) fn.fluid(20, 28) fn.fluid(14, 18) fn.fluid(16, 22);
+    margin-inline: auto;
+    background: map.get(color.$main, 'gray-70');
+    border-radius: map.get(v.$radius, 'l');
+    opacity: var(--contacttoast-opacity);
+    translate: 0 var(--contacttoast-offset-y);
+
+    &.is-visible {
+      --contacttoast-opacity: #{map.get($-base, 'opacity', 'visible')};
+      --contacttoast-offset-y: #{map.get($-base, 'offset-y', 'visible')};
+      --contacttoast-visibility: #{map.get($-base, 'visibility', 'visible')};
+    }
+
+    &[data-type='error'] {
+      --contacttoast-icon-bg-color: #{map.get($-base, 'icon-bg-color', 'error')};
+      --contacttoast-icon-color: #{map.get($-base, 'icon-color', 'error')};
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:empty) {
+        transition:
+          opacity map.get($-base, 'motion'),
+          translate map.get($-base, 'motion'),
+          visibility map.get($-base, 'motion');
+      }
+    }
+  }
+
+  .icon-box {
+    @include mx.flex(flex, row, center, center);
+    @include mx.size(fn.fluid(24, 28));
+
+    flex-shrink: 0;
+    background: var(--contacttoast-icon-bg-color);
+    border-radius: map.get(v.$radius, 'full');
+  }
+
+  .icon {
+    --svgicon-size: #{fn.fluid(14, 16)};
+
+    color: var(--contacttoast-icon-color);
+  }
+
+  .text {
+    @include typo.style(
+      fn.fluid(14, 18),
+      600,
+      1.4,
+      -0.02em,
+      map.get(color.$text, 'white'),
+      fonts.$family-s-core-dream
+    );
+  }
+}
