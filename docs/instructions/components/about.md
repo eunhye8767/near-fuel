@@ -75,7 +75,8 @@ section.about
 ## 스타일
 | 대상 | 값 |
 | --- | --- |
-| photo | position relative, 너비 fn.fluid 160~320, 비율 3:4, 가로 가운데, 모서리 radius l, 아래 여백 사진 높이의 절반 * -1 |
+| about | position relative, 위 여백 50svh * -1 - 사진 높이의 절반, prefers-reduced-motion: no-preference에서만 적용 |
+| photo | position relative, 너비 v.$main-width photo, 비율 3:4, 가로 가운데, 모서리 radius l, 아래 여백 사진 높이의 절반 * -1 |
 | content | 배경 $surface white, 위 여백 사진 높이의 절반 |
 | heading | 글자 크기 mx.fluid 100~386, 최대 너비 1280, position relative, 위 여백 -132em |
 | name | S-Core Dream 크기 160em 900, 줄 높이 1.2, 자간 0, 색 $main green-light, position absolute, 위 fn.em(182, 160), 좌우 0, mx.flex 가로 배치, 가로 가운데, 줄바꿈 없음 |
@@ -107,7 +108,9 @@ section.about
 - em 값: fn.em(값, 386)으로 계산, 386은 $-base heading-size, heading 글자 크기와 같은 비율로 변경
 - name 위 여백: top의 em은 name 자신의 글자 크기 기준이라 fn.em(182, 160)으로 작성, heading 386px에서 182px
 - name 가로 가운데: 글자 폭이 화면 너비보다 넓으면 justify-content center로 좌우에 같은 폭만큼 넘침
+- 사진 너비: v.$main-width photo, Hero의 작아진 코드 창과 같은 값 사용
 - 사진 높이의 절반: $-base photo-overlap, photo-width * 4 / 3 * 0.5로 계산
+- 코드 창과 겹치는 기준: Hero의 editor-sticky 고정이 풀리는 위치에서 사진과 작아진 코드 창의 위치와 크기가 같음, 이후 사진과 content 배경이 코드 창을 덮으며 위로 이동
 - 사진 위 절반의 배경: page의 container 배경 사용
 - body 최대 폭: box-sizing border-box에서 내용 폭 1096 유지를 위해 좌우 여백 합산
 - resume 아래 선: 이력서, 경력기술서 두 span의 border-bottom, 구분 점 아래까지 이어지고 아이콘 제외
@@ -157,6 +160,7 @@ section.about
 ## 스토리
 - title "Components/About", layout fullscreen
 - meta의 decorators로 About.stories.module.scss의 container 안에 출력, container 배경 $main gray-90, 메인 페이지 container 배경과 같은 값
+- container 위 안쪽 여백: 50svh + 사진 높이의 절반, prefers-reduced-motion: no-preference에서만 적용, 사진 윗선이 화면 맨 위에 위치
 
 | 스토리 | 내용 |
 | --- | --- |

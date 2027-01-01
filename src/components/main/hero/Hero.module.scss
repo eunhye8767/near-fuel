@@ -9,6 +9,27 @@
 @use 'base/fonts' as fonts;
 @use 'base/typography' as typo;
 
+@function -range($start, $end) {
+  @return clamp(0, (var(--hero-editor-progress) - $start) / ($end - $start), 1);
+}
+
+@function -shrink($start, $end) {
+  @return calc(
+    $start + ($end - $start) * clamp(0, var(--hero-editor-progress), 1)
+  );
+}
+
+@function -move($ratio, $half) {
+  @return calc($ratio * (100lvh - 50svh + $half));
+}
+
+@function -push($wait, $leave, $next, $half) {
+  @return min(
+    -move(calc($wait * $wait - $leave), $half),
+    calc(-move(calc($wait * $wait + $next * $next), $half) - $half * 2)
+  );
+}
+
 $-base: (
   'editor-width': min(90vw, fn.rem(1280)),
   'grid-size': fn.rem(80),
@@ -27,6 +48,15 @@ $-base: (
     'default': column,
     'pc': row,
   ),
+  'word-size': (
+    'default': fn.fluid(48, 88),
+    'motion': calc(map.get(v.$main-width, 'photo') * 0.2),
+    'motion-pc': fn.fluid(48, 88, $max-width: 1280),
+  ),
+  'word-line-height': (
+    'default': 1.6,
+    'motion': 1.3,
+  ),
   'word-weight': (
     'default': 300,
     'name': 600,
@@ -35,13 +65,44 @@ $-base: (
     'default': map.get(color.$text, 'white'),
     'name': map.get(color.$main, 'green'),
   ),
+  'word-shift': calc((map.get(v.$main-width, 'photo') + fn.rem(40)) / 2),
+  'line-half': calc(var(--hero-word-size) * var(--hero-word-line-height)),
+  'line-wait': (
+    1: calc(1 - -range(0.85, 1.4)),
+    2: calc(1 - -range(1.7, 2.25)),
+    3: calc(1 - -range(2.5, 3.05)),
+    4: 1,
+  ),
+  'area-height': (
+    'default': 490svh,
+    'pc': 460svh,
+  ),
+  'tilt': (
+    'default': -range(1, 1.4),
+    'pc': -range(1, 1.35),
+  ),
+  'turn': (
+    'default': -range(1.4, 3.05),
+    'pc': -range(1.35, 2.7),
+  ),
+  'return': (
+    'default': -range(3.05, 3.35),
+    'pc': -range(2.7, 3),
+  ),
 );
 $-base: map.merge(
   $-base,
   (
+    'editor-height': calc(map.get($-base, 'editor-width') * math.div(3, 4)),
     'editor-overlap': calc(
         map.get($-base, 'editor-width') * math.div(3, 4) * 0.75
       ),
+    'area-shift': (
+      'default': 0px,
+      'motion': calc(
+          map.get($-base, 'editor-width') * math.div(3, 4) / 2 - 50svh
+        ),
+    ),
     'handle-size': fn.em(18, map.get($-base, 'title-size')),
     'point-size': fn.em(12, map.get($-base, 'title-size')),
     'line': (
@@ -60,12 +121,36 @@ $-base: map.merge(
 
 @layer components {
   .hero {
+    --hero-area-height: #{map.get($-base, 'area-height', 'default')};
+    --hero-area-shift: #{map.get($-base, 'area-shift', 'default')};
     --hero-line-direction: #{map.get($-base, 'line-direction', 'default')};
+    --hero-word-size: #{map.get($-base, 'word-size', 'default')};
+    --hero-word-line-height: #{map.get($-base, 'word-line-height', 'default')};
     --hero-word-weight: #{map.get($-base, 'word-weight', 'default')};
     --hero-word-color: #{map.get($-base, 'word-color', 'default')};
     --hero-scroll-y: 0px;
+    --hero-editor-progress: 0;
+    --hero-line-spread: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      --hero-area-shift: #{map.get($-base, 'area-shift', 'motion')};
+
+      @include mx.tablet-max {
+        --hero-word-size: #{map.get($-base, 'word-size', 'motion')};
+        --hero-word-line-height: #{map.get(
+            $-base,
+            'word-line-height',
+            'motion'
+          )};
+      }
+
+      @include mx.pc {
+        --hero-word-size: #{map.get($-base, 'word-size', 'motion-pc')};
+      }
+    }
 
     @include mx.pc {
+      --hero-area-height: #{map.get($-base, 'area-height', 'pc')};
       --hero-line-direction: #{map.get($-base, 'line-direction', 'pc')};
     }
   }
@@ -250,22 +335,133 @@ $-base: map.merge(
     }
   }
 
+  .editor-area {
+    margin-top: calc(
+      map.get($-base, 'editor-overlap') * -1 + var(--hero-area-shift)
+    );
+
+    @media (prefers-reduced-motion: no-preference) {
+      --hero-tilt: #{map.get($-base, 'tilt', 'default')};
+      --hero-turn: #{map.get($-base, 'turn', 'default')};
+      --hero-return: #{map.get($-base, 'return', 'default')};
+      --hero-rotate: calc(
+        (var(--hero-turn) * 2 - var(--hero-tilt)) * (1 - var(--hero-return))
+      );
+
+      position: relative;
+      height: var(--hero-area-height);
+
+      @include mx.pc {
+        --hero-tilt: #{map.get($-base, 'tilt', 'pc')};
+        --hero-turn: #{map.get($-base, 'turn', 'pc')};
+        --hero-return: #{map.get($-base, 'return', 'pc')};
+      }
+    }
+  }
+
+  .editor-sticky {
+    @media (prefers-reduced-motion: no-preference) {
+      @include mx.flex(flex, row, center);
+
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      perspective: 1200px;
+    }
+  }
+
   .editor {
-    width: map.get($-base, 'editor-width');
-    aspect-ratio: 4 / 3;
-    margin: calc(map.get($-base, 'editor-overlap') * -1) auto 0;
-    object-fit: cover;
+    @include mx.size(
+      -shrink(map.get($-base, 'editor-width'), map.get(v.$main-width, 'photo')),
+      -shrink(
+          map.get($-base, 'editor-height'),
+          calc(map.get(v.$main-width, 'photo') * math.div(4, 3))
+        )
+    );
+
+    position: relative;
+    flex-shrink: 0;
+    margin-inline: auto;
+    overflow: hidden;
     background: map.get(color.$main, 'editor-background');
     border: 1px solid map.get(color.$main, 'editor-border');
     border-radius: map.get(v.$radius, 'l');
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: rotateY(calc(var(--hero-rotate) * 22deg))
+        rotateX(calc(var(--hero-rotate) * var(--hero-rotate) * 6deg))
+        rotateZ(calc(var(--hero-rotate) * 7deg));
+
+      @include mx.tablet-max {
+        &::after {
+          position: absolute;
+          inset: 0;
+          content: '';
+          background: fn.dim(50, map.get(color.$main, 'editor-background'));
+          opacity: var(--hero-tilt);
+        }
+      }
+    }
+  }
+
+  .editor-image {
+    @include mx.size(100%);
+
+    object-fit: cover;
+    object-position: 0 50%;
   }
 
   .phrase {
-    @include mx.fluid(padding-block, 150, 200);
+    @media (prefers-reduced-motion: reduce) {
+      @include mx.fluid(padding-block, 150, 200);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      position: absolute;
+      inset: 0;
+
+      @include mx.pc {
+        @include mx.flex(flex, column, stretch, center);
+
+        --hero-phrase-move: calc(
+          1 - clamp(0, (var(--hero-editor-progress) - 0.8) / 1.1, 2)
+        );
+
+        translate: 0 -move(
+            var(--hero-phrase-move),
+            calc(var(--hero-word-size) * 2.4)
+          );
+      }
+    }
   }
 
   .line {
     @include mx.flex(flex, var(--hero-line-direction), center);
+
+    @media (prefers-reduced-motion: no-preference) {
+      @include mx.tablet-max {
+        position: absolute;
+        top: calc(50svh - map.get($-base, 'line-half'));
+        right: 0;
+        left: 0;
+        translate: 0 -push(
+            var(--hero-line-wait),
+            var(--hero-line-leave),
+            var(--hero-line-next),
+            map.get($-base, 'line-half')
+          );
+
+        @each $index,
+          $leave in (1 -range(1.96, 2.38), 2 -range(2.76, 3.18), 3 0)
+        {
+          &:nth-child(#{$index}) {
+            --hero-line-wait: #{map.get($-base, 'line-wait', $index)};
+            --hero-line-leave: #{$leave};
+            --hero-line-next: #{map.get($-base, 'line-wait', $index + 1)};
+          }
+        }
+      }
+    }
 
     @include mx.pc {
       @include mx.fluid(gap, 16, 28);
@@ -274,9 +470,9 @@ $-base: map.merge(
 
   .word {
     @include typo.style(
-      fn.fluid(48, 88),
+      var(--hero-word-size),
       var(--hero-word-weight),
-      1.6,
+      var(--hero-word-line-height),
       -0.03em,
       var(--hero-word-color),
       fonts.$family-s-core-dream
@@ -289,6 +485,20 @@ $-base: map.merge(
 
       &:first-child {
         text-align: right;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        &:first-child {
+          translate: calc(
+            map.get($-base, 'word-shift') * var(--hero-line-spread) * -1
+          );
+        }
+
+        &:last-child {
+          translate: calc(
+            map.get($-base, 'word-shift') * var(--hero-line-spread)
+          );
+        }
       }
     }
   }

@@ -12,9 +12,9 @@ export const IMAGE_WIDTH = Object.freeze({
     // 사진 최대 너비 px
     max: 320,
     // 사진이 최대 너비에 도달하는 화면 너비 px
-    maxScreen: 1024,
+    maxScreen: 640,
     // 사진 너비의 화면 너비 비율 vw
-    viewport: 44,
+    viewport: 50,
   },
   phone: {
     // 폰 최대 너비 px

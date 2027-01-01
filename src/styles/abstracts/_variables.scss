@@ -29,6 +29,7 @@ $screen-padding-x: (
 $main-width: (
   'page': fn.rem(1600),
   'content': fn.rem(1096),
+  'photo': min(50vw, fn.rem(320)),
 );
 
 // ---- gnb ----

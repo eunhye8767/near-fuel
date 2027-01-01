@@ -10,7 +10,7 @@
 @use 'base/typography' as typo;
 
 $-base: (
-  'photo-width': fn.fluid(160, 320),
+  'photo-width': map.get(v.$main-width, 'photo'),
   'heading-size': 386,
   'name-size': 160,
   'color': map.get(color.$main, 'gray-100'),
@@ -90,6 +90,12 @@ $-base: map.merge(
         'link-decoration-color',
         'default'
       )};
+
+    position: relative;
+
+    @media (prefers-reduced-motion: no-preference) {
+      margin-top: calc(50svh * -1 - map.get($-base, 'photo-overlap'));
+    }
 
     @include mx.tablet {
       --about-body-padding-x: #{map.get(v.$screen-padding-x, 'tablet')};
