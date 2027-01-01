@@ -90,7 +90,7 @@ div.pin-area
 | description, spec-term, spec-text | S-Core Dream 크기 fn.fluid 14~18, 줄 높이 fn.fluid 24~30, 자간 -0.02em, 색 $text white, 정렬 --sideproject-align, 굵기 spec-term 600, 그 외 500 |
 | steps | grid, 열 --sideproject-steps-columns, 위 여백 --sideproject-steps-margin-top |
 | step | 현재 단계 is-active에서 --sideproject-step-font-weight를 300에서 500으로 변경 |
-| step-button | display block, 너비 100%, S-Core Dream 크기 fn.fluid 16~24 최대 너비 1280, 굵기 --sideproject-step-font-weight, 줄 높이 글자 크기 * 1.4, 자간 -0.02em, 색 color-mix로 $main blue-light에 $text white를 도착 비율만큼 혼합, position relative, 위 안쪽 여백 점 영역 32 + 간격 10, 정렬 --sideproject-align, mx.focus-ring $text white |
+| step-button | display block, 너비 100%, S-Core Dream 크기 fn.fluid 16~24 최대 너비 1280, 굵기 --sideproject-step-font-weight, 줄 높이 글자 크기 * 1.4, 자간 -0.02em, 색 color-mix로 $main blue-light에 $text white를 도착 비율만큼 혼합, position relative, 위 안쪽 여백 점 영역 32 + 간격 10, 정렬 --sideproject-align, mx.focus-ring $text white, 위 스크롤 여백 mx.gnb-scroll-margin으로 v.$gnb top + v.$gnb height + 8 |
 | 점 | step-button의 ::after, position absolute, 크기 24, 위 4, 왼쪽 --sideproject-dot-left - 12, 모서리 radius full, scale (2 + 도착 - 넘어감) / 3, 배경 radial-gradient |
 | 선 | 마지막 단계를 제외한 step-button의 ::before, position absolute, 위 15, 왼쪽 --sideproject-dot-left, 너비 100%, 두께 2, 배경 색 4와 투명 4를 반복하는 repeating-linear-gradient 두 겹, 위 $main green 너비 --sideproject-line-count * 8, 아래 $text white 너비 100% |
 | specs | grid, 간격 12, 위 여백 --sideproject-specs-margin-top |
@@ -152,7 +152,7 @@ div.pin-area
 | steps 위 여백 | fn.fluid 40~72 | 48 |
 | specs 위 여백 | fn.fluid 28~88 | 48 |
 | phone 위 여백 | fn.fluid 28~40 | 0 |
-| links | phone 영역에 겹침, align-self end, 아래 여백 max(16, --sideproject-pin-top + --sideproject-pin-height - 100svh + 16) | links 영역, 위 여백 48 |
+| links | phone 영역에 겹침, align-self end, 아래 여백 clamp(16, --sideproject-pin-top + --sideproject-pin-height - 100svh + 16, 100lvh - 100svh + 16)로 폰 아래쪽에서 16, 주소창에 가려지는 높이만큼만 추가 | links 영역, 위 여백 48 |
 | 폰 너비 --sideproject-phone-width | min(100vw - 좌우 여백 * 2, max(280, 남는 높이 / 보이는 비율)) | fn.fluid 330~390 최대 너비 1920 |
 | phone 크기 | 너비 --sideproject-phone-width, 최대 너비 100%, 높이 폰 높이 | 첫 열 너비, 영역 아래 선까지 |
 | step 높이 --sideproject-step-height | 767 이하 위 안쪽 여백 + 줄 높이 * 2, 768 이상 위 안쪽 여백 + 줄 높이 | 사용하지 않음 |
@@ -301,9 +301,9 @@ div.pin-area
 - 페이지 로딩 중 이동: 브라우저가 로딩이 끝날 때까지 주소의 id 위치로 이동을 반복하므로 링크 클릭과 주소의 id로 처음 열기에서 프레임마다 --sideproject-scroll-rest 갱신
 - 주소의 id로 처음 열기: navigation type이 navigate이고 해당 요소가 next-sections 안에 있으면 마운트 시 --sideproject-scroll-rest를 지정하고 scrollIntoView 실행
 - 새로 고침과 뒤로 가기: --sideproject-scroll-rest를 지정하지 않고 0px 유지, 위치는 브라우저의 기본 동작 사용
-- 1024 이상 낮은 화면의 키보드 이동: body가 position sticky이고 고정이 풀리기 전에 :focus-visible 요소의 bottom - body의 top이 화면 높이보다 크면 고정이 풀린 위치로 스크롤, 그 외에는 브라우저의 기본 포커스 이동 유지
-- 1024 이상 낮은 화면의 스크롤 거리: getScroll의 length - moved + 요소의 bottom - body의 top - 화면 높이 + 16, behavior instant
-- 1024 이상 낮은 화면의 스크롤 직후: 포커스 이벤트 뒤에 실행되는 브라우저의 기본 스크롤이 이전 translate로 위치를 계산하지 않도록 감속 값을 바로 갱신
+- 낮은 화면의 키보드 이동: 고정 영역인 1024 이상 body, 1023 이하 stage가 position sticky이고 고정이 풀리기 전에 고정 영역 안의 :focus-visible 요소의 bottom - 고정 영역의 top + --sideproject-pin-top이 화면 높이보다 크면 고정이 풀린 위치로 스크롤, 그 외에는 브라우저의 기본 포커스 이동 유지
+- 낮은 화면의 스크롤 거리: getScroll의 length - moved + 요소의 bottom - 고정 영역의 top + --sideproject-pin-top - 화면 높이 + 16, behavior instant
+- 낮은 화면의 스크롤 직후: 포커스 이벤트 뒤에 실행되는 브라우저의 기본 스크롤이 이전 translate로 위치를 계산하지 않도록 감속 값을 바로 갱신
 - next-sections 키보드 이동 조건: document의 pointerdown과 keydown을 캡처 단계에서 확인해 마지막 입력이 keydown이고 포커스된 요소가 :focus-visible일 때만 실행, pointerdown 이후 포커스는 제외
 - next-sections 키보드 이동: requestAnimationFrame으로 브라우저 기본 스크롤 이후 감속 값을 갱신하고, 요소 전체가 화면 안에 보이면 종료
 - next-sections 스크롤 거리: 감속이 끝나는 위치까지 남은 거리인 getScroll의 length - moved + --sideproject-ease-length가 0보다 크면 그 거리만큼 스크롤하고 감속 값을 바로 갱신

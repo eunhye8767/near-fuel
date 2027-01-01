@@ -105,11 +105,11 @@ div role="status"
 | form | grid, 열 --contact-form-columns, 간격 mx.fluid 16~20 |
 | identity | grid, 간격 없음 |
 | identity, message-box, message-info | opacity --contact-field-opacity |
-| input | 너비 100%, 좌우 안쪽 여백 mx.fluid 16~24, 배경 $main gray-100, 테두리 1px --contact-field-border-color |
+| input | 너비 100%, 좌우 안쪽 여백 mx.fluid 16~24, 배경 $main gray-100, 테두리 1px --contact-field-border-color, 위 스크롤 여백 mx.gnb-scroll-margin으로 v.$gnb top + v.$gnb height + 8 |
 | 첫 input | 위쪽 모서리만 radius m |
 | 둘째 input | 아래쪽 모서리만 radius m, 위 여백 1px * -1로 테두리 겹침 |
 | message-box | 높이 --contact-message-height, 안쪽 여백 8, 배경 $main gray-100, 테두리 1px --contact-field-border-color, 모서리 radius m |
-| message-input | display block, 너비와 높이 100%, 안쪽 여백 위아래 8, 왼쪽 mx.fluid 8~16, 오른쪽 mx.fluid 8~12, resize none, mx.scrollbar 크기 6, 막대 $main gray-50, 트랙 transparent |
+| message-input | display block, 너비와 높이 100%, 안쪽 여백 위아래 8, 왼쪽 mx.fluid 8~16, 오른쪽 mx.fluid 8~12, resize none, mx.scrollbar 크기 6, 막대 $main gray-50, 트랙 transparent, 위 스크롤 여백 mx.gnb-scroll-margin으로 v.$gnb top + v.$gnb height + 8 |
 | input, message-input 글자 | S-Core Dream 크기 fn.fluid 16~18 500, 줄 높이 1.5, 자간 -0.02em, 색 $text white, placeholder 색 $main gray-20, outline none |
 | message-info | mx.flex 가로 배치, 세로 가운데, 양 끝 정렬, 간격 8, 위 여백 mx.fluid 12~20 |
 | agree | mx.flex 가로 배치, 세로 가운데, 간격 8, cursor --contact-agree-cursor |

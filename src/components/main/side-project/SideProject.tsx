@@ -546,9 +546,17 @@ export default function SideProject({ children }: SideProjectProps) {
   // 고정 중 화면 아래로 넘친 요소에 키보드 포커스 시 고정이 풀린 위치로 스크롤
   const handleBodyFocus = (event: FocusEvent<HTMLDivElement>) => {
     const section = sectionRef.current;
+    const stage = stageRef.current;
     const { currentTarget, target } = event;
 
-    if (!section || !target.matches(':focus-visible')) return;
+    if (!section || !stage || !target.matches(':focus-visible')) return;
+
+    // 고정 영역, 1024 이상 body, 1023 이하 stage
+    const pinned = [currentTarget, stage].find(
+      (element) => getComputedStyle(element).position === 'sticky',
+    );
+
+    if (!pinned?.contains(target)) return;
 
     const { length, moved } = getScroll(section, pinRef.current);
     // 고정이 풀릴 때까지 남은 거리 px
@@ -556,11 +564,11 @@ export default function SideProject({ children }: SideProjectProps) {
     // 고정 중 화면 아래로 넘친 길이 px
     const overflow =
       target.getBoundingClientRect().bottom -
-      currentTarget.getBoundingClientRect().top -
+      pinned.getBoundingClientRect().top +
+      pinRef.current.top -
       window.innerHeight;
-    const isSticky = getComputedStyle(currentTarget).position === 'sticky';
 
-    if (!isSticky || overflow <= 0 || scrollRest <= 0) return;
+    if (overflow <= 0 || scrollRest <= 0) return;
 
     window.scrollBy({
       top: scrollRest + overflow + FOCUS_GAP,

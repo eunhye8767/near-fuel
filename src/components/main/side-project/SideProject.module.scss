@@ -556,6 +556,7 @@ $-base: map.set(
       fonts.$family-s-core-dream
     );
     @include mx.focus-ring(map.get($-base, 'color'));
+    @include mx.gnb-scroll-margin;
 
     position: relative;
     display: block;
@@ -715,9 +716,10 @@ $-base: map.set(
 
     @include mx.tablet-max {
       align-self: end;
-      margin-bottom: max(
+      margin-bottom: clamp(
         fn.rem(16),
-        map.get($-base, 'pin-bottom') - 100svh + fn.rem(16)
+        map.get($-base, 'pin-bottom') - 100svh + fn.rem(16),
+        100lvh - 100svh + fn.rem(16)
       );
     }
 

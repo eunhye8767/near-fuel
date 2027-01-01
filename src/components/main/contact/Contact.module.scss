@@ -198,6 +198,7 @@ $-base: map.merge(
 
   .input {
     @include mx.fluid(padding-inline, 16, 24);
+    @include mx.gnb-scroll-margin;
 
     width: 100%;
 
@@ -234,6 +235,7 @@ $-base: map.merge(
       map.get(color.$main, 'gray-50'),
       transparent
     );
+    @include mx.gnb-scroll-margin;
 
     display: block;
     padding-block: fn.rem(8);

@@ -179,6 +179,7 @@ $-base: map.merge(
 
   .tab {
     @include mx.focus-ring($offset: map.get($-base, 'focus-offset'));
+    @include mx.gnb-scroll-margin;
 
     position: relative;
 
@@ -281,6 +282,7 @@ $-base: map.merge(
 
   .link {
     @include mx.focus-ring($offset: map.get($-base, 'focus-offset'));
+    @include mx.gnb-scroll-margin;
 
     position: relative;
     display: block;

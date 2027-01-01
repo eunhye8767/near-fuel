@@ -139,6 +139,13 @@
   }
 }
 
+// ---- gnb-scroll-margin ----
+@mixin gnb-scroll-margin {
+  scroll-margin-top: calc(
+    map.get(v.$gnb, 'top') + map.get(v.$gnb, 'height') + fn.rem(8)
+  );
+}
+
 // ---- hover-only (호버 가능 장치에서만 적용) ----
 @mixin hover-only {
   @media (any-hover: hover) and (any-pointer: fine) {

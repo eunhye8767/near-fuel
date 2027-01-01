@@ -81,14 +81,14 @@ section#archive.archive aria-labelledby 제목
 | body | grid, 영역 --archive-body-areas, 열 --archive-body-columns, 위아래 여백 mx.fluid 72~120 |
 | title | S-Core Dream 크기 fn.fluid 36~64 최대 너비 1280, 600, 줄 높이 1, 자간 -0.04em, 색 $main gray-100, 정렬 --archive-align |
 | tabs | mx.flex 배치 방향 --archive-tabs-direction, 세로 정렬 flex-start, 간격 --archive-tabs-gap, 위 여백 --archive-tabs-margin-top |
-| tab | position relative, mx.focus-ring offset 2px * -1 |
+| tab | position relative, mx.focus-ring offset 2px * -1, 위 스크롤 여백 mx.gnb-scroll-margin으로 v.$gnb top + v.$gnb height + 8 |
 | tab-text | S-Core Dream 크기 fn.fluid 16~22, 굵기 --archive-tab-font-weight, 줄 높이 1.4, 자간 -0.02em, 색 --archive-tab-color, 줄바꿈 없음, 색 transition 0.3초 |
 | tab-count | S-Core Dream 크기 fn.fluid 12~13, 굵기 --archive-tab-font-weight, 줄 높이 0, 자간 -0.02em, 색 --archive-tab-color, vertical-align super, 색 transition 0.3초 |
 | 선택된 탭 | --archive-tab-font-weight 600, --archive-tab-color $main blue |
 | list | mx.flex, 간격 mx.fluid 12~24, 좌우 여백 --archive-list-padding, overflow-x auto, mx.scrollbar-hidden, scroll-snap-type --archive-list-snap-type, overscroll-behavior-x none |
 | 이동 중 list | is-dragging, is-moving에서 --archive-list-snap-type none |
 | item | flex-shrink 0, 너비 --archive-item-width, scroll-snap-align --archive-item-snap-align |
-| link | position relative, display block, mx.focus-ring offset 2px * -1 |
+| link | position relative, display block, mx.focus-ring offset 2px * -1, 위 스크롤 여백 mx.gnb-scroll-margin으로 v.$gnb top + v.$gnb height + 8 |
 | thumbnail | 비율 376:287, 테두리 1px $main gray-5, 모서리 radius l, overflow hidden |
 | image | 너비와 높이 100%, object-fit cover, transform scale(--archive-image-scale), transform transition 0.5초 |
 | name | S-Core Dream 크기 fn.fluid 20~24 600, 줄 높이 fn.fluid 28~34, 자간 -0.02em, 색 $main gray-100, 위 여백 mx.fluid 16~28, 정렬 --archive-align |
