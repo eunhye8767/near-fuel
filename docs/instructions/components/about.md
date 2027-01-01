@@ -4,7 +4,7 @@
 - 공통 기준: .claude/rules/component.md
 - 시안: docs/design/portfolio-main-design.zip의 portfolio-pc.html, img "이은혜 사진"부터 p "LEE EUN HYE"까지
 - 움직임 시안: docs/design/portfolio-main-design.zip의 about-motion.html, intro-motion.html
-- 파일: src/components/main/about/About.tsx, AboutContent.tsx, AboutHeading.tsx, AboutIntro.tsx, AboutInfo.tsx, trigger.ts, About.module.scss, About.stories.tsx, About.stories.module.scss
+- 파일: src/components/main/about/About.tsx, AboutContent.tsx, AboutHeading.tsx, AboutIntro.tsx, AboutInfo.tsx, motion.ts, About.module.scss, About.stories.tsx, About.stories.module.scss
 - 데이터: src/data/about.json
 - 사용 컴포넌트: SvgIcon, next/image
 - layer: components
@@ -19,7 +19,7 @@ section.about About.tsx
   ├ div.heading AboutHeading.tsx
   │ ├ p.name aria-hidden="true" LEE EUN HYE
   │ ├ Image.photo src/assets/images/main/profile.jpg alt="이은혜 사진"
-  │ └ h2.title 글씨 애니메이션 시작 후 is-writing
+  │ └ h2.title 글씨 애니메이션 중 is-writing, 글씨 전체 표시 후 is-written
   │   ├ span.sr-only About me
   │   ├ svg.about-writing write-about.svg aria-hidden="true"
   │   └ svg.me-writing write-me.svg aria-hidden="true"
@@ -55,9 +55,10 @@ section.about About.tsx
 ```
 - AboutContent.tsx, AboutHeading.tsx, AboutIntro.tsx, AboutInfo.tsx: 'use client' 컴포넌트, 스타일은 About.module.scss 사용
 - About.tsx: 서버 컴포넌트, section과 AboutContent 출력
-- AboutContent.tsx: About me 글씨 완료 여부와 소개 글 등장 완료 여부를 state로 관리
-- AboutContent.tsx의 전달 props: AboutHeading에 onWritten, AboutIntro에 isWritten과 onFinished, AboutInfo에 isIntroFinished
+- AboutContent.tsx: About me 글씨 완료 여부, 소개 글 등장 완료 여부를 state로 관리
+- AboutContent.tsx의 전달 props: AboutHeading에 onWritten, AboutIntro에 isWritten, onFinished, AboutInfo에 isIntroFinished
 - AboutInfo.tsx: CONTACT, SKILLS, TOOLS 출력과 등장 순서 관리
+- motion.ts: 시작 조건 확인 isTriggerReached, 소개 글 완료 전 CONTACT의 시작 조건 확인 isEarlyTriggerReached, 건너뛰기 조건 확인 isSkipReached, 전환 취소 cancelTransitions
 - 등장 상태 클래스: greeting, description, resume, info-group에 표시를 시작하면 is-shown, 효과가 진행되는 동안 is-playing 추가
 - 표시 순서: 이름 위에 사진, 사진 위에 글씨, 마크업 순서로 처리
 - write-about.svg, write-me.svg: src/assets/images/motion에서 직접 import해 컴포넌트로 출력, SvgIcon은 정사각형으로 출력되어 사용하지 않음
@@ -142,14 +143,15 @@ section.about About.tsx
 | 대상 | 767 이하 | 768~1023 | 1024 이상 |
 | --- | --- | --- | --- |
 | body 좌우 여백 | v.$screen-padding-x mobile | v.$screen-padding-x tablet | v.$screen-padding-x pc |
-| intro | 한 열, 가운데 정렬, 간격 fn.fluid 32~40 | 767 이하와 동일 | 두 열 388fr 708fr, 왼쪽 정렬, 간격 0 |
+| intro | 한 열, 가운데 정렬, 간격 fn.fluid 32~40 | 767 이하와 동일 | 두 열 minmax(360, 388fr) 708fr, 왼쪽 정렬, 간격 0 |
 | description-text | text-wrap balance | text-wrap balance | 일반 줄바꿈 |
-| info | 한 열, 가운데 정렬, 간격 fn.fluid 56~100 | 세 열 max-content 1fr auto, 열 간격 fn.fluid 16~48, 왼쪽 정렬 | 세 열 388fr 472fr 236fr, 간격 0, 왼쪽 정렬 |
+| info | 한 열, 가운데 정렬, 간격 fn.fluid 56~100 | 세 열 max-content 1fr auto, 열 간격 fn.fluid 16~48, 왼쪽 정렬 | 세 열 minmax(360, 388fr) 472fr 236fr, 간격 0, 왼쪽 정렬 |
 | term | mx.sr-only | 너비 76 | 너비 76 |
 | list | flex, 가로 배치, 줄바꿈, 가운데, 줄 사이 간격 0, 항목 사이 간격 16 | grid, 간격 0, 한 열 1fr | 768~1023과 동일 |
 | SKILLS list | 767 이하 list와 동일 | data-columns="2"로 같은 너비 두 열 repeat(2, 1fr) | 768~1023과 동일 |
 
 - 화면 구분: mx.mobile-max, mx.tablet, mx.tablet-max, mx.pc
+- 1024 이상 첫 번째 열: intro와 info에 같은 값을 사용해 소개 글과 SKILLS의 왼쪽 선이 같은 위치, 최소 너비 360은 1024~1080에서 CONTACT 링크와 SKILLS 사이 간격 유지용
 - 정렬 변수: --about-intro-align은 greeting, description-text의 text-align과 profile의 justify-items, --about-info-align은 subtitle, link의 text-align과 contact의 justify-items에 사용
 
 사진과 이름 이동: prefers-reduced-motion: no-preference에서만 적용, translate 속성 사용, transition 없음
@@ -170,9 +172,11 @@ section.about About.tsx
 | greeting, description | opacity 0 | opacity 1 | 없음 |
 | resume | opacity 0, 아래로 24 이동 | opacity 1, 이동 없음 | opacity 0.5초 ease, translate 0.5초 cubic-bezier(0.2, 0.7, 0.2, 1) |
 | subtitle, term, detail, item | opacity 0, 아래로 12 이동 | opacity 1, 이동 없음 | opacity 0.4초 ease, translate 0.4초 cubic-bezier(0.2, 0.7, 0.2, 1), 둘 다 지연 --about-item-order * 0.1초 |
+| resume, detail의 마우스와 터치 입력 | pointer-events none | pointer-events auto | 없음 |
 
-- --about-step-opacity, --about-resume-move, --about-info-move: about에 표시 전 값 선언, is-shown에서 변수만 변경
+- --about-step-opacity, --about-step-pointer-events, --about-resume-move, --about-info-move: about에 표시 전 값 선언, is-shown에서 변수만 변경
 - subtitle, term, detail, item의 상태: info-group의 is-shown, is-playing을 따름
+- 표시 전 pointer-events none: 보이지 않는 링크의 클릭 방지, 키보드 포커스는 유지
 - --about-item-order: 묶음 안에서의 등장 순서, AboutInfo.tsx에서 대상마다 style로 지정
 - 전환 위치: is-playing에만 선언, 효과 없이 표시하는 경우 전환 없이 표시
 
@@ -190,37 +194,48 @@ section.about About.tsx
 - 배경 경계선: content 배경의 윗선, heading의 화면 위치 + 사진 offsetHeight / 2로 계산
 - 화면 가운데: section의 margin-top 계산값 * -1 - 사진 offsetHeight / 2, 50svh와 같은 값, 주소창이 접힐 때 바뀌는 window.innerHeight는 사용하지 않음
 - 남은 거리 비율: 1 - t * t * (3 - 2 * t), --about-photo-wait에 지정, state 미사용
-- 글씨 시작: t가 0.95 이상이고 h2가 화면에 1px 이상 보이면 h2에 is-writing 추가, 한 번 추가한 뒤 유지
+- 글씨 시작: t가 0.95 이상이고 h2가 화면에 1px 이상 보이면 h2에 is-writing 추가, 글씨가 전체 표시될 때까지 유지
+- 글씨 전체 표시: me-writing 마지막 path의 animationend 또는 동작 줄이기 설정 시 h2에서 is-writing을 삭제하고 is-written 추가, 이후 설정을 바꿔도 애니메이션 없이 전체 표시 유지
 - 계산 시점: 처음 표시할 때, passive scroll 이벤트, resize 이벤트, prefers-reduced-motion 설정 변경, requestAnimationFrame으로 프레임마다 한 번 계산
 - 스크롤을 올리면 사진과 이름은 반대로 이동, 횟수 제한 없음
 - 글씨 완료: me-writing 마지막 path의 animationend와 h2 아랫선이 화면 위로 지나간 때 중 먼저 일어난 때 onWritten 한 번 실행
 - 소개 글 등장 순서: 글씨 완료 후 greeting, 나머지는 화면에서 위에 있는 요소부터, 1024 이상은 description, resume, 1023 이하는 resume, description
-- 소개 글 시작 조건: 앞 단계가 끝나고 요소의 윗선이 화면 높이의 70% 위치이거나 그보다 위에 있음, 또는 앞 단계가 끝나고 페이지 맨 아래까지 스크롤됨, trigger.ts의 isTriggerReached로 확인
+- 소개 글 시작 조건: 앞 단계가 끝나고 요소의 윗선이 화면 높이의 70% 위치이거나 그보다 위에 있음, 또는 앞 단계가 끝나고 페이지 맨 아래까지 스크롤됨, motion.ts의 isTriggerReached로 확인
+- 건너뛰기 대상: 아직 표시하지 않은 description, resume, SKILLS, TOOLS
+- 건너뛰기 범위: 소개 글의 단계 사이, CONTACT, SKILLS, TOOLS 묶음 사이에서만 적용, 소개 글과 묶음은 서로 건너뛰지 않음
+- 건너뛰기 조건: 대상의 윗선이 화면 높이의 30% 위치이거나 그보다 위에 있고, 건너뛰게 될 내용 전체의 아랫선과 같거나 더 아래에 있음, motion.ts의 isSkipReached로 확인
+- 건너뛰게 될 내용: 진행 중인 내용과, 아직 표시하지 않은 내용 중 대상보다 앞 순서인 내용
+- 건너뛰기 동작: 진행 중인 효과를 끝내고 대상보다 앞 순서인 내용을 효과 없이 모두 표시한 뒤 대상의 효과 시작, 조건을 만족하는 대상이 여러 개이면 가장 뒤 순서를 기준으로 처리
+- 나란히 있는 내용: 1024 이상의 greeting과 description, description과 resume, 768 이상의 CONTACT, SKILLS, TOOLS는 서로 건너뛰지 않음
+- 글씨가 써지는 중의 greeting: 윗선이 화면 높이의 30% 위치이거나 그보다 위에 있으면 시작, 글씨는 계속 써짐
 - 화면 위로 완전히 지나간 단계: 효과 없이 표시하고 다음 단계 확인
-- 소개 글 확인 시점: 글씨 완료, 앞 단계 완료, passive scroll 이벤트, resize 이벤트, requestAnimationFrame으로 프레임마다 한 번 확인
+- 소개 글 확인 시점: 처음 표시할 때, 글씨 완료, 단계 시작과 완료, passive scroll 이벤트, resize 이벤트, requestAnimationFrame으로 프레임마다 한 번 확인
 - 소개 글 실행 횟수: 처음 한 번, 표시된 뒤 계속 표시
 - 표시 전 이력서 링크에 포커스: 모든 단계를 효과 없이 표시
 - 글자 효과 중 낭독: 원래 문장을 sr-only로 출력하고 보이는 글자에 aria-hidden="true" 적용, 끝나면 둘 다 삭제
 - 소개 글 등장 완료: 모든 단계가 표시되고 진행 중인 효과가 없을 때 onFinished 한 번 실행, 효과 없이 모두 표시된 경우 포함
-- 묶음 등장 순서: 소개 글 등장 완료 후 CONTACT, SKILLS, TOOLS 순서 고정
-- 묶음 시작 조건: 앞 묶음이 끝나고 묶음의 윗선이 화면 높이의 70% 위치이거나 그보다 위에 있음, 또는 앞 묶음이 끝나고 페이지 맨 아래까지 스크롤됨, trigger.ts의 isTriggerReached로 확인
+- 묶음 등장 순서: CONTACT, SKILLS, TOOLS 순서 고정
+- CONTACT 시작 조건: 소개 글 등장이 완료되고 윗선이 화면 높이의 70% 위치이거나 그보다 위에 있음, 또는 소개 글 등장이 완료되고 페이지 맨 아래까지 스크롤됨, motion.ts의 isTriggerReached로 확인
+- 소개 글 등장 완료 전 CONTACT 시작 조건: 윗선이 화면 높이의 40% 위치이거나 그보다 위에 있음, motion.ts의 isEarlyTriggerReached로 확인, 소개 글의 진행 중인 효과와 남은 단계는 중단하지 않고 계속 진행
+- SKILLS, TOOLS 시작 조건: 소개 글 등장 완료 여부와 관계없이 앞 묶음이 끝나고 윗선이 화면 높이의 70% 위치이거나 그보다 위에 있음, 또는 앞 묶음이 끝나고 페이지 맨 아래까지 스크롤됨, motion.ts의 isTriggerReached로 확인
 - 화면 위로 완전히 지나간 묶음: 효과 없이 표시하고 다음 묶음 확인
-- 묶음 확인 시점: 소개 글 등장 완료, 앞 묶음 완료, passive scroll 이벤트, resize 이벤트, requestAnimationFrame으로 프레임마다 한 번 확인
+- 묶음 확인 시점: 처음 표시할 때, 소개 글 등장 완료, 묶음 시작과 완료, passive scroll 이벤트, resize 이벤트, requestAnimationFrame으로 프레임마다 한 번 확인
 - 묶음 실행 횟수: 처음 한 번, 표시된 뒤 계속 표시
 - CONTACT 등장이 끝나기 전 CONTACT 링크에 포커스: 진행 중인 전환을 취소하고 세 묶음을 모두 표시
-- 정리: 컴포넌트 해제 시 scroll, resize, animationend, prefers-reduced-motion change 이벤트 해제, requestAnimationFrame 취소, 효과용 요소 삭제, 원래 글자 복원
-- 동작 줄이기: prefers-reduced-motion: reduce에서 사진과 이름 이동 없음, 글씨, 소개 글, CONTACT, SKILLS, TOOLS는 처음부터 전체 표시, --about-photo-wait는 0 유지, is-writing 추가하지 않음
-- 소개 글 효과 중 동작 줄이기로 변경: 효과용 요소를 삭제하고 원래 글자로 복원한 뒤 모든 단계 표시
+- 정리: 컴포넌트 해제 시 scroll, resize, animationend, prefers-reduced-motion change 이벤트 해제, ResizeObserver disconnect, requestAnimationFrame 취소, 효과용 요소 삭제, 원래 글자 복원
+- 동작 줄이기: prefers-reduced-motion: reduce에서 사진과 이름 이동 없음, 글씨, 소개 글, CONTACT, SKILLS, TOOLS는 처음부터 전체 표시, --about-photo-wait는 0 유지, h2에 is-written 추가
+- 소개 글 효과 중 동작 줄이기로 변경: 효과용 요소를 삭제해 원래 글자로 복원하고 resume의 진행 중인 전환을 취소한 뒤 모든 단계 표시
 - 묶음 효과 중 동작 줄이기로 변경: 진행 중인 전환을 취소하고 세 묶음을 모두 표시
-- 전환 취소: getAnimations의 subtree 옵션으로 찾아 cancel 실행, WebKit 16.4는 is-playing을 삭제해도 시작된 전환이 계속되기 때문에 적용
+- 전환 취소: motion.ts의 cancelTransitions, getAnimations의 subtree 옵션으로 찾은 CSSTransition만 cancel 실행, WebKit 16.4는 is-playing을 삭제해도 시작된 전환이 계속되기 때문에 적용
 
 ## 글씨 애니메이션
 - svg 구조: mask 안 path의 stroke가 text를 드러냄, path id는 write-about-1~10, write-me-1~4
 - 적용 조건: prefers-reduced-motion: no-preference에서만 적용, 시작 전에는 글씨 숨김
 - 대상 지정: about-writing, me-writing 하위의 path:nth-of-type, id는 CSS Modules에서 이름이 바뀌어 선택자로 사용하지 않음
-- path 길이 L: $-base about-length, me-length에 path 순서대로 작성, svg 좌표 기준 값이라 fn.rem, fn.em 변환 없음
+- path 길이 L: about-writing은 $-base about-length, me-writing은 path 규칙을 출력하는 @each에 path 순서대로 작성, svg 좌표 기준 값이라 fn.rem, fn.em 변환 없음
 - stroke-dasharray: L, L + 1, 간격이 path 길이와 같으면 WebKit 16.4의 숨김 상태에서 write-about-3 끝에 둥근 점이 남음
 - stroke-dashoffset: L에서 0으로 변경, @keyframes about-writing-draw, linear, both, 한 번 재생
+- 숨김 선언: stroke-dasharray, stroke-dashoffset은 title에 is-written이 없을 때만 적용
 - animation 선언: title의 is-writing 하위 규칙
 - 재생 시간: L / 3600초, 최소 0.1초, 소수점 둘째 자리까지, -time 함수로 계산
 - 재생 지연: 앞 path의 지연 + 앞 path의 재생 시간 + 0.04초, me-writing 첫 path는 0.1초 추가, -delay 함수로 계산
@@ -268,6 +283,7 @@ section.about About.tsx
 - 효과용 요소: 효과를 시작할 때 텍스트 노드 값을 비우고 그 앞에 줄마다 span 추가, span 안에 보이는 글자와 가려진 글자를 나눠 출력
 - 위치 고정: 줄마다 span에 display: inline-block, 효과 전 줄 너비, text-align: left, white-space: nowrap 지정, 영문 순서에 따라 글자 폭이 달라져도 줄바꿈과 가운데 정렬 위치 유지
 - 효과 종료: 효과용 요소를 삭제하고 텍스트 노드 값을 원래 글자로 복원, React가 만든 노드는 삭제하거나 교체하지 않음
+- 글자 효과 중 너비 변경: ResizeObserver로 intro의 offsetWidth가 효과를 시작할 때와 다르면 효과를 종료하고 다음 단계로 진행, 높이만 바뀌면 효과 유지
 - useLayoutEffect: 첫 화면에 원래 글자가 표시되기 전에 효과용 요소 추가
 
 ## CONTACT, SKILLS, TOOLS 애니메이션

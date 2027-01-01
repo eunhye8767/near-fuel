@@ -42,6 +42,10 @@
 | SVG mask 속성 | Chrome, Edge, 삼성 인터넷 부분 지원 | 사용 가능, 같은 문서 안의 mask 요소를 url(#id)로 참조하는 방식만 사용 | https://developer.mozilla.org/docs/Web/SVG/Reference/Attribute/mask |
 | text-decoration 단축 속성에 두께, 색 함께 지정 | Safari 16.4, iOS Safari 16.4 미지원, 지원 시작은 Safari 26.2 2025.12 출시, iOS Safari 26.2 2025.12 출시 | 사용 금지, text-decoration에는 선 종류만 작성, 두께와 색은 text-decoration-thickness, text-decoration-color로 작성 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/text-decoration |
 | cursor: default, pointer, not-allowed | iOS Safari 미지원 | 사용 가능, 터치 화면에는 마우스 포인터가 없어 영향 없음 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/cursor |
+| ascent-override | Safari 16.4, iOS Safari 16.4 미지원, 지원 시작은 Safari 27.3 2026.12 출시, iOS Safari 27.3 2026.12 출시 | 사용 가능, Safari, iOS Safari는 선언 무시 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@font-face/ascent-override |
+| descent-override | Safari 16.4, iOS Safari 16.4 미지원, 지원 시작은 Safari 27.3 2026.12 출시, iOS Safari 27.3 2026.12 출시 | 사용 가능, Safari, iOS Safari는 선언 무시 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@font-face/descent-override |
+| line-gap-override | Safari 16.4, iOS Safari 16.4 미지원, 지원 시작은 Safari 27.3 2026.12 출시, iOS Safari 27.3 2026.12 출시 | 사용 가능, Safari, iOS Safari는 선언 무시 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@font-face/line-gap-override |
+| link의 imagesrcset 속성 | Safari 16.4, iOS Safari 16.4 미지원, 지원 시작은 Safari 17.2 2023.12 출시, iOS Safari 17.2 2023.12 출시 | 사용 가능, Safari, iOS Safari는 미리 로드하지 않고 img에서 로드 | https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/link#imagesrcset |
 
 ## CSS 변수 이름
 - 형식: --컴포넌트-상태-대상-속성, 최대 4단어

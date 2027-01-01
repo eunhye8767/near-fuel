@@ -38,7 +38,6 @@ $-base: (
   'color': map.get(color.$main, 'gray-100'),
   'tracking': -0.02em,
   'text-size': fn.fluid(14, 18),
-  'line-height': fn.fluid(24, 28),
   'duration': 0.3s,
   'intro-align': (
     'default': center,
@@ -46,7 +45,7 @@ $-base: (
   ),
   'intro-columns': (
     'default': none,
-    'pc': 388fr 708fr,
+    'pc': minmax(fn.rem(360), 388fr) 708fr,
   ),
   'intro-gap': (
     'default': fn.fluid(32, 40),
@@ -59,7 +58,7 @@ $-base: (
   'info-columns': (
     'default': none,
     'tablet': max-content 1fr auto,
-    'pc': 388fr 472fr 236fr,
+    'pc': minmax(fn.rem(360), 388fr) 472fr 236fr,
   ),
   'info-gap': (
     'default': fn.fluid(56, 100),
@@ -82,6 +81,10 @@ $-base: (
     'default': 0,
     'shown': 1,
   ),
+  'step-pointer-events': (
+    'default': none,
+    'shown': auto,
+  ),
   'resume-move': (
     'default': fn.rem(24),
     'shown': 0,
@@ -92,7 +95,6 @@ $-base: (
   ),
   'info-delay': calc(var(--about-item-order) * 0.1s),
   'about-length': 524 498 184 532 616 792 586 316 488 328,
-  'me-length': 402 716 710 960,
 );
 $-base: map.merge(
   $-base,
@@ -130,6 +132,11 @@ $-base: map.merge(
       )};
     --about-photo-wait: 0;
     --about-step-opacity: #{map.get($-base, 'step-opacity', 'default')};
+    --about-step-pointer-events: #{map.get(
+        $-base,
+        'step-pointer-events',
+        'default'
+      )};
     --about-resume-move: #{map.get($-base, 'resume-move', 'default')};
     --about-info-move: #{map.get($-base, 'info-move', 'default')};
 
@@ -230,7 +237,7 @@ $-base: map.merge(
       in (
         'about-writing' map.get($-base, 'about-length') 0s,
         'me-writing'
-          map.get($-base, 'me-length')
+          (402 716 710 960)
           (-delay(map.get($-base, 'about-length')) + 0.1s)
       )
   {
@@ -251,9 +258,11 @@ $-base: map.merge(
       @media (prefers-reduced-motion: no-preference) {
         @for $index from 1 through list.length($lengths) {
           path:nth-of-type(#{$index}) {
-            stroke-dasharray: list.nth($lengths, $index)
-              (list.nth($lengths, $index) + 1);
-            stroke-dashoffset: list.nth($lengths, $index);
+            .title:not(.is-written) & {
+              stroke-dasharray: list.nth($lengths, $index)
+                (list.nth($lengths, $index) + 1);
+              stroke-dashoffset: list.nth($lengths, $index);
+            }
 
             .title.is-writing & {
               animation: about-writing-draw -time(list.nth($lengths, $index))
@@ -327,9 +336,15 @@ $-base: map.merge(
     @include mx.focus-ring;
 
     @media (prefers-reduced-motion: no-preference) {
+      pointer-events: var(--about-step-pointer-events);
       translate: 0 var(--about-resume-move);
 
       &.is-shown {
+        --about-step-pointer-events: #{map.get(
+            $-base,
+            'step-pointer-events',
+            'shown'
+          )};
         --about-resume-move: #{map.get($-base, 'resume-move', 'shown')};
       }
 
@@ -406,6 +421,11 @@ $-base: map.merge(
     @media (prefers-reduced-motion: no-preference) {
       &.is-shown {
         --about-step-opacity: #{map.get($-base, 'step-opacity', 'shown')};
+        --about-step-pointer-events: #{map.get(
+            $-base,
+            'step-pointer-events',
+            'shown'
+          )};
         --about-info-move: #{map.get($-base, 'info-move', 'shown')};
       }
     }
@@ -454,7 +474,7 @@ $-base: map.merge(
       @include typo.style(
         map.get($-base, 'text-size'),
         $weight,
-        map.get($-base, 'line-height'),
+        fn.fluid(24, 28),
         map.get($-base, 'tracking'),
         $color,
         fonts.$family-s-core-dream
@@ -478,6 +498,12 @@ $-base: map.merge(
 
     @include mx.tablet {
       width: fn.rem(76);
+    }
+  }
+
+  .detail {
+    @media (prefers-reduced-motion: no-preference) {
+      pointer-events: var(--about-step-pointer-events);
     }
   }
 

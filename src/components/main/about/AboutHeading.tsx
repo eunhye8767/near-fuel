@@ -14,7 +14,7 @@ import styles from './About.module.scss';
 const PHOTO_SIZES = `(min-width: ${IMAGE_WIDTH.photo.maxScreen}px) ${IMAGE_WIDTH.photo.max}px, ${IMAGE_WIDTH.photo.viewport}vw`;
 // 글씨 애니메이션을 시작하는 스크롤 진행값
 const WRITING_PROGRESS = 0.95;
-const SELECTOR = Object.freeze({ writingPath: 'path' });
+const SELECTOR = Object.freeze({ section: 'section', writingPath: 'path' });
 
 interface AboutHeadingProps {
   // 글씨 완료 시 실행
@@ -30,13 +30,15 @@ export default function AboutHeading({ onWritten }: AboutHeadingProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   // 글씨 애니메이션 시작 여부
   const [isWriting, setIsWriting] = useState(false);
+  // 글씨 전체 표시 여부
+  const [isWritten, setIsWritten] = useState(false);
   const handleWritten = useEffectEvent(onWritten);
 
   useEffect(() => {
     const heading = headingRef.current;
     const photo = photoRef.current;
     const title = titleRef.current;
-    const section = heading?.closest('section');
+    const section = heading?.closest(SELECTOR.section);
 
     if (!heading || !photo || !title || !section) return;
 
@@ -44,20 +46,23 @@ export default function AboutHeading({ onWritten }: AboutHeadingProps) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     // 마지막으로 써지는 path
     const lastPath = [...title.querySelectorAll(SELECTOR.writingPath)].at(-1);
-    // 글씨 완료 여부
-    let isWritten = false;
+    // 글씨 완료 전달 여부
+    let isNotified = false;
     // 예약된 requestAnimationFrame id
     let frame = 0;
 
     // 글씨 완료를 한 번만 전달
     const finishWriting = () => {
-      if (isWritten) return;
+      if (isNotified) return;
 
-      isWritten = true;
+      isNotified = true;
       handleWritten();
     };
     const handleAnimationEnd = (event: AnimationEvent) => {
-      if (event.target === lastPath) finishWriting();
+      if (event.target !== lastPath) return;
+
+      setIsWritten(true);
+      finishWriting();
     };
     // 배경 경계선 위치 기준 스크롤 진행값
     const getProgress = () => {
@@ -81,11 +86,9 @@ export default function AboutHeading({ onWritten }: AboutHeadingProps) {
 
       frame = 0;
 
-      if (
-        !reducedMotion.matches &&
-        progress >= WRITING_PROGRESS &&
-        isTitleVisible()
-      ) {
+      // 동작 줄이기로 전체 표시된 글씨 유지
+      if (reducedMotion.matches) setIsWritten(true);
+      else if (progress >= WRITING_PROGRESS && isTitleVisible()) {
         setIsWriting(true);
       }
 
@@ -130,7 +133,11 @@ export default function AboutHeading({ onWritten }: AboutHeadingProps) {
       />
       <h2
         ref={titleRef}
-        className={[styles.title, isWriting && styles['is-writing']]
+        className={[
+          styles.title,
+          isWriting && !isWritten && styles['is-writing'],
+          isWritten && styles['is-written'],
+        ]
           .filter(Boolean)
           .join(' ')}
       >

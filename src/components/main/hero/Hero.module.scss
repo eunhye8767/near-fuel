@@ -97,7 +97,6 @@ $-base: (
 $-base: map.merge(
   $-base,
   (
-    'editor-height': calc(map.get($-base, 'editor-width') * math.div(3, 4)),
     'editor-overlap': calc(
         map.get($-base, 'editor-width') * math.div(3, 4) * 0.75
       ),
@@ -352,7 +351,6 @@ $-base: map.merge(
         (var(--hero-turn) * 2 - var(--hero-tilt)) * (1 - var(--hero-return))
       );
 
-      position: relative;
       height: var(--hero-area-height);
 
       @include mx.pc {
@@ -378,13 +376,12 @@ $-base: map.merge(
     @include mx.size(
       -shrink(map.get($-base, 'editor-width'), map.get(v.$main-width, 'photo')),
       -shrink(
-          map.get($-base, 'editor-height'),
+          calc(map.get($-base, 'editor-width') * math.div(3, 4)),
           calc(map.get(v.$main-width, 'photo') * math.div(4, 3))
         )
     );
 
     position: relative;
-    flex-shrink: 0;
     margin-inline: auto;
     overflow: hidden;
     background: map.get(color.$main, 'editor-background');

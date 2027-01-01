@@ -55,7 +55,7 @@ section.hero
 | brace | 너비 183em, 높이 194em, position absolute, 위 115em, 왼쪽 calc(50% + 189em), 색 $main lime |
 | tag | 너비 220em, 높이 134em, position absolute, 위 276em, 왼쪽 calc(50% - 433em), 색 $main lime |
 | editor-area | 위 여백 시작 코드 창 높이의 75% * -1 + --hero-area-shift |
-| editor | 너비 90vw 최대 1280, 높이 너비 * 3 / 4에서 시작해 진행값에 따라 변경, position relative, overflow hidden, flex-shrink 0, 가로 가운데, 테두리 1px $main editor-border, 모서리 radius l, 배경 $main editor-background |
+| editor | 너비 90vw 최대 1280, 높이 너비 * 3 / 4에서 시작해 진행값에 따라 변경, position relative, overflow hidden, 가로 가운데, 테두리 1px $main editor-border, 모서리 radius l, 배경 $main editor-background |
 | editor-image | 너비와 높이 100%, object-fit cover, object-position 0 50% |
 | 조절 상자 | design 기준 위 -31em, 오른쪽 -13em, 아래 -1em, 왼쪽 -10em |
 | 조절 상자 선 | $main sky 3em, 상자 바깥에서 8em 안쪽 |
@@ -68,7 +68,7 @@ section.hero
 - DESIGN, INTO, CODE: title의 flex 항목
 - title 위 14em: 어그로 글꼴이 줄 상자 가운데보다 위에 그려지는 차이 보정 값
 - brace, tag 크기: SvgIcon의 size prop 대신 클래스로 너비와 높이 지정, 글자 크기는 title 값 사용
-- 코드 창 시작 너비: $-base editor-width, 시작 높이 editor-height는 editor-width * 3 / 4, 겹침 높이 editor-overlap은 editor-width * 3 / 4 * 0.75로 계산
+- 코드 창 시작 너비: $-base editor-width, 시작 높이는 editor-width * 3 / 4, 겹침 높이 editor-overlap은 editor-width * 3 / 4 * 0.75로 계산
 - 코드 창 끝 너비: v.$main-width photo, About 사진과 같은 값 사용
 - 격자, 조절 상자: background 그라데이션 레이어로 출력
 - z-index: 작성하지 않고 마크업 순서로 표시
@@ -146,13 +146,13 @@ section.hero
 코드 창 스크롤 진행값: p는 --hero-editor-progress, 범위(a, b)는 clamp(0, (p - a) / (b - a), 1)
 - --hero-editor-progress: hero에 0 선언, HeroEditor.tsx에서 editor-area에 지정
 - --hero-line-spread: hero에 0 선언, HeroEditor.tsx에서 line마다 0~1로 지정
-- 범위 계산: Hero.module.scss의 -range 함수, 코드 창 크기 계산은 -shrink 함수, 문구 이동 거리 계산은 -move 함수, 1023 이하 line 세로 이동 계산은 -push 함수 사용
+- 범위 계산: Hero.module.scss의 -range 함수, 코드 창 크기 계산은 -shrink 함수, 문구 이동 거리 계산은 -move 함수, 1023 이하 line의 나감과 다음 대기에 따른 이동 계산은 -pull 함수, 들어옴 대기까지 더한 line 세로 이동 계산은 -push 함수 사용
 
 코드 창 고정
 
 | 대상 | 값 |
 | --- | --- |
-| editor-area | position relative, 높이 1023 이하 490svh, mx.pc 460svh, --hero-area-shift 시작 코드 창 높이 / 2 - 50svh |
+| editor-area | 높이 1023 이하 490svh, mx.pc 460svh, --hero-area-shift 시작 코드 창 높이 / 2 - 50svh |
 | editor-sticky | position sticky, top 0, 높이 100svh, 코드 창 가로 세로 가운데, perspective 1200px |
 | phrase | position absolute, inset 0 |
 

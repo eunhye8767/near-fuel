@@ -12,7 +12,7 @@ import {
 } from 'react';
 import SvgIcon from '@/components/icon/SvgIcon';
 import about from '@/data/about.json';
-import { isTriggerReached } from './trigger';
+import { cancelTransitions, isSkipReached, isTriggerReached } from './motion';
 import styles from './About.module.scss';
 
 interface AboutIntroProps {
@@ -202,6 +202,8 @@ function getTextGroup(root: Element) {
 }
 
 export default function AboutIntro({ isWritten, onFinished }: AboutIntroProps) {
+  // 소개 글 전체 영역
+  const introRef = useRef<HTMLDivElement>(null);
   // 단계별 요소
   const elementsRef = useRef<Partial<Record<Step, HTMLElement | null>>>({});
   const [{ shownSteps, playingStep }, setMotion] = useState(INITIAL_MOTION);
@@ -219,7 +221,10 @@ export default function AboutIntro({ isWritten, onFinished }: AboutIntroProps) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const handleChange = () => {
-      if (reducedMotion.matches) setMotion(FINISHED_MOTION);
+      if (!reducedMotion.matches) return;
+
+      cancelTransitions(elementsRef.current.resume);
+      setMotion(FINISHED_MOTION);
     };
     // 예약된 requestAnimationFrame id
     const frame = window.requestAnimationFrame(handleChange);
@@ -234,33 +239,53 @@ export default function AboutIntro({ isWritten, onFinished }: AboutIntroProps) {
 
   // 다음 단계 시작 조건 확인
   useEffect(() => {
-    if (!isWritten || playingStep || shownSteps.length === STEPS.length) return;
+    if (shownSteps.length === STEPS.length) return;
 
+    // 글씨가 써지는 중에는 건너뛰기 조건 적용
+    const isReached =
+      isWritten || shownSteps.length > 0 ? isTriggerReached : isSkipReached;
     // 예약된 requestAnimationFrame id
     let frame = 0;
 
-    const getTop = (step: Step) =>
-      elementsRef.current[step]?.getBoundingClientRect().top ?? 0;
-    // 인사말 다음은 화면에서 위에 있는 순서
-    const getNextStep = () => {
-      if (!shownSteps.includes('greeting')) return 'greeting';
+    const getRect = (step: Step) =>
+      elementsRef.current[step]?.getBoundingClientRect() ?? new DOMRect();
+    // 기다리는 단계, 인사말 다음은 화면에서 위에 있는 순서
+    const getWaitingSteps = (): Step[] => {
+      if (!shownSteps.includes('greeting')) return ['greeting'];
 
       return STEPS.filter((step) => !shownSteps.includes(step)).sort(
-        (a, b) => getTop(a) - getTop(b),
-      )[0];
+        (a, b) => getRect(a).top - getRect(b).top,
+      );
+    };
+    // 기다리는 단계 중 시작할 순서
+    const findNextIndex = (waitingSteps: Step[]) => {
+      if (!playingStep) return isReached(getRect(waitingSteps[0])) ? 0 : -1;
+
+      const playingRect = getRect(playingStep);
+      const waitingRects = waitingSteps.map(getRect);
+
+      return waitingRects.findLastIndex((rect, index) =>
+        isSkipReached(rect, [playingRect, ...waitingRects.slice(0, index)]),
+      );
     };
     const checkStep = () => {
-      const step = getNextStep();
-      const rect = elementsRef.current[step]?.getBoundingClientRect();
+      const waitingSteps = getWaitingSteps();
+      const index = findNextIndex(waitingSteps);
 
-      frame = 0;
+      // 단계를 시작한 뒤의 중복 확인 방지
+      if (index < 0) {
+        frame = 0;
+        return;
+      }
 
-      if (!rect || !isTriggerReached(rect)) return;
+      const step = waitingSteps[index];
+
+      if (playingStep) cancelTransitions(elementsRef.current[playingStep]);
 
       setMotion({
-        shownSteps: [...shownSteps, step],
+        shownSteps: [...shownSteps, ...waitingSteps.slice(0, index + 1)],
         // 화면 위로 지나간 요소의 효과 생략
-        playingStep: rect.bottom > 0 ? step : null,
+        playingStep: getRect(step).bottom > 0 ? step : null,
       });
     };
     // 다음 프레임 확인 예약
@@ -283,14 +308,17 @@ export default function AboutIntro({ isWritten, onFinished }: AboutIntroProps) {
 
   // 한 글자씩 순서대로 나오는 효과
   useLayoutEffect(() => {
+    const intro = introRef.current;
     const scramble = playingStep && SCRAMBLE[playingStep];
     const element = playingStep && elementsRef.current[playingStep];
 
-    if (!scramble || !element) return;
+    if (!intro || !scramble || !element) return;
 
     const { playingCount, interval, getDuration } = scramble;
     const { items, lines, length } = getTextGroup(element);
     const duration = getDuration(length);
+    // 효과 시작 시 소개 글 너비
+    const startWidth = intro.offsetWidth;
     const startTime = performance.now();
     // 마지막으로 글자를 변경한 순서
     let previousCount = 0;
@@ -324,12 +352,28 @@ export default function AboutIntro({ isWritten, onFinished }: AboutIntroProps) {
         node.nodeValue = text;
       });
     };
+    // 진행 중인 단계의 효과 종료
+    const finishStep = () => {
+      setMotion((motion) =>
+        motion.playingStep === playingStep
+          ? { ...motion, playingStep: null }
+          : motion,
+      );
+    };
+    // 너비 변경 시 효과 종료
+    const resizeObserver = new ResizeObserver(() => {
+      if (intro.offsetWidth === startWidth) return;
+
+      resizeObserver.disconnect();
+      restoreText();
+      finishStep();
+    });
     const playFrame = (now: number) => {
       const elapsed = now - startTime;
       const count = Math.floor(elapsed / interval);
 
       if (elapsed >= duration) {
-        setMotion((motion) => ({ ...motion, playingStep: null }));
+        finishStep();
         return;
       }
 
@@ -348,8 +392,10 @@ export default function AboutIntro({ isWritten, onFinished }: AboutIntroProps) {
     });
     updateText(0);
     frame = window.requestAnimationFrame(playFrame);
+    resizeObserver.observe(intro);
 
     return () => {
+      resizeObserver.disconnect();
       window.cancelAnimationFrame(frame);
       restoreText();
     };
@@ -380,7 +426,7 @@ export default function AboutIntro({ isWritten, onFinished }: AboutIntroProps) {
   };
 
   return (
-    <div className={styles.intro}>
+    <div ref={introRef} className={styles.intro}>
       <div className={styles.profile}>
         {playingStep === 'greeting' && <p className="sr-only">{GREETING}</p>}
         <p

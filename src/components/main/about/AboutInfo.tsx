@@ -10,7 +10,12 @@ import {
   type TransitionEvent,
 } from 'react';
 import about from '@/data/about.json';
-import { isTriggerReached } from './trigger';
+import {
+  cancelTransitions,
+  isEarlyTriggerReached,
+  isSkipReached,
+  isTriggerReached,
+} from './motion';
 import styles from './About.module.scss';
 
 interface AboutInfoProps {
@@ -58,13 +63,6 @@ function getOrderStyle(order: number) {
   return { '--about-item-order': order } as CSSProperties;
 }
 
-// 진행 중인 전환 취소
-function cancelTransitions(element: HTMLElement | null) {
-  element?.getAnimations({ subtree: true }).forEach((animation) => {
-    animation.cancel();
-  });
-}
-
 export default function AboutInfo({ isIntroFinished }: AboutInfoProps) {
   // 묶음 전체 영역
   const infoRef = useRef<HTMLDivElement>(null);
@@ -95,24 +93,51 @@ export default function AboutInfo({ isIntroFinished }: AboutInfoProps) {
 
   // 다음 묶음 시작 조건 확인
   useEffect(() => {
-    const group = GROUPS.find((title) => !shownGroups.includes(title));
+    // 기다리는 묶음
+    const waitingGroups = GROUPS.filter(
+      (title) => !shownGroups.includes(title),
+    );
 
-    if (!isIntroFinished || playingGroup || !group) return;
+    if (waitingGroups.length === 0) return;
 
+    // 소개 글 완료 전에는 CONTACT에 별도 시작 조건 적용
+    const isReached =
+      isIntroFinished || shownGroups.length > 0
+        ? isTriggerReached
+        : isEarlyTriggerReached;
     // 예약된 requestAnimationFrame id
     let frame = 0;
 
+    const getRect = (title: string) =>
+      elementsRef.current[title]?.getBoundingClientRect() ?? new DOMRect();
+    // 기다리는 묶음 중 시작할 순서
+    const findNextIndex = () => {
+      if (!playingGroup) return isReached(getRect(waitingGroups[0])) ? 0 : -1;
+
+      const playingRect = getRect(playingGroup);
+      const waitingRects = waitingGroups.map(getRect);
+
+      return waitingRects.findLastIndex((rect, index) =>
+        isSkipReached(rect, [playingRect, ...waitingRects.slice(0, index)]),
+      );
+    };
     const checkGroup = () => {
-      const rect = elementsRef.current[group]?.getBoundingClientRect();
+      const index = findNextIndex();
 
-      frame = 0;
+      // 묶음을 시작한 뒤의 중복 확인 방지
+      if (index < 0) {
+        frame = 0;
+        return;
+      }
 
-      if (!rect || !isTriggerReached(rect)) return;
+      const group = waitingGroups[index];
+
+      if (playingGroup) cancelTransitions(infoRef.current);
 
       setMotion({
-        shownGroups: [...shownGroups, group],
+        shownGroups: [...shownGroups, ...waitingGroups.slice(0, index + 1)],
         // 화면 위로 지나간 묶음의 효과 생략
-        playingGroup: rect.bottom > 0 ? group : null,
+        playingGroup: getRect(group).bottom > 0 ? group : null,
       });
     };
     // 다음 프레임 확인 예약
