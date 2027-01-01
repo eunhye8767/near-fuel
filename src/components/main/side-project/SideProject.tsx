@@ -21,12 +21,16 @@ import {
   easeOut,
   getActiveIndex,
   getDashWidth,
+  getEaseValues,
+  getPinValues,
   getScreenValues,
   getScroll,
   getStepScrollRatio,
   getStepValues,
   getTargetProgress,
   getTransitionScreenValues,
+  type EaseValues,
+  type PinValues,
   type StepTransition,
 } from './motion';
 import styles from './SideProject.module.scss';
@@ -74,8 +78,16 @@ function getScrollRest(section: HTMLElement, nextSections: HTMLElement) {
 export default function SideProject({ children }: SideProjectProps) {
   // 현재 단계 순서
   const [activeIndex, setActiveIndex] = useState(0);
+  // SideProject와 다음 영역을 묶는 영역
+  const pinAreaRef = useRef<HTMLDivElement>(null);
   // SideProject 영역
   const sectionRef = useRef<HTMLElement>(null);
+  // 1024 이상 고정 영역
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // 1023 이하 고정 영역
+  const stageRef = useRef<HTMLDivElement>(null);
+  // 영역 이름
+  const labelRef = useRef<HTMLHeadingElement>(null);
   // 다음 영역
   const nextSectionsRef = useRef<HTMLDivElement>(null);
   // 단계 목록
@@ -84,6 +96,89 @@ export default function SideProject({ children }: SideProjectProps) {
   const screenRefs = useRef<(HTMLImageElement | null)[]>([]);
   // 단계 클릭 처리 함수
   const selectStepRef = useRef<((index: number) => void) | null>(null);
+  // 고정 계산에 쓰는 길이
+  const pinRef = useRef<PinValues>({ length: 0, ease: 0, top: 0, height: 0 });
+  // 감속 갱신 함수
+  const updateEaseRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const pinArea = pinAreaRef.current;
+    const section = sectionRef.current;
+    const body = bodyRef.current;
+    const stage = stageRef.current;
+    const label = labelRef.current;
+    const nextSections = nextSectionsRef.current;
+
+    if (!pinArea || !section || !body || !stage || !label || !nextSections) {
+      return;
+    }
+
+    // 동작 줄이기 설정
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // 1024 이상 고정 영역 사용 여부
+    let isBodyPinned = false;
+    // 마지막으로 지정한 감속 값
+    let easeValues: EaseValues | null = null;
+
+    // 스크롤 위치에 맞춰 고정 영역, 다음 영역, label 이동
+    const updateEase = () => {
+      if (pinRef.current.ease === 0) return;
+
+      const { shift, labelShift, fadeHeight } = getEaseValues(
+        section,
+        pinRef.current,
+      );
+
+      if (shift !== easeValues?.shift) {
+        (isBodyPinned ? body : stage).style.translate = `0 ${shift}px`;
+        nextSections.style.translate = `0 ${shift}px`;
+      }
+      if (!isBodyPinned && labelShift !== easeValues?.labelShift) {
+        label.style.translate = `0 ${labelShift}px`;
+      }
+      if (!isBodyPinned && fadeHeight !== easeValues?.fadeHeight) {
+        label.style.setProperty(
+          '--sideproject-label-fade-height',
+          `${fadeHeight}rem`,
+        );
+      }
+
+      easeValues = { shift, labelShift, fadeHeight };
+    };
+    // 지정한 감속 값 제거
+    const clearEase = () => {
+      easeValues = null;
+      [body, stage, label, nextSections].forEach(({ style }) => {
+        style.removeProperty('translate');
+      });
+      label.style.removeProperty('--sideproject-label-fade-height');
+    };
+    // 화면 크기와 동작 줄이기 설정에 맞춰 감속 다시 적용
+    const resetEase = () => {
+      clearEase();
+      pinArea.classList.toggle(styles['is-eased'], !reducedMotion.matches);
+      pinRef.current = getPinValues(section);
+      isBodyPinned = getComputedStyle(body).position === 'sticky';
+      updateEase();
+    };
+    // SideProject 크기 변경 시 감속 다시 적용
+    const observer = new ResizeObserver(resetEase);
+
+    updateEaseRef.current = updateEase;
+    resetEase();
+    observer.observe(section);
+    window.addEventListener('scroll', updateEase, { passive: true });
+    reducedMotion.addEventListener('change', resetEase);
+
+    return () => {
+      updateEaseRef.current = null;
+      observer.disconnect();
+      window.removeEventListener('scroll', updateEase);
+      reducedMotion.removeEventListener('change', resetEase);
+      clearEase();
+      pinArea.classList.remove(styles['is-eased']);
+    };
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -110,7 +205,7 @@ export default function SideProject({ children }: SideProjectProps) {
 
     // 스크롤 위치 기준 진행 목표값
     const getTarget = () => {
-      const { length, moved } = getScroll(section);
+      const { length, moved } = getScroll(section, pinRef.current);
 
       return length > 0 ? getTargetProgress(moved / length) : 0;
     };
@@ -223,7 +318,7 @@ export default function SideProject({ children }: SideProjectProps) {
         return;
       }
 
-      const { length, moved } = getScroll(section);
+      const { length, moved } = getScroll(section, pinRef.current);
       const isPinned = moved >= 0 && moved <= length;
       // 이동 중이거나 고정된 단계 여부
       const isSelected = transition
@@ -275,26 +370,22 @@ export default function SideProject({ children }: SideProjectProps) {
     // 예약된 requestAnimationFrame id
     let frame = 0;
 
-    // 링크 이동 위치 계산용 남은 고정 거리 지정
+    // 링크 이동 위치 계산용 남은 고정 거리 지정, 페이지 로딩 중에는 프레임마다 갱신
     const updateScrollRest = () => {
+      window.cancelAnimationFrame(frame);
       nextSections.style.setProperty(
         '--sideproject-scroll-rest',
         `${getScrollRest(section, nextSections)}px`,
       );
-    };
-    // 페이지 로딩이 끝날 때까지 프레임마다 남은 고정 거리 갱신
-    const updateWhileLoading = () => {
-      updateScrollRest();
 
       if (document.readyState !== 'complete') {
-        frame = window.requestAnimationFrame(updateWhileLoading);
+        frame = window.requestAnimationFrame(updateScrollRest);
       }
     };
 
-    updateWhileLoading();
-
     // 주소로 처음 열었을 때 위치 보정, 새로 고침과 뒤로 가기 제외
     if (navigation?.type === 'navigate' && nextSections.contains(target)) {
+      updateScrollRest();
       target?.scrollIntoView({ behavior: 'instant' });
     }
 
@@ -313,7 +404,7 @@ export default function SideProject({ children }: SideProjectProps) {
 
     if (!section || !target.matches(':focus-visible')) return;
 
-    const { length, moved } = getScroll(section);
+    const { length, moved } = getScroll(section, pinRef.current);
     // 고정이 풀릴 때까지 남은 거리 px
     const scrollRest = length - moved;
     // 고정 중 화면 아래로 넘친 길이 px
@@ -329,6 +420,7 @@ export default function SideProject({ children }: SideProjectProps) {
       top: scrollRest + overflow + FOCUS_GAP,
       behavior: 'instant',
     });
+    updateEaseRef.current?.();
   };
   // 다음 영역의 화면 밖 요소에 키보드 포커스 시 해당 요소 위치로 스크롤
   const handleNextFocus = (event: FocusEvent<HTMLDivElement>) => {
@@ -347,14 +439,14 @@ export default function SideProject({ children }: SideProjectProps) {
   };
 
   return (
-    <div className={styles['pin-area']}>
+    <div ref={pinAreaRef} className={styles['pin-area']}>
       <section
         ref={sectionRef}
         id="projects"
         className={styles['side-project']}
       >
-        <div className={styles.body} onFocus={handleBodyFocus}>
-          <h2 className={styles.label}>
+        <div ref={bodyRef} className={styles.body} onFocus={handleBodyFocus}>
+          <h2 ref={labelRef} className={styles.label}>
             <span className={styles['label-mark']} aria-hidden="true">
               #
             </span>
@@ -370,7 +462,7 @@ export default function SideProject({ children }: SideProjectProps) {
               </div>
             ))}
           </dl>
-          <div className={styles.stage}>
+          <div ref={stageRef} className={styles.stage}>
             <ol role="list" className={styles.steps}>
               {sideProject.steps.map((step, index) => {
                 const isActive = index === activeIndex;

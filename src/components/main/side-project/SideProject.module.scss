@@ -30,33 +30,11 @@
   @return calc($steps-margin + $step-area + $phone-height);
 }
 
-@function -pin-range($end) {
-  @return exit-crossing calc($end - var(--sideproject-ease-length))
-    exit-crossing calc($end + var(--sideproject-ease-length));
-}
-
-@mixin -ease-support {
-  @supports (animation-timeline: view()) and (timeline-scope: none) {
-    @content;
-  }
-}
-
 @mixin -pin($top: var(--sideproject-pin-top)) {
   position: sticky;
   top: calc($top + var(--sideproject-ease-length));
   margin-bottom: calc(var(--sideproject-ease-length) * 2 * -1);
-
-  @include -ease-support {
-    animation:
-      pin-in 1s cubic-bezier(0.333, 0.667, 0.667, 1) forwards,
-      pin-out 1s cubic-bezier(0.333, 0, 0.667, 0.333) forwards;
-    animation-timeline: --sideproject-view;
-    animation-range:
-      -pin-range(
-        calc(map.get($-base, 'pin-end') - var(--sideproject-scroll-length))
-      ),
-      -pin-range(map.get($-base, 'pin-end'));
-  }
+  will-change: var(--sideproject-will-change);
 }
 
 $-base: (
@@ -82,6 +60,10 @@ $-base: (
     ),
   'pin-bottom': calc(var(--sideproject-pin-top) + var(--sideproject-pin-height)),
   'next-overlap': 1px,
+  'will-change': (
+    'default': auto,
+    'eased': translate,
+  ),
   'align': (
     'default': center,
     'pc': left,
@@ -149,7 +131,6 @@ $-base: map.merge(
         var(--sideproject-phone-width) * map.get($-base, 'visible-ratio')
       ),
     'steps-top': calc(map.get($-base, 'label-area') + fn.fluid(24, 32)),
-    'pin-end': calc(100% - map.get($-base, 'pin-bottom')),
     'body-columns': (
       'default': minmax(0, 1fr),
       'pc': var(--sideproject-phone-width) 1fr,
@@ -286,7 +267,9 @@ $-base: map.set(
         'link-text-color',
         'default'
       )};
-    --sideproject-scroll-rest: var(--sideproject-scroll-length);
+    --sideproject-scroll-rest: 0px;
+    --sideproject-will-change: #{map.get($-base, 'will-change', 'default')};
+    --sideproject-label-fade-height: #{fn.rem(16)};
 
     &::after {
       display: block;
@@ -299,10 +282,9 @@ $-base: map.set(
     @media (prefers-reduced-motion: no-preference) {
       --sideproject-scroll-length: 310svh;
 
-      @include -ease-support {
+      &.is-eased {
         --sideproject-ease-length: 30svh;
-
-        timeline-scope: --sideproject-view;
+        --sideproject-will-change: #{map.get($-base, 'will-change', 'eased')};
       }
     }
 
@@ -344,12 +326,6 @@ $-base: map.set(
   .side-project {
     overflow: clip;
     background: map.get(color.$main, 'blue');
-
-    @media (prefers-reduced-motion: no-preference) {
-      @include -ease-support {
-        view-timeline: --sideproject-view;
-      }
-    }
 
     @include mx.pc {
       height: calc(
@@ -448,11 +424,12 @@ $-base: map.set(
               --sideproject-ease-length
             )
         );
+        will-change: var(--sideproject-will-change);
 
         &::after {
           position: absolute;
           inset: 100% 0 auto;
-          height: fn.rem(16);
+          height: var(--sideproject-label-fade-height);
           content: '';
           background: linear-gradient(
             map.get(color.$main, 'blue') 12%,
@@ -460,18 +437,6 @@ $-base: map.set(
             fn.dim(26, map.get(color.$main, 'blue')) 72%,
             fn.dim(0, map.get(color.$main, 'blue')) 100%
           );
-        }
-
-        @include -ease-support {
-          animation: label-out 1s cubic-bezier(0.333, 0, 0.667, 0.333) forwards;
-          animation-timeline: --sideproject-view;
-          animation-range: -pin-range(map.get($-base, 'pin-end'));
-
-          &::after {
-            animation: label-fade 1s linear forwards;
-            animation-timeline: --sideproject-view;
-            animation-range: exit-crossing 0 exit-crossing fn.rem(28);
-          }
         }
       }
     }
@@ -817,37 +782,5 @@ $-base: map.set(
       fonts.$family-s-core-dream
     );
     @include mx.ellipsis-single;
-  }
-
-  @each $name in 'pin-in', 'label-out' {
-    @keyframes #{$name} {
-      from {
-        translate: 0 0;
-      }
-
-      to {
-        translate: 0 calc(var(--sideproject-ease-length) * -1);
-      }
-    }
-  }
-
-  @keyframes label-fade {
-    from {
-      height: fn.rem(16);
-    }
-
-    to {
-      height: fn.rem(72);
-    }
-  }
-
-  @keyframes pin-out {
-    from {
-      translate: 0 calc(var(--sideproject-ease-length) * -1);
-    }
-
-    to {
-      translate: 0 calc(var(--sideproject-ease-length) * 2 * -1);
-    }
   }
 }

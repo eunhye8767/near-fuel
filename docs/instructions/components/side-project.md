@@ -62,7 +62,8 @@ div.pin-area
 - 줄바꿈: description, specs text, steps의 \n을 white-space pre-line으로 출력
 - 서버 렌더링 초기값: 첫 단계 is-active, 첫 번째 화면 표시
 - 현재 단계: SideProject.tsx의 activeIndex state
-- 계산 함수: 진행값과 화면 값은 motion.ts에 작성, 남은 고정 거리와 이벤트, 프레임 처리는 SideProject.tsx에 작성
+- 계산 함수: 진행값, 화면 값, 감속 값은 motion.ts에 작성, 남은 고정 거리와 이벤트, 프레임 처리, 스타일 지정은 SideProject.tsx에 작성
+- is-eased: 감속 적용 상태를 나타내는 pin-area의 클래스, 마운트 시 SideProject.tsx에서 추가
 
 | links text | href | variant |
 | --- | --- | --- |
@@ -75,13 +76,13 @@ div.pin-area
 ## 스타일
 | 대상 | 값 |
 | --- | --- |
-| pin-area | CSS 변수 선언, timeline-scope --sideproject-view |
+| pin-area | CSS 변수 선언 |
 | pin-area 아래 공간 | pin-area의 ::after, display block, 높이 --sideproject-scroll-length + --sideproject-ease-length * 2 |
-| side-project | overflow clip, 배경 $main blue, view-timeline --sideproject-view |
+| side-project | overflow clip, 배경 $main blue |
 | next-sections | 위 여백 --sideproject-scroll-length * -1 - 1px, 동작 줄이기에서 position relative, 바로 아래 자식 scroll-margin-top --sideproject-scroll-rest * -1 |
 | body | grid, 영역 --sideproject-body-areas, 열 --sideproject-body-columns, 최대 폭 v.$main-width content + 좌우 여백 * 2, 좌우 여백 --sideproject-body-padding-x, 가로 가운데 |
 | label | mx.flex 가로 배치, 세로 가운데, 가로 정렬 --sideproject-label-justify, 간격 6, 1023 이하 배경 $main blue |
-| label 아래 글자 가리기 | 1023 이하, 동작 줄이기 미설정 시 label의 ::after, position absolute, inset 100% 0 auto, 높이 16, 배경 아래 방향 linear-gradient $main blue 12%, 불투명도 76% 36%, 불투명도 26% 72%, 불투명도 0 100% |
+| label 아래 글자 가리기 | 1023 이하, 동작 줄이기 미설정 시 label의 ::after, position absolute, inset 100% 0 auto, 높이 --sideproject-label-fade-height, 배경 아래 방향 linear-gradient $main blue 12%, 불투명도 76% 36%, 불투명도 26% 72%, 불투명도 0 100% |
 | label-mark | S-Core Dream 크기 fn.fluid 24~32 900, 줄 높이 1, 자간 0, 색 $main green |
 | label-text | S-Core Dream 크기 fn.fluid 18~24 600, 줄 높이 fn.fluid 24~32, 자간 0, 색 $text white |
 | title | S-Core Dream 크기 fn.fluid 26~48 최대 너비 1280 600, 줄 높이 1.4, 자간 -0.03em, 색 $text white, 위 여백 mx.fluid 12~19, 정렬 --sideproject-align |
@@ -180,29 +181,47 @@ div.pin-area
 | CSS 변수 | 1023 이하 | 1024 이상 |
 | --- | --- | --- |
 | --sideproject-scroll-length | 0px, 동작 줄이기 미설정 시 310svh | 같음 |
-| --sideproject-ease-length | 0px, 동작 줄이기 미설정이고 @supports (animation-timeline: view()) and (timeline-scope: none)이면 30svh | 같음 |
+| --sideproject-ease-length | 0px, 동작 줄이기 미설정이고 pin-area에 is-eased가 있으면 30svh | 같음 |
 | --sideproject-pin-height | steps 위 여백 + step 높이 + phone 위 여백 + 폰 높이 | 폰 시작 위치 + 폰 너비 * 보이는 비율 |
 | --sideproject-pin-top | 고정된 steps 위치 - steps 위 여백 | 0px |
+| --sideproject-will-change | auto, 동작 줄이기 미설정이고 pin-area에 is-eased가 있으면 translate | 같음 |
+| --sideproject-label-fade-height | 16, label의 style에 스크롤 위치에 따라 16~72 지정 | 사용하지 않음 |
 
-- @property: 위 CSS 변수 4개를 syntax "<length>", inherits true, initial-value 0으로 @layer 밖에 등록, getComputedStyle로 px 값을 읽기 위한 등록
-- stage, body, next-sections 고정: 동작 줄이기 미설정 시 @mixin -pin 적용, position sticky, top 기준값 + --sideproject-ease-length, 아래 여백 --sideproject-ease-length * 2 * -1
+- @property: --sideproject-scroll-length, --sideproject-ease-length, --sideproject-pin-height, --sideproject-pin-top을 syntax "<length>", inherits true, initial-value 0으로 @layer 밖에 등록, getComputedStyle로 px 값을 읽기 위한 등록
+- stage, body, next-sections 고정: 동작 줄이기 미설정 시 @mixin -pin 적용, position sticky, top 기준값 + --sideproject-ease-length, 아래 여백 --sideproject-ease-length * 2 * -1, will-change --sideproject-will-change
 - top 기준값: @mixin -pin의 인자, stage와 body는 기본값 --sideproject-pin-top, next-sections는 --sideproject-pin-top + --sideproject-pin-height - 1px
 - next-sections 위치: 위 여백 --sideproject-scroll-length * -1 - 1px로 고정 전에도 고정 영역 바로 아래에 배치
 - next-sections 1px 겹침: 감속 중 소수점 위치에서 폰과 Archive 사이에 side-project 배경이 보이지 않도록 side-project 아래쪽 1px 위에 표시, SideProject.tsx의 NEXT_OVERLAP과 같은 값
 - pin-area 아래 공간: next-sections가 stage, body와 같은 스크롤 위치까지 고정되는 거리
-- 1023 이하 label 고정: 동작 줄이기 미설정 시 position sticky, top 0, 아래 여백 --sideproject-pin-top + --sideproject-pin-height - label 영역 높이 - --sideproject-ease-length, 고정이 풀리는 스크롤 위치가 stage와 같음
-- 1023 이하 label 풀림: label-out 애니메이션의 translate를 0에서 --sideproject-ease-length * -1로 변경, 타임라인, 범위, 속도는 stage의 pin-out과 같아 label, steps, phone, links가 같은 거리만큼 이동
-- 1023 이하 글자 가리기: label-fade 애니메이션으로 ::after 높이를 16에서 72로 변경, linear, 범위 exit-crossing 0~28, title, description, specs가 label에 가까워지면 경계선 없이 숨김
-- 글자 가리기 높이 16: 고정 전 title 글자를 가리지 않는 크기, 감속 미지원 브라우저는 고정 중에도 16 유지
+- 1023 이하 label 고정: 동작 줄이기 미설정 시 position sticky, top 0, 아래 여백 --sideproject-pin-top + --sideproject-pin-height - label 영역 높이 - --sideproject-ease-length, will-change --sideproject-will-change, 고정이 풀리는 스크롤 위치가 stage와 같음
+- 1023 이하 label 풀림: 고정이 풀리는 구간에서 stage와 같은 거리만큼 translate 지정, label, steps, phone, links가 함께 이동
+- 1023 이하 글자 가리기: side-project가 화면 위로 28px 올라가는 동안 ::after 높이를 16에서 72로 변경, title, description, specs가 label에 가까워지면 경계선 없이 숨김
+- 글자 가리기 높이 16: 고정 전 title 글자를 가리지 않는 크기
 - 1024 이상 고정 위치: 화면 맨 위, 고정 영역 높이는 폰 높이로 정해지고 남는 화면 아래쪽에 Archive 표시
 - 1023 이하 고정 위치: steps가 label 영역에서 fn.fluid 24~32 아래, 폰 너비가 화면 너비로 제한되면 남는 화면 아래쪽에 Archive 표시
-- 감속: stage, body, next-sections의 고정 시작과 끝의 앞뒤 --sideproject-ease-length 구간에서 pin-in, pin-out 애니메이션의 translate로 이동 속도 변경
-- 감속 계산 위치: CSS 스크롤 애니메이션으로만 작성, JS로 계산하면 스크롤보다 한 프레임 늦어 흔들림 발생
-- 감속 미지원 브라우저: 감속 없이 고정
-- timeline-scope: side-project의 --sideproject-view 타임라인을 형제 요소인 next-sections에서 사용하기 위해 pin-area에 선언
-- timeline-scope, view-timeline, animation-timeline, animation-range: @mixin -ease-support의 @supports (animation-timeline: view()) and (timeline-scope: none) 안에 작성
-- animation-timeline, animation-range: animation이 두 속성을 초기화하므로 animation 뒤에 작성
+- 감속: 고정 시작과 끝의 앞뒤 --sideproject-ease-length 구간에서 이동 대상의 translate로 이동 속도 변경
+- 이동 대상: 1023 이하 stage, label, next-sections, 1024 이상 body, next-sections, body의 position이 sticky인지로 구분
+- 감속 적용 시점: 마운트 시 effect에서 is-eased를 추가하고 같은 실행에서 translate 지정, JS 실행 전에는 감속 없이 고정
+- 감속 계산 시점: scroll 이벤트에서 계산하고 같은 실행에서 각 요소의 style에 직접 지정, 이전과 같은 값은 지정하지 않음
+- translate를 부모의 CSS 변수로 지정 금지: 하위 전체 스타일을 다시 계산해 끊김 발생
+- 길이 조회: --sideproject-scroll-length, --sideproject-ease-length, --sideproject-pin-top, --sideproject-pin-height는 마운트, side-project 크기 변경, 동작 줄이기 설정 변경 시에만 getComputedStyle로 읽어 pinRef에 보관
+- 크기 변경: 지정한 translate와 --sideproject-label-fade-height를 지우고 이동 대상을 다시 구분한 뒤 다시 계산
+- effect 순서: 다른 effect가 pinRef의 값을 사용하므로 감속 effect를 가장 앞에 작성
 - overflow clip: side-project에만 작성, 스크롤 영역을 만들지 않아 안쪽 position sticky 유지, pin-area에 overflow 작성 금지
+
+| 감속 계산 값 | 계산 |
+| --- | --- |
+| D | --sideproject-scroll-length |
+| E | --sideproject-ease-length |
+| u | D - (side-project의 bottom - --sideproject-pin-top - --sideproject-pin-height), 범위 제한 없음 |
+| a | (u + E) / (2 * E)를 0~1로 제한 |
+| b | (u - D + E) / (2 * E)를 0~1로 제한 |
+
+| 대상 | 지정하는 값 |
+| --- | --- |
+| 1024 이상 body, 1023 이하 stage, next-sections | translate 0 E * -1 * (1 - (1 - a)^2) - E * b^2 |
+| 1023 이하 label | translate 0 E * -1 * b^2 |
+| 1023 이하 label의 --sideproject-label-fade-height | 16 + 56 * (side-project의 top * -1 / 28을 0~1로 제한), rem으로 지정 |
 
 ## 화면 전환
 - 스크롤 거리: --sideproject-scroll-length - (section의 bottom - --sideproject-pin-top - --sideproject-pin-height), 0~--sideproject-scroll-length로 제한 후 0~310으로 변환
@@ -254,6 +273,7 @@ div.pin-area
 
 ## 동작 줄이기
 - 고정, 감속, 스크롤에 따른 전환 없음, 폰 아래에 Archive가 이어짐
+- is-eased, 이동 대상의 translate, label의 --sideproject-label-fade-height 제거
 - 마운트 후 3번째 단계와 완성 화면 표시
 - 단계 클릭: 스크롤 이동 없이 해당 화면으로 바로 변경
 - 설정 변경 시 바로 반영
@@ -267,13 +287,14 @@ div.pin-area
 - 현재 단계: 현재 단계의 button에 aria-current="step" 출력
 - 단계 키보드 조작: Tab으로 이동, Enter와 Space로 해당 단계 선택
 - 남은 고정 거리: max(0, side-project의 bottom - next-sections의 top - 1), getBoundingClientRect 기준
-- --sideproject-scroll-rest: 메뉴로 이동할 때 더하는 남은 고정 거리, pin-area에 기본값 var(--sideproject-scroll-length)로 선언
+- --sideproject-scroll-rest: 메뉴로 이동할 때 더하는 남은 고정 거리, pin-area에 기본값 0px로 선언
 - 메뉴 이동: document의 click을 캡처 단계에서 받아 링크 이동 전에 남은 고정 거리를 next-sections의 --sideproject-scroll-rest에 px로 지정
-- 페이지 로딩 중 이동: 브라우저가 로딩이 끝날 때까지 주소의 id 위치로 이동을 반복하므로 프레임마다 --sideproject-scroll-rest 갱신
-- 주소의 id로 처음 열기: 마운트 시 next-sections 안의 해당 요소에 scrollIntoView 실행, 새로 고침과 뒤로 가기는 브라우저의 스크롤 복원 유지
-- scroll 이벤트: 감속 애니메이션 적용 전 위치를 읽어 오차가 발생하므로 남은 고정 거리 계산에 사용 금지
+- 페이지 로딩 중 이동: 브라우저가 로딩이 끝날 때까지 주소의 id 위치로 이동을 반복하므로 링크 클릭과 주소의 id로 처음 열기에서 프레임마다 --sideproject-scroll-rest 갱신
+- 주소의 id로 처음 열기: navigation type이 navigate이고 해당 요소가 next-sections 안에 있으면 마운트 시 --sideproject-scroll-rest를 지정하고 scrollIntoView 실행
+- 새로 고침과 뒤로 가기: --sideproject-scroll-rest를 지정하지 않고 0px 유지, 위치는 브라우저의 기본 동작 사용
 - 1024 이상 낮은 화면의 키보드 이동: body가 position sticky이고 고정이 풀리기 전에 :focus-visible 요소의 bottom - body의 top이 화면 높이보다 크면 고정이 풀린 위치로 스크롤, 그 외에는 브라우저의 기본 포커스 이동 유지
 - 1024 이상 낮은 화면의 스크롤 거리: getScroll의 length - moved + 요소의 bottom - body의 top - 화면 높이 + 16, behavior instant
+- 1024 이상 낮은 화면의 스크롤 직후: 포커스 이벤트 뒤에 실행되는 브라우저의 기본 스크롤이 이전 translate로 위치를 계산하지 않도록 감속 값을 바로 갱신
 - next-sections 키보드 이동: :focus-visible 요소가 화면 밖에 있고 남은 고정 거리가 있으면 그 거리만큼 스크롤한 뒤 scrollIntoView block nearest 실행, 모두 behavior instant
 - screen 이미지: 현재 단계가 아닌 이미지에 aria-hidden="true" 출력, 현재 단계의 이미지만 낭독
 - frame 이미지: alt=""로 낭독 제외
@@ -282,7 +303,7 @@ div.pin-area
 - 선택되지 않은 단계의 명도 대비 3.61:1은 사용자가 확정한 값, 검토에서 위반 항목으로 분류하지 않음
 
 ## W3C CSS 검사
-- @property, animation-timeline, view-timeline, animation-range, timeline-scope, color-mix 안의 calc(): W3C 명세 문법이지만 검사기가 지원하지 않아 오류로 출력, 검토에서 위반 항목으로 분류하지 않음
+- @property, color-mix 안의 calc(): W3C 명세 문법이지만 검사기가 지원하지 않아 오류로 출력, 검토에서 위반 항목으로 분류하지 않음
 
 ## 스토리
 - title "Components/SideProject", layout fullscreen
