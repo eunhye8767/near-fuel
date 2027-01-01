@@ -82,7 +82,7 @@
 
   - [ ] Vercel 배포
   - [ ] 카카오에 배포 주소 등록
-  - [ ] SEO 설정, 공유 이미지, sitemap, robots, 대표 주소
+  - [x] SEO 설정, 공유 이미지, sitemap, robots, 대표 주소
   - [ ] 실기기 확인
   - [ ] README 스크린샷, 배포 주소 추가
 
@@ -402,10 +402,12 @@
   import type { Metadata } from 'next';
   import QueryProvider from '@/components/QueryProvider';
   import ViewportHeight from '@/components/ViewportHeight';
+  import site from '@/data/site.json';
   import { aggro, pretendard, sCoreDream, tvnEnjoystories } from './fonts';
   import '@/styles/global.scss';
 
   export const metadata: Metadata = {
+    metadataBase: new URL(site.url),
     // iOS 자동 링크 방지
     formatDetection: {
       telephone: false,
