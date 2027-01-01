@@ -56,3 +56,30 @@ export const NoResult = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: '현대오일뱅크' }));
   },
 });
+
+// 전기 탭, 충전소 7개
+export const Ev = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: '전기' }));
+  },
+});
+
+// 전기 탭, DC콤보 선택, 충전소 4개
+export const EvTypeFilter = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: '전기' }));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'DC콤보' }),
+    );
+  },
+});
+
+// 전기 탭, 반경 1km, AC완속 선택, 빈 화면
+export const EvNoResult = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('tab', { name: '전기' }));
+    await userEvent.click(canvas.getByRole('combobox', { name: /반경/ }));
+    await userEvent.click(await canvas.findByRole('option', { name: '1km' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'AC완속' }));
+  },
+});

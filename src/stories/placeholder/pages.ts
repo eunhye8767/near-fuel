@@ -25,18 +25,6 @@ export const PAGES = {
       detail: '메인 > 주유소 탭',
       note: '이 위치에서 다시 찾기\n전기 탭 동일',
     },
-    EvDefault: {
-      name: '기본',
-      detail: '메인 > 전기 탭',
-    },
-    EvTypeFilter: {
-      name: '충전 타입 선택',
-      detail: '메인 > 전기 탭',
-    },
-    EvEmpty: {
-      name: '빈 화면',
-      detail: '메인 > 전기 탭',
-    },
     LocationPrompt: {
       name: '안내',
       detail: '메인 > 위치 권한',

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "ev-0",
+    "name": "한빛충전소",
+    "types": ["dc-combo"],
+    "power": 100,
+    "distance": 0.3,
+    "address": "서울 구로구 디지털로 227",
+    "lat": 37.4847,
+    "lng": 126.9047
+  },
+  {
+    "id": "ev-1",
+    "name": "한빛빌딩충전소",
+    "types": ["dc-combo", "chademo"],
+    "power": 50,
+    "distance": 0.7,
+    "address": "서울 구로구 디지털로 228",
+    "lat": 37.4907,
+    "lng": 126.8974
+  },
+  {
+    "id": "ev-2",
+    "name": "한빛주차장충전소",
+    "types": ["nacs"],
+    "power": 200,
+    "distance": 1.1,
+    "address": "서울 구로구 디지털로 229",
+    "lat": 37.4776,
+    "lng": 126.8934
+  },
+  {
+    "id": "ev-3",
+    "name": "한빛대로충전소",
+    "types": ["dc-combo"],
+    "power": 100,
+    "distance": 1.5,
+    "address": "서울 구로구 디지털로 230",
+    "lat": 37.492,
+    "lng": 126.9161
+  },
+  {
+    "id": "ev-4",
+    "name": "한빛중앙충전소",
+    "types": ["ac"],
+    "power": 7,
+    "distance": 1.8,
+    "address": "서울 구로구 디지털로 231",
+    "lat": 37.469,
+    "lng": 126.9014
+  },
+  {
+    "id": "ev-5",
+    "name": "한빛공원충전소",
+    "types": ["dc-combo", "nacs"],
+    "power": 350,
+    "distance": 2.4,
+    "address": "서울 구로구 디지털로 232",
+    "lat": 37.489,
+    "lng": 126.8746
+  },
+  {
+    "id": "ev-6",
+    "name": "한빛사거리충전소",
+    "types": ["chademo"],
+    "power": 100,
+    "distance": 2.9,
+    "address": "서울 구로구 디지털로 233",
+    "lat": 37.5078,
+    "lng": 126.9178
+  }
+]
