@@ -336,7 +336,10 @@ export default function Archive() {
                     )}
                   </div>
                   <h3 className={styles.name}>{item.title}</h3>
-                  <p className={styles.description}>{item.description}</p>
+                  <p className={styles.description}>
+                    <span>{item.description}</span>{' '}
+                    <span className={styles.layout}>{item.layout}</span>
+                  </p>
                   <div className={styles.more}>
                     <span className={styles['more-text']}>사이트 보기</span>
                     <SvgIcon

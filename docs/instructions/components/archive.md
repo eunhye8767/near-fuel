@@ -29,6 +29,8 @@ section#archive.archive aria-labelledby 제목
   │     ├ div.thumbnail > Image.image alt="" draggable={false}
   │     ├ h3.name
   │     ├ p.description
+  │     │ ├ span description 문구
+  │     │ └ span.layout layout 문구
   │     └ div.more
   │       ├ span.more-text 사이트 보기
   │       ├ SvgIcon.more-icon external-link-line
@@ -40,6 +42,7 @@ section#archive.archive aria-labelledby 제목
 ```
 - title, tabs, list, controls: body의 직접 자식, 화면별 배치는 grid-template-areas로만 변경
 - 탭 이름과 카드 수: span 사이 공백 출력, 접근성 이름 예: "프로젝트 4"
+- 설명과 화면 대응 표기: span 사이 공백 출력, 접근성 이름 예: "플랫폼 소개 페이지 반응형"
 - tab-count: 시안의 sup 대신 span 사용, 위 첨자 위치는 vertical-align super, 사용자 확정
 - 모든 button: type="button"
 - 이전 작업 버튼 aria-disabled="true": 첫 카드 전체가 list 안에 보일 때만 출력
@@ -50,6 +53,7 @@ section#archive.archive aria-labelledby 제목
 | category | 작업 종류, project 또는 ai |
 | title | name 문구 |
 | description | description 문구 |
+| layout | 화면 대응 방식, 반응형 또는 적응형(PC) |
 | url | 링크 주소 |
 | image | src/assets/images/main의 썸네일 파일명 |
 
@@ -88,7 +92,8 @@ section#archive.archive aria-labelledby 제목
 | thumbnail | 비율 376:287, 테두리 1px $main gray-5, 모서리 radius l, overflow hidden |
 | image | 너비와 높이 100%, object-fit cover, transform scale(--archive-image-scale), transform transition 0.5초 |
 | name | S-Core Dream 크기 fn.fluid 20~24 600, 줄 높이 fn.fluid 28~34, 자간 -0.02em, 색 $main gray-100, 위 여백 mx.fluid 16~28, 정렬 --archive-align |
-| description | S-Core Dream 크기 fn.fluid 14~16 400, 줄 높이 fn.fluid 22~26, 자간 -0.02em, 색 $main gray-60, 위 여백 mx.fluid 4~12, 정렬 --archive-align, text-wrap balance |
+| description | mx.flex 가로 배치, 세로 가운데, 가로 정렬 --archive-justify, 줄바꿈 wrap, S-Core Dream 크기 fn.fluid 14~16 400, 줄 높이 fn.fluid 22~26, 자간 -0.02em, 색 $main gray-60, 위 여백 mx.fluid 4~12, 정렬 --archive-align, text-wrap balance |
+| layout | mx.flex 가로 배치, 세로 가운데, mx.separator-dot 크기 2, 색 $main gray-60, 좌우 여백 6, 줄바꿈 없음, 글자 스타일은 description에서 상속 |
 | more | mx.flex 가로 배치, 세로 가운데, 가로 정렬 --archive-justify, 위 여백 mx.fluid 12~16 |
 | more-text | S-Core Dream 크기 fn.fluid 14~16 600, 줄 높이 fn.fluid 22~24, 자간 -0.02em, 색 --archive-more-color, 아래 테두리 1px --archive-more-color, 글자색과 테두리 색 transition 0.3초 |
 | more-icon | 크기 fn.fluid 12~14, 왼쪽 여백 6, 색 --archive-more-color, 색 transition 0.3초 |

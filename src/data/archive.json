@@ -3,6 +3,7 @@
     "category": "project",
     "title": "경남교육청 아이톡톡",
     "description": "플랫폼 소개 페이지",
+    "layout": "반응형",
     "url": "https://newtab.itt.link/landing/index.do",
     "image": "archive-gne-landing.png"
   },
@@ -10,6 +11,7 @@
     "category": "project",
     "title": "한국평생교육관리센터(KLLE)",
     "description": "홈페이지 리뉴얼",
+    "layout": "반응형",
     "url": "https://klle.co.kr/",
     "image": "archive-klle.png"
   },
@@ -17,6 +19,7 @@
     "category": "ai",
     "title": "수업 도구 4종",
     "description": "타이머, 스톱워치, 랜덤뽑기, 메모",
+    "layout": "적응형(PC)",
     "url": "https://leh87.kr/test/index.html",
     "image": "archive-class-tools.png"
   },
@@ -24,20 +27,23 @@
     "category": "project",
     "title": "붕붕마켓",
     "description": "홈페이지 리뉴얼",
+    "layout": "반응형",
     "url": "https://leh87.kr/pf-bbmarket/",
     "image": "archive-bbmarket.png"
   },
   {
     "category": "ai",
     "title": "모션 작업물",
-    "description": "Claude로 제작",
+    "description": "캐릭터, 이모지 애니메이션",
+    "layout": "적응형(PC)",
     "url": "https://leh87.kr/itt/motion.html",
     "image": "archive-motion.png"
   },
   {
     "category": "ai",
     "title": "숫자 플립",
-    "description": "숫자를 가로로 잘라 넘기는 모션",
+    "description": "플립 시계 방식의 전환 효과",
+    "layout": "적응형(PC)",
     "url": "https://leh87.kr/test/flip-font-test.html",
     "image": "archive-flip.png"
   },
@@ -45,6 +51,7 @@
     "category": "project",
     "title": "2023 포트폴리오",
     "description": "개인 사이트",
+    "layout": "반응형",
     "url": "https://leh87.kr/pf23/",
     "image": "archive-portfolio-2023.png"
   }

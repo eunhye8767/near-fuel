@@ -329,6 +329,7 @@ $-base: map.merge(
   }
 
   .description {
+    @include mx.flex(flex, row, center, var(--archive-justify), wrap);
     @include typo.style(
       fn.fluid(14, 16),
       400,
@@ -341,6 +342,17 @@ $-base: map.merge(
 
     text-align: var(--archive-align);
     text-wrap: balance;
+  }
+
+  .layout {
+    @include mx.flex(flex, row, center);
+    @include mx.separator-dot(
+      fn.rem(2),
+      map.get(color.$main, 'gray-60'),
+      fn.rem(6)
+    );
+
+    white-space: nowrap;
   }
 
   .more {
