@@ -79,7 +79,7 @@ tail
 ## 스토리
 - title "Components/MapMarker", layout centered
 - MapMarker.stories.module.scss의 래퍼 안에 출력, 배경 gray 20, 여백 40
-- 마커 클릭 시 Controls의 selected를 true로 변경
+- 마커 클릭 시 Controls의 selected를 반대 값으로 변경
 - Controls: target inline-radio, value, selected
 
 | 스토리 | 내용 |

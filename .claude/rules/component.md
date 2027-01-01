@@ -77,7 +77,7 @@
 | About | about | SideProject | sideproject |
 | Archive | archive | Contact | contact |
 | Footer | footer | ContactToast | contacttoast |
-| not-found 화면 | notfound | | |
+| not-found 화면 | notfound | NearFuel | nearfuel |
 
 | 종류 | 예시 |
 |---|---|
@@ -115,6 +115,7 @@
 - transition은 속성이 바뀌는 그 요소에 선언
 - 브레이크포인트 값은 src/constants/breakpoint.ts에서만 수정, SCSS는 v.$breakpoint와 화면 구분 mixin, TS와 TSX는 BREAKPOINT 사용, 숫자 직접 작성 금지
 - 이미지 sizes 계산용 너비는 src/constants/image-width.ts에 작성, 같은 너비가 SCSS에도 있으므로 변경 시 함께 수정
+- 목록 패널 너비는 src/styles/abstracts/_variables.scss의 $near-width list-panel과 src/constants/list-panel.ts의 LIST_PANEL_WIDTH에 있으므로 변경 시 함께 수정
 - 폼 입력 제한 값은 src/constants/contact.ts에 작성, 화면과 서버 검사에서 같은 값 사용
 - 한 컴포넌트에서만 사용하는 상수는 컴포넌트 파일에 유지
 

@@ -99,7 +99,9 @@ function ListPanelExample(args: ListPanelProps) {
           })
         }
         onFilterChange={(selectedFilters) => updateArgs({ selectedFilters })}
-        onSelect={(selectedId) => updateArgs({ selectedId })}
+        onSelect={(id) =>
+          updateArgs({ selectedId: id === args.selectedId ? undefined : id })
+        }
       />
       <div className={styles.map} />
     </>

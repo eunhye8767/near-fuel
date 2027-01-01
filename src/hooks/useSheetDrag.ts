@@ -15,7 +15,7 @@ const INITIAL_RATIO = 0.5;
 // 최소 높이의 목록 표시 높이 px, 카드 높이 114의 15%
 const MIN_LIST_HEIGHT = 17;
 // 타이틀과 바텀 시트 사이 간격 px, 현재 위치 버튼 48 포함
-const BUTTON_SPACE = 10 + 48 + 10;
+const BUTTON_SPACE = 18 + 48 + 10;
 // 최소 높이 허용 오차 px
 const MIN_TOLERANCE = 1;
 

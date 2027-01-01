@@ -11,7 +11,10 @@ function MapMarkerExample(args: ComponentProps<typeof MapMarker>) {
   const [, updateArgs] = useArgs<ComponentProps<typeof MapMarker>>();
 
   return (
-    <MapMarker {...args} onSelect={() => updateArgs({ selected: true })} />
+    <MapMarker
+      {...args}
+      onSelect={() => updateArgs({ selected: !args.selected })}
+    />
   );
 }
 

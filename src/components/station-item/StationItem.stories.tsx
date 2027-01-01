@@ -11,7 +11,10 @@ function StationItemExample(args: ComponentProps<typeof StationItem>) {
   const [, updateArgs] = useArgs<ComponentProps<typeof StationItem>>();
 
   return (
-    <StationItem {...args} onSelect={() => updateArgs({ selected: true })} />
+    <StationItem
+      {...args}
+      onSelect={() => updateArgs({ selected: !args.selected })}
+    />
   );
 }
 

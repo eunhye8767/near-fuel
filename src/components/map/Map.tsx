@@ -19,6 +19,7 @@ import MapMarker, {
   type MapMarkerItem,
 } from '@/components/map-marker/MapMarker';
 import MyLocation from '@/components/my-location/MyLocation';
+import { BREAKPOINT } from '@/constants/breakpoint';
 import MapOverlay from './MapOverlay';
 import styles from './Map.module.scss';
 
@@ -68,12 +69,10 @@ interface Area {
 }
 
 const SDK_URL = 'https://dapi.kakao.com/v2/maps/sdk.js';
-const PC_QUERY = '(min-width: 1024px)';
+const PC_QUERY = `(min-width: ${BREAKPOINT.pc}px)`;
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 // ListPanel 높이 전환 시간 ms
 const PANEL_TRANSITION = 300;
-// 마커 이동 시 보이는 영역 안쪽 여백 px
-const REVEAL_MARGIN = 16;
 
 function subscribePc(onChange: () => void) {
   const query = window.matchMedia(PC_QUERY);
@@ -111,19 +110,6 @@ function moveBy(
 
   if (smooth) map.panTo(target);
   else map.setCenter(target);
-}
-
-// 영역 밖으로 나간 요소를 영역 안쪽 여백까지 옮기는 거리
-function getRevealShift(
-  start: number,
-  end: number,
-  areaStart: number,
-  areaEnd: number,
-) {
-  if (start < areaStart) return areaStart + REVEAL_MARGIN - start;
-  if (end > areaEnd) return areaEnd - REVEAL_MARGIN - end;
-
-  return 0;
 }
 
 export default function Map({
@@ -207,7 +193,8 @@ export default function Map({
       );
   };
 
-  const moveToVisibleCenter = (
+  // 좌표를 보이는 영역 가운데로 이동
+  const moveToCoords = (
     target: kakao.maps.Map,
     coords: Coords,
     smooth: boolean,
@@ -221,7 +208,6 @@ export default function Map({
       .getProjection()
       .containerPointFromCoords(toLatLng(coords));
 
-    appliedCenterRef.current = coords;
     isDraggedRef.current = false;
     moveBy(
       target,
@@ -232,34 +218,52 @@ export default function Map({
     );
   };
 
-  // 가려졌거나 영역 밖인 마커를 보이는 영역 안으로 이동
-  const revealMarker = (id: string) => {
-    const root = rootRef.current;
-    const canvas = canvasRef.current;
-    const marker = markerRefs.current.get(id);
+  // 기준 위치를 보이는 영역 가운데로 이동
+  const moveToVisibleCenter = (
+    target: kakao.maps.Map,
+    coords: Coords,
+    smooth: boolean,
+  ) => {
+    appliedCenterRef.current = coords;
+    moveToCoords(target, coords, smooth);
+  };
 
-    if (!map || !root || !canvas || !marker) return;
+  // 기준 위치 적용 후 선택한 마커를 보이는 영역 가운데로 이동
+  const moveToInitialPosition = (target: kakao.maps.Map) => {
+    const marker = markers.find((item) => item.id === selectedId);
+
+    moveToVisibleCenter(target, center, false);
+
+    if (marker) moveToCoords(target, marker, false);
+  };
+
+  // 마커 전체가 보이는 영역 안에 있는지 여부
+  const isMarkerVisible = (id: string) => {
+    const root = rootRef.current;
+    const element = markerRefs.current.get(id);
+
+    if (!root || !element) return false;
 
     const area = getVisibleArea();
     const origin = root.getBoundingClientRect();
-    const rect = marker.getBoundingClientRect();
-    const dx = getRevealShift(
-      rect.left - origin.left,
-      rect.right - origin.left,
-      area.left,
-      area.right,
-    );
-    const dy = getRevealShift(
-      rect.top - origin.top,
-      rect.bottom - origin.top,
-      area.top,
-      area.bottom,
-    );
+    const rect = element.getBoundingClientRect();
 
-    if (dx === 0 && dy === 0) return;
+    return (
+      rect.width > 0 &&
+      rect.left - origin.left >= area.left &&
+      rect.right - origin.left <= area.right &&
+      rect.top - origin.top >= area.top &&
+      rect.bottom - origin.top <= area.bottom
+    );
+  };
 
-    isDraggedRef.current = false;
-    moveBy(map, canvas, dx, dy, isSmoothMove());
+  // 가려졌거나 영역 밖인 마커를 보이는 영역 가운데로 이동
+  const revealMarker = (id: string) => {
+    const marker = markers.find((item) => item.id === id);
+
+    if (!map || !marker || isMarkerVisible(id)) return;
+
+    moveToCoords(map, marker, isSmoothMove());
   };
 
   useImperativeHandle(ref, () => ({
@@ -289,7 +293,7 @@ export default function Map({
     });
 
     isPanelAppliedRef.current = panelHeight > 0;
-    moveToVisibleCenter(created, center, false);
+    moveToInitialPosition(created);
     setMap(created);
 
     return created;
@@ -320,7 +324,7 @@ export default function Map({
 
     isPanelAppliedRef.current = true;
 
-    if (!isUserMovedRef.current) moveToVisibleCenter(map, center, false);
+    if (!isUserMovedRef.current) moveToInitialPosition(map);
   });
 
   // 선택 변경 시 마커 위치로 이동

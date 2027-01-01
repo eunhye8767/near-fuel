@@ -36,7 +36,11 @@ $-base: (
     'refresh': map.get(color.$blue, '90'),
   ),
   'hover-bg-color': (
-    'default': fn.dim(6, map.get(color.$gray, '90')),
+    'default': sass-color.mix(
+        map.get(color.$gray, '90'),
+        map.get(color.$surface, 'white'),
+        6%
+      ),
     'refresh': sass-color.mix(
         map.get(color.$blue, '70'),
         map.get(color.$surface, 'white'),
@@ -44,7 +48,11 @@ $-base: (
       ),
   ),
   'active-bg-color': (
-    'default': fn.dim(10, map.get(color.$gray, '90')),
+    'default': sass-color.mix(
+        map.get(color.$gray, '90'),
+        map.get(color.$surface, 'white'),
+        10%
+      ),
     'refresh': sass-color.mix(
         map.get(color.$blue, '70'),
         map.get(color.$surface, 'white'),

@@ -79,12 +79,7 @@ export default function StationItem(props: StationItemProps) {
       <button
         type="button"
         aria-pressed={selected}
-        className={[
-          styles['select-button'],
-          !selected && styles['is-selectable'],
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        className={`${styles['select-button']} ${styles['is-selectable']}`}
         onClick={onSelect}
       >
         <span className={styles.name}>{name}</span>

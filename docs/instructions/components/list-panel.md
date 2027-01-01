@@ -75,12 +75,14 @@ div.listpanel
 ```
 main
 ├ ListPanel
-└ 지도
+└ div.map-area
+  └ 지도
 ```
-- ListPanel을 지도보다 먼저 작성, main 바로 아래에 배치
-- main: position relative, 세로 배치, body의 min-height 100dvh를 flex로 채움
-- 지도: 남은 높이 채움, isolation isolate
-- main과 지도에 높이값 지정 없음
+- ListPanel을 div.map-area보다 먼저 작성, main 바로 아래에 배치
+- main: position relative, 세로 배치, min-height를 화면 높이로 지정
+- div.map-area: position relative, 세로 배치, 남은 높이 채움
+- 지도: div.map-area 안에 배치, 남은 높이 채움, isolation isolate
+- div.map-area와 지도에 높이값 지정 없음
 
 ## 스타일
 모바일, 태블릿
@@ -115,6 +117,7 @@ PC 1024 이상
 | 여닫기 버튼 | position absolute, 왼쪽 100%, 패널 오른쪽 테두리를 덮어 버튼 구간의 구분선 없음, 위 50%, 세로 가운데, visibility visible, 24×56, 배경 white, 테두리 1px --listpanel-toggle-border-color 기본 gray 30, 왼쪽 테두리 0, 모서리 0 8 8 0, touch-action pan-y pinch-zoom |
 | 여닫기 아이콘 | 크기 16, gray 80, 왼쪽 방향, 회전 --listpanel-toggle-rotate 기본 0도 |
 | 포커스 링 | 여닫기 버튼 2px blue 70, 간격 -3px로 안쪽 표시 |
+- 최상위 너비: v.$near-width list-panel과 src/constants/list-panel.ts의 LIST_PANEL_WIDTH
 
 상태별 값
 | 상태 | 대상 | 값 |
@@ -150,7 +153,7 @@ touch-action
 | --- | --- |
 | 처음 | main 높이의 50% |
 | 최소 | 시트 위쪽부터 스크롤 영역 위쪽까지 + 17px, 17은 카드 높이 114의 15% |
-| 최대 | main 높이 - 타이틀 높이 - 68px, 68은 간격 10 + 현재 위치로 이동 버튼 48 + 간격 10 |
+| 최대 | main 높이 - 타이틀 높이 - 76px, 76은 현재 위치로 이동 버튼 위 간격 18 + 버튼 48 + 버튼 아래 간격 10, 주소 버튼이 카카오 로고와 저작권 표시를 가리지 않는 값 |
 - 최대가 최소보다 작으면 최대는 최소와 같은 값
 - 최소와 최대 사이는 놓은 위치에 고정
 - 최소, 최대 측정: 끌기 시작, 손잡이 클릭, main과 타이틀 크기 변경 시

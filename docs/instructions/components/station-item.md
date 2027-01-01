@@ -42,7 +42,7 @@ div.stationitem
 └ TileButton
 ```
 - 선택 상태: 최상위 div에 is-selected 클래스, button에 aria-pressed="true"
-- 선택 안 됨: .select-button에 is-selectable 클래스
+- is-selectable 클래스: 선택 여부와 관계없이 button.select-button에 출력, loading에는 출력 없음
 - TileButton: as="a", href, target="_blank", aria-label "{name} 길찾기", 글자 "길찾기"
 - 거리와 주소 사이 구분 점: .address의 ::before, 거리가 없으면 .address가 첫 span이 되어 출력 없음
 - 누르는 영역: .select-button의 ::after, 카드 전체, 글자와 길찾기 버튼 뒤에 배치
@@ -81,15 +81,16 @@ div.stationitem aria-hidden="true"
 상태별 값
 | 상태 | 대상 | 값 |
 | --- | --- | --- |
-| 선택 안 됨, is-selectable, 선택 버튼 hover | .select-button::after | 배경 gray 90 투명도 2% |
-| 선택 안 됨, is-selectable, 선택 버튼 active | .select-button::after | 배경 gray 90 투명도 4% |
+| is-selectable, 선택 버튼 hover | .select-button::after | 배경 gray 90 투명도 2% |
+| is-selectable, 선택 버튼 active | .select-button::after | 배경 gray 90 투명도 4% |
 | 선택됨, is-selected | 카드 | 테두리 blue 70, inset 테두리 1px blue 70 |
-- 선택됨과 loading은 hover와 active에서 값 변화 없음
+- 선택된 카드의 hover와 active 배경: 선택되지 않은 카드와 같은 값
+- loading은 hover와 active에서 값 변화 없음
 - 선택 전환 시 카드 크기 변화 없음
 - 길찾기 버튼 hover와 active: 카드 배경 변화 없음
 
 ## 동작과 접근성
-- 선택 버튼 클릭: onSelect 실행, 선택된 카드도 실행, 선택 해제 동작 없음
+- 선택 버튼 클릭: 선택 여부와 관계없이 onSelect 실행, 선택 해제는 사용하는 화면에서 처리
 - 길찾기 클릭: 새 창으로 이동, onSelect 실행 없음
 - 선택 버튼: button type="button", aria-pressed로 선택 상태 전달
 - 길찾기: aria-label "{name} 길찾기 새 창 열림" 출력
@@ -98,7 +99,7 @@ div.stationitem aria-hidden="true"
 
 ## 스토리
 - title "Components/StationItem", layout centered
-- 너비 360 래퍼 안에 출력, 카드 클릭 시 Controls의 selected를 true로 변경
+- 너비 360 래퍼 안에 출력, 카드 클릭 시 Controls의 selected를 반대 값으로 변경
 - Controls: target inline-radio, loading
 
 | 스토리 | 내용 |

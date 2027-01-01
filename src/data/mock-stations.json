@@ -1,0 +1,72 @@
+[
+  {
+    "id": "gas-0",
+    "name": "한빛주유소",
+    "brand": "s-oil",
+    "price": 1650,
+    "distance": 0.5,
+    "address": "서울 구로구 디지털로 127",
+    "lat": 37.4884,
+    "lng": 126.9054
+  },
+  {
+    "id": "gas-1",
+    "name": "한빛셀프주유소",
+    "brand": "gs-caltex",
+    "price": 1655,
+    "distance": 0.8,
+    "address": "서울 구로구 디지털로 128",
+    "lat": 37.4784,
+    "lng": 126.8983
+  },
+  {
+    "id": "gas-2",
+    "name": "한빛에너지주유소",
+    "brand": "sk-energy",
+    "price": 1662,
+    "distance": 1.2,
+    "address": "서울 구로구 디지털로 129",
+    "lat": 37.4906,
+    "lng": 126.8896
+  },
+  {
+    "id": "gas-3",
+    "name": "한빛대로주유소",
+    "brand": "hyundai-oilbank",
+    "price": 1668,
+    "distance": 1.6,
+    "address": "서울 구로구 디지털로 130",
+    "lat": 37.478,
+    "lng": 126.9171
+  },
+  {
+    "id": "gas-4",
+    "name": "한빛중앙주유소",
+    "brand": "altteul",
+    "price": 1674,
+    "distance": 1.9,
+    "address": "서울 구로구 디지털로 131",
+    "lat": 37.5023,
+    "lng": 126.9014
+  },
+  {
+    "id": "gas-5",
+    "name": "한빛공원주유소",
+    "brand": "s-oil",
+    "price": 1680,
+    "distance": 2.3,
+    "address": "서울 구로구 디지털로 132",
+    "lat": 37.4781,
+    "lng": 126.8769
+  },
+  {
+    "id": "gas-6",
+    "name": "한빛사거리주유소",
+    "brand": "own-brand",
+    "price": 1695,
+    "distance": 2.8,
+    "address": "서울 구로구 디지털로 133",
+    "lat": 37.4615,
+    "lng": 126.9122
+  }
+]

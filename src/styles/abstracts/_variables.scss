@@ -32,6 +32,11 @@ $main-width: (
   'photo': min(50vw, fn.rem(320)),
 );
 
+// ---- near-width ----
+$near-width: (
+  'list-panel': fn.rem(420),
+);
+
 // ---- gnb ----
 $gnb: (
   'top': fn.fluid(20, 50),

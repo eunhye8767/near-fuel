@@ -234,7 +234,12 @@ function MapExample(args: MapProps) {
   const [, updateArgs] = useArgs<MapProps>();
 
   return (
-    <Map {...args} onSelect={(selectedId) => updateArgs({ selectedId })} />
+    <Map
+      {...args}
+      onSelect={(id) =>
+        updateArgs({ selectedId: id === args.selectedId ? undefined : id })
+      }
+    />
   );
 }
 
@@ -247,7 +252,8 @@ function PanelExample(args: MapProps) {
   const mapRef = useRef<MapHandle | null>(null);
   const target = args.markers[0]?.target ?? 'gas';
 
-  const handleSelect = (selectedId: string) => updateArgs({ selectedId });
+  const handleSelect = (id: string) =>
+    updateArgs({ selectedId: id === args.selectedId ? undefined : id });
 
   return (
     <>

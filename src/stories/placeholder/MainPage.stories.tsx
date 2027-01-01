@@ -10,19 +10,13 @@ const meta = preview.meta({
   parameters: { layout: 'fullscreen' },
 });
 
-export const Default = meta.story({ args: PAGES.Main.Default });
-
 export const Loading = meta.story({ args: PAGES.Main.Loading });
-
-export const Selected = meta.story({ args: PAGES.Main.Selected });
 
 export const BrandFilter = meta.story({ args: PAGES.Main.BrandFilter });
 
 export const Empty = meta.story({ args: PAGES.Main.Empty });
 
 export const ApiError = meta.story({ args: PAGES.Main.ApiError });
-
-export const ListExpanded = meta.story({ args: PAGES.Main.ListExpanded });
 
 export const RadiusSelect = meta.story({ args: PAGES.Main.RadiusSelect });
 
