@@ -77,6 +77,7 @@
 | About | about | SideProject | sideproject |
 | Archive | archive | Contact | contact |
 | Footer | footer | ContactToast | contacttoast |
+| not-found 화면 | notfound | | |
 
 | 종류 | 예시 |
 |---|---|

@@ -1,0 +1,92 @@
+// src/app/not-found.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'abstracts/variables' as v;
+@use 'base/color' as color;
+@use 'base/fonts' as fonts;
+@use 'base/typography' as typo;
+
+$-base: (
+  'tracking': -0.02em,
+  'text-color': map.get(color.$main, 'gray-100'),
+);
+$-base: map.merge(
+  $-base,
+  (
+    'link-bg-color': (
+      'default': map.get($-base, 'text-color'),
+      'hover': map.get(color.$main, 'gray-80'),
+    ),
+  )
+);
+
+.page {
+  --notfound-link-bg-color: #{map.get($-base, 'link-bg-color', 'default')};
+
+  @include mx.flex(flex, column, center, center);
+  @include mx.viewport-height(min-height);
+
+  padding: fn.rem(24) map.get(v.$screen-padding-x, 'mobile');
+}
+
+.title {
+  @include typo.style(
+    fn.fluid(24, 36),
+    700,
+    1.4,
+    map.get($-base, 'tracking'),
+    map.get($-base, 'text-color'),
+    fonts.$family-s-core-dream
+  );
+
+  text-align: center;
+}
+
+.description {
+  @include typo.style(
+    fn.fluid(14, 16),
+    400,
+    1.6,
+    map.get($-base, 'tracking'),
+    map.get($-base, 'text-color'),
+    fonts.$family-s-core-dream
+  );
+
+  margin-top: fn.rem(8);
+  text-align: center;
+}
+
+.link {
+  @include mx.flex(flex, row, center, center);
+  @include mx.fluid(width, 140, 168);
+  @include mx.fluid(height, 48, 52);
+  @include mx.fluid(margin-top, 24, 32);
+  @include typo.style(
+    16,
+    600,
+    1.4,
+    map.get($-base, 'tracking'),
+    map.get(color.$text, 'white'),
+    fonts.$family-s-core-dream
+  );
+  @include mx.focus-ring(map.get(color.$main, 'blue'));
+
+  background: var(--notfound-link-bg-color);
+  border-radius: map.get(v.$radius, 'full');
+  transition: background-color 0.3s;
+
+  @include mx.hover-only {
+    --notfound-link-bg-color: #{map.get($-base, 'link-bg-color', 'hover')};
+  }
+
+  @include mx.pressed {
+    --notfound-link-bg-color: #{map.get($-base, 'link-bg-color', 'hover')};
+  }
+}
+
+.image {
+  @include mx.fluid(width, 250, 320);
+  @include mx.fluid(margin-top, 32, 48);
+}
