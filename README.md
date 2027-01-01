@@ -559,12 +559,12 @@
 <details>
 <summary><b>8.9. 폰트</b></summary>
 
-  - 방식: `next/font/local`로 `src/app/fonts.ts`에서 선언
+  - 방식: `next/font/local`로 `src/app/fonts.ts`에서 선언, 어그로만 preload
 
   | 폰트 | 굵기 | 변수 |
   |------|------|------|
   | Pretendard | 100~900 | `--font-pretendard` |
-  | 어그로 | 300, 500, 700 | `--font-aggro` |
+  | 어그로 | 700 | `--font-aggro` |
   | S-Core Dream | 100~900 | `--font-s-core-dream` |
   | tvN 즐거운이야기 | 700 | `--font-tvn-enjoystories` |
 
@@ -609,13 +609,9 @@
    });
 
    export const aggro = localFont({
-     src: [
-       { path: '../assets/fonts/SB_AggroOTF_L.otf', weight: '300' },
-       { path: '../assets/fonts/SB_AggroOTF_M.otf', weight: '500' },
-       { path: '../assets/fonts/SB_AggroOTF_B.otf', weight: '700' },
-     ],
+     src: [{ path: '../assets/fonts/SB_AggroOTF_B.otf', weight: '700' }],
      variable: '--font-aggro',
-     preload: false,
+     preload: true,
    });
 
    export const sCoreDream = localFont({

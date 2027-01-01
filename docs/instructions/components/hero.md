@@ -50,7 +50,7 @@ section.hero
 | --- | --- |
 | visual | 배경 $main blue, 격자, 위 여백 v.$gnb top + v.$gnb height + fn.fluid 36~86, 아래 여백 fn.fluid 32~59 + 코드 창 높이의 75% |
 | 격자 | 80x80, 시작 위치 왼쪽 위, 선 1px, $surface white 12% |
-| title | 글자 크기 fn.fluid 52~164, SB Aggro 700, 줄 높이 0.8, 자간 -0.02em, 색 $text white, mx.flex 세로 배치, 가로 가운데, 간격 13em, position relative, 위 14em |
+| title | 글자 크기 fn.fluid 52~164, SB Aggro 700, preload 사용, 줄 높이 0.8, 자간 -0.02em, 색 $text white, mx.flex 세로 배치, 가로 가운데, 간격 13em, position relative, 위 14em |
 | design | position relative |
 | brace | 너비 183em, 높이 194em, position absolute, 위 115em, 왼쪽 calc(50% + 189em), 색 $main lime |
 | tag | 너비 220em, 높이 134em, position absolute, 위 276em, 왼쪽 calc(50% - 433em), 색 $main lime |

@@ -18,13 +18,9 @@ export const pretendard = localFont({
 });
 
 export const aggro = localFont({
-  src: [
-    { path: '../assets/fonts/SB_AggroOTF_L.otf', weight: '300' },
-    { path: '../assets/fonts/SB_AggroOTF_M.otf', weight: '500' },
-    { path: '../assets/fonts/SB_AggroOTF_B.otf', weight: '700' },
-  ],
+  src: [{ path: '../assets/fonts/SB_AggroOTF_B.otf', weight: '700' }],
   variable: '--font-aggro',
-  preload: false,
+  preload: true,
 });
 
 export const sCoreDream = localFont({
