@@ -86,6 +86,11 @@ $-base: (
     'default': fn.rem(24),
     'shown': 0,
   ),
+  'info-move': (
+    'default': fn.rem(12),
+    'shown': 0,
+  ),
+  'info-delay': calc(var(--about-item-order) * 0.1s),
   'about-length': 524 498 184 532 616 792 586 316 488 328,
   'me-length': 402 716 710 960,
 );
@@ -126,6 +131,7 @@ $-base: map.merge(
     --about-photo-wait: 0;
     --about-step-opacity: #{map.get($-base, 'step-opacity', 'default')};
     --about-resume-move: #{map.get($-base, 'resume-move', 'default')};
+    --about-info-move: #{map.get($-base, 'info-move', 'default')};
 
     position: relative;
     padding-top: map.get($-base, 'photo-overlap');
@@ -394,6 +400,31 @@ $-base: map.merge(
     display: grid;
     grid-template-columns: var(--about-info-columns);
     gap: var(--about-info-gap);
+  }
+
+  .info-group {
+    @media (prefers-reduced-motion: no-preference) {
+      &.is-shown {
+        --about-step-opacity: #{map.get($-base, 'step-opacity', 'shown')};
+        --about-info-move: #{map.get($-base, 'info-move', 'shown')};
+      }
+    }
+  }
+
+  @each $name in 'subtitle', 'term', 'detail', 'item' {
+    .#{$name} {
+      @media (prefers-reduced-motion: no-preference) {
+        opacity: var(--about-step-opacity);
+        translate: 0 var(--about-info-move);
+
+        .info-group.is-playing & {
+          transition:
+            opacity 0.4s map.get($-base, 'info-delay'),
+            translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1)
+              map.get($-base, 'info-delay');
+        }
+      }
+    }
   }
 
   .subtitle {

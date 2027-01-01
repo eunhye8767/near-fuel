@@ -4,6 +4,7 @@
 
 import {
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -11,11 +12,14 @@ import {
 } from 'react';
 import SvgIcon from '@/components/icon/SvgIcon';
 import about from '@/data/about.json';
+import { isTriggerReached } from './trigger';
 import styles from './About.module.scss';
 
 interface AboutIntroProps {
   // About me 글씨 완료 여부
   isWritten: boolean;
+  // 모든 단계 표시 완료 시 실행
+  onFinished: () => void;
 }
 
 type Step = 'greeting' | 'description' | 'resume';
@@ -197,10 +201,18 @@ function getTextGroup(root: Element) {
   return { items, lines, length };
 }
 
-export default function AboutIntro({ isWritten }: AboutIntroProps) {
+export default function AboutIntro({ isWritten, onFinished }: AboutIntroProps) {
   // 단계별 요소
   const elementsRef = useRef<Partial<Record<Step, HTMLElement | null>>>({});
   const [{ shownSteps, playingStep }, setMotion] = useState(INITIAL_MOTION);
+  // 모든 단계 표시 완료 여부
+  const isFinished = shownSteps.length === STEPS.length && !playingStep;
+  const handleFinished = useEffectEvent(onFinished);
+
+  // 모든 단계 표시 완료 전달
+  useEffect(() => {
+    if (isFinished) handleFinished();
+  }, [isFinished]);
 
   // 동작 줄이기 설정 시 모든 단계 표시
   useEffect(() => {
@@ -243,7 +255,7 @@ export default function AboutIntro({ isWritten }: AboutIntroProps) {
 
       frame = 0;
 
-      if (!rect || rect.top + rect.height / 2 >= window.innerHeight) return;
+      if (!rect || !isTriggerReached(rect)) return;
 
       setMotion({
         shownSteps: [...shownSteps, step],

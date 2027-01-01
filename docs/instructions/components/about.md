@@ -4,7 +4,7 @@
 - 공통 기준: .claude/rules/component.md
 - 시안: docs/design/portfolio-main-design.zip의 portfolio-pc.html, img "이은혜 사진"부터 p "LEE EUN HYE"까지
 - 움직임 시안: docs/design/portfolio-main-design.zip의 about-motion.html, intro-motion.html
-- 파일: src/components/main/about/About.tsx, AboutContent.tsx, AboutHeading.tsx, AboutIntro.tsx, About.module.scss, About.stories.tsx, About.stories.module.scss
+- 파일: src/components/main/about/About.tsx, AboutContent.tsx, AboutHeading.tsx, AboutIntro.tsx, AboutInfo.tsx, trigger.ts, About.module.scss, About.stories.tsx, About.stories.module.scss
 - 데이터: src/data/about.json
 - 사용 컴포넌트: SvgIcon, next/image
 - layer: components
@@ -36,31 +36,33 @@ section.about About.tsx
     │ ├ div.sr-only 원래 문장, description 효과 중에만 출력
     │ └ div.description
     │   └ p.description-text, 3번 반복
-    └ div.info AboutContent의 children
-      ├ div
+    └ div.info AboutInfo.tsx
+      ├ div.info-group
       │ ├ h3.subtitle CONTACT
       │ └ dl.contact
       │   └ div.contact-item, 5번 반복
       │     ├ dt.term
-      │     └ dd
+      │     └ dd.detail
       │       └ a.link
-      ├ div
+      ├ div.info-group
       │ ├ h3.subtitle SKILLS
       │ └ ul.list role="list" data-columns="2"
       │   └ li.item, 7번 반복
-      └ div
+      └ div.info-group
         ├ h3.subtitle TOOLS
         └ ul.list role="list"
           └ li.item, 4번 반복
 ```
-- AboutContent.tsx, AboutHeading.tsx, AboutIntro.tsx: 'use client' 컴포넌트, 스타일은 About.module.scss 사용
-- About.tsx: 서버 컴포넌트, div.info를 AboutContent의 children으로 전달
-- AboutContent.tsx: About me 글씨 완료 여부를 state로 관리, AboutHeading에는 onWritten, AboutIntro에는 isWritten으로 전달
-- 등장 상태 클래스: greeting, description, resume에 표시를 시작하면 is-shown, 효과가 진행되는 동안 is-playing 추가
+- AboutContent.tsx, AboutHeading.tsx, AboutIntro.tsx, AboutInfo.tsx: 'use client' 컴포넌트, 스타일은 About.module.scss 사용
+- About.tsx: 서버 컴포넌트, section과 AboutContent 출력
+- AboutContent.tsx: About me 글씨 완료 여부와 소개 글 등장 완료 여부를 state로 관리
+- AboutContent.tsx의 전달 props: AboutHeading에 onWritten, AboutIntro에 isWritten과 onFinished, AboutInfo에 isIntroFinished
+- AboutInfo.tsx: CONTACT, SKILLS, TOOLS 출력과 등장 순서 관리
+- 등장 상태 클래스: greeting, description, resume, info-group에 표시를 시작하면 is-shown, 효과가 진행되는 동안 is-playing 추가
 - 표시 순서: 이름 위에 사진, 사진 위에 글씨, 마크업 순서로 처리
 - write-about.svg, write-me.svg: src/assets/images/motion에서 직접 import해 컴포넌트로 출력, SvgIcon은 정사각형으로 출력되어 사용하지 않음
 - 문구와 링크: src/data/about.json의 resume, descriptions, contacts, skills, tools, 시안과 동일한 문구
-- 목록 제목과 열 개수: About.tsx의 LISTS 상수 배열, 항목은 about.json의 skills, tools
+- 목록 제목과 열 개수: AboutInfo.tsx의 LISTS 상수 배열, 항목은 about.json의 skills, tools
 - resume 주소: 시안의 이력서 링크와 동일
 
 | contacts term | 표시 | 링크 | 새 창 |
@@ -134,7 +136,7 @@ section.about About.tsx
 - 아이콘 반복 이동: 사용자가 확정한 동작, WCAG 2.2.2의 5초 제한과 관계없이 마우스 오버 중 계속 반복, 검토에서 위반 항목으로 분류하지 않음
 - link 마우스 오버: 평소 밑줄 색 투명, 마우스 오버에서 --about-link-decoration-color로 text-decoration-color만 $main gray-100으로 변경, 글자색 변경 없음
 - z-index: 작성하지 않고 마크업 순서로 표시
-- CSS 변수 기본값: about에 선언, 화면 규칙, list의 data-columns 규칙, resume과 link의 마우스 오버 규칙에서 변수만 변경
+- CSS 변수 기본값: about에 선언, 화면 규칙, list의 data-columns 규칙, is-shown 규칙, resume과 link의 마우스 오버 규칙에서 변수만 변경
 
 화면별 배치
 | 대상 | 767 이하 | 768~1023 | 1024 이상 |
@@ -161,15 +163,18 @@ section.about About.tsx
 - 시작 위치: 사진 윗선은 content 배경 윗선의 120 아래, 이름 아랫선은 사진 아랫선과 같음
 - 이동 거리 계산: About.module.scss의 -move 함수 사용
 
-소개 글과 이력서 링크 등장: prefers-reduced-motion: no-preference에서만 적용
+소개 글, 이력서 링크, CONTACT, SKILLS, TOOLS 등장: prefers-reduced-motion: no-preference에서만 적용
 
-| 대상 | 표시 전 | is-shown | 전환 |
+| 대상 | 표시 전 | is-shown | is-playing의 전환 |
 | --- | --- | --- | --- |
 | greeting, description | opacity 0 | opacity 1 | 없음 |
-| resume | opacity 0, 아래로 24 이동 | opacity 1, 이동 없음 | is-playing에서 opacity 0.5초 ease, translate 0.5초 cubic-bezier(0.2, 0.7, 0.2, 1) |
+| resume | opacity 0, 아래로 24 이동 | opacity 1, 이동 없음 | opacity 0.5초 ease, translate 0.5초 cubic-bezier(0.2, 0.7, 0.2, 1) |
+| subtitle, term, detail, item | opacity 0, 아래로 12 이동 | opacity 1, 이동 없음 | opacity 0.4초 ease, translate 0.4초 cubic-bezier(0.2, 0.7, 0.2, 1), 둘 다 지연 --about-item-order * 0.1초 |
 
-- --about-step-opacity, --about-resume-move: about에 표시 전 값 선언, is-shown에서 변수만 변경
-- resume 전환 위치: is-playing에만 선언, 효과 없이 표시하는 경우 전환 없이 표시
+- --about-step-opacity, --about-resume-move, --about-info-move: about에 표시 전 값 선언, is-shown에서 변수만 변경
+- subtitle, term, detail, item의 상태: info-group의 is-shown, is-playing을 따름
+- --about-item-order: 묶음 안에서의 등장 순서, AboutInfo.tsx에서 대상마다 style로 지정
+- 전환 위치: is-playing에만 선언, 효과 없이 표시하는 경우 전환 없이 표시
 
 ## 동작과 접근성
 - 시맨틱 태그: section, h2, h3, p, b, dl, ul
@@ -190,15 +195,24 @@ section.about About.tsx
 - 스크롤을 올리면 사진과 이름은 반대로 이동, 횟수 제한 없음
 - 글씨 완료: me-writing 마지막 path의 animationend와 h2 아랫선이 화면 위로 지나간 때 중 먼저 일어난 때 onWritten 한 번 실행
 - 소개 글 등장 순서: 글씨 완료 후 greeting, 나머지는 화면에서 위에 있는 요소부터, 1024 이상은 description, resume, 1023 이하는 resume, description
-- 소개 글 시작 조건: 앞 단계가 끝나고 요소의 세로 가운데가 화면 아랫선보다 위에 있음
+- 소개 글 시작 조건: 앞 단계가 끝나고 요소의 윗선이 화면 높이의 70% 위치이거나 그보다 위에 있음, 또는 앞 단계가 끝나고 페이지 맨 아래까지 스크롤됨, trigger.ts의 isTriggerReached로 확인
 - 화면 위로 완전히 지나간 단계: 효과 없이 표시하고 다음 단계 확인
 - 소개 글 확인 시점: 글씨 완료, 앞 단계 완료, passive scroll 이벤트, resize 이벤트, requestAnimationFrame으로 프레임마다 한 번 확인
 - 소개 글 실행 횟수: 처음 한 번, 표시된 뒤 계속 표시
 - 표시 전 이력서 링크에 포커스: 모든 단계를 효과 없이 표시
 - 글자 효과 중 낭독: 원래 문장을 sr-only로 출력하고 보이는 글자에 aria-hidden="true" 적용, 끝나면 둘 다 삭제
+- 소개 글 등장 완료: 모든 단계가 표시되고 진행 중인 효과가 없을 때 onFinished 한 번 실행, 효과 없이 모두 표시된 경우 포함
+- 묶음 등장 순서: 소개 글 등장 완료 후 CONTACT, SKILLS, TOOLS 순서 고정
+- 묶음 시작 조건: 앞 묶음이 끝나고 묶음의 윗선이 화면 높이의 70% 위치이거나 그보다 위에 있음, 또는 앞 묶음이 끝나고 페이지 맨 아래까지 스크롤됨, trigger.ts의 isTriggerReached로 확인
+- 화면 위로 완전히 지나간 묶음: 효과 없이 표시하고 다음 묶음 확인
+- 묶음 확인 시점: 소개 글 등장 완료, 앞 묶음 완료, passive scroll 이벤트, resize 이벤트, requestAnimationFrame으로 프레임마다 한 번 확인
+- 묶음 실행 횟수: 처음 한 번, 표시된 뒤 계속 표시
+- CONTACT 등장이 끝나기 전 CONTACT 링크에 포커스: 진행 중인 전환을 취소하고 세 묶음을 모두 표시
 - 정리: 컴포넌트 해제 시 scroll, resize, animationend, prefers-reduced-motion change 이벤트 해제, requestAnimationFrame 취소, 효과용 요소 삭제, 원래 글자 복원
-- 동작 줄이기: prefers-reduced-motion: reduce에서 사진과 이름 이동 없음, 글씨와 소개 글은 처음부터 전체 표시, --about-photo-wait는 0 유지, is-writing 추가하지 않음
-- 효과 중 동작 줄이기로 변경: 효과용 요소를 삭제하고 원래 글자로 복원한 뒤 모든 단계 표시
+- 동작 줄이기: prefers-reduced-motion: reduce에서 사진과 이름 이동 없음, 글씨, 소개 글, CONTACT, SKILLS, TOOLS는 처음부터 전체 표시, --about-photo-wait는 0 유지, is-writing 추가하지 않음
+- 소개 글 효과 중 동작 줄이기로 변경: 효과용 요소를 삭제하고 원래 글자로 복원한 뒤 모든 단계 표시
+- 묶음 효과 중 동작 줄이기로 변경: 진행 중인 전환을 취소하고 세 묶음을 모두 표시
+- 전환 취소: getAnimations의 subtree 옵션으로 찾아 cancel 실행, WebKit 16.4는 is-playing을 삭제해도 시작된 전환이 계속되기 때문에 적용
 
 ## 글씨 애니메이션
 - svg 구조: mask 안 path의 stroke가 text를 드러냄, path id는 write-about-1~10, write-me-1~4
@@ -255,6 +269,23 @@ section.about About.tsx
 - 위치 고정: 줄마다 span에 display: inline-block, 효과 전 줄 너비, text-align: left, white-space: nowrap 지정, 영문 순서에 따라 글자 폭이 달라져도 줄바꿈과 가운데 정렬 위치 유지
 - 효과 종료: 효과용 요소를 삭제하고 텍스트 노드 값을 원래 글자로 복원, React가 만든 노드는 삭제하거나 교체하지 않음
 - useLayoutEffect: 첫 화면에 원래 글자가 표시되기 전에 효과용 요소 추가
+
+## CONTACT, SKILLS, TOOLS 애니메이션
+| 묶음 | 항목 수, 제목 포함 | 전체 시간 |
+| --- | --- | --- |
+| CONTACT | 11 | 1.4초 |
+| SKILLS | 8 | 1.1초 |
+| TOOLS | 5 | 0.8초 |
+
+| 묶음 | 항목 순서, 제목이 0번 |
+| --- | --- |
+| CONTACT | 제목, about.json contacts 배열 순서로 이름과 내용 |
+| SKILLS | 제목, about.json skills 배열 순서, 768 이상은 왼쪽에서 오른쪽, 다음 줄 순서로 표시 |
+| TOOLS | 제목, about.json tools 배열 순서 |
+
+- 순서 번호: 배열 index로 계산, CONTACT 이름은 index * 2 + 1, 내용은 index * 2 + 2, item은 index + 1
+- 전체 시간: 마지막 항목 순서 * 0.1초 + 0.4초
+- 묶음 완료: 묶음의 마지막 항목 자신의 opacity transitionend
 
 ## 스토리
 - title "Components/About", layout fullscreen
