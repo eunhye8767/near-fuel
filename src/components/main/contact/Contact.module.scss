@@ -20,6 +20,10 @@ $-base: (
     'default': minmax(0, 1fr),
     'pc': minmax(0, 4fr) minmax(0, 4fr) minmax(0, 2fr),
   ),
+  'field-opacity': (
+    'default': 1,
+    'unavailable': 0.4,
+  ),
   'message-height': (
     'default': fn.fluid(120, 140),
     'pc': fn.rem(102),
@@ -31,6 +35,10 @@ $-base: (
   'submit-scale': (
     'default': 1,
     'active': 0.96,
+  ),
+  'agree-cursor': (
+    'default': pointer,
+    'unavailable': default,
   ),
   'agree-clip-path': (
     'default': inset(0 100% 0 0),
@@ -74,7 +82,9 @@ $-base: map.merge(
         'field-border-color',
         'default'
       )};
+    --contact-field-opacity: #{map.get($-base, 'field-opacity', 'default')};
     --contact-message-height: #{map.get($-base, 'message-height', 'default')};
+    --contact-agree-cursor: #{map.get($-base, 'agree-cursor', 'default')};
     --contact-agree-bg-color: #{map.get($-base, 'agree-bg-color', 'default')};
     --contact-agree-clip-path: #{map.get($-base, 'agree-clip-path', 'default')};
     --contact-submit-height: #{map.get($-base, 'submit-height', 'default')};
@@ -117,6 +127,21 @@ $-base: map.merge(
 
     display: grid;
     grid-template-columns: var(--contact-form-columns);
+
+    &.is-unavailable {
+      --contact-field-opacity: #{map.get(
+          $-base,
+          'field-opacity',
+          'unavailable'
+        )};
+      --contact-agree-cursor: #{map.get($-base, 'agree-cursor', 'unavailable')};
+    }
+  }
+
+  @each $name in 'identity', 'message-box', 'message-info' {
+    .#{$name} {
+      opacity: var(--contact-field-opacity);
+    }
   }
 
   .identity {
@@ -159,6 +184,14 @@ $-base: map.merge(
 
       &:autofill {
         -webkit-text-fill-color: map.get($-base, 'text-color');
+      }
+    }
+  }
+
+  @each $name in 'input', 'message-input', 'agree-input' {
+    .#{$name} {
+      @include mx.disabled {
+        opacity: 1;
       }
     }
   }
@@ -218,7 +251,7 @@ $-base: map.merge(
     @include mx.flex(flex, row, center);
 
     gap: fn.rem(8);
-    cursor: pointer;
+    cursor: var(--contact-agree-cursor);
   }
 
   .agree-box {
@@ -237,7 +270,7 @@ $-base: map.merge(
     @include mx.size(fn.rem(20));
     @include mx.focus-ring(map.get($-base, 'focus-color'), 2px * -1);
 
-    cursor: pointer;
+    cursor: var(--contact-agree-cursor);
     background: var(--contact-agree-bg-color);
     border-radius: map.get(v.$radius, 'xs');
 
@@ -367,19 +400,25 @@ $-base: map.merge(
     }
   }
 
+  @each $name in 'rules', 'notice' {
+    .#{$name} {
+      @include mx.fluid(padding-inline, 12, 24);
+
+      min-height: fn.rem(44);
+      padding-block: fn.rem(12);
+      background: map.get(color.$main, 'gray-80');
+      border-radius: map.get($-base, 'radius');
+
+      @include mx.pc {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
   .rules {
     @include mx.flex(flex, row, center, flex-start, wrap);
-    @include mx.fluid(padding-inline, 12, 24);
 
     gap: fn.rem(8) fn.fluid(12, 24);
-    min-height: fn.rem(44);
-    padding-block: fn.rem(12);
-    background: map.get(color.$main, 'gray-80');
-    border-radius: map.get($-base, 'radius');
-
-    @include mx.pc {
-      grid-column: 1 / -1;
-    }
   }
 
   .rule {
@@ -410,6 +449,45 @@ $-base: map.merge(
     );
 
     white-space: nowrap;
+  }
+
+  .notice {
+    @include mx.pc {
+      @include mx.flex(flex, row, center);
+
+      gap: fn.rem(4);
+    }
+  }
+
+  @each $name,
+    $color
+      in (
+        'notice-text': map.get($-base, 'text-color'),
+        'notice-link': map.get(color.$main, 'green')
+      )
+  {
+    .#{$name} {
+      @include typo.style(
+        14,
+        500,
+        fn.rem(20),
+        map.get($-base, 'tracking'),
+        $color,
+        fonts.$family-s-core-dream
+      );
+    }
+  }
+
+  .notice-text {
+    @include mx.tablet-max {
+      display: block;
+    }
+  }
+
+  .notice-link {
+    @include mx.focus-ring(map.get($-base, 'text-color'));
+
+    text-decoration: underline;
   }
 
   @keyframes contact-dot-move {

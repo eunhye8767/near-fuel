@@ -1,5 +1,7 @@
 // src/app/api/contact/route.ts
 
+import { cacheLife } from 'next/cache';
+import { connection } from 'next/server';
 import { Resend } from 'resend';
 import {
   validateContact,
@@ -10,6 +12,10 @@ import {
 const SENDER = 'Portfolio <onboarding@resend.dev>';
 // 메일 전송 제한 시간 ms
 const SEND_TIMEOUT = 10000;
+// 사용량 조회 제한 시간 ms
+const USAGE_TIMEOUT = 5000;
+// 사용량 조회 결과 재사용 시간과 만료 시간 초
+const USAGE_CACHE = Object.freeze({ revalidate: 60, expire: 120 });
 // 줄바꿈과 제어 문자
 const CONTROL_PATTERN = /[\p{Cc}\u2028\u2029]+/gu;
 
@@ -76,6 +82,49 @@ async function sendMail(
   }
 }
 
+// 하루 사용량 조회 후 사용량 또는 오류 종류 반환
+async function getDailyUsage(apiKey: string) {
+  const signal = AbortSignal.timeout(USAGE_TIMEOUT);
+
+  try {
+    const { data, error } = await new Resend(apiKey).usage.get({ signal });
+
+    if (data) return { daily: data.emails.daily };
+
+    return { errorType: signal.aborted ? 'timeout' : error.name };
+  } catch (error) {
+    return { errorType: error instanceof Error ? error.name : 'unknown' };
+  }
+}
+
+// 오늘 전송 가능 여부 확인
+async function checkAvailable() {
+  'use cache: remote';
+  cacheLife(USAGE_CACHE);
+
+  const apiKey = process.env.RESEND_API_KEY;
+  const { daily, errorType } = apiKey
+    ? await getDailyUsage(apiKey)
+    : { errorType: 'missing_env' };
+
+  if (!daily) {
+    console.error(`메일 사용량 조회 실패: ${errorType}`);
+
+    return true;
+  }
+
+  const { used, limit } = daily;
+
+  return !(typeof limit === 'number' && used >= limit);
+}
+
+export async function GET() {
+  // 빌드 시점 실행 방지
+  await connection();
+
+  return Response.json({ isAvailable: await checkAvailable() });
+}
+
 export async function POST(request: Request) {
   const body = await readValues(request);
 
@@ -96,7 +145,9 @@ export async function POST(request: Request) {
   if (errorType) {
     console.error(`제안 메일 전송 실패: ${errorType}`);
 
-    return new Response(null, { status: 500 });
+    return new Response(null, {
+      status: errorType === 'daily_quota_exceeded' ? 503 : 500,
+    });
   }
 
   return new Response(null, { status: 200 });

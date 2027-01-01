@@ -9,10 +9,12 @@ import {
   useSyncExternalStore,
   type SubmitEvent,
 } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useImmer } from 'use-immer';
 import SvgIcon from '@/components/icon/SvgIcon';
 import { CONTACT_LENGTH } from '@/constants/contact';
+import contact from '@/data/contact.json';
+import { availabilityQuery } from './availability';
 import ContactToast from './ContactToast';
 import { validateContact, type ContactValues } from './validate';
 import styles from './Contact.module.scss';
@@ -31,6 +33,8 @@ const TITLE_ID = 'contact-title';
 const REQUEST_TIMEOUT = 20000;
 // 보내는 중 최소 표시 시간 ms
 const MIN_PENDING_DURATION = 1500;
+// 하루 전송 한도 초과 응답 상태 코드
+const LIMIT_STATUS = '503';
 // 초기 입력값
 const INITIAL_VALUES: ContactValues = Object.freeze({
   name: '',
@@ -106,6 +110,7 @@ const subscribe = () => () => {};
 
 export default function Contact() {
   const formRef = useRef<HTMLFormElement>(null);
+  const emailRef = useRef<HTMLAnchorElement>(null);
   // 전송 중복 방지용 전송 중 여부
   const isSendingRef = useRef(false);
   // 클라이언트 렌더링 여부
@@ -115,7 +120,8 @@ export default function Contact() {
     () => false,
   );
   const [values, updateValues] = useImmer(INITIAL_VALUES);
-  const { mutate, status, isPending } = useMutation({
+  const { data } = useQuery(availabilityQuery);
+  const { mutate, status, error, isPending } = useMutation({
     mutationFn: sendContact,
     networkMode: 'always',
     onSuccess: () => updateValues(INITIAL_VALUES),
@@ -123,6 +129,10 @@ export default function Contact() {
       isSendingRef.current = false;
     },
   });
+  // 전송 응답의 하루 한도 초과 여부
+  const isLimitExceeded = error?.message === LIMIT_STATUS;
+  // 오늘 전송 가능 여부
+  const isAvailable = data?.isAvailable !== false && !isLimitExceeded;
   // 입력 조건별 충족 여부
   const validity = validateContact(values);
   const isValid = Object.values(validity).every(Boolean);
@@ -147,6 +157,11 @@ export default function Contact() {
       agree: agree.checked,
     });
   }, [updateValues]);
+
+  // 전송 중 한도 초과 시 이메일 링크로 포커스 이동
+  useEffect(() => {
+    if (isLimitExceeded) emailRef.current?.focus();
+  }, [isLimitExceeded]);
 
   const handleTextChange = (
     name: Exclude<keyof ContactValues, 'agree'>,
@@ -180,7 +195,9 @@ export default function Contact() {
       <div className={styles.body}>
         <form
           ref={formRef}
-          className={styles.form}
+          className={[styles.form, !isAvailable && styles['is-unavailable']]
+            .filter(Boolean)
+            .join(' ')}
           method="post"
           noValidate
           onSubmit={handleSubmit}
@@ -201,8 +218,11 @@ export default function Contact() {
                   maxLength={field.maxLength}
                   autoComplete="off"
                   required
+                  disabled={!isAvailable}
                   readOnly={isPending}
-                  aria-describedby={getRuleId(field.name)}
+                  aria-describedby={
+                    isAvailable ? getRuleId(field.name) : undefined
+                  }
                   onChange={(event) =>
                     handleTextChange(field.name, event.target.value)
                   }
@@ -224,8 +244,11 @@ export default function Contact() {
                 maxLength={CONTACT_LENGTH.message.max}
                 autoComplete="off"
                 required
+                disabled={!isAvailable}
                 readOnly={isPending}
-                aria-describedby={getRuleId('message')}
+                aria-describedby={
+                  isAvailable ? getRuleId('message') : undefined
+                }
                 onChange={(event) =>
                   handleTextChange('message', event.target.value)
                 }
@@ -241,6 +264,7 @@ export default function Contact() {
                     name="agree"
                     checked={values.agree}
                     required
+                    disabled={!isAvailable}
                     onChange={(event) =>
                       handleAgreeChange(event.target.checked)
                     }
@@ -260,8 +284,10 @@ export default function Contact() {
           <button
             className={styles.submit}
             type="submit"
-            disabled={!isClient}
-            aria-disabled={(isClient && (!isValid || isPending)) || undefined}
+            disabled={!isClient || !isAvailable}
+            aria-disabled={
+              (isClient && isAvailable && (!isValid || isPending)) || undefined
+            }
           >
             {isPending ? (
               <>
@@ -276,29 +302,47 @@ export default function Contact() {
               '제안 보내기'
             )}
           </button>
-          <ul role="list" className={styles.rules} aria-label="입력 조건">
-            {RULES.map((rule) => (
-              <li
-                key={rule.name}
-                id={getRuleId(rule.name)}
-                className={[
-                  styles.rule,
-                  validity[rule.name] && styles['is-valid'],
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-              >
-                <SvgIcon name="check-line" className={styles['rule-icon']} />
-                <span className={styles['rule-text']}>{rule.text}</span>
-                <span className="sr-only">
-                  {validity[rule.name] ? ' 충족됨' : ' 충족 안 됨'}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {isAvailable ? (
+            <ul role="list" className={styles.rules} aria-label="입력 조건">
+              {RULES.map((rule) => (
+                <li
+                  key={rule.name}
+                  id={getRuleId(rule.name)}
+                  className={[
+                    styles.rule,
+                    validity[rule.name] && styles['is-valid'],
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <SvgIcon name="check-line" className={styles['rule-icon']} />
+                  <span className={styles['rule-text']}>{rule.text}</span>
+                  <span className="sr-only">
+                    {validity[rule.name] ? ' 충족됨' : ' 충족 안 됨'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.notice}>
+              <span className={styles['notice-text']}>
+                오늘은 더 이상 보낼 수 없습니다.
+              </span>
+              <span className={styles['notice-text']}>
+                <a
+                  ref={emailRef}
+                  className={styles['notice-link']}
+                  href={`mailto:${contact.email}`}
+                >
+                  {contact.email}
+                </a>{' '}
+                으로 보내주세요.
+              </span>
+            </p>
+          )}
         </form>
       </div>
-      {isClient && <ContactToast status={status} />}
+      {isClient && <ContactToast status={isLimitExceeded ? 'idle' : status} />}
     </section>
   );
 }

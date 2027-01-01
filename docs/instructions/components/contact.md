@@ -3,11 +3,12 @@
 ## 기준
 - 공통 기준: .claude/rules/component.md
 - 시안: docs/design/portfolio-main-design.zip의 portfolio-pc.html 제안 폼 영역, 768은 form-tablet.html, 390은 form-mobile.html
-- 파일: src/components/main/contact/Contact.tsx, ContactToast.tsx, validate.ts, Contact.module.scss, ContactToast.module.scss, Contact.stories.tsx
+- 파일: src/components/main/contact/Contact.tsx, ContactToast.tsx, validate.ts, availability.ts, Contact.module.scss, ContactToast.module.scss, Contact.stories.tsx
+- 데이터: src/data/contact.json, 안내에 표시할 이메일
 - 서버 파일: src/app/api/contact/route.ts
 - 전송 상태 관리: src/components/QueryProvider.tsx의 QueryClient, layout.tsx의 children과 스토리북 전역 decorator에 적용
 - layer: components
-- 범위: 입력값 관리, 입력 검사, 글자 수, 제안 보내기 버튼 활성화, 메일 전송, 보내는 중 표시, 토스트
+- 범위: 입력값 관리, 입력 검사, 글자 수, 제안 보내기 버튼 활성화, 메일 전송, 보내는 중 표시, 토스트, 하루 전송 한도 초과 안내
 - 시안의 입력값, 체크된 동의, 충족된 입력 조건: 상태 예시, 출력하지 않음
 
 ## props
@@ -18,7 +19,7 @@
 section#contact.contact aria-labelledby="contact-title"
 ├ h2#contact-title.sr-only 제안 보내기
 └ div.body
-  └ form.form method="post" noValidate
+  └ form.form method="post" noValidate, 보낼 수 없으면 is-unavailable
     ├ div.identity
     │ ├ label.sr-only 이름
     │ ├ input.input type="text" name="name" required
@@ -45,6 +46,15 @@ section#contact.contact aria-labelledby="contact-title"
         └ span.sr-only 충족됨, 충족 안 됨
 ```
 
+보낼 수 없는 상태, ul.rules 대신 출력
+```
+p.notice
+├ span.notice-text 오늘은 더 이상 보낼 수 없습니다.
+└ span.notice-text
+  ├ a.notice-link href="mailto:이메일", contact.json의 이메일
+  └ 으로 보내주세요.
+```
+
 ContactToast, document.body에 출력
 ```
 div role="status"
@@ -56,7 +66,7 @@ div role="status"
 ```
 - 마크업 순서: 모든 화면 동일, 화면별로 form의 grid 열만 변경
 - label과 입력칸 연결: htmlFor와 id, id는 contact-name, contact-email, contact-message, contact-agree
-- 이름, 이메일, 제안 내용 입력칸의 aria-describedby: 해당 li.rule의 id, id는 contact-name-rule, contact-email-rule, contact-message-rule
+- 이름, 이메일, 제안 내용 입력칸의 aria-describedby: 해당 li.rule의 id, id는 contact-name-rule, contact-email-rule, contact-message-rule, 보낼 수 없는 상태에서는 미출력
 - 이름·이메일의 가운뎃점: 시안 문구 그대로 출력
 
 | 입력칸 | placeholder | 최대 글자 수 | 조건 문구 | 충족 기준 |
@@ -94,6 +104,7 @@ div role="status"
 | body | 최대 폭 v.$main-width content + --contact-body-padding-x * 2, 좌우 여백 --contact-body-padding-x, 가로 가운데, 위 여백 mx.fluid 48~60, 아래 여백 mx.fluid 48~70 |
 | form | grid, 열 --contact-form-columns, 간격 mx.fluid 16~20 |
 | identity | grid, 간격 없음 |
+| identity, message-box, message-info | opacity --contact-field-opacity |
 | input | 너비 100%, 좌우 안쪽 여백 mx.fluid 16~24, 배경 $main gray-100, 테두리 1px --contact-field-border-color |
 | 첫 input | 위쪽 모서리만 radius m |
 | 둘째 input | 아래쪽 모서리만 radius m, 위 여백 1px * -1로 테두리 겹침 |
@@ -101,10 +112,10 @@ div role="status"
 | message-input | display block, 너비와 높이 100%, 안쪽 여백 위아래 8, 왼쪽 mx.fluid 8~16, 오른쪽 mx.fluid 8~12, resize none, mx.scrollbar 크기 6, 막대 $main gray-50, 트랙 transparent |
 | input, message-input 글자 | S-Core Dream 크기 fn.fluid 16~18 500, 줄 높이 1.5, 자간 -0.02em, 색 $text white, placeholder 색 $main gray-20, outline none |
 | message-info | mx.flex 가로 배치, 세로 가운데, 양 끝 정렬, 간격 8, 위 여백 mx.fluid 12~20 |
-| agree | mx.flex 가로 배치, 세로 가운데, 간격 8, cursor pointer |
+| agree | mx.flex 가로 배치, 세로 가운데, 간격 8, cursor --contact-agree-cursor |
 | agree-box | grid, 가로 세로 가운데, flex-shrink 0 |
 | agree-input, agree-icon | grid-area 1 / 1로 같은 칸에 배치 |
-| agree-input | 크기 20, 배경 --contact-agree-bg-color, 모서리 radius xs, cursor pointer |
+| agree-input | 크기 20, 배경 --contact-agree-bg-color, 모서리 radius xs, cursor --contact-agree-cursor |
 | agree-icon | 크기 14, 색 $main gray-100, clip-path --contact-agree-clip-path, clip-path transition 0.3초 |
 | agree-text | S-Core Dream 크기 14 500, 줄 높이 24, 자간 -0.02em, 색 $text white |
 | count | S-Core Dream 크기 14 500, 줄 높이 24, 자간 -0.02em, 색 $main gray-20, flex-shrink 0, 줄바꿈 없음 |
@@ -112,10 +123,14 @@ div role="status"
 | submit 글자 | S-Core Dream 크기 fn.fluid 16~18 600, 줄 높이 1.4, 자간 -0.02em, 색 --contact-submit-text-color |
 | dots | mx.flex 가로 배치, 간격 4 |
 | dot | 크기 4, 배경 --contact-submit-text-color, 모서리 radius full, 1.2초 반복 애니메이션, 시작 지연 --contact-dot-delay |
-| rules | mx.flex 가로 배치, 세로 가운데, 줄바꿈 wrap, 간격 위아래 8, 좌우 fn.fluid 12~24, 최소 높이 44, 안쪽 여백 위아래 12, 좌우 mx.fluid 12~24, 배경 $main gray-80, 모서리 radius m |
+| rules, notice | 최소 높이 44, 안쪽 여백 위아래 12, 좌우 mx.fluid 12~24, 배경 $main gray-80, 모서리 radius m |
+| rules | mx.flex 가로 배치, 세로 가운데, 줄바꿈 wrap, 간격 위아래 8, 좌우 fn.fluid 12~24 |
 | rule | mx.flex 가로 배치, 세로 가운데, 간격 4 |
 | rule-icon | 크기 12, flex-shrink 0, 색 --contact-rule-color |
 | rule-text | S-Core Dream 크기 12 500, 줄 높이 1, 자간 -0.02em, 색 --contact-rule-color, 줄바꿈 없음 |
+| notice-text, notice-link | S-Core Dream 크기 14 500, 줄 높이 20, 자간 -0.02em |
+| notice-text | 색 $text white |
+| notice-link | 색 $main green, 밑줄 |
 | toast | position fixed, 왼쪽과 오른쪽 16, 아래 fn.fluid 24~48 + fn.safe(bottom), z-index toast 25, mx.flex 가로 배치, 세로 가운데, 간격 fn.fluid 10~12 |
 | toast 크기 | 너비 fit-content, 최대 너비 100%에서 좌우 16씩 뺀 값, margin-inline auto, 안쪽 여백 위아래 fn.fluid 14~18, 왼쪽 fn.fluid 16~22, 오른쪽 fn.fluid 20~28 |
 | toast 모양 | 배경 $main gray-70, 모서리 radius l, 그림자와 테두리 없음 |
@@ -140,10 +155,16 @@ div role="status"
 | submit 보내는 중 | 제안 보내기 | 문구 "보내는 중"과 dots, 비활성 색, 크기 변경 없음 |
 | dot 움직임 | 0%, 60%, 100%에서 투명도 0.25와 제자리 | 30%에서 투명도 1과 위로 4, dot마다 0.2초씩 늦게 시작 |
 | rule | --contact-rule-color $main gray-30 | is-valid에서 $text white, transition 없음 |
+| identity, message-box, message-info | --contact-field-opacity 1 | form의 is-unavailable에서 0.4 |
+| agree, agree-input 커서 | --contact-agree-cursor pointer | form의 is-unavailable에서 default |
+| input, message-input, agree-input 비활성 | - | mx.disabled에서 opacity 1 |
+| submit 보낼 수 없는 상태 | - | disabled 출력, submit 비활성과 같은 색 |
+| notice-link 포커스 | - | mx.focus-ring $text white |
 | toast | --contacttoast-opacity 0, --contacttoast-offset-y 24, --contacttoast-visibility hidden | is-visible에서 투명도 1, 이동 0, visible |
 | icon-box, icon | --contacttoast-icon-bg-color $main green, --contacttoast-icon-color $main gray-100 | data-type="error"에서 배경 $main error-strong, 아이콘 $text white |
 
-- CSS 변수 기본값: contact에 선언, 화면 규칙, 포커스 규칙, agree-input의 :checked 규칙과 바로 다음 agree-icon 규칙, submit의 마우스 오버, 누름, 비활성 규칙, rule의 is-valid 규칙에서 변수만 변경
+- 비활성 입력칸 opacity 1 이유: iOS Safari의 disabled 기본 투명도 0.4가 --contact-field-opacity와 중복 적용되는 것을 방지
+- CSS 변수 기본값: contact에 선언, 화면 규칙, form의 is-unavailable 규칙, 포커스 규칙, agree-input의 :checked 규칙과 바로 다음 agree-icon 규칙, submit의 마우스 오버, 누름, 비활성 규칙, rule의 is-valid 규칙에서 변수만 변경
 - --contact-dot-delay: dot마다 :nth-child 규칙에서 선언
 - ContactToast의 CSS 변수 기본값: toast에 선언, is-visible과 data-type="error" 규칙에서 변수만 변경
 - 자동완성 글자색: input, message-input의 :autofill에서 -webkit-text-fill-color $text white
@@ -158,7 +179,8 @@ div role="status"
 | input 높이 | fn.fluid 56~72 | 767 이하와 동일 | auto, identity 높이에 맞춰 늘어남 |
 | message-box 높이 | fn.fluid 120~140 | 767 이하와 동일 | 102 |
 | submit 높이 | fn.fluid 56~64 | 767 이하와 동일 | auto, 첫 행 높이에 맞춰 늘어남 |
-| rules | 한 열 | 767 이하와 동일 | grid-column 1 / -1로 세 열 전체 |
+| rules, notice | 한 열 | 767 이하와 동일 | grid-column 1 / -1로 세 열 전체 |
+| notice 문장 | notice-text display block으로 두 줄 | 767 이하와 동일 | mx.flex 가로 배치, 세로 가운데, 간격 4로 한 줄 |
 
 - 화면 구분: mx.tablet, mx.tablet-max, mx.pc
 - 1024 이상 첫 행 높이: message-box 102, message-info 위 여백 20, message-info 24의 합 146
@@ -176,7 +198,14 @@ div role="status"
 - 한글 조합 중 count: 브라우저가 조합을 마칠 때 최대 글자 수를 넘은 글자를 제거하므로 조합 중에는 최대 글자 수로 출력
 - form noValidate: 브라우저 기본 검사 메시지 미출력
 - required: 필수 입력을 보조 기술에 전달하는 용도
-- submit 활성화: 네 입력 조건을 모두 충족하고 보내는 중이 아니면 aria-disabled 미출력, 그 외에는 aria-disabled="true" 출력
+- submit 활성화: 보낼 수 있는 상태에서 네 입력 조건을 모두 충족하고 보내는 중이 아니면 aria-disabled 미출력, 조건 미충족이나 보내는 중이면 aria-disabled="true" 출력
+- 전송 가능 여부 조회: useQuery로 GET /api/contact를 페이지를 열 때 한 번 요청, 재시도와 다시 조회 없음, 조회 옵션은 availability.ts의 availabilityQuery
+- 보낼 수 없는 상태 조건: 조회 결과의 isAvailable이 false이거나 전송 응답이 503
+- 조회 중, 조회 실패: 보낼 수 있는 상태로 처리
+- 보낼 수 없는 상태: 입력칸 3개, 동의, submit에 disabled 출력, 입력값 유지, 입력 조건 대신 notice 출력
+- 보낼 수 없는 상태의 count: 비활성 폼의 일부로 opacity 0.4 유지, 사용자가 확정한 값, 명도 대비 위반 항목으로 분류하지 않음
+- 전송 응답 503: 실패 토스트 미표시, notice-link로 포커스 이동
+- 안내 이메일: src/data/contact.json의 email 사용, CONTACT_TO_EMAIL 환경 변수 사용 금지
 - submit의 aria-disabled: 누른 뒤 비활성으로 바뀌는 버튼은 포커스 유지를 위해 disabled 대신 aria-disabled 사용, 검토에서 위반 항목으로 분류하지 않음
 - hydration 전 submit: disabled 출력으로 Enter와 클릭 전송 방지, hydration 후 disabled 미출력, 확인 방법은 Alert.tsx의 isClient와 동일
 - hydration 전 입력값: 마운트 시 form의 입력칸과 동의 값을 한 번 읽어 반영
@@ -188,7 +217,7 @@ div role="status"
 - 보내는 중 입력: 입력칸 3개는 readOnly, 동의는 변경을 반영하지 않음
 - 성공: 입력값과 동의를 초기값으로 변경
 - 실패: 입력값과 동의 유지
-- 전송 전후 포커스: 누른 버튼 또는 Enter를 누른 입력칸에 유지
+- 전송 전후 포커스: 누른 버튼 또는 Enter를 누른 입력칸에 유지, 응답이 503이면 notice-link로 이동
 - role="status": 보내는 중에는 이전 결과 문구를 제거하고 "보내는 중" 출력, 결과가 나오면 "보내는 중"을 제거하고 결과 문구 출력
 - 토스트 표시 시간: 4초, 문구는 사라지는 전환이 끝난 뒤에도 다음 전송 전까지 유지
 - 토스트 표시 중 다시 전송: 전환 없이 숨김, 타이머 초기화
@@ -198,8 +227,24 @@ div role="status"
 - 마우스 오버: mx.hover-only 사용
 - prefers-reduced-motion: reduce: agree-icon의 clip-path transition 없음, 1023 이하 submit은 누름에서 색만 변경하고 크기 변경 없음, dot은 움직임 없이 표시, toast는 이동과 전환 없이 표시
 
+## 서버 조회
+- GET /api/contact: 오늘 전송 가능 여부를 JSON { isAvailable: boolean }으로 응답
+- 사용량 조회: resend의 usage.get(), 제한 시간 5초, https://resend.com/docs/api-reference/usage/retrieve-usage
+- 판정: emails.daily의 limit이 숫자이고 used가 limit 이상이면 false, 그 외에는 true
+- 실행 시점: connection()으로 빌드 시점 실행 방지, 요청 시점에 실행
+- 결과 재사용: 'use cache: remote'와 cacheLife revalidate 60, expire 120, 60초 동안 재사용
+- 재사용 시간이 지난 요청: 120초 전에는 이전 결과를 응답하고 새로 조회, 120초 이후에는 새로 조회한 결과를 응답
+- use cache: remote를 쓰는 이유: 서버리스 환경에서 use cache의 메모리 저장은 요청 사이에 유지되지 않음
+- RESEND_API_KEY 권한: 사용량 조회에 Full access 필요, Sending access이면 조회 실패로 처리
+
+| 경우 | 응답 | isAvailable |
+| --- | --- | --- |
+| 한도를 모두 사용 | 200 | false |
+| 한도가 남음, 한도 없음 | 200 | true |
+| 환경 변수 없음, 권한 없음, 조회 실패, 시간 초과 | 200 | true |
+
 ## 서버 전송
-- POST만 작성, 입력값 저장 없음
+- POST /api/contact, 입력값 저장 없음
 - 본문 확인 순서: Content-Type application/json, JSON 형식, 각 값의 타입, validateContact 순서로 확인
 - 입력값 정리: 이름, 이메일, 제안 내용은 앞뒤 공백 제거, 이름의 줄바꿈과 제어 문자는 공백으로 변경
 - 메일 전송: resend 사용, 제한 시간 10초, 예외와 반환값의 error를 모두 확인
@@ -217,14 +262,18 @@ div role="status"
 | --- | --- |
 | 전송 성공 | 200 |
 | 본문 형식 오류, 입력 조건 미충족 | 400 |
-| 환경 변수 없음, 전송 실패, 시간 초과 | 500 |
+| 하루 전송 한도 초과, Resend 오류 daily_quota_exceeded | 503 |
+| 환경 변수 없음, 그 외 전송 실패, 시간 초과 | 500 |
 
-- 응답 본문: 모든 경우에 없음
-- 서버 로그: 오류 종류만 기록, 이름, 이메일, 제안 내용 기록 금지
+- 응답 본문: POST는 모든 경우에 없음
+- 서버 로그: GET과 POST 모두 오류 종류만 기록, 이름, 이메일, 제안 내용, 사용한 수, 한도, API 키 기록 금지
 
 ## 스토리
 - title "Components/Contact", layout fullscreen
 
 | 스토리 | 내용 |
 | --- | --- |
-| Default | 기본 상태 |
+| Default | 기본 상태, 조회 결과 isAvailable true |
+| Unavailable | 하루 전송 한도를 모두 사용한 상태, 조회 결과 isAvailable false |
+
+- 조회 결과: 스토리마다 QueryClient에 미리 지정해 API 요청 없음

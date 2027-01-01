@@ -315,4 +315,4 @@ div.pin-area
 
 | 스토리 | 내용 |
 | --- | --- |
-| Default | children Archive와 Contact |
+| Default | children Archive와 Contact, QueryClient에 Contact 조회 결과 isAvailable true를 미리 지정해 API 요청 없음 |

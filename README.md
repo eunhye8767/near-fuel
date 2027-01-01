@@ -206,7 +206,7 @@
   | `KAKAO_REST_KEY` | 카카오 REST API 키, 위치 검색 | 서버 |
   | `OPINET_API_KEY` | 오피넷, 주유소 가격 | 서버 |
   | `EV_API_KEY` | 한국환경공단, 전기 충전소 | 서버 |
-  | `RESEND_API_KEY` | Resend API 키, 제안 메일 전송 | 서버 |
+  | `RESEND_API_KEY` | Resend API 키, 제안 메일 전송, 사용량 조회, Full access 권한 | 서버 |
   | `CONTACT_TO_EMAIL` | 제안 메일을 받는 이메일 주소 | 서버 |
 
   ```
