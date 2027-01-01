@@ -2,9 +2,9 @@
 
 import { CONTACT_LENGTH } from '@/constants/contact';
 
-// 점을 포함한 도메인의 이메일 형식
+// 영문 도메인의 이메일 형식
 const EMAIL_PATTERN =
-  /^[^\s@]+@[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)+$/i;
+  /^[a-z\d!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z\d!#$%&'*+/=?^_`{|}~-]+)*@(?:(?!xn--)[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z]{2,63}$/i;
 
 export interface ContactValues {
   name: string;
