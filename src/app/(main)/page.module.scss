@@ -5,8 +5,10 @@
 @use 'abstracts/mixins' as mx;
 @use 'abstracts/variables' as v;
 @use 'base/color' as color;
+@use 'base/fonts' as fonts;
 
 .page {
+  font-family: fonts.$family-s-core-dream, system-ui, sans-serif;
   background: map.get(color.$main, 'blue-dark');
 }
 

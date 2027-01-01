@@ -150,6 +150,8 @@ $-skeleton: (
 
   .sr-only {
     @include mx.sr-only;
+
+    font-family: sans-serif;
   }
 
   .skeleton {
