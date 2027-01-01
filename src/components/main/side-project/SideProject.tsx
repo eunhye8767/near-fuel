@@ -100,6 +100,8 @@ export default function SideProject({ children }: SideProjectProps) {
   const pinRef = useRef<PinValues>({ length: 0, ease: 0, top: 0, height: 0 });
   // 감속 갱신 함수
   const updateEaseRef = useRef<(() => void) | null>(null);
+  // 다음 영역 포커스 requestAnimationFrame id
+  const focusFrameRef = useRef(0);
 
   useEffect(() => {
     const pinArea = pinAreaRef.current;
@@ -397,6 +399,9 @@ export default function SideProject({ children }: SideProjectProps) {
     };
   }, []);
 
+  // 언마운트 시 requestAnimationFrame 취소
+  useEffect(() => () => window.cancelAnimationFrame(focusFrameRef.current), []);
+
   // 고정 중 화면 아래로 넘친 요소에 키보드 포커스 시 고정이 풀린 위치로 스크롤
   const handleBodyFocus = (event: FocusEvent<HTMLDivElement>) => {
     const section = sectionRef.current;
@@ -423,19 +428,43 @@ export default function SideProject({ children }: SideProjectProps) {
     updateEaseRef.current?.();
   };
   // 다음 영역의 화면 밖 요소에 키보드 포커스 시 해당 요소 위치로 스크롤
-  const handleNextFocus = (event: FocusEvent<HTMLDivElement>) => {
-    const section = sectionRef.current;
-    const { currentTarget, target } = event;
+  const handleNextFocus = ({ target }: FocusEvent<HTMLDivElement>) => {
+    window.cancelAnimationFrame(focusFrameRef.current);
 
-    if (!section || !target.matches(':focus-visible')) return;
+    if (!target.matches(':focus-visible')) return;
 
-    const { top, bottom } = target.getBoundingClientRect();
-    const scrollRest = getScrollRest(section, currentTarget);
+    // 브라우저 기본 스크롤 이후 실행
+    focusFrameRef.current = window.requestAnimationFrame(() => {
+      const section = sectionRef.current;
 
-    if ((top >= 0 && bottom <= window.innerHeight) || scrollRest === 0) return;
+      if (!section) return;
 
-    window.scrollBy({ top: scrollRest, behavior: 'instant' });
-    target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      updateEaseRef.current?.();
+
+      const { top, right, bottom, left } = target.getBoundingClientRect();
+      const isVisible =
+        top >= 0 &&
+        left >= 0 &&
+        bottom <= window.innerHeight &&
+        right <= document.documentElement.clientWidth;
+
+      if (isVisible) return;
+
+      const { length, moved } = getScroll(section, pinRef.current);
+      // 감속이 끝날 때까지 남은 거리 px
+      const scrollRest = length - moved + pinRef.current.ease;
+
+      if (scrollRest > 0) {
+        window.scrollBy({ top: scrollRest, behavior: 'instant' });
+        updateEaseRef.current?.();
+      }
+
+      target.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest',
+        behavior: 'instant',
+      });
+    });
   };
 
   return (

@@ -295,7 +295,10 @@ div.pin-area
 - 1024 이상 낮은 화면의 키보드 이동: body가 position sticky이고 고정이 풀리기 전에 :focus-visible 요소의 bottom - body의 top이 화면 높이보다 크면 고정이 풀린 위치로 스크롤, 그 외에는 브라우저의 기본 포커스 이동 유지
 - 1024 이상 낮은 화면의 스크롤 거리: getScroll의 length - moved + 요소의 bottom - body의 top - 화면 높이 + 16, behavior instant
 - 1024 이상 낮은 화면의 스크롤 직후: 포커스 이벤트 뒤에 실행되는 브라우저의 기본 스크롤이 이전 translate로 위치를 계산하지 않도록 감속 값을 바로 갱신
-- next-sections 키보드 이동: :focus-visible 요소가 화면 밖에 있고 남은 고정 거리가 있으면 그 거리만큼 스크롤한 뒤 scrollIntoView block nearest 실행, 모두 behavior instant
+- next-sections 키보드 이동: :focus-visible 요소에 포커스하면 requestAnimationFrame으로 브라우저 기본 스크롤 이후 감속 값을 갱신하고, 요소 전체가 화면 안에 보이면 종료
+- next-sections 스크롤 거리: 감속이 끝나는 위치까지 남은 거리인 getScroll의 length - moved + --sideproject-ease-length가 0보다 크면 그 거리만큼 스크롤하고 감속 값을 바로 갱신
+- next-sections 요소 표시: 위 스크롤 이후 scrollIntoView block nearest, inline nearest 실행
+- next-sections 스크롤 방식과 취소: 모두 behavior instant, 예약한 프레임은 다음 포커스와 언마운트 시 취소
 - screen 이미지: 현재 단계가 아닌 이미지에 aria-hidden="true" 출력, 현재 단계의 이미지만 낭독
 - frame 이미지: alt=""로 낭독 제외
 - 이미지 로드: screen 3개는 화면 밖에 있는 이미지도 전환 전에 요청하도록 loading="eager", frame은 지연 로드, sizes는 src/constants/image-width.ts의 IMAGE_WIDTH.phone과 src/constants/breakpoint.ts의 BREAKPOINT.pc, BREAKPOINT.tablet으로 계산

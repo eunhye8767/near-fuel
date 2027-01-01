@@ -51,6 +51,10 @@ $-base: (
     'default': 400,
     'selected': 600,
   ),
+  'list-snap-type': (
+    'default': x mandatory,
+    'moving': none,
+  ),
   'item-width': (
     'default': 80vw,
     'pc': fn.rem(380),
@@ -100,6 +104,7 @@ $-base: map.merge(
     --archive-tab-color: #{map.get($-base, 'tab-color', 'default')};
     --archive-tab-font-weight: #{map.get($-base, 'tab-font-weight', 'default')};
     --archive-list-padding: #{map.get($-base, 'list-padding', 'default')};
+    --archive-list-snap-type: #{map.get($-base, 'list-snap-type', 'default')};
     --archive-item-width: #{map.get($-base, 'item-width', 'default')};
     --archive-item-snap-align: #{map.get($-base, 'item-snap-align', 'default')};
     --archive-item-opacity: #{map.get($-base, 'item-opacity', 'default')};
@@ -242,7 +247,17 @@ $-base: map.merge(
     padding-inline: var(--archive-list-padding);
     overflow-x: auto;
     overscroll-behavior-x: none;
-    scroll-snap-type: x mandatory;
+    scroll-snap-type: var(--archive-list-snap-type);
+
+    @each $state in 'is-dragging', 'is-moving' {
+      &.#{$state} {
+        --archive-list-snap-type: #{map.get(
+            $-base,
+            'list-snap-type',
+            'moving'
+          )};
+      }
+    }
 
     @include mx.tablet-max {
       @include mx.fluid(margin-top, 20, 32);
