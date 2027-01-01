@@ -1,21 +1,241 @@
 // src/components/main/side-project/SideProject.tsx
 
+'use client';
+
 import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
 import phoneComplete from '@/assets/images/main/phone-complete.png';
+import phoneDesign from '@/assets/images/main/phone-design.png';
 import phoneFrame from '@/assets/images/main/phone-frame.png';
+import phoneWireframe from '@/assets/images/main/phone-wireframe.png';
 import { BREAKPOINT } from '@/constants/breakpoint';
 import { IMAGE_WIDTH } from '@/constants/image-width';
 import sideProject from '@/data/side-project.json';
+import {
+  easeOut,
+  getActiveIndex,
+  getDashWidth,
+  getScreenValues,
+  getScroll,
+  getStepScrollRatio,
+  getStepValues,
+  getTargetProgress,
+  getTransitionScreenValues,
+  type StepTransition,
+} from './motion';
 import styles from './SideProject.module.scss';
 
 // 폰 srcset 선택 기준 너비
 const PHONE_SIZES = `(min-width: ${IMAGE_WIDTH.phone.maxScreen}px) ${IMAGE_WIDTH.phone.max}px, (min-width: ${BREAKPOINT.tablet}px) ${IMAGE_WIDTH.phone.tabletViewport}vw, ${IMAGE_WIDTH.phone.mobileViewport}vw`;
-// 선택된 단계 순서
-const ACTIVE_STEP_INDEX = sideProject.steps.length - 1;
+// 단계별 폰 화면
+const SCREENS = Object.freeze([
+  { src: phoneWireframe, alt: '와이어프레임 화면' },
+  { src: phoneDesign, alt: '디자인 화면' },
+  { src: phoneComplete, alt: '완성된 주유소 화면' },
+]);
+// 마지막 단계 순서
+const LAST_STEP_INDEX = sideProject.steps.length - 1;
+// 진행값이 목표값을 따라가는 시간 기준 ms
+const FOLLOW_DURATION = 140;
+// 한 프레임에 반영하는 최대 경과 시간 ms
+const MAX_ELAPSED = 50;
+// 진행값을 목표값으로 맞추는 최소 차이
+const MIN_GAP = 0.001;
+// 목표값으로 바로 변경하는 차이 기준
+const JUMP_GAP = 1.2;
+// 단계 클릭 시 전환 시간 ms
+const CLICK_DURATION = 700;
 
 export default function SideProject() {
+  // 현재 단계 순서
+  const [activeIndex, setActiveIndex] = useState(0);
+  // SideProject 영역
+  const sectionRef = useRef<HTMLElement>(null);
+  // 단계 목록
+  const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
+  // 폰 화면 목록
+  const screenRefs = useRef<(HTMLImageElement | null)[]>([]);
+  // 단계 클릭 처리 함수
+  const selectStepRef = useRef<((index: number) => void) | null>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const steps = stepRefs.current.filter((step) => step !== null);
+    const screens = screenRefs.current.filter((screen) => screen !== null);
+
+    if (!section) return;
+
+    // 동작 줄이기 설정
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // 진행값 기준 폰 화면 값 목록
+    const getScreens = (value: number) =>
+      screens.map((_, index) => getScreenValues(value, index));
+    // 현재 진행값
+    let progress = reducedMotion.matches ? LAST_STEP_INDEX : 0;
+    // 마지막으로 적용한 폰 화면 값 목록
+    let screenValues = getScreens(progress);
+    // 클릭한 단계로의 전환 정보
+    let transition: StepTransition | null = null;
+    // 이전 프레임 시각 ms
+    let previousTime = 0;
+    // 예약된 requestAnimationFrame id
+    let frame = 0;
+
+    // 스크롤 위치 기준 진행 목표값
+    const getTarget = () => {
+      const { length, moved } = getScroll(section);
+
+      return length > 0 ? getTargetProgress(moved / length) : 0;
+    };
+    // 진행값을 단계와 폰 화면에 반영
+    const applyProgress = (nextScreens = getScreens(progress)) => {
+      const dashWidth = getDashWidth();
+      const stepValues = steps.map((step, index) =>
+        getStepValues(
+          progress,
+          index,
+          step.getBoundingClientRect().width / dashWidth,
+        ),
+      );
+
+      screenValues = nextScreens;
+      stepValues.forEach(({ arrive, leave, lineCount }, index) => {
+        const { style } = steps[index];
+
+        style.setProperty('--sideproject-step-arrive', `${arrive}`);
+        style.setProperty('--sideproject-step-leave', `${leave}`);
+        style.setProperty('--sideproject-line-count', `${lineCount}`);
+      });
+      screens.forEach(({ style }, index) => {
+        const { shift, dim } = screenValues[index];
+
+        style.setProperty('--sideproject-screen-shift', `${shift}`);
+        style.setProperty('--sideproject-screen-dim', `${dim}`);
+      });
+      setActiveIndex(getActiveIndex(progress));
+    };
+    // 클릭한 단계로 진행값과 폰 화면 갱신
+    const runTransition = ({
+      startProgress,
+      startScreens,
+      to,
+      startTime,
+    }: StepTransition) => {
+      const time = Math.min(
+        (performance.now() - startTime) / CLICK_DURATION,
+        1,
+      );
+      const ratio = easeOut(time);
+      const endScreens = getScreens(to);
+
+      progress = startProgress + (to - startProgress) * ratio;
+      applyProgress(
+        startScreens.map((start, index) =>
+          getTransitionScreenValues(start, endScreens[index], ratio),
+        ),
+      );
+
+      if (time === 1) transition = null;
+    };
+    // 목표값을 따라 진행값 갱신, 목표값 도달 여부 반환
+    const followTarget = (elapsed: number) => {
+      const target = getTarget();
+      const gap = target - progress;
+
+      progress += gap * (1 - Math.exp(-elapsed / FOLLOW_DURATION));
+
+      if (Math.abs(gap) > JUMP_GAP || Math.abs(target - progress) < MIN_GAP) {
+        progress = target;
+      }
+
+      applyProgress();
+
+      return progress === target;
+    };
+    // 전환과 목표값 도달이 끝날 때까지 프레임마다 갱신
+    const updateFrame = () => {
+      const time = performance.now();
+      const elapsed = Math.min(time - previousTime, MAX_ELAPSED);
+      let isFinished = false;
+
+      previousTime = time;
+
+      if (transition) {
+        runTransition(transition);
+      } else {
+        isFinished = followTarget(elapsed);
+      }
+
+      frame = isFinished ? 0 : window.requestAnimationFrame(updateFrame);
+    };
+    // 다음 프레임 진행값 갱신 예약
+    const scheduleUpdate = () => {
+      if (reducedMotion.matches || frame) return;
+
+      previousTime = performance.now();
+      frame = window.requestAnimationFrame(updateFrame);
+    };
+    // 진행값을 목표값으로 바로 변경
+    const resetProgress = () => {
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+      transition = null;
+      if (!reducedMotion.matches) progress = getTarget();
+      applyProgress();
+    };
+    // 동작 줄이기 설정 변경 시 진행값 변경
+    const handleMotionChange = () => {
+      progress = LAST_STEP_INDEX;
+      resetProgress();
+    };
+    // 단계 클릭 시 스크롤 위치와 화면 변경
+    const selectStep = (index: number) => {
+      if (reducedMotion.matches) {
+        progress = index;
+        applyProgress();
+        return;
+      }
+
+      const { length, moved } = getScroll(section);
+      const isPinned = moved >= 0 && moved <= length;
+      // 이동 중이거나 고정된 단계 여부
+      const isSelected = transition
+        ? transition.to === index
+        : isPinned && getTargetProgress(moved / length) === index;
+
+      if (isSelected) return;
+
+      window.scrollTo({
+        top: window.scrollY + getStepScrollRatio(index) * length - moved,
+        behavior: 'instant',
+      });
+      transition = {
+        startProgress: progress,
+        startScreens: screenValues,
+        to: index,
+        startTime: performance.now(),
+      };
+      scheduleUpdate();
+    };
+    // SideProject 크기 변경 시 진행값 변경
+    const observer = new ResizeObserver(resetProgress);
+
+    selectStepRef.current = selectStep;
+    observer.observe(section);
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    reducedMotion.addEventListener('change', handleMotionChange);
+
+    return () => {
+      selectStepRef.current = null;
+      observer.disconnect();
+      window.removeEventListener('scroll', scheduleUpdate);
+      reducedMotion.removeEventListener('change', handleMotionChange);
+      window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
-    <section id="projects" className={styles['side-project']}>
+    <section ref={sectionRef} id="projects" className={styles['side-project']}>
       <div className={styles.body}>
         <h2 className={styles.label}>
           <span className={styles['label-mark']} aria-hidden="true">
@@ -25,23 +245,6 @@ export default function SideProject() {
         </h2>
         <h3 className={styles.title}>{sideProject.title}</h3>
         <p className={styles.description}>{sideProject.description}</p>
-        <ol role="list" className={styles.steps}>
-          {sideProject.steps.map((step, index) => {
-            const isActive = index === ACTIVE_STEP_INDEX;
-
-            return (
-              <li
-                key={step}
-                className={[styles.step, isActive && styles['is-active']]
-                  .filter(Boolean)
-                  .join(' ')}
-                aria-current={isActive ? 'step' : undefined}
-              >
-                {step}
-              </li>
-            );
-          })}
-        </ol>
         <dl className={styles.specs}>
           {sideProject.specs.map((spec) => (
             <div key={spec.term} className={styles.spec}>
@@ -50,36 +253,74 @@ export default function SideProject() {
             </div>
           ))}
         </dl>
-        <div className={styles.phone}>
-          <div className={styles.device}>
-            <Image
-              className={styles.screen}
-              src={phoneComplete}
-              alt="완성된 주유소 화면"
-              sizes={PHONE_SIZES}
-            />
-            <Image
-              className={styles.frame}
-              src={phoneFrame}
-              alt=""
-              sizes={PHONE_SIZES}
-            />
+        <div className={styles.stage}>
+          <ol role="list" className={styles.steps}>
+            {sideProject.steps.map((step, index) => {
+              const isActive = index === activeIndex;
+
+              return (
+                <li
+                  key={step}
+                  ref={(node) => {
+                    stepRefs.current[index] = node;
+                  }}
+                  className={[styles.step, isActive && styles['is-active']]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <button
+                    type="button"
+                    className={styles['step-button']}
+                    aria-current={isActive ? 'step' : undefined}
+                    onClick={() => selectStepRef.current?.(index)}
+                  >
+                    {step}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          <div className={styles.phone}>
+            <div className={styles.device}>
+              <div className={styles.screens}>
+                {SCREENS.map((screen, index) => (
+                  <Image
+                    key={screen.alt}
+                    ref={(node) => {
+                      screenRefs.current[index] = node;
+                    }}
+                    className={styles.screen}
+                    src={screen.src}
+                    alt={screen.alt}
+                    aria-hidden={index === activeIndex ? undefined : true}
+                    sizes={PHONE_SIZES}
+                    loading="eager"
+                  />
+                ))}
+              </div>
+              <Image
+                className={styles.frame}
+                src={phoneFrame}
+                alt=""
+                sizes={PHONE_SIZES}
+              />
+            </div>
           </div>
-        </div>
-        <div className={styles.links}>
-          {sideProject.links.map((link) => (
-            <a
-              key={link.text}
-              className={styles.link}
-              href={link.href || undefined}
-              target={link.newWindow ? '_blank' : undefined}
-              rel={link.newWindow ? 'noopener' : undefined}
-              data-variant={link.variant}
-            >
-              <span className={styles['link-text']}>{link.text}</span>
-              {link.newWindow && <span className="sr-only"> 새 창 열림</span>}
-            </a>
-          ))}
+          <div className={styles.links}>
+            {sideProject.links.map((link) => (
+              <a
+                key={link.text}
+                className={styles.link}
+                href={link.href || undefined}
+                target={link.newWindow ? '_blank' : undefined}
+                rel={link.newWindow ? 'noopener' : undefined}
+                data-variant={link.variant}
+              >
+                <span className={styles['link-text']}>{link.text}</span>
+                {link.newWindow && <span className="sr-only"> 새 창 열림</span>}
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </section>

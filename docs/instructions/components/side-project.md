@@ -3,11 +3,11 @@
 ## 기준
 - 공통 기준: .claude/rules/component.md
 - 시안: docs/design/portfolio-main-design.zip의 portfolio-pc.html, 파란 영역의 SIDE PROJECT
-- 파일: src/components/main/side-project/SideProject.tsx, SideProject.module.scss, SideProject.stories.tsx
+- 파일: src/components/main/side-project/SideProject.tsx, motion.ts, SideProject.module.scss, SideProject.stories.tsx
 - 데이터: src/data/side-project.json
 - 사용 컴포넌트: next/image
 - layer: components
-- 작성 범위: "화면을 만든다" 단계가 선택된 정지 화면, 스크롤 고정, 폰 화면 전환, 단계 클릭은 작성하지 않음
+- 작성 범위: 스크롤 고정과 감속, 스크롤에 따른 단계와 폰 화면 전환, 단계 클릭, 동작 줄이기
 
 ## props
 - 없음
@@ -21,29 +21,41 @@ section#projects.side-project
   │ └ span.label-text SIDE PROJECT
   ├ h3.title 내 주변, 가까운 주유소는?
   ├ p.description
-  ├ ol.steps role="list"
-  │ └ li.step, 3번 반복, 선택된 단계에 is-active와 aria-current="step"
   ├ dl.specs
   │ └ div.spec, 2번 반복
   │   ├ dt.spec-term
   │   └ dd.spec-text
-  ├ div.phone
-  │ └ div.device
-  │   ├ Image.screen src/assets/images/main/phone-complete.png alt="완성된 주유소 화면"
-  │   └ Image.frame src/assets/images/main/phone-frame.png alt=""
-  └ div.links
-    ├ a.link target="_blank" rel="noopener"
-    │ ├ span.link-text 스토리북
-    │ └ span.sr-only 새 창 열림
-    └ a.link data-variant="secondary"
-      └ span.link-text 웹사이트
+  └ div.stage
+    ├ ol.steps role="list"
+    │ └ li.step, 3번 반복, 현재 단계에 is-active
+    │   └ button.step-button type="button", 현재 단계에 aria-current="step"
+    ├ div.phone
+    │ └ div.device
+    │   ├ div.screens
+    │   │ └ Image.screen, 3번 반복
+    │   └ Image.frame src/assets/images/main/phone-frame.png alt=""
+    └ div.links
+      ├ a.link target="_blank" rel="noopener"
+      │ ├ span.link-text 스토리북
+      │ └ span.sr-only 새 창 열림
+      └ a.link data-variant="secondary"
+        └ span.link-text 웹사이트
 ```
-- body 자식: label, title, description, steps, specs, phone, links 7개를 형제로 유지, 감싸는 요소 추가 금지
-- 고정 예정: label, steps, phone, links는 이후 body 안에서 sticky로 고정할 대상
+
+| 순서 | screen 이미지 | alt |
+| --- | --- | --- |
+| 1 | src/assets/images/main/phone-wireframe.png | 와이어프레임 화면 |
+| 2 | src/assets/images/main/phone-design.png | 디자인 화면 |
+| 3 | src/assets/images/main/phone-complete.png | 완성된 주유소 화면 |
+
+- stage: 1023 이하에서 steps, phone, links를 함께 고정하는 요소, 1024 이상에서는 display: contents로 steps, phone, links를 body 배치 영역에 배치
+- 고정 대상: 1023 이하 label과 stage, 1024 이상 body
 - 마크업 순서: 모든 화면에서 동일, 화면별 배치는 CSS로만 변경
 - 문구와 링크: src/data/side-project.json의 title, description, steps, specs, links
 - 줄바꿈: description, specs text, steps의 \n을 white-space pre-line으로 출력
-- 선택된 단계: SideProject.tsx의 ACTIVE_STEP_INDEX, 마지막 단계 "화면을 만든다"
+- 서버 렌더링 초기값: 첫 단계 is-active, 첫 번째 화면 표시
+- 현재 단계: SideProject.tsx의 activeIndex state
+- 계산 함수: motion.ts에 작성, 이벤트와 프레임 처리는 SideProject.tsx에 작성
 
 | links text | href | variant |
 | --- | --- | --- |
@@ -56,24 +68,26 @@ section#projects.side-project
 ## 스타일
 | 대상 | 값 |
 | --- | --- |
-| side-project | 배경 $main blue |
+| side-project | overflow clip, 배경 $main blue, view-timeline --sideproject-view |
 | body | grid, 영역 --sideproject-body-areas, 열 --sideproject-body-columns, 최대 폭 v.$main-width content + 좌우 여백 * 2, 좌우 여백 --sideproject-body-padding-x, 가로 가운데 |
-| label | mx.flex 가로 배치, 세로 가운데, 간격 6, 위 여백 --sideproject-label-margin-top |
+| label | mx.flex 가로 배치, 세로 가운데, 가로 정렬 --sideproject-label-justify, 간격 6, 1023 이하 배경 $main blue |
+| label 아래 글자 가리기 | 1023 이하, 동작 줄이기 미설정 시 label의 ::after, position absolute, inset 100% 0 auto, 높이 16, 배경 아래 방향 linear-gradient $main blue 12%, 불투명도 76% 36%, 불투명도 26% 72%, 불투명도 0 100% |
 | label-mark | S-Core Dream 크기 fn.fluid 24~32 900, 줄 높이 1, 자간 0, 색 $main green |
 | label-text | S-Core Dream 크기 fn.fluid 18~24 600, 줄 높이 fn.fluid 24~32, 자간 0, 색 $text white |
 | title | S-Core Dream 크기 fn.fluid 26~48 최대 너비 1280 600, 줄 높이 1.4, 자간 -0.03em, 색 $text white, 위 여백 mx.fluid 12~19, 정렬 --sideproject-align |
 | description | 위 여백 mx.fluid 12~20, white-space pre-line |
 | description, spec-term, spec-text | S-Core Dream 크기 fn.fluid 14~18, 줄 높이 fn.fluid 24~30, 자간 -0.02em, 색 $text white, 정렬 --sideproject-align, 굵기 spec-term 600, 그 외 500 |
 | steps | grid, 열 --sideproject-steps-columns, 위 여백 --sideproject-steps-margin-top |
-| step | S-Core Dream 크기 fn.fluid 16~24 최대 너비 1280, 굵기 --sideproject-step-font-weight, 줄 높이 글자 크기 * 1.4, 자간 -0.02em, 색 --sideproject-step-color $main blue-light, position relative, 위 안쪽 여백 점 영역 32 + 간격 10, 정렬 --sideproject-align |
-| 점 | step의 ::after, position absolute, 크기 --sideproject-dot-size, 배경 --sideproject-dot-bg-color, 테두리 --sideproject-dot-border-width $main green, 모서리 radius full, 중심 위치는 점 영역 높이 32의 가운데와 --sideproject-dot-left |
-| 선 | 마지막 단계를 제외한 step의 ::before, position absolute, 위 15, 왼쪽 --sideproject-dot-left, 너비 100%, 두께 2, 배경 $text white 4와 투명 4를 반복하는 linear-gradient |
-| 선택된 단계 | step.is-active에서 점 크기 24, 배경 $main blue, 테두리 6, 굵기 500, 글자색 $text white |
+| step | 현재 단계 is-active에서 --sideproject-step-font-weight를 300에서 500으로 변경 |
+| step-button | display block, 너비 100%, S-Core Dream 크기 fn.fluid 16~24 최대 너비 1280, 굵기 --sideproject-step-font-weight, 줄 높이 글자 크기 * 1.4, 자간 -0.02em, 색 color-mix로 $main blue-light에 $text white를 도착 비율만큼 혼합, position relative, 위 안쪽 여백 점 영역 32 + 간격 10, 정렬 --sideproject-align, mx.focus-ring $text white |
+| 점 | step-button의 ::after, position absolute, 크기 24, 위 4, 왼쪽 --sideproject-dot-left - 12, 모서리 radius full, scale (2 + 도착 - 넘어감) / 3, 배경 radial-gradient |
+| 선 | 마지막 단계를 제외한 step-button의 ::before, position absolute, 위 15, 왼쪽 --sideproject-dot-left, 너비 100%, 두께 2, 배경 색 4와 투명 4를 반복하는 repeating-linear-gradient 두 겹, 위 $main green 너비 --sideproject-line-count * 8, 아래 $text white 너비 100% |
 | specs | grid, 간격 12, 위 여백 --sideproject-specs-margin-top |
 | spec-text | white-space pre-line |
-| phone | 위 여백 --sideproject-phone-margin-top, overflow hidden |
+| phone | 위 여백 --sideproject-phone-margin-top, 아래 여백 --sideproject-ease-length / 4 * -1, overflow hidden |
 | device | position relative, 높이는 frame 이미지 비율 872:1832 |
-| screen | position absolute, device 너비 520 기준 left 14, top 14, width 492, height 1064, 모서리 56을 device와 screen 크기 대비 백분율로 작성 |
+| screens | position absolute, device 너비 520 기준 left 14, top 14, width 492, height 1064, 모서리 56을 device와 screens 크기 대비 백분율로 작성, overflow hidden |
+| screen | position absolute, inset 0, 너비와 높이 100%, translate --sideproject-screen-shift * 100% 0, filter brightness(1 - --sideproject-screen-dim * 0.3) |
 | frame | position relative |
 | links | position relative, mx.flex 가로 배치, 간격 12, 최대 너비 100%, 배치 영역 --sideproject-links-grid-area |
 | link | mx.flex 가로 세로 가운데, 너비 mx.fluid 140~180, min-width 0, 높이 mx.fluid 48~56, 좌우 안쪽 여백 16, 배경 --sideproject-link-bg-color, 모서리 radius full, 배경색 transition 0.3초, mx.focus-ring $text white |
@@ -86,53 +100,164 @@ section#projects.side-project
 
 - 마우스 오버: mx.hover-only 사용, 바뀌는 값은 CSS 변수로 선언하고 마우스 오버, 누름, data-variant 규칙에서 변수만 변경
 - link-text 줄 높이: html의 1.5 상속
-- screen 백분율: device 높이 520 * 1832 / 872 기준으로 top, height를 계산하고 모서리는 가로 56 / 492, 세로 56 / 1064로 계산
+
+| 단계 상태 | 점 | 글자 |
+| --- | --- | --- |
+| 아직 도착하지 않은 단계 | 흰 점 16 | $main blue-light, 굵기 300 |
+| 현재 단계 | 테두리 6 $main green, 안쪽 $main blue, 크기 24 | $text white, 굵기 500 |
+| 지난 단계 | $main green 점 16 | $text white, 굵기 300 |
+
+- 점 안쪽 반지름: 12.5 - (도착 + 넘어감) * 6.5, 안쪽 색은 $text white에 $main blue를 도착 비율만큼 혼합, 반지름 앞뒤 0.4px은 두 색의 경계 구간
+- 점 테두리: border는 두께가 정수 px로만 바뀌어 전환 중 모양이 어긋나므로 radial-gradient로 작성
+
+| CSS 변수 | 기본값 | 값 |
+| --- | --- | --- |
+| --sideproject-step-arrive | 0, 첫 단계 1 | 단계에 도착한 비율 0~1 |
+| --sideproject-step-leave | 0 | 다음 단계로 넘어간 비율 0~1 |
+| --sideproject-line-count | 0 | 연두색 선 조각 개수 |
+| --sideproject-screen-shift | 1, 첫 화면 0 | 화면 너비 대비 오른쪽 이동 비율 |
+| --sideproject-screen-dim | 0 | 화면의 어두운 비율 0~1 |
+
+- 위 CSS 변수 5개: SideProject.tsx에서 li.step과 Image.screen마다 지정
+- screens 백분율: device 높이 520 * 1832 / 872 기준으로 top, height를 계산하고 모서리는 가로 56 / 492, 세로 56 / 1064로 계산
 - 폰 아래 선: phone의 overflow hidden으로 device 아래쪽을 파란 영역 아래 선에서 잘라냄
-- z-index: 작성하지 않고 마크업 순서로 표시
+- z-index: 작성하지 않고 마크업 순서로 표시, 뒤 순서의 screen이 앞 순서의 screen 위에 표시
 - 점과 선 표시 순서: 마크업 순서로 다음 단계의 점이 앞 단계의 선 위에 표시
 - links 표시 순서: links의 position relative로 마크업 순서대로 phone 이미지 위에 표시
-- CSS 변수 기본값: side-project에 선언, 화면 규칙, step의 is-active 규칙, link의 data-variant와 마우스 오버, 누름 규칙에서 변수만 변경
+- CSS 변수 기본값: side-project에 선언, 화면 규칙, step의 첫 단계와 is-active 규칙, screen의 첫 화면 규칙, link의 data-variant와 마우스 오버, 누름 규칙에서 변수만 변경
 
 화면별 배치
 | 대상 | 1023 이하 | 1024 이상 |
 | --- | --- | --- |
-| 영역 높이 | 내용 높이 | fn.fluid-height 768~1100 |
+| 영역 높이 | 내용 높이 | --sideproject-pin-height + --sideproject-scroll-length |
 | body 좌우 여백 | 767 이하 v.$screen-padding-x mobile, 768 이상 v.$screen-padding-x tablet | v.$screen-padding-x pc |
-| body 열 | 한 열 minmax(0, 1fr), 항목 가로 가운데 | 두 열 fn.fluid 240~520 최대 너비 1280과 1fr, 행 repeat(5, auto) 1fr, 열 간격 fn.fluid 24~80 최대 너비 1280, 높이 100% |
-| 배치 영역 | label, title, description, steps, specs, phone 순서 | 첫 열 전체 행 phone, 둘째 열 label, title, description, steps, specs, links 순서 |
+| body 열 | 한 열 minmax(0, 1fr), 항목 가로 가운데 | 두 열 fn.fluid 240~520 최대 너비 1280과 1fr, 열 간격 fn.fluid 24~80 최대 너비 1280 |
+| body 행 | label 영역 높이, repeat(3, auto), calc(--sideproject-pin-height + --sideproject-scroll-length) | repeat(5, auto) 1fr, 높이 --sideproject-pin-height |
+| stage | grid, 배치 영역 steps, phone 순서, 열 minmax(0, 1fr), 항목 가로 가운데, 너비 100%, align-self start | display contents |
+| 배치 영역 | label, title, description, specs, stage 순서 | 첫 열 전체 행 phone, 둘째 열 label, title, description, steps, specs, links 순서 |
 | 정렬 | 가운데 | 왼쪽 |
-| label 위 여백 | 76 | fn.fluid-height 76~246 |
+| label 배치 | grid-area 1 / 1 / -1 / 2, place-self start stretch, 높이 label 영역 높이, 위 안쪽 여백 메뉴 아래 위치 | label 영역, 위 여백 --sideproject-label-margin-top, fn.fluid-height 76~246 |
+| label 가로 정렬 --sideproject-label-justify | center | flex-start |
 | steps 위 여백 | fn.fluid 40~72 | fn.fluid-height 48~92 |
 | specs 위 여백 | fn.fluid 28~88 | fn.fluid-height 48~88 |
 | phone 위 여백 | fn.fluid 28~40 | fn.fluid-height 64~120 |
-| links | phone 영역에 겹침, align-self end, 아래 여백 16 | links 영역, 위 여백 fn.fluid-height 36~56 |
-| phone 크기 | 너비 fn.fluid 280~440, 최대 너비 100%, 비율 872 : 1832 * 0.88, 최대 높이 max(240, 100svh - 고정 영역 높이) | 첫 열 너비, 영역 아래 선까지 |
+| links | phone 영역에 겹침, align-self end, 아래 여백 --sideproject-pin-top + --sideproject-pin-height - 100svh + 16 | links 영역, 위 여백 fn.fluid-height 36~56 |
+| phone 크기 | 너비 fn.fluid 280~440, 최대 너비 100%, 높이 폰 높이 + --sideproject-ease-length / 4 | 첫 열 너비, 영역 아래 선까지 |
 | step 높이 --sideproject-step-height | 767 이하 위 안쪽 여백 + 줄 높이 * 2, 768 이상 위 안쪽 여백 + 줄 높이 | 사용하지 않음 |
-| steps | 너비 100%, 최대 너비 mx.fluid 343~560, 같은 너비 세 칸 repeat(3, 1fr), 점 중심은 칸 가운데 | 첫째, 둘째 칸 너비 fn.fluid 64~200 최대 너비 1280, 마지막 칸 auto, 점 중심은 글자 시작에서 오른쪽 10 |
-| step 줄바꿈 | 767 이하 pre-line으로 두 줄, 768~1023 nowrap | nowrap |
+| steps | 너비 100%, 높이 --sideproject-step-height, 최대 너비 mx.fluid 343~560, 같은 너비 세 칸 repeat(3, 1fr), 점 중심은 칸 가운데 | 첫째, 둘째 칸 너비 fn.fluid 64~200 최대 너비 1280, 마지막 칸 auto, 점 중심은 글자 시작에서 오른쪽 10 |
+| step-button 줄바꿈 | 767 이하 pre-line으로 두 줄, 768~1023 nowrap | nowrap |
 | spec | 라벨 아래 내용 | grid, 라벨 너비 fn.fluid 80~110 최대 너비 1280, 라벨 오른쪽 내용 |
 
 - 화면 구분: mx.mobile-max, mx.tablet, mx.tablet-max, mx.pc
 - fn.fluid-height: 화면 높이 768~1100 사이에서 min~max를 비례 계산, clamp와 svh 사용
 - 1023 이하 phone 너비: 화면 높이와 관계없이 화면 너비 기준 fn.fluid 280~440으로 변경
-- 1023 이하 phone 높이: 폰 이미지 높이의 88%까지 표시, 최대 높이가 더 작으면 최대 높이까지 표시, 나머지 아래쪽은 phone의 overflow hidden으로 숨김
-- 고정 영역 높이: label 위 여백, label 높이, steps 위 여백, step 높이, phone 위 여백의 합, 기기 화면에서 label, steps, phone, links를 한 화면에 표시하기 위한 값
-- 최대 높이 최소 240: 화면 높이가 낮아 최대 높이가 240이 되면 phone 아래쪽이 화면 아래로 넘침
+- 1023 이하 폰 최대 높이: 폰 너비 * 1832 * 0.88 / 872, 폰 이미지 높이의 88%까지 표시하고 나머지 아래쪽은 phone의 overflow hidden으로 숨김
+- 1023 이하 폰 높이: min(폰 최대 높이, max(240, 100lvh - label 아래 위치 - step 높이 - phone 위 여백))
+- 메뉴 아래 위치: v.$gnb top + v.$gnb height + fn.fluid 16~24
+- label 영역 높이: 메뉴 아래 위치 + label-mark 글자 크기 fn.fluid 24~32
+- label 아래 위치: label 영역 높이 + fn.fluid 16~24, 고정된 steps의 가장 높은 위치로 label과 steps의 겹침 방지
+- 1023 이하 label 행: 마지막 행까지 차지해 고정이 풀리는 지점까지 position sticky 유지
+- --sideproject-label-margin-top: 1024 이상에서만 선언하고 사용
+- 1023 이하 steps 높이: 브라우저마다 줄 높이의 소수점 처리가 달라도 stage 높이가 --sideproject-pin-height와 같도록 지정
+- 폰 높이 최소 240: 화면 높이가 낮아 폰 높이가 240이 되면 phone 아래쪽이 화면 아래로 넘침
 - 1023 이하 body 열: minmax(0, 1fr)로 버튼 최소 너비 합이 화면보다 넓어도 열이 늘어나지 않고 links 최대 너비 100% 안에서 버튼 너비가 줄어듦
+- 1024 이상 낮은 화면 높이: 약 670보다 낮으면 links 아래쪽이 화면 아래로 넘침, 글자가 줄바꿈되는 너비 1024~1032 부근은 약 717보다 낮을 때부터 넘침
 - 1024 이상 steps 마지막 칸: 뒤에 선이 없어 auto로 글자 너비만 사용, 세 칸을 모두 칸 너비로 두면 마지막 칸 상자가 화면 오른쪽 끝을 넘어 가로 스크롤 발생
 - 1024 이상 둘째 열: 1fr의 최소 크기가 steps 두 칸 너비와 마지막 단계 글자 너비의 합이라 남은 너비보다 steps가 넓으면 그 너비까지 늘어남
 
+## 고정과 감속
+| CSS 변수 | 1023 이하 | 1024 이상 |
+| --- | --- | --- |
+| --sideproject-scroll-length | 0px, 동작 줄이기 미설정 시 310svh | 같음 |
+| --sideproject-ease-length | 0px, 동작 줄이기 미설정이고 @supports (animation-timeline: view())이면 30svh | 같음 |
+| --sideproject-pin-height | steps 위 여백 + step 높이 + phone 위 여백 + 폰 높이 | fn.fluid-height 768~1100 |
+| --sideproject-pin-top | max(label 아래 위치, 100lvh - step 높이 - phone 위 여백 - 폰 최대 높이) - steps 위 여백 | max(100svh - --sideproject-pin-height, v.$gnb top + v.$gnb height + 8 - --sideproject-label-margin-top) |
+
+- @property: 위 CSS 변수 4개를 syntax "<length>", inherits true, initial-value 0으로 @layer 밖에 등록, getComputedStyle로 px 값을 읽기 위한 등록
+- stage와 body 고정: @mixin -pin 적용, position sticky, top --sideproject-pin-top + --sideproject-ease-length, 아래 여백 --sideproject-ease-length * 2 * -1
+- 1023 이하 label 고정: 동작 줄이기 미설정 시 position sticky, top 0, 아래 여백 --sideproject-pin-top + --sideproject-pin-height - label 영역 높이 - --sideproject-ease-length, 고정이 풀리는 스크롤 위치가 stage와 같음
+- 1023 이하 label 풀림: label-out 애니메이션의 translate를 0에서 --sideproject-ease-length * -1로 변경, 타임라인, 범위, 속도는 stage의 pin-out과 같아 label, steps, phone, links가 같은 거리만큼 이동
+- 1023 이하 글자 가리기: label-fade 애니메이션으로 ::after 높이를 16에서 72로 변경, linear, 범위 exit-crossing 0~28, title, description, specs가 label에 가까워지면 경계선 없이 숨김
+- 글자 가리기 높이 16: 고정 전 title 글자를 가리지 않는 크기, 감속 미지원 브라우저는 고정 중에도 16 유지
+- 1024 이상 고정 위치: 화면 높이가 낮아도 고정된 label의 위쪽이 Gnb 아래에서 8 이상 떨어짐
+- 감속: stage와 body의 고정 시작과 끝의 앞뒤 --sideproject-ease-length 구간에서 pin-in, pin-out 애니메이션의 translate로 이동 속도 변경
+- 감속 계산 위치: CSS 스크롤 애니메이션으로만 작성, JS로 계산하면 스크롤보다 한 프레임 늦어 흔들림 발생
+- 감속 미지원 브라우저: 감속 없이 고정
+- view-timeline, animation-timeline, animation-range: @supports (animation-timeline: view()) 안에 작성
+- animation-timeline, animation-range: animation이 두 속성을 초기화하므로 animation 뒤에 작성
+- phone 아래 여백: 감속 중 고정 대상이 최대 --sideproject-ease-length / 4만큼 위에 있어 같은 길이만큼 phone을 아래로 연장
+- overflow clip: 스크롤 영역을 만들지 않아 안쪽 position sticky 유지
+
+## 화면 전환
+- 스크롤 거리: --sideproject-scroll-length - (section의 bottom - --sideproject-pin-top - --sideproject-pin-height), 0~--sideproject-scroll-length로 제한 후 0~310으로 변환
+
+| 거리 | 내용 |
+| --- | --- |
+| 0~40 | 1번 화면 유지 |
+| 40~140 | 2번 화면으로 전환 |
+| 140~170 | 2번 화면 유지 |
+| 170~270 | 3번 화면으로 전환 |
+| 270~310 | 3번 화면 유지 |
+
+- 전환 비율: 구간 비율 x를 x * x * (3 - 2x)로 변환
+- 목표값: 두 전환 비율의 합 0~2
+- 진행값: 시간 기준 140ms로 목표값을 따라감, 한 프레임 최대 50ms, 차이 0.001 미만이거나 1.2 초과면 목표값으로 변경
+- 크기 변경과 첫 실행: 진행값을 목표값으로 바로 변경
+
+| 화면 값 | 계산 |
+| --- | --- |
+| shift | 첫 화면 0, 그 외 진행값 - (순서 - 1)을 0~1로 제한한 값을 1에서 뺀 값 |
+| dim | (진행값 - 순서) / 0.4를 0~1로 제한 |
+
+- 순서: 0부터 시작
+- 이미 덮인 이전 화면: shift 0, dim 1, 화면에 보이지 않는 값
+- 도착 비율: 진행값 - (순서 - 1)의 0.7~1 구간을 0~1로 바꾸고 x * x * (3 - 2x) 적용
+- 넘어간 비율: 진행값 - 순서에 도착 비율과 같은 계산 적용
+- 현재 단계 순서: 진행값 1.99 이상 2, 0.99 이상 1, 그 외 0
+- 선 조각 너비: 루트 글자 크기 / 2, SCSS dash-width의 fn.rem(8)과 같은 너비
+- 선 조각 개수: 단계 너비 / 선 조각 너비 * (진행값 - 순서)를 내림, 진행값 - 순서가 0.99 이상이면 단계 너비 / 선 조각 너비를 올림
+
+## 단계 클릭
+- 처리 없는 클릭: 전환 중이 아닐 때 해당 단계 유지 구간에 고정된 단계, 전환 중일 때 이동 중인 단계
+- 스크롤: behavior instant로 해당 단계 유지 구간의 거리 35, 155, 275로 이동
+- 전환: 클릭 시점의 진행값과 화면 값에서 시작해 0.7초 동안 클릭한 단계로 변경, 진행 비율 v는 1 - (1 - t)^3
+- 시작 화면 값: 마지막으로 적용한 shift, dim을 변수에 보관해 사용
+- 진행값: 시작 진행값 + (클릭한 단계 순서 - 시작 진행값) * v
+- 도착 화면 값: 클릭한 단계 순서를 진행값으로 계산한 shift, dim
+- 점, 선, 글자색, 현재 단계: 전환 중 진행값으로 계산
+
+| 화면 값 | 전환 중 계산 |
+| --- | --- |
+| shift | 시작 shift + (도착 shift - 시작 shift) * v |
+| dim, 도착 dim이 시작 dim과 같은 경우 | 시작 dim 유지 |
+| dim, 도착 dim이 시작 dim보다 큰 경우 | 시작 dim + v / 0.4를 0~1로 제한 |
+| dim, 도착 dim이 시작 dim보다 작은 경우 | 시작 dim과 (1 - v) / 0.4를 0~1로 제한한 값 중 작은 값 |
+
+- 고정된 1번과 3번 사이의 이동: 2번 화면이 3번 화면과 같은 위치로 움직여 3번 화면에 가려짐
+- 전환 중 스크롤: 전환 완료 후 스크롤 위치의 목표값을 따라감
+
+## 동작 줄이기
+- 고정, 감속, 스크롤에 따른 전환 없음
+- 마운트 후 3번째 단계와 완성 화면 표시
+- 단계 클릭: 스크롤 이동 없이 해당 화면으로 바로 변경
+- 설정 변경 시 바로 반영
+
 ## 동작과 접근성
-- 시맨틱 태그: section, h2, h3, p, ol, dl, a
+- 시맨틱 태그: section, h2, h3, p, dl, ol, button, a
 - section id: projects, Gnb의 Projects 링크 #projects 이동 대상
 - 제목 순서: About의 h2, h3 다음 h2, 제목 h3
 - label-mark: aria-hidden="true"로 낭독 제외, h2 접근성 이름 "SIDE PROJECT"
 - steps: ol에 role="list" 지정
-- 선택된 단계: aria-current="step"
+- 현재 단계: 현재 단계의 button에 aria-current="step" 출력
+- 단계 키보드 조작: Tab으로 이동, Enter와 Space로 해당 단계 선택
+- screen 이미지: 현재 단계가 아닌 이미지에 aria-hidden="true" 출력, 현재 단계의 이미지만 낭독
 - frame 이미지: alt=""로 낭독 제외
-- 이미지 로드: 지연 로드, sizes는 src/constants/image-width.ts의 IMAGE_WIDTH.phone과 src/constants/breakpoint.ts의 BREAKPOINT.tablet으로 계산
+- 이미지 로드: screen 3개는 화면 밖에 있는 이미지도 전환 전에 요청하도록 loading="eager", frame은 지연 로드, sizes는 src/constants/image-width.ts의 IMAGE_WIDTH.phone과 src/constants/breakpoint.ts의 BREAKPOINT.tablet으로 계산
 - href 없는 링크: 포커스 대상에서 제외, 주소를 넣으면 Tab 이동 대상에 포함
 - 선택되지 않은 단계의 명도 대비 3.61:1은 사용자가 확정한 값, 검토에서 위반 항목으로 분류하지 않음
+
+## W3C CSS 검사
+- @property, animation-timeline, view-timeline, animation-range, color-mix 안의 calc(): W3C 명세 문법이지만 검사기가 지원하지 않아 오류로 출력, 검토에서 위반 항목으로 분류하지 않음
 
 ## 스토리
 - title "Components/SideProject", layout fullscreen

@@ -9,6 +9,50 @@
 @use 'base/fonts' as fonts;
 @use 'base/typography' as typo;
 
+@function -dash($color, $width) {
+  @return repeating-linear-gradient(
+      90deg,
+      $color 0 fn.rem(4),
+      transparent 0 map.get($-base, 'dash-width')
+    )
+    0 0 / #{$width} 100% no-repeat;
+}
+
+@function -dot-stop($arrive, $leave, $blur) {
+  @return calc((fn.rem(25) - ($arrive + $leave) * fn.rem(13)) / 2 + $blur);
+}
+
+@function -next-top($top, $height) {
+  @return calc($top + $height + fn.fluid(16, 24));
+}
+
+@function -pin-height($steps-margin, $step-area, $phone-height) {
+  @return calc($steps-margin + $step-area + $phone-height);
+}
+
+@function -pin-range($end) {
+  @return exit-crossing calc($end - var(--sideproject-ease-length))
+    exit-crossing calc($end + var(--sideproject-ease-length));
+}
+
+@mixin -pin {
+  position: sticky;
+  top: calc(var(--sideproject-pin-top) + var(--sideproject-ease-length));
+  margin-bottom: calc(var(--sideproject-ease-length) * 2 * -1);
+
+  @supports (animation-timeline: view()) {
+    animation:
+      pin-in 1s cubic-bezier(0.333, 0.667, 0.667, 1) forwards,
+      pin-out 1s cubic-bezier(0.333, 0, 0.667, 0.333) forwards;
+    animation-timeline: --sideproject-view;
+    animation-range:
+      -pin-range(
+        calc(map.get($-base, 'pin-end') - var(--sideproject-scroll-length))
+      ),
+      -pin-range(map.get($-base, 'pin-end'));
+  }
+}
+
 $-base: (
   'color': map.get(color.$text, 'white'),
   'tracking': -0.02em,
@@ -17,27 +61,37 @@ $-base: (
   'label-size': fn.fluid(24, 32),
   'dot-area': 32,
   'line-size': 2,
-  'frame-width': 872,
-  'frame-height': 1832,
-  'phone-visible-ratio': 0.88,
+  'dash-width': fn.rem(8),
+  'frame-ratio': math.div(1832, 872),
   'device-width': 520,
   'screen-inset': 14,
   'screen-width': 492,
   'screen-height': 1064,
   'screen-radius': 56,
+  'phone-width': fn.fluid(280, 440),
+  'menu-bottom': -next-top(map.get(v.$gnb, 'top'), map.get(v.$gnb, 'height')),
+  'label-top': calc(
+      map.get(v.$gnb, 'top') + map.get(v.$gnb, 'height') + fn.rem(8)
+    ),
+  'step-area': calc(
+      var(--sideproject-step-height) + var(--sideproject-phone-margin-top)
+    ),
+  'pin-bottom': calc(var(--sideproject-pin-top) + var(--sideproject-pin-height)),
+  'ease-gap': calc(var(--sideproject-ease-length) / 4),
   'align': (
     'default': center,
     'pc': left,
   ),
   'body-areas': (
-    'default': "'label' 'title' 'description' 'steps' 'specs' 'phone'",
+    'default': "'label' 'title' 'description' 'specs' 'stage'",
     'pc':
       "'phone label' 'phone title' 'phone description' 'phone steps' 'phone specs' 'phone links'",
   ),
-  'label-margin-top': (
-    'default': fn.rem(76),
-    'pc': fn.fluid-height(76, 246),
+  'label-justify': (
+    'default': center,
+    'pc': flex-start,
   ),
+  'label-margin-top': fn.fluid-height(76, 246),
   'steps-margin-top': (
     'default': fn.fluid(40, 72),
     'pc': fn.fluid-height(48, 92),
@@ -57,22 +111,6 @@ $-base: (
   'dot-left': (
     'default': 50%,
     'pc': fn.rem(10),
-  ),
-  'dot-size': (
-    'default': fn.rem(16),
-    'active': fn.rem(24),
-  ),
-  'dot-bg-color': (
-    'default': map.get(color.$text, 'white'),
-    'active': map.get(color.$main, 'blue'),
-  ),
-  'dot-border-width': (
-    'default': 0,
-    'active': fn.rem(6),
-  ),
-  'step-color': (
-    'default': map.get(color.$main, 'blue-light'),
-    'active': map.get(color.$text, 'white'),
   ),
   'step-font-weight': (
     'default': 300,
@@ -94,9 +132,8 @@ $-base: (
 $-base: map.merge(
   $-base,
   (
-    'device-height': math.div(
-        map.get($-base, 'device-width') * map.get($-base, 'frame-height'),
-        map.get($-base, 'frame-width')
+    'device-height': calc(
+        map.get($-base, 'device-width') * map.get($-base, 'frame-ratio')
       ),
     'step-font-size': fn.fluid(
         16,
@@ -104,6 +141,17 @@ $-base: map.merge(
         $max-width: map.get($-base, 'fluid-max-width')
       ),
     'step-padding': fn.rem(map.get($-base, 'dot-area') + 10),
+    'phone-max-height': calc(
+        map.get($-base, 'phone-width') * map.get($-base, 'frame-ratio') * 0.88
+      ),
+    'label-area': calc(
+        map.get($-base, 'menu-bottom') + map.get($-base, 'label-size')
+      ),
+    'steps-top': -next-top(
+        map.get($-base, 'menu-bottom'),
+        map.get($-base, 'label-size')
+      ),
+    'pin-end': calc(100% - map.get($-base, 'pin-bottom')),
     'body-columns': (
       'default': minmax(0, 1fr),
       'pc': fn.fluid(240, 520, $max-width: map.get($-base, 'fluid-max-width'))
@@ -123,6 +171,13 @@ $-base: map.merge(
   $-base,
   (
     'step-leading': calc(map.get($-base, 'step-font-size') * 1.4),
+    'phone-height': min(
+        map.get($-base, 'phone-max-height'),
+        max(
+          fn.rem(240),
+          100lvh - map.get($-base, 'steps-top') - map.get($-base, 'step-area')
+        )
+      ),
   )
 );
 $-base: map.merge(
@@ -136,8 +191,39 @@ $-base: map.merge(
           map.get($-base, 'step-padding') + map.get($-base, 'step-leading')
         ),
     ),
+    'pin-height': (
+      'default': -pin-height(
+          var(--sideproject-steps-margin-top),
+          map.get($-base, 'step-area'),
+          map.get($-base, 'phone-height')
+        ),
+      'pc': fn.fluid-height(768, 1100),
+    ),
+    'pin-top': (
+      'default': calc(
+          max(
+              map.get($-base, 'steps-top'),
+              100lvh - map.get($-base, 'step-area') - map.get(
+                  $-base,
+                  'phone-max-height'
+                )
+            ) - var(--sideproject-steps-margin-top)
+        ),
+      'pc': max(
+          100svh - var(--sideproject-pin-height),
+          map.get($-base, 'label-top') - var(--sideproject-label-margin-top)
+        ),
+    ),
   )
 );
+
+@each $name in 'scroll-length', 'ease-length', 'pin-height', 'pin-top' {
+  @property --sideproject-#{$name} {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0;
+  }
+}
 
 @layer components {
   .side-project {
@@ -145,11 +231,7 @@ $-base: map.merge(
     --sideproject-align: #{map.get($-base, 'align', 'default')};
     --sideproject-body-areas: #{map.get($-base, 'body-areas', 'default')};
     --sideproject-body-columns: #{map.get($-base, 'body-columns', 'default')};
-    --sideproject-label-margin-top: #{map.get(
-        $-base,
-        'label-margin-top',
-        'default'
-      )};
+    --sideproject-label-justify: #{map.get($-base, 'label-justify', 'default')};
     --sideproject-steps-margin-top: #{map.get(
         $-base,
         'steps-margin-top',
@@ -172,20 +254,19 @@ $-base: map.merge(
       )};
     --sideproject-steps-columns: #{map.get($-base, 'steps-columns', 'default')};
     --sideproject-dot-left: #{map.get($-base, 'dot-left', 'default')};
-    --sideproject-dot-size: #{map.get($-base, 'dot-size', 'default')};
-    --sideproject-dot-bg-color: #{map.get($-base, 'dot-bg-color', 'default')};
-    --sideproject-dot-border-width: #{map.get(
-        $-base,
-        'dot-border-width',
-        'default'
-      )};
-    --sideproject-step-color: #{map.get($-base, 'step-color', 'default')};
+    --sideproject-step-arrive: 0;
+    --sideproject-step-leave: 0;
+    --sideproject-line-count: 0;
     --sideproject-step-font-weight: #{map.get(
         $-base,
         'step-font-weight',
         'default'
       )};
     --sideproject-step-height: #{map.get($-base, 'step-height', 'default')};
+    --sideproject-screen-shift: 1;
+    --sideproject-screen-dim: 0;
+    --sideproject-pin-height: #{map.get($-base, 'pin-height', 'default')};
+    --sideproject-pin-top: #{map.get($-base, 'pin-top', 'default')};
     --sideproject-link-bg-color: #{map.get($-base, 'link-bg-color', 'default')};
     --sideproject-link-text-color: #{map.get(
         $-base,
@@ -193,7 +274,18 @@ $-base: map.merge(
         'default'
       )};
 
+    overflow: clip;
     background: map.get(color.$main, 'blue');
+
+    @media (prefers-reduced-motion: no-preference) {
+      --sideproject-scroll-length: 310svh;
+
+      @supports (animation-timeline: view()) {
+        --sideproject-ease-length: 30svh;
+
+        view-timeline: --sideproject-view;
+      }
+    }
 
     @include mx.tablet {
       --sideproject-body-padding-x: #{map.get(v.$screen-padding-x, 'tablet')};
@@ -205,11 +297,8 @@ $-base: map.merge(
       --sideproject-align: #{map.get($-base, 'align', 'pc')};
       --sideproject-body-areas: #{map.get($-base, 'body-areas', 'pc')};
       --sideproject-body-columns: #{map.get($-base, 'body-columns', 'pc')};
-      --sideproject-label-margin-top: #{map.get(
-          $-base,
-          'label-margin-top',
-          'pc'
-        )};
+      --sideproject-label-justify: #{map.get($-base, 'label-justify', 'pc')};
+      --sideproject-label-margin-top: #{map.get($-base, 'label-margin-top')};
       --sideproject-steps-margin-top: #{map.get(
           $-base,
           'steps-margin-top',
@@ -228,8 +317,12 @@ $-base: map.merge(
       --sideproject-links-grid-area: #{map.get($-base, 'links-grid-area', 'pc')};
       --sideproject-steps-columns: #{map.get($-base, 'steps-columns', 'pc')};
       --sideproject-dot-left: #{map.get($-base, 'dot-left', 'pc')};
+      --sideproject-pin-height: #{map.get($-base, 'pin-height', 'pc')};
+      --sideproject-pin-top: #{map.get($-base, 'pin-top', 'pc')};
 
-      height: fn.fluid-height(768, 1100);
+      height: calc(
+        var(--sideproject-pin-height) + var(--sideproject-scroll-length)
+      );
     }
   }
 
@@ -244,22 +337,96 @@ $-base: map.merge(
     margin-inline: auto;
 
     @include mx.tablet-max {
+      grid-template-rows:
+        map.get($-base, 'label-area')
+        repeat(3, auto)
+        calc(var(--sideproject-pin-height) + var(--sideproject-scroll-length));
       justify-items: center;
     }
 
     @include mx.pc {
       grid-template-rows: repeat(5, auto) 1fr;
       gap: 0 fn.fluid(24, 80, $max-width: map.get($-base, 'fluid-max-width'));
-      height: 100%;
+      height: var(--sideproject-pin-height);
+
+      @media (prefers-reduced-motion: no-preference) {
+        @include -pin;
+      }
+    }
+  }
+
+  .stage {
+    @include mx.tablet-max {
+      display: grid;
+      grid-area: stage;
+      grid-template-areas: 'steps' 'phone';
+      grid-template-columns: minmax(0, 1fr);
+      align-self: start;
+      justify-items: center;
+      width: 100%;
+
+      @media (prefers-reduced-motion: no-preference) {
+        @include -pin;
+      }
+    }
+
+    @include mx.pc {
+      display: contents;
     }
   }
 
   .label {
-    @include mx.flex(flex, row, center);
+    @include mx.flex(flex, row, center, var(--sideproject-label-justify));
 
-    grid-area: label;
     gap: fn.rem(6);
-    margin-top: var(--sideproject-label-margin-top);
+
+    @include mx.tablet-max {
+      grid-area: 1 / 1 / -1 / 2;
+      place-self: start stretch;
+      height: map.get($-base, 'label-area');
+      padding-top: map.get($-base, 'menu-bottom');
+      background: map.get(color.$main, 'blue');
+
+      @media (prefers-reduced-motion: no-preference) {
+        position: sticky;
+        top: 0;
+        margin-bottom: calc(
+          map.get($-base, 'pin-bottom') - map.get($-base, 'label-area') - var(
+              --sideproject-ease-length
+            )
+        );
+
+        &::after {
+          position: absolute;
+          inset: 100% 0 auto;
+          height: fn.rem(16);
+          content: '';
+          background: linear-gradient(
+            map.get(color.$main, 'blue') 12%,
+            fn.dim(76, map.get(color.$main, 'blue')) 36%,
+            fn.dim(26, map.get(color.$main, 'blue')) 72%,
+            fn.dim(0, map.get(color.$main, 'blue')) 100%
+          );
+        }
+
+        @supports (animation-timeline: view()) {
+          animation: label-out 1s cubic-bezier(0.333, 0, 0.667, 0.333) forwards;
+          animation-timeline: --sideproject-view;
+          animation-range: -pin-range(map.get($-base, 'pin-end'));
+
+          &::after {
+            animation: label-fade 1s linear forwards;
+            animation-timeline: --sideproject-view;
+            animation-range: exit-crossing 0 exit-crossing fn.rem(28);
+          }
+        }
+      }
+    }
+
+    @include mx.pc {
+      grid-area: label;
+      margin-top: var(--sideproject-label-margin-top);
+    }
   }
 
   .label-mark {
@@ -335,27 +502,48 @@ $-base: map.merge(
     margin-top: var(--sideproject-steps-margin-top);
 
     @include mx.tablet-max {
+      @include mx.size(100%, var(--sideproject-step-height));
       @include mx.fluid(max-width, 343, 560);
-
-      width: 100%;
     }
   }
 
   .step {
+    &:first-child {
+      --sideproject-step-arrive: 1;
+    }
+
+    &.is-active {
+      --sideproject-step-font-weight: #{map.get(
+          $-base,
+          'step-font-weight',
+          'active'
+        )};
+    }
+  }
+
+  .step-button {
     @include typo.style(
       map.get($-base, 'step-font-size'),
       var(--sideproject-step-font-weight),
       map.get($-base, 'step-leading'),
       map.get($-base, 'tracking'),
-      var(--sideproject-step-color),
+      color-mix(
+        in srgb,
+        map.get(color.$text, 'white')
+          calc(var(--sideproject-step-arrive) * 100%),
+        map.get(color.$main, 'blue-light')
+      ),
       fonts.$family-s-core-dream
     );
+    @include mx.focus-ring(map.get($-base, 'color'));
 
     position: relative;
+    display: block;
+    width: 100%;
     padding-top: map.get($-base, 'step-padding');
     text-align: var(--sideproject-align);
 
-    &:not(:last-child)::before {
+    .step:not(:last-child) &::before {
       position: absolute;
       top: fn.rem(
         math.div(map.get($-base, 'dot-area') - map.get($-base, 'line-size'), 2)
@@ -364,43 +552,43 @@ $-base: map.merge(
       width: 100%;
       height: fn.rem(map.get($-base, 'line-size'));
       content: '';
-      background: linear-gradient(
-          90deg,
-          map.get($-base, 'color') fn.rem(4),
-          transparent 0
-        )
-        0 0 / #{fn.rem(8)} 100%;
+      background:
+        -dash(
+          map.get(color.$main, 'green'),
+          calc(var(--sideproject-line-count) * map.get($-base, 'dash-width'))
+        ),
+        -dash(map.get($-base, 'color'), 100%);
     }
 
     &::after {
-      @include mx.size(var(--sideproject-dot-size));
+      @include mx.size(fn.rem(24));
 
       position: absolute;
-      top: calc(
-        (fn.rem(map.get($-base, 'dot-area')) - var(--sideproject-dot-size)) / 2
-      );
-      left: calc(var(--sideproject-dot-left) - var(--sideproject-dot-size) / 2);
+      top: fn.rem(4);
+      left: calc(var(--sideproject-dot-left) - fn.rem(12));
       content: '';
-      background: var(--sideproject-dot-bg-color);
-      border: var(--sideproject-dot-border-width) solid
-        map.get(color.$main, 'green');
+      background: radial-gradient(
+        circle,
+        color-mix(
+            in srgb,
+            map.get(color.$main, 'blue')
+              calc(var(--sideproject-step-arrive) * 100%),
+            map.get(color.$text, 'white')
+          ) -dot-stop(
+            var(--sideproject-step-arrive),
+            var(--sideproject-step-leave),
+            0.4px * -1
+          ),
+        map.get(color.$main, 'green') -dot-stop(
+            var(--sideproject-step-arrive),
+            var(--sideproject-step-leave),
+            0.4px
+          )
+      );
       border-radius: map.get(v.$radius, 'full');
-    }
-
-    &.is-active {
-      --sideproject-dot-size: #{map.get($-base, 'dot-size', 'active')};
-      --sideproject-dot-bg-color: #{map.get($-base, 'dot-bg-color', 'active')};
-      --sideproject-dot-border-width: #{map.get(
-          $-base,
-          'dot-border-width',
-          'active'
-        )};
-      --sideproject-step-color: #{map.get($-base, 'step-color', 'active')};
-      --sideproject-step-font-weight: #{map.get(
-          $-base,
-          'step-font-weight',
-          'active'
-        )};
+      scale: calc(
+        (2 + var(--sideproject-step-arrive) - var(--sideproject-step-leave)) / 3
+      );
     }
 
     @include mx.mobile-max {
@@ -431,22 +619,14 @@ $-base: map.merge(
   .phone {
     grid-area: phone;
     margin-top: var(--sideproject-phone-margin-top);
+    margin-bottom: calc(map.get($-base, 'ease-gap') * -1);
     overflow: hidden;
 
     @include mx.tablet-max {
-      width: fn.fluid(280, 440);
+      width: map.get($-base, 'phone-width');
       max-width: 100%;
-      max-height: max(
-        fn.rem(240),
-        100svh - calc(
-            var(--sideproject-label-margin-top) + map.get($-base, 'label-size')
-          ) - calc(
-            var(--sideproject-steps-margin-top) + var(--sideproject-step-height)
-          ) - var(--sideproject-phone-margin-top)
-      );
-      aspect-ratio: math.div(
-        map.get($-base, 'frame-width'),
-        map.get($-base, 'frame-height') * map.get($-base, 'phone-visible-ratio')
+      height: calc(
+        map.get($-base, 'phone-height') + map.get($-base, 'ease-gap')
       );
     }
   }
@@ -455,7 +635,7 @@ $-base: map.merge(
     position: relative;
   }
 
-  .screen {
+  .screens {
     position: absolute;
     top: math.percentage(
       math.div(
@@ -475,6 +655,7 @@ $-base: map.merge(
         map.get($-base, 'device-height')
       )
     );
+    overflow: hidden;
     border-radius: #{math.percentage(
         math.div(
           map.get($-base, 'screen-radius'),
@@ -487,6 +668,19 @@ $-base: map.merge(
           map.get($-base, 'screen-height')
         )
       )};
+  }
+
+  .screen {
+    @include mx.size(100%);
+
+    position: absolute;
+    inset: 0;
+    filter: brightness(calc(1 - var(--sideproject-screen-dim) * 0.3));
+    translate: calc(var(--sideproject-screen-shift) * 100%) 0;
+
+    &:first-child {
+      --sideproject-screen-shift: 0;
+    }
   }
 
   .frame {
@@ -503,7 +697,7 @@ $-base: map.merge(
 
     @include mx.tablet-max {
       align-self: end;
-      margin-bottom: fn.rem(16);
+      margin-bottom: calc(map.get($-base, 'pin-bottom') - 100svh + fn.rem(16));
     }
 
     @include mx.pc {
@@ -571,5 +765,37 @@ $-base: map.merge(
       fonts.$family-s-core-dream
     );
     @include mx.ellipsis-single;
+  }
+
+  @each $name in 'pin-in', 'label-out' {
+    @keyframes #{$name} {
+      from {
+        translate: 0 0;
+      }
+
+      to {
+        translate: 0 calc(var(--sideproject-ease-length) * -1);
+      }
+    }
+  }
+
+  @keyframes label-fade {
+    from {
+      height: fn.rem(16);
+    }
+
+    to {
+      height: fn.rem(72);
+    }
+  }
+
+  @keyframes pin-out {
+    from {
+      translate: 0 calc(var(--sideproject-ease-length) * -1);
+    }
+
+    to {
+      translate: 0 calc(var(--sideproject-ease-length) * 2 * -1);
+    }
   }
 }

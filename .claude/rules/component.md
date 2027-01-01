@@ -46,6 +46,9 @@
 | descent-override | Safari 16.4, iOS Safari 16.4 미지원, 지원 시작은 Safari 27.3 2026.12 출시, iOS Safari 27.3 2026.12 출시 | 사용 가능, Safari, iOS Safari는 선언 무시 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@font-face/descent-override |
 | line-gap-override | Safari 16.4, iOS Safari 16.4 미지원, 지원 시작은 Safari 27.3 2026.12 출시, iOS Safari 27.3 2026.12 출시 | 사용 가능, Safari, iOS Safari는 선언 무시 | https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@font-face/line-gap-override |
 | link의 imagesrcset 속성 | Safari 16.4, iOS Safari 16.4 미지원, 지원 시작은 Safari 17.2 2023.12 출시, iOS Safari 17.2 2023.12 출시 | 사용 가능, Safari, iOS Safari는 미리 로드하지 않고 img에서 로드 | https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/link#imagesrcset |
+| animation-timeline | 대상 버전 모두 미지원, 지원 시작은 Chrome 115 2023.07 출시, Edge 115 2023.07 출시, Safari 26 2025.09 출시, iOS Safari 26 2025.09 출시, 삼성 인터넷 23.0 2023.10 출시 | 사용 가능, @supports (animation-timeline: view()) 안에서만 사용, 미지원 브라우저는 감속 없이 고정 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-timeline |
+| view-timeline | 대상 버전 모두 미지원, 지원 시작은 Chrome 115 2023.07 출시, Edge 115 2023.07 출시, Safari 26 2025.09 출시, iOS Safari 26 2025.09 출시, 삼성 인터넷 23.0 2023.10 출시 | 사용 가능, @supports (animation-timeline: view()) 안에서만 사용, 미지원 브라우저는 감속 없이 고정 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/view-timeline |
+| animation-range | 대상 버전 모두 미지원, 지원 시작은 Chrome 115 2023.07 출시, Edge 115 2023.07 출시, Safari 26 2025.09 출시, iOS Safari 26 2025.09 출시, 삼성 인터넷 23.0 2023.10 출시 | 사용 가능, @supports (animation-timeline: view()) 안에서만 사용, 미지원 브라우저는 감속 없이 고정 | https://developer.mozilla.org/docs/Web/CSS/Reference/Properties/animation-range |
 
 ## CSS 변수 이름
 - 형식: --컴포넌트-상태-대상-속성, 최대 4단어
