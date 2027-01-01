@@ -32,16 +32,21 @@ interface Coords {
 
 export type MapItem = MapMarkerItem & Coords & { id: string };
 
-export interface MapHandle {
-  // 기준 위치를 보이는 영역 가운데로 이동
-  moveToCenter: () => void;
+export interface MapLevel {
+  // 확대 레벨
+  level: number;
+  // 1024 이상 확대 레벨, 기본값 level
+  pcLevel?: number;
 }
 
-interface MapProps {
+export interface MapHandle {
+  // 확대 레벨 변경 후 기준 위치를 보이는 영역 가운데로 이동
+  moveToCenter: (nextLevel?: MapLevel) => void;
+}
+
+interface MapProps extends Partial<MapLevel> {
   // 기준 위치
   center: Coords;
-  // 확대 레벨
-  level?: number;
   // 주유소, 충전소 마커 목록
   markers: MapItem[];
   // 선택한 마커 id
@@ -115,6 +120,7 @@ function moveBy(
 export default function Map({
   center,
   level = 5,
+  pcLevel,
   markers,
   selectedId,
   onSelect,
@@ -141,6 +147,8 @@ export default function Map({
   const isUserMovedRef = useRef(false);
   // 바텀 시트 높이 반영 여부
   const isPanelAppliedRef = useRef(false);
+  // 1024 기준 화면 변경 후 가운데 재정렬 진행 여부
+  const isScreenChangedRef = useRef(false);
   // requestAnimationFrame id
   const focusFrameRef = useRef(0);
   const [map, setMap] = useState<kakao.maps.Map | null>(null);
@@ -157,6 +165,11 @@ export default function Map({
     () => window.matchMedia(PC_QUERY).matches,
     () => false,
   );
+  const previousIsPcRef = useRef(isPc);
+  // 화면 너비별 확대 레벨
+  const getScreenLevel = (value: MapLevel) =>
+    isPc ? (value.pcLevel ?? value.level) : value.level;
+  const screenLevel = getScreenLevel({ level, pcLevel });
   // .canvas 아래 값
   const canvasBottom = isPanelSettled && !panelDragging ? panelHeight : 0;
 
@@ -267,8 +280,20 @@ export default function Map({
   };
 
   useImperativeHandle(ref, () => ({
-    moveToCenter: () => {
-      if (map) moveToVisibleCenter(map, center, isSmoothMove());
+    moveToCenter: (nextLevel) => {
+      if (!map) return;
+
+      const currentLevel = map.getLevel();
+      const targetLevel = nextLevel ? getScreenLevel(nextLevel) : currentLevel;
+      const isLevelChanged = targetLevel !== currentLevel;
+
+      if (isLevelChanged) {
+        isDraggedRef.current = false;
+        map.setLevel(targetLevel);
+      }
+
+      // 확대 레벨 변경 시 애니메이션 없이 이동
+      moveToVisibleCenter(map, center, !isLevelChanged && isSmoothMove());
     },
   }));
 
@@ -289,7 +314,7 @@ export default function Map({
   const createMap = useEffectEvent((canvas: HTMLDivElement) => {
     const created = new kakao.maps.Map(canvas, {
       center: toLatLng(center),
-      level,
+      level: screenLevel,
     });
 
     isPanelAppliedRef.current = panelHeight > 0;
@@ -338,10 +363,31 @@ export default function Map({
 
   // 보이는 영역 가운데 기준 확대 레벨 변경
   const applyLevel = useEffectEvent(() => {
-    if (!map || map.getLevel() === level) return;
+    if (!map || map.getLevel() === screenLevel) return;
 
     isDraggedRef.current = false;
-    map.setLevel(level, { anchor: getVisibleCenter(map) });
+    map.setLevel(screenLevel, { anchor: getVisibleCenter(map) });
+  });
+
+  // 1024 기준 화면 변경 확인
+  const detectScreenChange = useEffectEvent(() => {
+    if (previousIsPcRef.current === isPc) return;
+
+    previousIsPcRef.current = isPc;
+    isScreenChangedRef.current = map !== null;
+  });
+
+  // 1024 기준 화면 변경 시 가운데 재정렬
+  const applyScreen = useEffectEvent(() => {
+    if (!map || !isScreenChangedRef.current) return;
+
+    // 바텀 시트 드래그 시 재정렬 종료
+    if (!isPc && panelDragging) {
+      isScreenChangedRef.current = false;
+      return;
+    }
+
+    moveToInitialPosition(map);
   });
 
   // 지도 생성, .canvas 크기 변경 시 relayout, 언마운트 시 지도 내용 삭제
@@ -378,6 +424,8 @@ export default function Map({
 
       // 너비 변경 시 가로 가운데 좌표 유지
       if (deltaX !== 0) moveBy(created, canvas, deltaX / 2, 0, false);
+
+      applyScreen();
     });
 
     observer.observe(canvas);
@@ -398,6 +446,7 @@ export default function Map({
     const handleDragStart = () => {
       isDraggedRef.current = true;
       isUserMovedRef.current = true;
+      isScreenChangedRef.current = false;
     };
     const handleIdleEvent = () => handleIdle();
 
@@ -420,7 +469,19 @@ export default function Map({
 
   useEffect(() => {
     applyLevel();
-  }, [map, level]);
+  }, [map, screenLevel, isPc]);
+
+  // .canvas 크기, 바텀 시트 높이 반영 종료까지 가운데 재정렬
+  useEffect(() => {
+    detectScreenChange();
+    applyScreen();
+
+    const timer = window.setTimeout(() => {
+      isScreenChangedRef.current = false;
+    }, PANEL_TRANSITION);
+
+    return () => window.clearTimeout(timer);
+  }, [map, isPc, panelHeight]);
 
   useEffect(() => {
     applyCenter();

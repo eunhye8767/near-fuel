@@ -33,3 +33,26 @@ export const Default = meta.story();
 export const Pc = meta.story({
   globals: { viewport: { value: 'pc', isRotated: false } },
 });
+
+// 반경 목록 열림
+export const RadiusSelect = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: /반경/ }));
+  },
+});
+
+// S-OIL 선택, 주유소 2개
+export const BrandFilter = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'S-OIL' }));
+  },
+});
+
+// 반경 1km, 현대오일뱅크 선택, 빈 화면
+export const NoResult = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('combobox', { name: /반경/ }));
+    await userEvent.click(await canvas.findByRole('option', { name: '1km' }));
+    await userEvent.click(canvas.getByRole('button', { name: '현대오일뱅크' }));
+  },
+});

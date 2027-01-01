@@ -12,13 +12,7 @@ const meta = preview.meta({
 
 export const Loading = meta.story({ args: PAGES.Main.Loading });
 
-export const BrandFilter = meta.story({ args: PAGES.Main.BrandFilter });
-
-export const Empty = meta.story({ args: PAGES.Main.Empty });
-
 export const ApiError = meta.story({ args: PAGES.Main.ApiError });
-
-export const RadiusSelect = meta.story({ args: PAGES.Main.RadiusSelect });
 
 export const Searched = meta.story({ args: PAGES.Main.Searched });
 

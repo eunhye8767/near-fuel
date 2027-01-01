@@ -10,23 +10,10 @@ export const PAGES = {
       detail: '메인 > 주유소 탭',
       note: '전기 탭 동일',
     },
-    BrandFilter: {
-      name: '브랜드 선택',
-      detail: '메인 > 주유소 탭',
-    },
-    Empty: {
-      name: '빈 화면',
-      detail: '메인 > 주유소 탭',
-    },
     ApiError: {
       name: '오류',
       detail: '메인 > 주유소 탭',
       note: '시안, 문구 미정\nAPI 호출 실패, 호출 제한 초과\n전기 탭 동일',
-    },
-    RadiusSelect: {
-      name: '반경 선택',
-      detail: '메인 > 주유소 탭',
-      note: '전기 탭 동일',
     },
     Searched: {
       name: '검색 후',
