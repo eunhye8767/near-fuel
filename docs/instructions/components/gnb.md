@@ -44,7 +44,7 @@ header.gnb
 | icon | 크기 --svgicon-size fn.fluid 18~20, 색 white |
 | menu | 가로 배치, 좌우 여백 mx.fluid 8~12, 배경 $main gray-100, 모서리 radius full, 높이는 link 높이 |
 | link | 높이 v.$gnb height, 좌우 여백 mx.fluid 6~12, 세로 가운데, position relative, 모서리 radius full |
-| text | S-Core Dream 글자 크기 fn.fluid 14~16 600, 줄 높이 1.5, 자간 -0.02em, 색 white, 아래로 2 이동, text-transform capitalize |
+| text | S-Core Dream 글자 크기 min(fn.fluid 14~16, 4.4vw) 600, 줄 높이 1.5, 자간 -0.02em, 색 white, 아래로 2 이동, text-transform capitalize |
 | link 위 원 | ::after, 6x6, 배경 $main green, 모서리 radius full, 위 mx.fluid 7~10, 가로 가운데, opacity 0, 아래로 10 이동 |
 | 전환 | 색, 배경, opacity 0.3초, transform 0.3초 |
 - v.$gnb: _variables.scss의 공통 변수, top은 fn.fluid 20~50, height는 fn.fluid 40~48

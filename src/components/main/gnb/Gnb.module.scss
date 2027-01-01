@@ -157,7 +157,7 @@ $-base: (
 
   .text {
     @include typo.style(
-      $size: fn.fluid(14, 16),
+      $size: min(fn.fluid(14, 16), 4.4vw),
       $weight: 600,
       $tracking: -0.02em,
       $color: var(--gnb-text-color),

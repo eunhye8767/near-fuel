@@ -148,7 +148,10 @@ $-base: map.merge(
       }
 
       @include mx.pc {
-        --hero-word-size: #{map.get($-base, 'word-size', 'motion-pc')};
+        --hero-word-size: #{min(
+            map.get($-base, 'word-size', 'motion-pc'),
+            calc((50vw - map.get($-base, 'word-shift') - fn.rem(16)) / 4)
+          )};
       }
     }
 
@@ -180,7 +183,7 @@ $-base: map.merge(
 
   .title {
     @include typo.style(
-      fn.fluid(52, map.get($-base, 'title-size')),
+      min(fn.fluid(52, map.get($-base, 'title-size')), 17vw),
       700,
       0.8,
       typo.$title-tracking,
