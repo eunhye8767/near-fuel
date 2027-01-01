@@ -23,11 +23,15 @@
   @return calc($ratio * (100lvh - 50svh + $half));
 }
 
-@function -push($wait, $leave, $next, $half) {
+@function -pull($leave, $next, $half) {
   @return min(
-    -move(calc($wait * $wait - $leave), $half),
-    calc(-move(calc($wait * $wait + $next * $next), $half) - $half * 2)
+    -move(calc($leave * -1), $half),
+    calc(-move(calc($next * $next), $half) - $half * 2)
   );
+}
+
+@function -push($wait, $leave, $next, $half) {
+  @return calc(-move(calc($wait * $wait), $half) + -pull($leave, $next, $half));
 }
 
 $-base: (

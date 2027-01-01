@@ -3,7 +3,8 @@
 ## 기준
 - 공통 기준: .claude/rules/component.md
 - 시안: docs/design/portfolio-main-design.zip의 portfolio-pc.html, img "이은혜 사진"부터 p "LEE EUN HYE"까지
-- 파일: src/components/main/about/About.tsx, About.module.scss, About.stories.tsx, About.stories.module.scss
+- 움직임 시안: docs/design/portfolio-main-design.zip의 about-motion.html
+- 파일: src/components/main/about/About.tsx, AboutHeading.tsx, About.module.scss, About.stories.tsx, About.stories.module.scss
 - 데이터: src/data/about.json
 - 사용 컴포넌트: SvgIcon, next/image
 - layer: components
@@ -14,11 +15,11 @@
 ## 구조
 ```
 section.about
-├ Image.photo src/assets/images/main/profile.jpg alt="이은혜 사진"
 └ div.content
-  ├ div.heading
+  ├ div.heading AboutHeading.tsx
   │ ├ p.name aria-hidden="true" LEE EUN HYE
-  │ └ h2.title
+  │ ├ Image.photo src/assets/images/main/profile.jpg alt="이은혜 사진"
+  │ └ h2.title 글씨 애니메이션 시작 후 is-writing
   │   ├ span.sr-only About me
   │   ├ svg.about-writing write-about.svg aria-hidden="true"
   │   └ svg.me-writing write-me.svg aria-hidden="true"
@@ -50,6 +51,8 @@ section.about
         └ ul.list role="list"
           └ li.item, 4번 반복
 ```
+- AboutHeading.tsx: 'use client' 컴포넌트, About.tsx는 서버 컴포넌트 유지, 스타일은 About.module.scss 사용
+- 표시 순서: 이름 위에 사진, 사진 위에 글씨, 마크업 순서로 처리
 - write-about.svg, write-me.svg: src/assets/images/motion에서 직접 import해 컴포넌트로 출력, SvgIcon은 정사각형으로 출력되어 사용하지 않음
 - 문구와 링크: src/data/about.json의 resume, descriptions, contacts, skills, tools, 시안과 동일한 문구
 - 목록 제목과 열 개수: About.tsx의 LISTS 상수 배열, 항목은 about.json의 skills, tools
@@ -75,12 +78,12 @@ section.about
 ## 스타일
 | 대상 | 값 |
 | --- | --- |
-| about | position relative, 위 여백 50svh * -1 - 사진 높이의 절반, prefers-reduced-motion: no-preference에서만 적용 |
-| photo | position relative, 너비 v.$main-width photo, 비율 3:4, 가로 가운데, 모서리 radius l, 아래 여백 사진 높이의 절반 * -1 |
-| content | 배경 $surface white, 위 여백 사진 높이의 절반 |
-| heading | 글자 크기 mx.fluid 100~386, 최대 너비 1280, position relative, 위 여백 -132em |
-| name | S-Core Dream 크기 160em 900, 줄 높이 1.2, 자간 0, 색 $main green-light, position absolute, 위 fn.em(182, 160), 좌우 0, mx.flex 가로 배치, 가로 가운데, 줄바꿈 없음 |
-| title | mx.flex 세로 배치, 가로 가운데, position relative |
+| about | position relative, 위 안쪽 여백 사진 높이의 절반, 위 여백 50svh * -1 - 사진 높이의 절반은 prefers-reduced-motion: no-preference에서만 적용 |
+| content | 배경 $surface white, 위 안쪽 여백 사진 높이의 절반 |
+| heading | 글자 크기 mx.fluid 100~386, 최대 너비 1280, position relative |
+| name | S-Core Dream 크기 160em 900, 줄 높이 1.2, 자간 0, 색 $main green-light, position absolute, 위 사진 높이 + fn.em(50, 160), 좌우 0, mx.flex 가로 배치, 가로 가운데, 줄바꿈 없음 |
+| photo | position relative, 너비 v.$main-width photo, 비율 3:4, 가로 가운데, 모서리 radius l, 위 여백 사진 높이 * -1 |
+| title | mx.flex 세로 배치, 가로 가운데, position relative, 위 여백 -132em |
 | about-writing | 너비 711em, 높이는 viewBox 비율 |
 | me-writing | 너비 341em, 높이는 viewBox 비율, 위 여백 -8em |
 | about-writing, me-writing의 text | tvN 즐거운이야기 700, 자간 0, font-kerning none, fill $main gray-100 |
@@ -106,12 +109,13 @@ section.about
 | item | 굵기 400 |
 
 - em 값: fn.em(값, 386)으로 계산, 386은 $-base heading-size, heading 글자 크기와 같은 비율로 변경
-- name 위 여백: top의 em은 name 자신의 글자 크기 기준이라 fn.em(182, 160)으로 작성, heading 386px에서 182px
+- name 위치: top의 em은 name 자신의 글자 크기 기준이라 사진 높이 + fn.em(50, 160)으로 작성, heading 386px에서 사진 아랫선의 50px 아래
+- heading 위치: name이 position absolute라 photo의 음수 위 여백이 heading의 위 여백과 합쳐져 heading 윗선과 이동 전 사진 윗선이 같은 위치
 - name 가로 가운데: 글자 폭이 화면 너비보다 넓으면 justify-content center로 좌우에 같은 폭만큼 넘침
 - 사진 너비: v.$main-width photo, Hero의 작아진 코드 창과 같은 값 사용
-- 사진 높이의 절반: $-base photo-overlap, photo-width * 4 / 3 * 0.5로 계산
-- 코드 창과 겹치는 기준: Hero의 editor-sticky 고정이 풀리는 위치에서 사진과 작아진 코드 창의 위치와 크기가 같음, 이후 사진과 content 배경이 코드 창을 덮으며 위로 이동
-- 사진 위 절반의 배경: page의 container 배경 사용
+- 사진 높이: $-base photo-height, photo-width * 4 / 3으로 계산, 절반은 photo-overlap, photo-width * 4 / 3 * 0.5로 계산
+- 코드 창과 겹치는 기준: Hero의 editor-sticky 고정이 풀리는 위치에서 사진과 작아진 코드 창의 위치와 크기가 같음, 그 전까지 사진이 코드 창을 덮으며 위로 이동
+- 멈춘 사진 위 절반의 배경: page의 container 배경 사용
 - body 최대 폭: box-sizing border-box에서 내용 폭 1096 유지를 위해 좌우 여백 합산
 - resume 아래 선: 이력서, 경력기술서 두 span의 border-bottom, 구분 점 아래까지 이어지고 아이콘 제외
 - resume 너비: profile의 justify-items로 내용 크기
@@ -141,6 +145,17 @@ section.about
 - 화면 구분: mx.mobile-max, mx.tablet, mx.tablet-max, mx.pc
 - 정렬 변수: --about-intro-align은 greeting, description-text의 text-align과 profile의 justify-items, --about-info-align은 subtitle, link의 text-align과 contact의 justify-items에 사용
 
+사진과 이름 이동: prefers-reduced-motion: no-preference에서만 적용, translate 속성 사용, transition 없음
+
+| 대상 | 세로 이동 |
+| --- | --- |
+| photo | --about-photo-wait * (120 + 사진 높이의 절반) |
+| name | --about-photo-wait * (120 + 사진 높이의 절반 - fn.em(242, 160)) |
+
+- --about-photo-wait: 남은 거리 비율, about에 0 선언, AboutHeading.tsx에서 heading에 지정
+- 시작 위치: 사진 윗선은 content 배경 윗선의 120 아래, 이름 아랫선은 사진 아랫선과 같음
+- 이동 거리 계산: About.module.scss의 -move 함수 사용
+
 ## 동작과 접근성
 - 시맨틱 태그: section, h2, h3, p, b, dl, ul
 - h2 접근성 이름: "About me", span.sr-only로 출력
@@ -151,11 +166,44 @@ section.about
 - 새 창 링크: target="_blank", rel="noopener", 링크 안 sr-only "새 창 열림"
 - span 사이 공백: 이력서 링크 접근성 이름 "이력서 경력기술서 새 창 열림" 유지
 - 사진 로드: 지연 로드, sizes는 src/constants/image-width.ts의 IMAGE_WIDTH.photo로 계산
+- 스크롤 진행값 t: (화면 가운데 * 2 - 배경 경계선) / 화면 가운데, 0~1로 제한
+- 배경 경계선: content 배경의 윗선, heading의 화면 위치 + 사진 offsetHeight / 2로 계산
+- 화면 가운데: section의 margin-top 계산값 * -1 - 사진 offsetHeight / 2, 50svh와 같은 값, 주소창이 접힐 때 바뀌는 window.innerHeight는 사용하지 않음
+- 남은 거리 비율: 1 - t * t * (3 - 2 * t), --about-photo-wait에 지정, state 미사용
+- 글씨 시작: t가 0.95 이상이고 h2가 화면에 1px 이상 보이면 h2에 is-writing 추가, 한 번 추가한 뒤 유지
+- 계산 시점: 처음 표시할 때, passive scroll 이벤트, resize 이벤트, prefers-reduced-motion 설정 변경, requestAnimationFrame으로 프레임마다 한 번 계산
+- 스크롤을 올리면 사진과 이름은 반대로 이동, 횟수 제한 없음
+- 정리: 컴포넌트 해제 시 scroll, resize, prefers-reduced-motion change 이벤트 해제, requestAnimationFrame 취소
+- 동작 줄이기: prefers-reduced-motion: reduce에서 사진과 이름 이동 없음, 글씨는 처음부터 전체 표시, --about-photo-wait는 0 유지, is-writing 추가하지 않음
 
 ## 글씨 애니메이션
 - svg 구조: mask 안 path의 stroke가 text를 드러냄, path id는 write-about-1~10, write-me-1~4
-- stroke-dashoffset: mask 안 path의 stroke-dashoffset 애니메이션 사용 가능, Chromium과 WebKit 16.4에서 진행 중 다시 그려짐 확인
-- stroke-dasharray: 간격은 path 길이 + 1, 간격이 path 길이와 같으면 WebKit 16.4의 숨김 상태에서 write-about-3 끝에 둥근 점이 남음
+- 적용 조건: prefers-reduced-motion: no-preference에서만 적용, 시작 전에는 글씨 숨김
+- 대상 지정: about-writing, me-writing 하위의 path:nth-of-type, id는 CSS Modules에서 이름이 바뀌어 선택자로 사용하지 않음
+- path 길이 L: $-base about-length, me-length에 path 순서대로 작성, svg 좌표 기준 값이라 fn.rem, fn.em 변환 없음
+- stroke-dasharray: L, L + 1, 간격이 path 길이와 같으면 WebKit 16.4의 숨김 상태에서 write-about-3 끝에 둥근 점이 남음
+- stroke-dashoffset: L에서 0으로 변경, @keyframes about-writing-draw, linear, both, 한 번 재생
+- animation 선언: title의 is-writing 하위 규칙
+- 재생 시간: L / 3600초, 최소 0.1초, 소수점 둘째 자리까지, -time 함수로 계산
+- 재생 지연: 앞 path의 지연 + 앞 path의 재생 시간 + 0.04초, me-writing 첫 path는 0.1초 추가, -delay 함수로 계산
+- 전체 시간: About, me 순서로 2.83초
+
+| 글씨 | path | L | 재생 시간 | 재생 지연 |
+| --- | --- | --- | --- | --- |
+| about-writing | 1 | 524 | 0.15초 | 0초 |
+| about-writing | 2 | 498 | 0.14초 | 0.19초 |
+| about-writing | 3 | 184 | 0.1초 | 0.37초 |
+| about-writing | 4 | 532 | 0.15초 | 0.51초 |
+| about-writing | 5 | 616 | 0.17초 | 0.7초 |
+| about-writing | 6 | 792 | 0.22초 | 0.91초 |
+| about-writing | 7 | 586 | 0.16초 | 1.17초 |
+| about-writing | 8 | 316 | 0.1초 | 1.37초 |
+| about-writing | 9 | 488 | 0.14초 | 1.51초 |
+| about-writing | 10 | 328 | 0.1초 | 1.69초 |
+| me-writing | 1 | 402 | 0.11초 | 1.93초 |
+| me-writing | 2 | 716 | 0.2초 | 2.08초 |
+| me-writing | 3 | 710 | 0.2초 | 2.32초 |
+| me-writing | 4 | 960 | 0.27초 | 2.56초 |
 
 ## 스토리
 - title "Components/About", layout fullscreen

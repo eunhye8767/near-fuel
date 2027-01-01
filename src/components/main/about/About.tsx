@@ -1,16 +1,10 @@
 // src/components/main/about/About.tsx
 
-import Image from 'next/image';
-import profile from '@/assets/images/main/profile.jpg';
-import WriteAbout from '@/assets/images/motion/write-about.svg';
-import WriteMe from '@/assets/images/motion/write-me.svg';
 import SvgIcon from '@/components/icon/SvgIcon';
-import { IMAGE_WIDTH } from '@/constants/image-width';
 import about from '@/data/about.json';
 import styles from './About.module.scss';
+import AboutHeading from './AboutHeading';
 
-// 사진 srcset 선택 기준 너비
-const PHOTO_SIZES = `(min-width: ${IMAGE_WIDTH.photo.maxScreen}px) ${IMAGE_WIDTH.photo.max}px, ${IMAGE_WIDTH.photo.viewport}vw`;
 // 기술, 도구 목록
 const LISTS = Object.freeze([
   {
@@ -25,26 +19,8 @@ const LISTS = Object.freeze([
 export default function About() {
   return (
     <section className={styles.about}>
-      <Image
-        className={styles.photo}
-        src={profile}
-        alt="이은혜 사진"
-        sizes={PHOTO_SIZES}
-      />
       <div className={styles.content}>
-        <div className={styles.heading}>
-          <p className={styles.name} aria-hidden="true">
-            LEE EUN HYE
-          </p>
-          <h2 className={styles.title}>
-            <span className="sr-only">About me</span>
-            <WriteAbout
-              className={styles['about-writing']}
-              aria-hidden="true"
-            />
-            <WriteMe className={styles['me-writing']} aria-hidden="true" />
-          </h2>
-        </div>
+        <AboutHeading />
         <div className={styles.body}>
           <div className={styles.intro}>
             <div className={styles.profile}>

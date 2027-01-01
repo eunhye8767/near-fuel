@@ -1,5 +1,6 @@
 // src/components/main/about/About.module.scss
 
+@use 'sass:list';
 @use 'sass:map';
 @use 'sass:math';
 @use 'abstracts/functions' as fn;
@@ -8,6 +9,27 @@
 @use 'base/color' as color;
 @use 'base/fonts' as fonts;
 @use 'base/typography' as typo;
+
+@function -move($half, $offset: 0rem) {
+  @return calc(var(--about-photo-wait) * (fn.rem(120) - $offset + $half));
+}
+
+@function -time($length) {
+  @return math.max(
+    math.div(math.round(math.div($length, 3600) * 100), 100) * 1s,
+    0.1s
+  );
+}
+
+@function -delay($lengths, $index: list.length($lengths) + 1) {
+  @if $index == 1 {
+    @return 0s;
+  }
+
+  @return calc(
+    -delay($lengths, $index - 1) + -time(list.nth($lengths, $index - 1)) + 0.04s
+  );
+}
 
 $-base: (
   'photo-width': map.get(v.$main-width, 'photo'),
@@ -56,10 +78,13 @@ $-base: (
     'default': 1fr,
     'double': repeat(2, 1fr),
   ),
+  'about-length': 524 498 184 532 616 792 586 316 488 328,
+  'me-length': 402 716 710 960,
 );
 $-base: map.merge(
   $-base,
   (
+    'photo-height': calc(map.get($-base, 'photo-width') * math.div(4, 3)),
     'photo-overlap': calc(map.get($-base, 'photo-width') * math.div(4, 3) * 0.5),
     'resume-color': (
       'default': map.get($-base, 'color'),
@@ -90,8 +115,10 @@ $-base: map.merge(
         'link-decoration-color',
         'default'
       )};
+    --about-photo-wait: 0;
 
     position: relative;
+    padding-top: map.get($-base, 'photo-overlap');
 
     @media (prefers-reduced-motion: no-preference) {
       margin-top: calc(50svh * -1 - map.get($-base, 'photo-overlap'));
@@ -120,8 +147,12 @@ $-base: map.merge(
     position: relative;
     width: map.get($-base, 'photo-width');
     aspect-ratio: 3 / 4;
-    margin: 0 auto calc(map.get($-base, 'photo-overlap') * -1);
+    margin: calc(map.get($-base, 'photo-height') * -1) auto 0;
     border-radius: map.get(v.$radius, 'l');
+
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 -move(map.get($-base, 'photo-overlap'));
+    }
   }
 
   .content {
@@ -133,7 +164,6 @@ $-base: map.merge(
     @include mx.fluid(font-size, 100, map.get($-base, 'heading-size'), 1280);
 
     position: relative;
-    margin-top: fn.em(132, map.get($-base, 'heading-size')) * -1;
   }
 
   .name {
@@ -148,16 +178,26 @@ $-base: map.merge(
     );
 
     position: absolute;
-    top: fn.em(182, map.get($-base, 'name-size'));
+    top: calc(
+      map.get($-base, 'photo-height') + fn.em(50, map.get($-base, 'name-size'))
+    );
     right: 0;
     left: 0;
     white-space: nowrap;
+
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 -move(
+          map.get($-base, 'photo-overlap'),
+          fn.em(242, map.get($-base, 'name-size'))
+        );
+    }
   }
 
   .title {
     @include mx.flex(flex, column, center);
 
     position: relative;
+    margin-top: fn.em(132, map.get($-base, 'heading-size')) * -1;
   }
 
   .about-writing {
@@ -169,7 +209,15 @@ $-base: map.merge(
     margin-top: fn.em(8, map.get($-base, 'heading-size')) * -1;
   }
 
-  @each $name in 'about-writing', 'me-writing' {
+  @each $name, $lengths,
+    $start
+      in (
+        'about-writing' map.get($-base, 'about-length') 0s,
+        'me-writing'
+          map.get($-base, 'me-length')
+          (-delay(map.get($-base, 'about-length')) + 0.1s)
+      )
+  {
     .#{$name} {
       text {
         @include typo.style(
@@ -182,6 +230,23 @@ $-base: map.merge(
 
         font-kerning: none;
         fill: map.get($-base, 'color');
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        @for $index from 1 through list.length($lengths) {
+          path:nth-of-type(#{$index}) {
+            stroke-dasharray: list.nth($lengths, $index)
+              (list.nth($lengths, $index) + 1);
+            stroke-dashoffset: list.nth($lengths, $index);
+
+            .title.is-writing & {
+              animation: about-writing-draw -time(list.nth($lengths, $index))
+                linear
+                ($start + -delay($lengths, $index))
+                both;
+            }
+          }
+        }
       }
     }
   }
@@ -378,6 +443,12 @@ $-base: map.merge(
 
     &[data-columns='2'] {
       --about-list-columns: #{map.get($-base, 'list-columns', 'double')};
+    }
+  }
+
+  @keyframes about-writing-draw {
+    to {
+      stroke-dashoffset: 0;
     }
   }
 
