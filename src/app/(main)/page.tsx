@@ -36,9 +36,9 @@ export default function Home() {
           <SideProject>
             <Archive />
             <Contact />
+            <Footer />
           </SideProject>
         </main>
-        <Footer />
       </div>
     </div>
   );

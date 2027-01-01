@@ -191,7 +191,7 @@ $-base: map.merge(
       'default': calc(
           map.get($-base, 'steps-top') - var(--sideproject-steps-margin-top)
         ),
-      'pc': 0px,
+      'pc': var(--sideproject-pin-space),
     ),
   )
 );
@@ -261,6 +261,7 @@ $-base: map.set(
     --sideproject-screen-dim: 0;
     --sideproject-pin-height: #{map.get($-base, 'pin-height', 'default')};
     --sideproject-pin-top: #{map.get($-base, 'pin-top', 'default')};
+    --sideproject-pin-space: 0px;
     --sideproject-link-bg-color: #{map.get($-base, 'link-bg-color', 'default')};
     --sideproject-link-text-color: #{map.get(
         $-base,
@@ -351,6 +352,8 @@ $-base: map.set(
       @include -pin(
         calc(map.get($-base, 'pin-bottom') - map.get($-base, 'next-overlap'))
       );
+
+      background: map.get(color.$main, 'gray-90');
     }
   }
 

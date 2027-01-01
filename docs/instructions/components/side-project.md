@@ -12,7 +12,7 @@
 ## props
 | 이름 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
-| children | ReactNode | 필수 | 고정된 동안 side-project 아래에 이어서 표시할 다음 영역, page.tsx에서 Archive와 Contact 전달 |
+| children | ReactNode | 필수 | 고정된 동안 side-project 아래에 이어서 표시할 다음 영역, page.tsx에서 Archive, Contact, Footer 전달 |
 
 ## 구조
 ```
@@ -79,7 +79,7 @@ div.pin-area
 | pin-area | CSS 변수 선언 |
 | pin-area 아래 공간 | pin-area의 ::after, display block, 높이 --sideproject-scroll-length + --sideproject-ease-length * 2 |
 | side-project | overflow clip, 배경 $main blue |
-| next-sections | 위 여백 --sideproject-scroll-length * -1 - 1px, 동작 줄이기에서 position relative, 바로 아래 자식 scroll-margin-top --sideproject-scroll-rest * -1 |
+| next-sections | 위 여백 --sideproject-scroll-length * -1 - 1px, 동작 줄이기에서 position relative, 바로 아래 자식 scroll-margin-top --sideproject-scroll-rest * -1, 동작 줄이기 미설정 시 배경 $main gray-90 |
 | body | grid, 영역 --sideproject-body-areas, 열 --sideproject-body-columns, 최대 폭 v.$main-width content + 좌우 여백 * 2, 좌우 여백 --sideproject-body-padding-x, 가로 가운데 |
 | label | mx.flex 가로 배치, 세로 가운데, 가로 정렬 --sideproject-label-justify, 간격 6, 1023 이하 배경 $main blue |
 | label 아래 글자 가리기 | 1023 이하, 동작 줄이기 미설정 시 label의 ::after, position absolute, inset 100% 0 auto, 높이 --sideproject-label-fade-height, 배경 아래 방향 linear-gradient $main blue 12%, 불투명도 76% 36%, 불투명도 26% 72%, 불투명도 0 100% |
@@ -183,7 +183,8 @@ div.pin-area
 | --sideproject-scroll-length | 0px, 동작 줄이기 미설정 시 310svh | 같음 |
 | --sideproject-ease-length | 0px, 동작 줄이기 미설정이고 pin-area에 is-eased가 있으면 30svh | 같음 |
 | --sideproject-pin-height | steps 위 여백 + step 높이 + phone 위 여백 + 폰 높이 | 폰 시작 위치 + 폰 너비 * 보이는 비율 |
-| --sideproject-pin-top | 고정된 steps 위치 - steps 위 여백 | 0px |
+| --sideproject-pin-top | 고정된 steps 위치 - steps 위 여백 | --sideproject-pin-space |
+| --sideproject-pin-space | 0px | SideProject, Archive, Contact, Footer를 모두 표시하고 남는 화면 높이, 남는 높이가 없으면 0px |
 | --sideproject-will-change | auto, 동작 줄이기 미설정이고 pin-area에 is-eased가 있으면 translate | 같음 |
 | --sideproject-label-fade-height | 16, label의 style에 스크롤 위치에 따라 16~72 지정 | 사용하지 않음 |
 
@@ -197,15 +198,19 @@ div.pin-area
 - 1023 이하 label 풀림: 고정이 풀리는 구간에서 stage와 같은 거리만큼 translate 지정, label, steps, phone, links가 함께 이동
 - 1023 이하 글자 가리기: side-project가 화면 위로 28px 올라가는 동안 ::after 높이를 16에서 72로 변경, title, description, specs가 label에 가까워지면 경계선 없이 숨김
 - 글자 가리기 높이 16: 고정 전 title 글자를 가리지 않는 크기
-- 1024 이상 고정 위치: 화면 맨 위, 고정 영역 높이는 폰 높이로 정해지고 남는 화면 아래쪽에 Archive 표시
+- 1024 이상 고정 위치: 화면 맨 위에서 --sideproject-pin-space만큼 아래, 고정 영역 높이는 폰 높이로 정해지고 고정 영역 아래에 Archive 표시
+- --sideproject-pin-space 계산: max(0, 화면 높이 - --sideproject-pin-height - next-sections 높이 + 1), pin-area에 기본값 0px로 선언하고 pin-area의 style에 px로 지정, 동작 줄이기 설정 시 0px
+- 남는 높이가 있는 화면: pin-area 바로 앞 영역인 About을 position sticky, top --sideproject-pin-space - About 높이로 고정 영역 위에 고정하고 스크롤로는 폰과 단계만 변경
+- About의 position, top: SideProject.tsx에서 About의 style에 지정, 남는 높이가 없으면 제거
 - 1023 이하 고정 위치: steps가 label 영역에서 fn.fluid 24~32 아래, 폰 너비가 화면 너비로 제한되면 남는 화면 아래쪽에 Archive 표시
-- 감속: 고정 시작과 끝의 앞뒤 --sideproject-ease-length 구간에서 이동 대상의 translate로 이동 속도 변경
+- 감속: 고정 시작의 앞뒤 E 구간과 고정 끝의 앞뒤 F 구간에서 이동 대상의 translate로 이동 속도 변경, E와 F는 아래 감속 계산 값 기준
+- 페이지 종료: 고정이 풀린 뒤 남는 스크롤 거리가 없으면 고정된 상태로 페이지 종료
 - 이동 대상: 1023 이하 stage, label, next-sections, 1024 이상 body, next-sections, body의 position이 sticky인지로 구분
 - 감속 적용 시점: 마운트 시 effect에서 is-eased를 추가하고 같은 실행에서 translate 지정, JS 실행 전에는 감속 없이 고정
 - 감속 계산 시점: scroll 이벤트에서 계산하고 같은 실행에서 각 요소의 style에 직접 지정, 이전과 같은 값은 지정하지 않음
 - translate를 부모의 CSS 변수로 지정 금지: 하위 전체 스타일을 다시 계산해 끊김 발생
-- 길이 조회: --sideproject-scroll-length, --sideproject-ease-length, --sideproject-pin-top, --sideproject-pin-height는 마운트, side-project 크기 변경, 동작 줄이기 설정 변경 시에만 getComputedStyle로 읽어 pinRef에 보관
-- 크기 변경: 지정한 translate와 --sideproject-label-fade-height를 지우고 이동 대상을 다시 구분한 뒤 다시 계산
+- 길이 조회: --sideproject-scroll-length, --sideproject-ease-length, --sideproject-pin-top, --sideproject-pin-height는 마운트, side-project와 next-sections와 About의 크기 변경, 동작 줄이기 설정 변경 시에만 getComputedStyle로 읽어 pinRef에 보관
+- 크기 변경: 지정한 translate와 --sideproject-label-fade-height를 지우고 이동 대상을 다시 구분한 뒤 --sideproject-pin-space, About의 고정, 감속 값 순서로 다시 계산
 - effect 순서: 다른 effect가 pinRef의 값을 사용하므로 감속 effect를 가장 앞에 작성
 - overflow clip: side-project에만 작성, 스크롤 영역을 만들지 않아 안쪽 position sticky 유지, pin-area에 overflow 작성 금지
 
@@ -215,12 +220,14 @@ div.pin-area
 | E | --sideproject-ease-length |
 | u | D - (side-project의 bottom - --sideproject-pin-top - --sideproject-pin-height), 범위 제한 없음 |
 | a | (u + E) / (2 * E)를 0~1로 제한 |
-| b | (u - D + E) / (2 * E)를 0~1로 제한 |
+| R | getScrollRoom, 고정이 풀린 뒤 페이지 끝까지 남는 스크롤 거리, max(0, pin-area의 bottom - 화면 높이 - (D - u)) |
+| F | min(E, R) |
+| S | getEndShift, u - D가 F * -1 이하이면 0, F보다 작으면 (u - D + F)^2 / (F * 4) * -1, F 이상이면 min(u - D, E) * -1 |
 
 | 대상 | 지정하는 값 |
 | --- | --- |
-| 1024 이상 body, 1023 이하 stage, next-sections | translate 0 E * -1 * (1 - (1 - a)^2) - E * b^2 |
-| 1023 이하 label | translate 0 E * -1 * b^2 |
+| 1024 이상 body, 1023 이하 stage, next-sections | translate 0 E * -1 * (1 - (1 - a)^2) + S |
+| 1023 이하 label | translate 0 S |
 | 1023 이하 label의 --sideproject-label-fade-height | 16 + 56 * (side-project의 top * -1 / 28을 0~1로 제한), rem으로 지정 |
 
 ## 화면 전환
@@ -273,7 +280,7 @@ div.pin-area
 
 ## 동작 줄이기
 - 고정, 감속, 스크롤에 따른 전환 없음, 폰 아래에 Archive가 이어짐
-- is-eased, 이동 대상의 translate, label의 --sideproject-label-fade-height 제거
+- is-eased, 이동 대상의 translate, label의 --sideproject-label-fade-height, About의 position과 top 제거
 - 마운트 후 3번째 단계와 완성 화면 표시
 - 단계 클릭: 스크롤 이동 없이 해당 화면으로 바로 변경
 - 설정 변경 시 바로 반영

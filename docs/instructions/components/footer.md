@@ -21,7 +21,7 @@ footer.footer
         ├ 로고
         └ span.sr-only 링크 이름과 "새 창 열림"
 ```
-- 위치: src/app/(main)/page.tsx의 main 닫는 태그 다음, container 안
+- 위치: src/app/(main)/page.tsx의 SideProject children 마지막, Contact 다음
 
 | 링크 이름 | 주소 | 로고 |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ footer.footer
 
 ## 동작과 접근성
 - 시맨틱 태그: footer, p, ul, a
-- footer 위치: main 밖에 두어 contentinfo 랜드마크로 제공
+- footer 위치: main 안에 있어 contentinfo 랜드마크로 제공되지 않음
 - 링크 목록: ul에 role="list", aria-label="외부 링크"
 - 링크 이름: 링크 안 span.sr-only의 링크 이름과 "새 창 열림"
 - 로고: SvgIcon의 aria-hidden, next/image의 alt=""

@@ -65,6 +65,13 @@ interface SideProjectProps {
   children: ReactNode;
 }
 
+// 고정 영역과 다음 영역을 모두 표시하고 남는 화면 높이 px
+function getPinSpace(pinHeight: number, nextSections: HTMLElement) {
+  const { height } = nextSections.getBoundingClientRect();
+
+  return Math.max(0, window.innerHeight - pinHeight - height + NEXT_OVERLAP);
+}
+
 // 남은 고정 거리 px
 function getScrollRest(section: HTMLElement, nextSections: HTMLElement) {
   return Math.max(
@@ -119,6 +126,8 @@ export default function SideProject({ children }: SideProjectProps) {
 
     // 동작 줄이기 설정
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // SideProject 바로 앞 영역
+    const previous = pinArea.previousElementSibling;
     // 1024 이상 고정 영역 사용 여부
     let isBodyPinned = false;
     // 마지막으로 지정한 감속 값
@@ -157,20 +166,46 @@ export default function SideProject({ children }: SideProjectProps) {
       });
       label.style.removeProperty('--sideproject-label-fade-height');
     };
+    // 남는 화면 높이만큼 고정 위치 이동, 앞 영역을 고정 영역 위에 고정
+    const applyPinSpace = () => {
+      const space = isBodyPinned
+        ? getPinSpace(getPinValues(section).height, nextSections)
+        : 0;
+
+      pinArea.style.setProperty('--sideproject-pin-space', `${space}px`);
+
+      if (!(previous instanceof HTMLElement)) return;
+
+      previous.style.position = space > 0 ? 'sticky' : '';
+      previous.style.top =
+        space > 0 ? `${space - previous.getBoundingClientRect().height}px` : '';
+    };
+    // 지정한 고정 위치 제거
+    const clearPinSpace = () => {
+      pinArea.style.removeProperty('--sideproject-pin-space');
+
+      if (!(previous instanceof HTMLElement)) return;
+
+      previous.style.removeProperty('position');
+      previous.style.removeProperty('top');
+    };
     // 화면 크기와 동작 줄이기 설정에 맞춰 감속 다시 적용
     const resetEase = () => {
       clearEase();
       pinArea.classList.toggle(styles['is-eased'], !reducedMotion.matches);
-      pinRef.current = getPinValues(section);
       isBodyPinned = getComputedStyle(body).position === 'sticky';
+      applyPinSpace();
+      pinRef.current = getPinValues(section);
       updateEase();
     };
-    // SideProject 크기 변경 시 감속 다시 적용
+    // SideProject와 앞뒤 영역 크기 변경 시 감속 다시 적용
     const observer = new ResizeObserver(resetEase);
 
     updateEaseRef.current = updateEase;
     resetEase();
-    observer.observe(section);
+    [section, nextSections, previous].forEach((element) => {
+      if (element) observer.observe(element);
+    });
     window.addEventListener('scroll', updateEase, { passive: true });
     reducedMotion.addEventListener('change', resetEase);
 
@@ -180,6 +215,7 @@ export default function SideProject({ children }: SideProjectProps) {
       window.removeEventListener('scroll', updateEase);
       reducedMotion.removeEventListener('change', resetEase);
       clearEase();
+      clearPinSpace();
       pinArea.classList.remove(styles['is-eased']);
     };
   }, []);

@@ -102,6 +102,23 @@ export function getScroll(
   return { length, moved: length - (bottom - top - height) };
 }
 
+// 고정이 풀린 뒤 페이지 끝까지 남는 스크롤 거리 px
+function getScrollRoom(section: HTMLElement, pinRest: number) {
+  const { bottom } = (section.parentElement ?? section).getBoundingClientRect();
+
+  return Math.max(bottom - window.innerHeight - pinRest, 0);
+}
+
+// 고정이 풀리는 구간의 이동 거리 px
+function getEndShift(passed: number, ease: number, scrollRoom: number) {
+  const endEase = Math.min(ease, scrollRoom);
+
+  if (passed <= endEase * -1) return 0;
+  if (passed < endEase) return ((passed + endEase) ** 2 / (endEase * 4)) * -1;
+
+  return Math.min(passed, ease) * -1;
+}
+
 // 스크롤 위치에 따른 감속 값
 export function getEaseValues(
   section: HTMLElement,
@@ -110,11 +127,14 @@ export function getEaseValues(
   const { ease } = pin;
   const { length, moved } = getScroll(section, pin);
   const startRatio = clampRatio((moved + ease) / (2 * ease));
-  const endRatio = clampRatio((moved - length + ease) / (2 * ease));
   const fadeRatio = clampRatio(
     (section.getBoundingClientRect().top * -1) / FADE_DISTANCE,
   );
-  const labelShift = ease * -1 * endRatio ** 2;
+  const labelShift = getEndShift(
+    moved - length,
+    ease,
+    getScrollRoom(section, length - moved),
+  );
 
   return {
     shift: ease * -1 * (1 - (1 - startRatio) ** 2) + labelShift,
