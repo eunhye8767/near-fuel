@@ -210,6 +210,8 @@ $-base: map.merge(
   .message-info {
     @include mx.flex(flex, row, center, space-between);
     @include mx.fluid(margin-top, 12, 20);
+
+    gap: fn.rem(8);
   }
 
   .agree {
@@ -282,7 +284,8 @@ $-base: map.merge(
     }
   }
 
-  .agree-text {
+  .count {
+    flex-shrink: 0;
     white-space: nowrap;
   }
 
@@ -310,10 +313,18 @@ $-base: map.merge(
     }
 
     @include mx.pressed {
-      --contact-submit-bg-color: #{map.get($-base, 'submit-bg-color', 'active')};
+      &:not([aria-disabled='true']) {
+        --contact-submit-bg-color: #{map.get(
+            $-base,
+            'submit-bg-color',
+            'active'
+          )};
 
-      @media (prefers-reduced-motion: no-preference) {
-        --contact-submit-scale: #{map.get($-base, 'submit-scale', 'active')};
+        @include mx.tablet-max {
+          @media (prefers-reduced-motion: no-preference) {
+            --contact-submit-scale: #{map.get($-base, 'submit-scale', 'active')};
+          }
+        }
       }
     }
 
@@ -328,8 +339,6 @@ $-base: map.merge(
           'submit-text-color',
           'disabled'
         )};
-
-      cursor: not-allowed;
     }
   }
 

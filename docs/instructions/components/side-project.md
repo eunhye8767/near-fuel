@@ -295,7 +295,8 @@ div.pin-area
 - 1024 이상 낮은 화면의 키보드 이동: body가 position sticky이고 고정이 풀리기 전에 :focus-visible 요소의 bottom - body의 top이 화면 높이보다 크면 고정이 풀린 위치로 스크롤, 그 외에는 브라우저의 기본 포커스 이동 유지
 - 1024 이상 낮은 화면의 스크롤 거리: getScroll의 length - moved + 요소의 bottom - body의 top - 화면 높이 + 16, behavior instant
 - 1024 이상 낮은 화면의 스크롤 직후: 포커스 이벤트 뒤에 실행되는 브라우저의 기본 스크롤이 이전 translate로 위치를 계산하지 않도록 감속 값을 바로 갱신
-- next-sections 키보드 이동: :focus-visible 요소에 포커스하면 requestAnimationFrame으로 브라우저 기본 스크롤 이후 감속 값을 갱신하고, 요소 전체가 화면 안에 보이면 종료
+- next-sections 키보드 이동 조건: document의 pointerdown과 keydown을 캡처 단계에서 확인해 마지막 입력이 keydown이고 포커스된 요소가 :focus-visible일 때만 실행, pointerdown 이후 포커스는 제외
+- next-sections 키보드 이동: requestAnimationFrame으로 브라우저 기본 스크롤 이후 감속 값을 갱신하고, 요소 전체가 화면 안에 보이면 종료
 - next-sections 스크롤 거리: 감속이 끝나는 위치까지 남은 거리인 getScroll의 length - moved + --sideproject-ease-length가 0보다 크면 그 거리만큼 스크롤하고 감속 값을 바로 갱신
 - next-sections 요소 표시: 위 스크롤 이후 scrollIntoView block nearest, inline nearest 실행
 - next-sections 스크롤 방식과 취소: 모두 behavior instant, 예약한 프레임은 다음 포커스와 언마운트 시 취소

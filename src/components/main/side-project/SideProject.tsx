@@ -102,6 +102,8 @@ export default function SideProject({ children }: SideProjectProps) {
   const updateEaseRef = useRef<(() => void) | null>(null);
   // 다음 영역 포커스 requestAnimationFrame id
   const focusFrameRef = useRef(0);
+  // 마지막 입력의 키보드 여부
+  const isKeyboardRef = useRef(false);
 
   useEffect(() => {
     const pinArea = pinAreaRef.current;
@@ -399,6 +401,23 @@ export default function SideProject({ children }: SideProjectProps) {
     };
   }, []);
 
+  useEffect(() => {
+    const handlePointerDown = () => {
+      isKeyboardRef.current = false;
+    };
+    const handleKeyDown = () => {
+      isKeyboardRef.current = true;
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown, true);
+    document.addEventListener('keydown', handleKeyDown, true);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+      document.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, []);
+
   // 언마운트 시 requestAnimationFrame 취소
   useEffect(() => () => window.cancelAnimationFrame(focusFrameRef.current), []);
 
@@ -431,7 +450,7 @@ export default function SideProject({ children }: SideProjectProps) {
   const handleNextFocus = ({ target }: FocusEvent<HTMLDivElement>) => {
     window.cancelAnimationFrame(focusFrameRef.current);
 
-    if (!target.matches(':focus-visible')) return;
+    if (!isKeyboardRef.current || !target.matches(':focus-visible')) return;
 
     // 브라우저 기본 스크롤 이후 실행
     focusFrameRef.current = window.requestAnimationFrame(() => {
