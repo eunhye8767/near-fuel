@@ -78,6 +78,14 @@ $-base: (
     'default': 1fr,
     'double': repeat(2, 1fr),
   ),
+  'step-opacity': (
+    'default': 0,
+    'shown': 1,
+  ),
+  'resume-move': (
+    'default': fn.rem(24),
+    'shown': 0,
+  ),
   'about-length': 524 498 184 532 616 792 586 316 488 328,
   'me-length': 402 716 710 960,
 );
@@ -116,6 +124,8 @@ $-base: map.merge(
         'default'
       )};
     --about-photo-wait: 0;
+    --about-step-opacity: #{map.get($-base, 'step-opacity', 'default')};
+    --about-resume-move: #{map.get($-base, 'resume-move', 'default')};
 
     position: relative;
     padding-top: map.get($-base, 'photo-overlap');
@@ -276,6 +286,18 @@ $-base: map.merge(
     justify-items: var(--about-intro-align);
   }
 
+  @each $name in 'greeting', 'description', 'resume' {
+    .#{$name} {
+      @media (prefers-reduced-motion: no-preference) {
+        opacity: var(--about-step-opacity);
+
+        &.is-shown {
+          --about-step-opacity: #{map.get($-base, 'step-opacity', 'shown')};
+        }
+      }
+    }
+  }
+
   .greeting {
     @include typo.style(
       fn.fluid(28, 44),
@@ -297,6 +319,20 @@ $-base: map.merge(
     @include mx.flex(flex, row, center);
     @include mx.fluid(margin-top, 24, 35);
     @include mx.focus-ring;
+
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 var(--about-resume-move);
+
+      &.is-shown {
+        --about-resume-move: #{map.get($-base, 'resume-move', 'shown')};
+      }
+
+      &.is-playing {
+        transition:
+          opacity 0.5s,
+          translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+    }
 
     @include mx.hover-only {
       --about-resume-color: #{map.get($-base, 'resume-color', 'hover')};

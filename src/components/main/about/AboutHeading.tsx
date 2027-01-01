@@ -3,7 +3,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import profile from '@/assets/images/main/profile.jpg';
 import WriteAbout from '@/assets/images/motion/write-about.svg';
 import WriteMe from '@/assets/images/motion/write-me.svg';
@@ -14,8 +14,14 @@ import styles from './About.module.scss';
 const PHOTO_SIZES = `(min-width: ${IMAGE_WIDTH.photo.maxScreen}px) ${IMAGE_WIDTH.photo.max}px, ${IMAGE_WIDTH.photo.viewport}vw`;
 // 글씨 애니메이션을 시작하는 스크롤 진행값
 const WRITING_PROGRESS = 0.95;
+const SELECTOR = Object.freeze({ writingPath: 'path' });
 
-export default function AboutHeading() {
+interface AboutHeadingProps {
+  // 글씨 완료 시 실행
+  onWritten: () => void;
+}
+
+export default function AboutHeading({ onWritten }: AboutHeadingProps) {
   // 제목 영역
   const headingRef = useRef<HTMLDivElement>(null);
   // 사진
@@ -24,6 +30,7 @@ export default function AboutHeading() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   // 글씨 애니메이션 시작 여부
   const [isWriting, setIsWriting] = useState(false);
+  const handleWritten = useEffectEvent(onWritten);
 
   useEffect(() => {
     const heading = headingRef.current;
@@ -35,9 +42,23 @@ export default function AboutHeading() {
 
     // 동작 줄이기 설정
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // 마지막으로 써지는 path
+    const lastPath = [...title.querySelectorAll(SELECTOR.writingPath)].at(-1);
+    // 글씨 완료 여부
+    let isWritten = false;
     // 예약된 requestAnimationFrame id
     let frame = 0;
 
+    // 글씨 완료를 한 번만 전달
+    const finishWriting = () => {
+      if (isWritten) return;
+
+      isWritten = true;
+      handleWritten();
+    };
+    const handleAnimationEnd = (event: AnimationEvent) => {
+      if (event.target === lastPath) finishWriting();
+    };
     // 배경 경계선 위치 기준 스크롤 진행값
     const getProgress = () => {
       const photoHalf = photo.offsetHeight / 2;
@@ -68,6 +89,9 @@ export default function AboutHeading() {
         setIsWriting(true);
       }
 
+      // 화면 위로 지나간 제목의 글씨 완료 처리
+      if (title.getBoundingClientRect().bottom <= 0) finishWriting();
+
       heading.style.setProperty('--about-photo-wait', `${wait}`);
     };
     // 다음 프레임 계산 예약
@@ -78,11 +102,13 @@ export default function AboutHeading() {
     };
 
     scheduleUpdate();
+    title.addEventListener('animationend', handleAnimationEnd);
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', scheduleUpdate);
     reducedMotion.addEventListener('change', scheduleUpdate);
 
     return () => {
+      title.removeEventListener('animationend', handleAnimationEnd);
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', scheduleUpdate);
       reducedMotion.removeEventListener('change', scheduleUpdate);
