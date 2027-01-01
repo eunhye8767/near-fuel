@@ -3,7 +3,13 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactNode,
+} from 'react';
 import phoneComplete from '@/assets/images/main/phone-complete.png';
 import phoneDesign from '@/assets/images/main/phone-design.png';
 import phoneFrame from '@/assets/images/main/phone-frame.png';
@@ -26,7 +32,7 @@ import {
 import styles from './SideProject.module.scss';
 
 // 폰 srcset 선택 기준 너비
-const PHONE_SIZES = `(min-width: ${IMAGE_WIDTH.phone.maxScreen}px) ${IMAGE_WIDTH.phone.max}px, (min-width: ${BREAKPOINT.tablet}px) ${IMAGE_WIDTH.phone.tabletViewport}vw, ${IMAGE_WIDTH.phone.mobileViewport}vw`;
+const PHONE_SIZES = `(min-width: ${BREAKPOINT.pc}px) ${IMAGE_WIDTH.phone.max}px, (min-width: ${BREAKPOINT.tablet}px) ${IMAGE_WIDTH.phone.tabletViewport}vw, ${IMAGE_WIDTH.phone.mobileViewport}vw`;
 // 단계별 폰 화면
 const SCREENS = Object.freeze([
   { src: phoneWireframe, alt: '와이어프레임 화면' },
@@ -45,12 +51,33 @@ const MIN_GAP = 0.001;
 const JUMP_GAP = 1.2;
 // 단계 클릭 시 전환 시간 ms
 const CLICK_DURATION = 700;
+// 다음 영역이 SideProject 아래쪽을 덮는 길이 px
+const NEXT_OVERLAP = 1;
+// 화면 아래쪽과 포커스된 요소 사이 간격 px
+const FOCUS_GAP = 16;
 
-export default function SideProject() {
+interface SideProjectProps {
+  // 고정된 동안 아래에 이어지는 영역
+  children: ReactNode;
+}
+
+// 남은 고정 거리 px
+function getScrollRest(section: HTMLElement, nextSections: HTMLElement) {
+  return Math.max(
+    0,
+    section.getBoundingClientRect().bottom -
+      nextSections.getBoundingClientRect().top -
+      NEXT_OVERLAP,
+  );
+}
+
+export default function SideProject({ children }: SideProjectProps) {
   // 현재 단계 순서
   const [activeIndex, setActiveIndex] = useState(0);
   // SideProject 영역
   const sectionRef = useRef<HTMLElement>(null);
+  // 다음 영역
+  const nextSectionsRef = useRef<HTMLDivElement>(null);
   // 단계 목록
   const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
   // 폰 화면 목록
@@ -234,95 +261,195 @@ export default function SideProject() {
     };
   }, []);
 
-  return (
-    <section ref={sectionRef} id="projects" className={styles['side-project']}>
-      <div className={styles.body}>
-        <h2 className={styles.label}>
-          <span className={styles['label-mark']} aria-hidden="true">
-            #
-          </span>
-          <span className={styles['label-text']}>SIDE PROJECT</span>
-        </h2>
-        <h3 className={styles.title}>{sideProject.title}</h3>
-        <p className={styles.description}>{sideProject.description}</p>
-        <dl className={styles.specs}>
-          {sideProject.specs.map((spec) => (
-            <div key={spec.term} className={styles.spec}>
-              <dt className={styles['spec-term']}>{spec.term}</dt>
-              <dd className={styles['spec-text']}>{spec.text}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className={styles.stage}>
-          <ol role="list" className={styles.steps}>
-            {sideProject.steps.map((step, index) => {
-              const isActive = index === activeIndex;
+  useEffect(() => {
+    const section = sectionRef.current;
+    const nextSections = nextSectionsRef.current;
 
-              return (
-                <li
-                  key={step}
-                  ref={(node) => {
-                    stepRefs.current[index] = node;
-                  }}
-                  className={[styles.step, isActive && styles['is-active']]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  <button
-                    type="button"
-                    className={styles['step-button']}
-                    aria-current={isActive ? 'step' : undefined}
-                    onClick={() => selectStepRef.current?.(index)}
-                  >
-                    {step}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <div className={styles.phone}>
-            <div className={styles.device}>
-              <div className={styles.screens}>
-                {SCREENS.map((screen, index) => (
-                  <Image
-                    key={screen.alt}
-                    ref={(node) => {
-                      screenRefs.current[index] = node;
-                    }}
-                    className={styles.screen}
-                    src={screen.src}
-                    alt={screen.alt}
-                    aria-hidden={index === activeIndex ? undefined : true}
-                    sizes={PHONE_SIZES}
-                    loading="eager"
-                  />
-                ))}
+    if (!section || !nextSections) return;
+
+    const [navigation] = performance.getEntriesByType(
+      'navigation',
+    ) as PerformanceNavigationTiming[];
+    // 주소의 id에 해당하는 요소
+    const target = document.getElementById(window.location.hash.slice(1));
+    // 예약된 requestAnimationFrame id
+    let frame = 0;
+
+    // 링크 이동 위치 계산용 남은 고정 거리 지정
+    const updateScrollRest = () => {
+      nextSections.style.setProperty(
+        '--sideproject-scroll-rest',
+        `${getScrollRest(section, nextSections)}px`,
+      );
+    };
+    // 페이지 로딩이 끝날 때까지 프레임마다 남은 고정 거리 갱신
+    const updateWhileLoading = () => {
+      updateScrollRest();
+
+      if (document.readyState !== 'complete') {
+        frame = window.requestAnimationFrame(updateWhileLoading);
+      }
+    };
+
+    updateWhileLoading();
+
+    // 주소로 처음 열었을 때 위치 보정, 새로 고침과 뒤로 가기 제외
+    if (navigation?.type === 'navigate' && nextSections.contains(target)) {
+      target?.scrollIntoView({ behavior: 'instant' });
+    }
+
+    document.addEventListener('click', updateScrollRest, true);
+
+    return () => {
+      document.removeEventListener('click', updateScrollRest, true);
+      window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  // 고정 중 화면 아래로 넘친 요소에 키보드 포커스 시 고정이 풀린 위치로 스크롤
+  const handleBodyFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const section = sectionRef.current;
+    const { currentTarget, target } = event;
+
+    if (!section || !target.matches(':focus-visible')) return;
+
+    const { length, moved } = getScroll(section);
+    // 고정이 풀릴 때까지 남은 거리 px
+    const scrollRest = length - moved;
+    // 고정 중 화면 아래로 넘친 길이 px
+    const overflow =
+      target.getBoundingClientRect().bottom -
+      currentTarget.getBoundingClientRect().top -
+      window.innerHeight;
+    const isSticky = getComputedStyle(currentTarget).position === 'sticky';
+
+    if (!isSticky || overflow <= 0 || scrollRest <= 0) return;
+
+    window.scrollBy({
+      top: scrollRest + overflow + FOCUS_GAP,
+      behavior: 'instant',
+    });
+  };
+  // 다음 영역의 화면 밖 요소에 키보드 포커스 시 해당 요소 위치로 스크롤
+  const handleNextFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const section = sectionRef.current;
+    const { currentTarget, target } = event;
+
+    if (!section || !target.matches(':focus-visible')) return;
+
+    const { top, bottom } = target.getBoundingClientRect();
+    const scrollRest = getScrollRest(section, currentTarget);
+
+    if ((top >= 0 && bottom <= window.innerHeight) || scrollRest === 0) return;
+
+    window.scrollBy({ top: scrollRest, behavior: 'instant' });
+    target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  };
+
+  return (
+    <div className={styles['pin-area']}>
+      <section
+        ref={sectionRef}
+        id="projects"
+        className={styles['side-project']}
+      >
+        <div className={styles.body} onFocus={handleBodyFocus}>
+          <h2 className={styles.label}>
+            <span className={styles['label-mark']} aria-hidden="true">
+              #
+            </span>
+            <span className={styles['label-text']}>SIDE PROJECT</span>
+          </h2>
+          <h3 className={styles.title}>{sideProject.title}</h3>
+          <p className={styles.description}>{sideProject.description}</p>
+          <dl className={styles.specs}>
+            {sideProject.specs.map((spec) => (
+              <div key={spec.term} className={styles.spec}>
+                <dt className={styles['spec-term']}>{spec.term}</dt>
+                <dd className={styles['spec-text']}>{spec.text}</dd>
               </div>
-              <Image
-                className={styles.frame}
-                src={phoneFrame}
-                alt=""
-                sizes={PHONE_SIZES}
-              />
-            </div>
-          </div>
-          <div className={styles.links}>
-            {sideProject.links.map((link) => (
-              <a
-                key={link.text}
-                className={styles.link}
-                href={link.href || undefined}
-                target={link.newWindow ? '_blank' : undefined}
-                rel={link.newWindow ? 'noopener' : undefined}
-                data-variant={link.variant}
-              >
-                <span className={styles['link-text']}>{link.text}</span>
-                {link.newWindow && <span className="sr-only"> 새 창 열림</span>}
-              </a>
             ))}
+          </dl>
+          <div className={styles.stage}>
+            <ol role="list" className={styles.steps}>
+              {sideProject.steps.map((step, index) => {
+                const isActive = index === activeIndex;
+
+                return (
+                  <li
+                    key={step}
+                    ref={(node) => {
+                      stepRefs.current[index] = node;
+                    }}
+                    className={[styles.step, isActive && styles['is-active']]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    <button
+                      type="button"
+                      className={styles['step-button']}
+                      aria-current={isActive ? 'step' : undefined}
+                      onClick={() => selectStepRef.current?.(index)}
+                    >
+                      {step}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+            <div className={styles.phone}>
+              <div className={styles.device}>
+                <div className={styles.screens}>
+                  {SCREENS.map((screen, index) => (
+                    <Image
+                      key={screen.alt}
+                      ref={(node) => {
+                        screenRefs.current[index] = node;
+                      }}
+                      className={styles.screen}
+                      src={screen.src}
+                      alt={screen.alt}
+                      aria-hidden={index === activeIndex ? undefined : true}
+                      sizes={PHONE_SIZES}
+                      loading="eager"
+                    />
+                  ))}
+                </div>
+                <Image
+                  className={styles.frame}
+                  src={phoneFrame}
+                  alt=""
+                  sizes={PHONE_SIZES}
+                />
+              </div>
+            </div>
+            <div className={styles.links}>
+              {sideProject.links.map((link) => (
+                <a
+                  key={link.text}
+                  className={styles.link}
+                  href={link.href || undefined}
+                  target={link.newWindow ? '_blank' : undefined}
+                  rel={link.newWindow ? 'noopener' : undefined}
+                  data-variant={link.variant}
+                >
+                  <span className={styles['link-text']}>{link.text}</span>
+                  {link.newWindow && (
+                    <span className="sr-only"> 새 창 열림</span>
+                  )}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
+      </section>
+      <div
+        ref={nextSectionsRef}
+        className={styles['next-sections']}
+        onFocus={handleNextFocus}
+      >
+        {children}
       </div>
-    </section>
+    </div>
   );
 }

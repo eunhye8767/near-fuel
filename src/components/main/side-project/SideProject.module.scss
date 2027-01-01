@@ -22,8 +22,8 @@
   @return calc((fn.rem(25) - ($arrive + $leave) * fn.rem(13)) / 2 + $blur);
 }
 
-@function -next-top($top, $height) {
-  @return calc($top + $height + fn.fluid(16, 24));
+@function -gnb-next($gap) {
+  @return calc(map.get(v.$gnb, 'top') + map.get(v.$gnb, 'height') + $gap);
 }
 
 @function -pin-height($steps-margin, $step-area, $phone-height) {
@@ -35,12 +35,18 @@
     exit-crossing calc($end + var(--sideproject-ease-length));
 }
 
-@mixin -pin {
+@mixin -ease-support {
+  @supports (animation-timeline: view()) and (timeline-scope: none) {
+    @content;
+  }
+}
+
+@mixin -pin($top: var(--sideproject-pin-top)) {
   position: sticky;
-  top: calc(var(--sideproject-pin-top) + var(--sideproject-ease-length));
+  top: calc($top + var(--sideproject-ease-length));
   margin-bottom: calc(var(--sideproject-ease-length) * 2 * -1);
 
-  @supports (animation-timeline: view()) {
+  @include -ease-support {
     animation:
       pin-in 1s cubic-bezier(0.333, 0.667, 0.667, 1) forwards,
       pin-out 1s cubic-bezier(0.333, 0, 0.667, 0.333) forwards;
@@ -68,16 +74,14 @@ $-base: (
   'screen-width': 492,
   'screen-height': 1064,
   'screen-radius': 56,
-  'phone-width': fn.fluid(280, 440),
-  'menu-bottom': -next-top(map.get(v.$gnb, 'top'), map.get(v.$gnb, 'height')),
-  'label-top': calc(
-      map.get(v.$gnb, 'top') + map.get(v.$gnb, 'height') + fn.rem(8)
-    ),
+  'menu-bottom': -gnb-next(fn.fluid(16, 24)),
+  'phone-top': -gnb-next(fn.rem(16)),
+  'group-margin-top': fn.rem(48),
   'step-area': calc(
       var(--sideproject-step-height) + var(--sideproject-phone-margin-top)
     ),
   'pin-bottom': calc(var(--sideproject-pin-top) + var(--sideproject-pin-height)),
-  'ease-gap': calc(var(--sideproject-ease-length) / 4),
+  'next-overlap': 1px,
   'align': (
     'default': center,
     'pc': left,
@@ -85,24 +89,15 @@ $-base: (
   'body-areas': (
     'default': "'label' 'title' 'description' 'specs' 'stage'",
     'pc':
-      "'phone label' 'phone title' 'phone description' 'phone steps' 'phone specs' 'phone links'",
+      "'phone .' 'phone label' 'phone title' 'phone description' 'phone steps' 'phone specs' 'phone links' 'phone .'",
   ),
   'label-justify': (
     'default': center,
     'pc': flex-start,
   ),
-  'label-margin-top': fn.fluid-height(76, 246),
-  'steps-margin-top': (
-    'default': fn.fluid(40, 72),
-    'pc': fn.fluid-height(48, 92),
-  ),
-  'specs-margin-top': (
-    'default': fn.fluid(28, 88),
-    'pc': fn.fluid-height(48, 88),
-  ),
   'phone-margin-top': (
     'default': fn.fluid(28, 40),
-    'pc': fn.fluid-height(64, 120),
+    'pc': 0,
   ),
   'links-grid-area': (
     'default': phone,
@@ -132,6 +127,15 @@ $-base: (
 $-base: map.merge(
   $-base,
   (
+    'visible-ratio': map.get($-base, 'frame-ratio') * 0.88,
+    'label-area': calc(
+        map.get($-base, 'menu-bottom') + map.get($-base, 'label-size')
+      ),
+  )
+);
+$-base: map.merge(
+  $-base,
+  (
     'device-height': calc(
         map.get($-base, 'device-width') * map.get($-base, 'frame-ratio')
       ),
@@ -142,20 +146,21 @@ $-base: map.merge(
       ),
     'step-padding': fn.rem(map.get($-base, 'dot-area') + 10),
     'phone-max-height': calc(
-        map.get($-base, 'phone-width') * map.get($-base, 'frame-ratio') * 0.88
+        var(--sideproject-phone-width) * map.get($-base, 'visible-ratio')
       ),
-    'label-area': calc(
-        map.get($-base, 'menu-bottom') + map.get($-base, 'label-size')
-      ),
-    'steps-top': -next-top(
-        map.get($-base, 'menu-bottom'),
-        map.get($-base, 'label-size')
-      ),
+    'steps-top': calc(map.get($-base, 'label-area') + fn.fluid(24, 32)),
     'pin-end': calc(100% - map.get($-base, 'pin-bottom')),
     'body-columns': (
       'default': minmax(0, 1fr),
-      'pc': fn.fluid(240, 520, $max-width: map.get($-base, 'fluid-max-width'))
-        1fr,
+      'pc': var(--sideproject-phone-width) 1fr,
+    ),
+    'steps-margin-top': (
+      'default': fn.fluid(40, 72),
+      'pc': map.get($-base, 'group-margin-top'),
+    ),
+    'specs-margin-top': (
+      'default': fn.fluid(28, 88),
+      'pc': map.get($-base, 'group-margin-top'),
     ),
     'steps-columns': (
       'default': repeat(3, 1fr),
@@ -171,12 +176,8 @@ $-base: map.merge(
   $-base,
   (
     'step-leading': calc(map.get($-base, 'step-font-size') * 1.4),
-    'phone-height': min(
-        map.get($-base, 'phone-max-height'),
-        max(
-          fn.rem(240),
-          100lvh - map.get($-base, 'steps-top') - map.get($-base, 'step-area')
-        )
+    'phone-area': calc(
+        100lvh - map.get($-base, 'steps-top') - map.get($-base, 'step-area')
       ),
   )
 );
@@ -191,29 +192,40 @@ $-base: map.merge(
           map.get($-base, 'step-padding') + map.get($-base, 'step-leading')
         ),
     ),
-    'pin-height': (
-      'default': -pin-height(
-          var(--sideproject-steps-margin-top),
-          map.get($-base, 'step-area'),
-          map.get($-base, 'phone-height')
+    'phone-width': (
+      'default': min(
+          100vw - var(--sideproject-body-padding-x) * 2,
+          max(
+            fn.rem(280),
+            map.get($-base, 'phone-area') / map.get($-base, 'visible-ratio')
+          )
         ),
-      'pc': fn.fluid-height(768, 1100),
+      'pc': fn.fluid(330, 390, $max-width: 1920),
     ),
+    'phone-height': min(
+        map.get($-base, 'phone-max-height'),
+        max(fn.rem(240), map.get($-base, 'phone-area'))
+      ),
     'pin-top': (
       'default': calc(
-          max(
-              map.get($-base, 'steps-top'),
-              100lvh - map.get($-base, 'step-area') - map.get(
-                  $-base,
-                  'phone-max-height'
-                )
-            ) - var(--sideproject-steps-margin-top)
+          map.get($-base, 'steps-top') - var(--sideproject-steps-margin-top)
         ),
-      'pc': max(
-          100svh - var(--sideproject-pin-height),
-          map.get($-base, 'label-top') - var(--sideproject-label-margin-top)
-        ),
+      'pc': 0px,
     ),
+  )
+);
+$-base: map.set(
+  $-base,
+  'pin-height',
+  (
+    'default': -pin-height(
+        var(--sideproject-steps-margin-top),
+        map.get($-base, 'step-area'),
+        map.get($-base, 'phone-height')
+      ),
+    'pc': calc(
+        map.get($-base, 'phone-top') + map.get($-base, 'phone-max-height')
+      ),
   )
 );
 
@@ -226,7 +238,7 @@ $-base: map.merge(
 }
 
 @layer components {
-  .side-project {
+  .pin-area {
     --sideproject-body-padding-x: #{map.get(v.$screen-padding-x, 'mobile')};
     --sideproject-align: #{map.get($-base, 'align', 'default')};
     --sideproject-body-areas: #{map.get($-base, 'body-areas', 'default')};
@@ -247,6 +259,7 @@ $-base: map.merge(
         'phone-margin-top',
         'default'
       )};
+    --sideproject-phone-width: #{map.get($-base, 'phone-width', 'default')};
     --sideproject-links-grid-area: #{map.get(
         $-base,
         'links-grid-area',
@@ -273,17 +286,23 @@ $-base: map.merge(
         'link-text-color',
         'default'
       )};
+    --sideproject-scroll-rest: var(--sideproject-scroll-length);
 
-    overflow: clip;
-    background: map.get(color.$main, 'blue');
+    &::after {
+      display: block;
+      height: calc(
+        var(--sideproject-scroll-length) + var(--sideproject-ease-length) * 2
+      );
+      content: '';
+    }
 
     @media (prefers-reduced-motion: no-preference) {
       --sideproject-scroll-length: 310svh;
 
-      @supports (animation-timeline: view()) {
+      @include -ease-support {
         --sideproject-ease-length: 30svh;
 
-        view-timeline: --sideproject-view;
+        timeline-scope: --sideproject-view;
       }
     }
 
@@ -298,7 +317,6 @@ $-base: map.merge(
       --sideproject-body-areas: #{map.get($-base, 'body-areas', 'pc')};
       --sideproject-body-columns: #{map.get($-base, 'body-columns', 'pc')};
       --sideproject-label-justify: #{map.get($-base, 'label-justify', 'pc')};
-      --sideproject-label-margin-top: #{map.get($-base, 'label-margin-top')};
       --sideproject-steps-margin-top: #{map.get(
           $-base,
           'steps-margin-top',
@@ -314,14 +332,48 @@ $-base: map.merge(
           'phone-margin-top',
           'pc'
         )};
+      --sideproject-phone-width: #{map.get($-base, 'phone-width', 'pc')};
       --sideproject-links-grid-area: #{map.get($-base, 'links-grid-area', 'pc')};
       --sideproject-steps-columns: #{map.get($-base, 'steps-columns', 'pc')};
       --sideproject-dot-left: #{map.get($-base, 'dot-left', 'pc')};
       --sideproject-pin-height: #{map.get($-base, 'pin-height', 'pc')};
       --sideproject-pin-top: #{map.get($-base, 'pin-top', 'pc')};
+    }
+  }
 
+  .side-project {
+    overflow: clip;
+    background: map.get(color.$main, 'blue');
+
+    @media (prefers-reduced-motion: no-preference) {
+      @include -ease-support {
+        view-timeline: --sideproject-view;
+      }
+    }
+
+    @include mx.pc {
       height: calc(
         var(--sideproject-pin-height) + var(--sideproject-scroll-length)
+      );
+    }
+  }
+
+  .next-sections {
+    margin-top: calc(
+      var(--sideproject-scroll-length) * -1 - map.get($-base, 'next-overlap')
+    );
+
+    > * {
+      scroll-margin-top: calc(var(--sideproject-scroll-rest) * -1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      position: relative;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @include -pin(
+        calc(map.get($-base, 'pin-bottom') - map.get($-base, 'next-overlap'))
       );
     }
   }
@@ -345,9 +397,10 @@ $-base: map.merge(
     }
 
     @include mx.pc {
-      grid-template-rows: repeat(5, auto) 1fr;
+      grid-template-rows: 1fr repeat(6, auto) 1fr;
       gap: 0 fn.fluid(24, 80, $max-width: map.get($-base, 'fluid-max-width'));
       height: var(--sideproject-pin-height);
+      padding-top: map.get($-base, 'phone-top');
 
       @media (prefers-reduced-motion: no-preference) {
         @include -pin;
@@ -409,7 +462,7 @@ $-base: map.merge(
           );
         }
 
-        @supports (animation-timeline: view()) {
+        @include -ease-support {
           animation: label-out 1s cubic-bezier(0.333, 0, 0.667, 0.333) forwards;
           animation-timeline: --sideproject-view;
           animation-range: -pin-range(map.get($-base, 'pin-end'));
@@ -425,7 +478,6 @@ $-base: map.merge(
 
     @include mx.pc {
       grid-area: label;
-      margin-top: var(--sideproject-label-margin-top);
     }
   }
 
@@ -619,15 +671,12 @@ $-base: map.merge(
   .phone {
     grid-area: phone;
     margin-top: var(--sideproject-phone-margin-top);
-    margin-bottom: calc(map.get($-base, 'ease-gap') * -1);
     overflow: hidden;
 
     @include mx.tablet-max {
-      width: map.get($-base, 'phone-width');
+      width: var(--sideproject-phone-width);
       max-width: 100%;
-      height: calc(
-        map.get($-base, 'phone-height') + map.get($-base, 'ease-gap')
-      );
+      height: map.get($-base, 'phone-height');
     }
   }
 
@@ -697,11 +746,14 @@ $-base: map.merge(
 
     @include mx.tablet-max {
       align-self: end;
-      margin-bottom: calc(map.get($-base, 'pin-bottom') - 100svh + fn.rem(16));
+      margin-bottom: max(
+        fn.rem(16),
+        map.get($-base, 'pin-bottom') - 100svh + fn.rem(16)
+      );
     }
 
     @include mx.pc {
-      margin-top: fn.fluid-height(36, 56);
+      margin-top: map.get($-base, 'group-margin-top');
     }
   }
 

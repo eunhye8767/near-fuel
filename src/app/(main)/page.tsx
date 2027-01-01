@@ -20,9 +20,10 @@ export default function Home() {
         <main>
           <Hero />
           <About />
-          <SideProject />
-          <Archive />
-          <Contact />
+          <SideProject>
+            <Archive />
+            <Contact />
+          </SideProject>
         </main>
         <Footer />
       </div>

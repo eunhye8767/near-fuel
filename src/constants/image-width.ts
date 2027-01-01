@@ -18,13 +18,11 @@ export const IMAGE_WIDTH = Object.freeze({
   },
   phone: {
     // 폰 최대 너비 px
-    max: 520,
-    // 폰이 최대 너비에 도달하는 화면 너비 px
-    maxScreen: 1280,
-    // 768 이상 폰 너비의 화면 너비 비율 vw
-    tabletViewport: 50,
+    max: 390,
+    // 768 이상 1023 이하 폰 너비의 화면 너비 비율 vw
+    tabletViewport: 62,
     // 768 미만 폰 너비의 화면 너비 비율 vw
-    mobileViewport: 74,
+    mobileViewport: 92,
   },
   archive: {
     // 1024 이상 카드 너비 px
