@@ -647,6 +647,7 @@ $-base: map.set(
 
   .device {
     position: relative;
+    user-select: none;
   }
 
   .screens {

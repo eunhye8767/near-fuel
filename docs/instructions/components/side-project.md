@@ -35,8 +35,8 @@ div.pin-area
 │     ├ div.phone
 │     │ └ div.device
 │     │   ├ div.screens
-│     │   │ └ Image.screen, 3번 반복
-│     │   └ Image.frame src/assets/images/main/phone-frame.png alt=""
+│     │   │ └ Image.screen draggable={false}, 3번 반복
+│     │   └ Image.frame src/assets/images/main/phone-frame.png alt="" draggable={false}
 │     └ div.links
 │       ├ a.link target="_blank" rel="noopener"
 │       │ ├ span.link-text 스토리북
@@ -96,7 +96,7 @@ div.pin-area
 | specs | grid, 간격 12, 위 여백 --sideproject-specs-margin-top |
 | spec-text | white-space pre-line |
 | phone | 위 여백 --sideproject-phone-margin-top, overflow hidden |
-| device | position relative, 높이는 frame 이미지 비율 872:1832 |
+| device | position relative, 높이는 frame 이미지 비율 872:1832, user-select none |
 | screens | position absolute, device 너비 520 기준 left 14, top 14, width 492, height 1064, 모서리 56을 device와 screens 크기 대비 백분율로 작성, overflow hidden |
 | screen | position absolute, inset 0, 너비와 높이 100%, translate --sideproject-screen-shift * 100% 0, filter brightness(1 - --sideproject-screen-dim * 0.3) |
 | frame | position relative |

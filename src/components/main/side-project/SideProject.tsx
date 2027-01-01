@@ -533,6 +533,7 @@ export default function SideProject({ children }: SideProjectProps) {
                       aria-hidden={index === activeIndex ? undefined : true}
                       sizes={PHONE_SIZES}
                       loading="eager"
+                      draggable={false}
                     />
                   ))}
                 </div>
@@ -541,6 +542,7 @@ export default function SideProject({ children }: SideProjectProps) {
                   src={phoneFrame}
                   alt=""
                   sizes={PHONE_SIZES}
+                  draggable={false}
                 />
               </div>
             </div>
