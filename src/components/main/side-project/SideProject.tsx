@@ -132,6 +132,11 @@ export default function SideProject({ children }: SideProjectProps) {
     let isBodyPinned = false;
     // 마지막으로 지정한 감속 값
     let easeValues: EaseValues | null = null;
+    // 마지막으로 확인한 SideProject 크기 px
+    let size = { width: 0, height: 0 };
+    // 마지막으로 보던 영역과 영역 안 위치, 고정 시작 전에는 px, 그 외에는 비율
+    let view: { element: Element; position: number; isOffset: boolean } | null =
+      null;
 
     // 스크롤 위치에 맞춰 고정 영역, 다음 영역, label 이동
     const updateEase = () => {
@@ -198,8 +203,87 @@ export default function SideProject({ children }: SideProjectProps) {
       pinRef.current = getPinValues(section);
       updateEase();
     };
-    // SideProject와 앞뒤 영역 크기 변경 시 감속 다시 적용
-    const observer = new ResizeObserver(resetEase);
+    // SideProject 크기 변경 여부
+    const isResized = () => {
+      const { width, height } = section.getBoundingClientRect();
+
+      return width !== size.width || height !== size.height;
+    };
+    // 보던 영역과 위치 저장, 크기 변경 직후의 스크롤 제외
+    const saveView = () => {
+      if (isResized()) return;
+
+      const center = window.innerHeight / 2;
+      const { length, moved } = getScroll(section, pinRef.current);
+      const visible = [section, ...nextSections.children].findLast(
+        (target) => target.getBoundingClientRect().top <= center,
+      );
+      // 고정이 풀리기 전에는 SideProject 기준
+      const element = visible && moved < length ? section : visible;
+
+      if (!element) {
+        view = null;
+        return;
+      }
+
+      const { top, height } = element.getBoundingClientRect();
+      const isOffset = length > 0 && moved < 0;
+      const isPinned = element === section && length > 0;
+
+      view = {
+        element,
+        position: isOffset
+          ? center - top
+          : isPinned
+            ? moved / length
+            : (center - top) / height,
+        isOffset,
+      };
+    };
+    // 크기 변경 전에 보던 영역과 위치로 스크롤
+    const restoreView = () => {
+      if (!isResized()) return;
+
+      const sectionRect = section.getBoundingClientRect();
+
+      size = { width: sectionRect.width, height: sectionRect.height };
+
+      if (!view) return;
+
+      const { element, position, isOffset } = view;
+      const { length, moved } = getScroll(section, pinRef.current);
+
+      if (element === section && length > 0 && !isOffset) {
+        window.scrollBy({
+          top: position * length - moved,
+          behavior: 'instant',
+        });
+        updateEase();
+        return;
+      }
+
+      // 감속이 끝날 때까지 남은 거리 px
+      const scrollRest = length - moved + pinRef.current.ease;
+
+      if (element !== section && scrollRest > 0) {
+        window.scrollBy({ top: scrollRest, behavior: 'instant' });
+        updateEase();
+      }
+
+      const { top, height } = element.getBoundingClientRect();
+      const offset = isOffset ? position : height * position;
+
+      window.scrollBy({
+        top: top + offset - window.innerHeight / 2,
+        behavior: 'instant',
+      });
+      updateEase();
+    };
+    // SideProject와 앞뒤 영역 크기 변경 시 감속과 보던 위치 다시 적용
+    const observer = new ResizeObserver(() => {
+      resetEase();
+      restoreView();
+    });
 
     updateEaseRef.current = updateEase;
     resetEase();
@@ -207,12 +291,14 @@ export default function SideProject({ children }: SideProjectProps) {
       if (element) observer.observe(element);
     });
     window.addEventListener('scroll', updateEase, { passive: true });
+    window.addEventListener('scroll', saveView, { passive: true });
     reducedMotion.addEventListener('change', resetEase);
 
     return () => {
       updateEaseRef.current = null;
       observer.disconnect();
       window.removeEventListener('scroll', updateEase);
+      window.removeEventListener('scroll', saveView);
       reducedMotion.removeEventListener('change', resetEase);
       clearEase();
       clearPinSpace();

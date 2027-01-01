@@ -211,6 +211,8 @@ div.pin-area
 - translate를 부모의 CSS 변수로 지정 금지: 하위 전체 스타일을 다시 계산해 끊김 발생
 - 길이 조회: --sideproject-scroll-length, --sideproject-ease-length, --sideproject-pin-top, --sideproject-pin-height는 마운트, side-project와 next-sections와 About의 크기 변경, 동작 줄이기 설정 변경 시에만 getComputedStyle로 읽어 pinRef에 보관
 - 크기 변경: 지정한 translate와 --sideproject-label-fade-height를 지우고 이동 대상을 다시 구분한 뒤 --sideproject-pin-space, About의 고정, 감속 값 순서로 다시 계산
+- 보던 위치 저장: 스크롤할 때 영역과 위치 저장, 고정이 시작되기 전에는 SideProject 위쪽부터 화면 세로 가운데까지의 px, 고정 중에는 고정 거리 비율, 그 뒤에는 화면 세로 가운데에 있는 영역의 높이 비율
+- 보던 위치 복원: SideProject 크기가 바뀌면 감속을 다시 계산한 뒤 저장한 영역에서 저장한 px이나 비율로 스크롤, 다음 영역이나 About의 높이만 바뀌면 실행하지 않음
 - effect 순서: 다른 effect가 pinRef의 값을 사용하므로 감속 effect를 가장 앞에 작성
 - overflow clip: side-project에만 작성, 스크롤 영역을 만들지 않아 안쪽 position sticky 유지, pin-area에 overflow 작성 금지
 
