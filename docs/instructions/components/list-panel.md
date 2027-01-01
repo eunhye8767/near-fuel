@@ -28,7 +28,10 @@
 | onRefresh | () => void | 필수 | 새로고침 클릭 시 실행 |
 | onLocate | () => void | 필수 | 현재 위치로 이동 클릭 시 실행 |
 | onHeightChange | (height: number, isDragging: boolean) => void | 없음 | 시트 높이 px, 처음 표시와 높이 변경 시 실행, 손잡이가 화면에 출력되지 않으면 실행 안 함 |
+| ref | Ref<ListPanelHandle> | 없음 | 지도 위에 겹쳐 표시하는 버튼 요소 조회 |
 
+- ListPanelHandle: getCovers(), div.location과 button.toggle 요소 반환, ListPanel.tsx에서 export
+- ref: React 19 prop으로 전달, useImperativeHandle로 연결
 - Station: id와 StationItem의 name, distance, address, value, href
 - FilterChipItem, StationItem 항목 타입: 각 컴포넌트 파일에서 export한 타입 사용
 

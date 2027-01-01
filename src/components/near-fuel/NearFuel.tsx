@@ -7,7 +7,9 @@ import { useImmer } from 'use-immer';
 import CapsuleButton from '@/components/button/CapsuleButton';
 import Empty from '@/components/empty/Empty';
 import type { FilterChipItem } from '@/components/filter-chip/FilterChip';
-import ListPanel from '@/components/list-panel/ListPanel';
+import ListPanel, {
+  type ListPanelHandle,
+} from '@/components/list-panel/ListPanel';
 import Map, {
   type MapHandle,
   type MapItem,
@@ -188,7 +190,9 @@ function getEmptyTitle(
 }
 
 export default function NearFuel() {
+  const listPanelRef = useRef<ListPanelHandle>(null);
   const mapRef = useRef<MapHandle>(null);
+  const addressRef = useRef<HTMLDivElement>(null);
   const [state, updateState] = useImmer(INITIAL_STATE);
   // 바텀 시트 상태
   const [panel, setPanel] = useState({ height: 0, dragging: false });
@@ -229,10 +233,17 @@ export default function NearFuel() {
     });
   };
 
+  // 마커를 가리는 지도 위 버튼 요소 목록
+  const getCovers = () => [
+    addressRef.current,
+    ...(listPanelRef.current?.getCovers() ?? []),
+  ];
+
   return (
     <main className={styles.nearfuel}>
       <h1 className="sr-only">내 주변 {name}</h1>
       <ListPanel
+        ref={listPanelRef}
         title={
           <PageTitle
             area="my"
@@ -273,8 +284,9 @@ export default function NearFuel() {
           panelHeight={panel.height}
           panelDragging={panel.dragging}
           panelWidth={LIST_PANEL_WIDTH}
+          getCovers={getCovers}
         />
-        <div className={styles.address}>
+        <div ref={addressRef} className={styles.address}>
           <CapsuleButton variant="address">{ADDRESS}</CapsuleButton>
         </div>
       </div>

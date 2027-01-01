@@ -6,12 +6,14 @@ import {
   useEffect,
   useEffectEvent,
   useId,
+  useImperativeHandle,
   useRef,
   useState,
   type CSSProperties,
   type FocusEvent,
   type PointerEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 import CircleButton from '@/components/button/CircleButton';
 import FilterChip, {
@@ -38,6 +40,11 @@ interface Station extends Pick<
   id: string;
 }
 
+export interface ListPanelHandle {
+  // 지도 위에 겹쳐 표시하는 현재 위치로 이동, PC 토글 버튼 요소 반환
+  getCovers: () => (HTMLElement | null)[];
+}
+
 interface ListPanelProps {
   // PageTitle
   title: ReactNode;
@@ -61,6 +68,7 @@ interface ListPanelProps {
   onLocate: () => void;
   // 바텀 시트 높이 변경 콜백
   onHeightChange?: (height: number, isDragging: boolean) => void;
+  ref?: Ref<ListPanelHandle>;
 }
 
 const PANEL_LABEL = '목록 패널';
@@ -125,6 +133,7 @@ export default function ListPanel({
   onRefresh,
   onLocate,
   onHeightChange,
+  ref,
 }: ListPanelProps) {
   const sheetId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -165,6 +174,10 @@ export default function ListPanel({
     onClosedChange: setIsClosed,
   });
   const labels = TARGET_LABELS[target];
+
+  useImperativeHandle(ref, () => ({
+    getCovers: () => [locationRef.current, toggleRef.current],
+  }));
 
   const revealSelected = useEffectEvent((id: string) => {
     const container = scrollRef.current;

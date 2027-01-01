@@ -108,6 +108,8 @@ main.nearfuel
 - 바텀 시트: onHeightChange 값을 Map의 panelHeight, panelDragging에 전달
 - PC: Map의 panelWidth에 LIST_PANEL_WIDTH 전달, 패널을 접어도 같은 값 유지
 - 현재 위치로 이동: Map ref의 moveToCenter 실행
+- 마커를 가리는 요소: 주소 버튼 div.address, 현재 위치로 이동 버튼 div.location, PC 여닫기 버튼 button.toggle
+- 마커를 가리는 요소 전달: div.address와 ListPanel ref의 getCovers 결과를 합쳐 Map의 getCovers에 전달
 
 ## 스타일
 | 대상 | 값 |

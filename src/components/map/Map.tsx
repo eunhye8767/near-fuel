@@ -60,6 +60,8 @@ interface MapProps extends Partial<MapLevel> {
   panelDragging?: boolean;
   // 왼쪽 패널 너비 px
   panelWidth?: number;
+  // 지도 위에 겹쳐 표시하는 요소 목록 반환
+  getCovers?: () => (HTMLElement | null)[];
   // 사용자 드래그 이동 후 보이는 영역 가운데 좌표 전달
   onMove?: (center: Coords) => void;
   onError?: () => void;
@@ -78,6 +80,12 @@ const PC_QUERY = `(min-width: ${BREAKPOINT.pc}px)`;
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 // ListPanel 높이 전환 시간 ms
 const PANEL_TRANSITION = 300;
+// 마커 좌표에서 말풍선 위쪽까지 높이 px
+const MARKER_TOP = 58;
+// 마커 좌표에서 원 아래쪽까지 높이 px
+const MARKER_BOTTOM = 14;
+// 지도 위 요소와 말풍선 사이 간격 px
+const COVER_GAP = 8;
 
 function subscribePc(onChange: () => void) {
   const query = window.matchMedia(PC_QUERY);
@@ -94,6 +102,16 @@ function toLatLng({ lat, lng }: Coords) {
 // 동작 줄이기 미설정 여부
 function isSmoothMove() {
   return !window.matchMedia(REDUCED_MOTION).matches;
+}
+
+// 지도 위 요소와 마커 영역의 겹침 여부
+function isCovered(marker: DOMRect, cover: DOMRect) {
+  return (
+    marker.left < cover.right &&
+    marker.right > cover.left &&
+    marker.top < cover.bottom &&
+    marker.bottom > cover.top
+  );
 }
 
 // 지도 내용을 화면에서 지정한 px만큼 이동
@@ -128,6 +146,7 @@ export default function Map({
   panelHeight = 0,
   panelDragging = false,
   panelWidth = 0,
+  getCovers,
   onMove,
   onError,
   ref,
@@ -206,11 +225,48 @@ export default function Map({
       );
   };
 
-  // 좌표를 보이는 영역 가운데로 이동
+  // 화면에 출력된 지도 위 요소의 영역 목록
+  const getCoverRects = () =>
+    (getCovers?.() ?? []).flatMap((cover) => {
+      const rect = cover?.getBoundingClientRect();
+
+      return rect && rect.width > 0 && rect.height > 0 ? [rect] : [];
+    });
+
+  // 이동할 마커 좌표의 세로 위치, .map 위쪽 기준 px
+  const getMarkerY = () => {
+    const area = getVisibleArea();
+    const x = (area.left + area.right) / 2;
+    const y = (area.top + area.bottom) / 2;
+    const origin = rootRef.current?.getBoundingClientRect();
+
+    if (!origin) return y;
+
+    // 보이는 영역 가로 가운데의 위쪽을 가리는 요소의 아래쪽 값 목록
+    const bottoms = getCoverRects()
+      .filter(
+        (rect) =>
+          rect.left - origin.left <= x &&
+          rect.right - origin.left >= x &&
+          rect.bottom - origin.top < y,
+      )
+      .map((rect) => rect.bottom - origin.top);
+
+    if (bottoms.length === 0) return y;
+
+    return Math.min(
+      Math.max(y, Math.max(...bottoms) + COVER_GAP + MARKER_TOP),
+      area.bottom - MARKER_BOTTOM,
+    );
+  };
+
+  // 좌표를 보이는 영역 가로 가운데로 이동
   const moveToCoords = (
     target: kakao.maps.Map,
     coords: Coords,
     smooth: boolean,
+    // .map 위쪽 기준 세로 위치 px, 기본값 보이는 영역 세로 가운데
+    y?: number,
   ) => {
     const canvas = canvasRef.current;
 
@@ -226,7 +282,7 @@ export default function Map({
       target,
       canvas,
       (area.left + area.right) / 2 - point.x,
-      (area.top + area.bottom) / 2 - point.y,
+      (y ?? (area.top + area.bottom) / 2) - point.y,
       smooth,
     );
   };
@@ -241,16 +297,16 @@ export default function Map({
     moveToCoords(target, coords, smooth);
   };
 
-  // 기준 위치 적용 후 선택한 마커를 보이는 영역 가운데로 이동
+  // 기준 위치 적용 후 선택한 마커를 보이는 위치로 이동
   const moveToInitialPosition = (target: kakao.maps.Map) => {
     const marker = markers.find((item) => item.id === selectedId);
 
     moveToVisibleCenter(target, center, false);
 
-    if (marker) moveToCoords(target, marker, false);
+    if (marker) moveToCoords(target, marker, false, getMarkerY());
   };
 
-  // 마커 전체가 보이는 영역 안에 있는지 여부
+  // 마커 전체가 지도 위 요소에 가려지지 않고 보이는 영역 안에 있는지 여부
   const isMarkerVisible = (id: string) => {
     const root = rootRef.current;
     const element = markerRefs.current.get(id);
@@ -260,23 +316,23 @@ export default function Map({
     const area = getVisibleArea();
     const origin = root.getBoundingClientRect();
     const rect = element.getBoundingClientRect();
-
-    return (
+    const isInArea =
       rect.width > 0 &&
       rect.left - origin.left >= area.left &&
       rect.right - origin.left <= area.right &&
       rect.top - origin.top >= area.top &&
-      rect.bottom - origin.top <= area.bottom
-    );
+      rect.bottom - origin.top <= area.bottom;
+
+    return isInArea && !getCoverRects().some((cover) => isCovered(rect, cover));
   };
 
-  // 가려졌거나 영역 밖인 마커를 보이는 영역 가운데로 이동
+  // 가려졌거나 영역 밖인 마커를 보이는 위치로 이동
   const revealMarker = (id: string) => {
     const marker = markers.find((item) => item.id === id);
 
     if (!map || !marker || isMarkerVisible(id)) return;
 
-    moveToCoords(map, marker, isSmoothMove());
+    moveToCoords(map, marker, isSmoothMove(), getMarkerY());
   };
 
   useImperativeHandle(ref, () => ({
