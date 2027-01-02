@@ -14,6 +14,7 @@ import phoneComplete from '@/assets/images/main/phone-complete.png';
 import phoneDesign from '@/assets/images/main/phone-design.png';
 import phoneFrame from '@/assets/images/main/phone-frame.png';
 import phoneWireframe from '@/assets/images/main/phone-wireframe.png';
+import InlineScript from '@/components/InlineScript';
 import { BREAKPOINT } from '@/constants/breakpoint';
 import { IMAGE_WIDTH } from '@/constants/image-width';
 import sideProject from '@/data/side-project.json';
@@ -57,6 +58,31 @@ const JUMP_GAP = 1.2;
 const CLICK_DURATION = 700;
 // 다음 영역이 SideProject 아래쪽을 덮는 길이 px
 const NEXT_OVERLAP = 1;
+// 하이드레이션 전 위치 보정 스크립트
+const SCROLL_REST_SCRIPT = `(() => {
+  const section = document.getElementById('projects');
+  const next = section?.nextElementSibling;
+  const target = document.getElementById(location.hash.slice(1));
+  const [navigation] = performance.getEntriesByType('navigation');
+
+  if (!next || !next.contains(target) || navigation?.type !== 'navigate') return;
+
+  const setRest = () => {
+    const rest =
+      section.getBoundingClientRect().bottom -
+      next.getBoundingClientRect().top - ${NEXT_OVERLAP};
+
+    next.style.setProperty('--sideproject-scroll-rest', Math.max(0, rest) + 'px');
+  };
+  const update = () => {
+    setRest();
+    if (document.readyState !== 'complete') requestAnimationFrame(update);
+  };
+
+  setRest();
+  target.scrollIntoView({ behavior: 'instant' });
+  update();
+})();`;
 // 화면 아래쪽과 포커스된 요소 사이 간격 px
 const FOCUS_GAP = 16;
 
@@ -719,9 +745,11 @@ export default function SideProject({ children }: SideProjectProps) {
         ref={nextSectionsRef}
         className={styles['next-sections']}
         onFocus={handleNextFocus}
+        suppressHydrationWarning
       >
         {children}
       </div>
+      <InlineScript html={SCROLL_REST_SCRIPT} />
     </div>
   );
 }

@@ -5,7 +5,7 @@
 - 시안: docs/design/portfolio-main-design.zip의 portfolio-pc.html, 파란 영역의 SIDE PROJECT
 - 파일: src/components/main/side-project/SideProject.tsx, motion.ts, SideProject.module.scss, SideProject.stories.tsx
 - 데이터: src/data/side-project.json
-- 사용 컴포넌트: next/image
+- 사용 컴포넌트: InlineScript, next/image
 - layer: components
 - 작성 범위: 스크롤 고정과 감속, 다음 영역 연결, 스크롤에 따른 단계와 폰 화면 전환, 단계 클릭, 메뉴 이동과 키보드 이동, 동작 줄이기
 
@@ -43,8 +43,9 @@ div.pin-area
 │       │ └ span.sr-only 새 창 열림
 │       └ a.link data-variant="secondary"
 │         └ span.link-text 웹사이트
-└ div.next-sections
-  └ children
+├ div.next-sections
+│ └ children
+└ InlineScript src/components/InlineScript.tsx
 ```
 
 | 순서 | screen 이미지 | alt |
@@ -300,6 +301,7 @@ div.pin-area
 - 메뉴 이동: document의 click을 캡처 단계에서 받아 링크 이동 전에 남은 고정 거리를 next-sections의 --sideproject-scroll-rest에 px로 지정
 - 페이지 로딩 중 이동: 브라우저가 로딩이 끝날 때까지 주소의 id 위치로 이동을 반복하므로 링크 클릭과 주소의 id로 처음 열기에서 프레임마다 --sideproject-scroll-rest 갱신
 - 주소의 id로 처음 열기: navigation type이 navigate이고 해당 요소가 next-sections 안에 있으면 마운트 시 --sideproject-scroll-rest를 지정하고 scrollIntoView 실행
+- 하이드레이션 전 위치 보정: InlineScript로 첫 화면을 그리기 전에 --sideproject-scroll-rest를 지정하고 scrollIntoView를 한 번 실행, 로딩이 끝날 때까지 프레임마다 --sideproject-scroll-rest 갱신, 조건은 주소의 id로 처음 열기와 동일
 - 새로 고침과 뒤로 가기: --sideproject-scroll-rest를 지정하지 않고 0px 유지, 위치는 브라우저의 기본 동작 사용
 - 낮은 화면의 키보드 이동: 고정 영역인 1024 이상 body, 1023 이하 stage가 position sticky이고 고정이 풀리기 전에 고정 영역 안의 :focus-visible 요소의 bottom - 고정 영역의 top + --sideproject-pin-top이 화면 높이보다 크면 고정이 풀린 위치로 스크롤, 그 외에는 브라우저의 기본 포커스 이동 유지
 - 낮은 화면의 스크롤 거리: getScroll의 length - moved + 요소의 bottom - 고정 영역의 top + --sideproject-pin-top - 화면 높이 + 16, behavior instant
