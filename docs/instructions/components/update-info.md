@@ -10,8 +10,9 @@
 | 이름 | 값 | 기본값 | 내용 |
 | --- | --- | --- | --- |
 | target | 'gas', 'ev' | 필수 | gas 주유소, ev 충전소 |
-| fetchedAt | Date | 필수 | 데이터를 받아온 시각 |
-- fetchedAt이 잘못된 Date이면 출력 없음
+| fetchedAt | Date | 없음 | 데이터를 받아온 시각 |
+- fetchedAt이 없거나 유효하지 않은 Date이면 시각 항목만 출력 없음, 정렬 문구와 출처는 출력
+- 시각 유무에 따른 높이 변화 없음
 
 target별 문구
 | target | 정렬 문구 | 출처 |
@@ -24,7 +25,7 @@ target별 문구
 div.updateinfo
 ├ h2.sort, 정렬 문구
 └ ul.meta role="list"
-  ├ li
+  ├ li, 시각 항목, fetchedAt이 유효할 때만 출력
   │ └ span.text
   │   ├ time, HH:mm
   │   └ 기준

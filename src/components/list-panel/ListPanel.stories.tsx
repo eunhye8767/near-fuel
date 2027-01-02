@@ -89,7 +89,7 @@ function ListPanelExample(args: ListPanelProps) {
           />
         }
         // date 컨트롤 timestamp 값 Date 변환
-        fetchedAt={new Date(args.fetchedAt)}
+        fetchedAt={args.fetchedAt && new Date(args.fetchedAt)}
         onTargetChange={(target) =>
           updateArgs({
             ...TARGETS[target],

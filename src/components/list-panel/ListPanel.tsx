@@ -52,7 +52,7 @@ interface ListPanelProps {
   target: Target;
   onTargetChange: (target: Target) => void;
   // 데이터 조회 시각
-  fetchedAt: Date;
+  fetchedAt?: Date;
   filters: FilterChipItem[];
   selectedFilters: string[];
   onFilterChange: (value: string[]) => void;

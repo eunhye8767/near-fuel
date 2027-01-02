@@ -5,11 +5,6 @@ import type { PlaceholderItem } from './Placeholder';
 // 출처 삭제된 화면산출물 screens.ts
 export const PAGES = {
   Main: {
-    Loading: {
-      name: '로딩',
-      detail: '메인 > 주유소 탭',
-      note: '전기 탭 동일',
-    },
     ApiError: {
       name: '오류',
       detail: '메인 > 주유소 탭',

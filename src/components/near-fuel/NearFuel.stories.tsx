@@ -1,7 +1,55 @@
 // src/components/near-fuel/NearFuel.stories.tsx
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState, type ReactNode } from 'react';
 import preview from '@sb-config/preview';
 import NearFuel from './NearFuel';
+import { MOCK_STATIONS, stationsQuery, type Target } from './stations';
+
+interface ClientProviderProps {
+  createClient: () => QueryClient;
+  children: ReactNode;
+}
+
+const TARGETS: Target[] = ['gas', 'ev'];
+const FETCHED_AT = '2026-12-25T09:05:00+09:00';
+
+// 조회 결과를 미리 지정한 QueryClient 생성
+function createLoadedClient() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { gcTime: Infinity } },
+  });
+
+  TARGETS.forEach((target) => {
+    client.setQueryData(stationsQuery(target).queryKey, {
+      fetchedAt: FETCHED_AT,
+      stations: MOCK_STATIONS[target],
+    });
+  });
+
+  return client;
+}
+
+// 끝나지 않는 조회를 시작한 QueryClient 생성
+function createLoadingClient() {
+  const client = new QueryClient();
+
+  TARGETS.forEach((target) => {
+    client.query({
+      ...stationsQuery(target),
+      queryFn: () => new Promise<never>(() => {}),
+    });
+  });
+
+  return client;
+}
+
+// 스토리별 QueryClient 생성
+function ClientProvider({ createClient, children }: ClientProviderProps) {
+  const [client] = useState(createClient);
+
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
 
 const meta = preview.meta({
   title: 'Pages/NearFuel',
@@ -24,6 +72,13 @@ const meta = preview.meta({
     },
   },
   globals: { viewport: { value: 'mobile', isRotated: false } },
+  decorators: [
+    (Story) => (
+      <ClientProvider createClient={createLoadedClient}>
+        <Story />
+      </ClientProvider>
+    ),
+  ],
 });
 
 // 모바일 바텀 시트
@@ -32,6 +87,17 @@ export const Default = meta.story();
 // PC 패널
 export const Pc = meta.story({
   globals: { viewport: { value: 'pc', isRotated: false } },
+});
+
+// 주유소 탭, 목록 로딩 중
+export const Loading = meta.story({
+  decorators: [
+    (Story) => (
+      <ClientProvider createClient={createLoadingClient}>
+        <Story />
+      </ClientProvider>
+    ),
+  ],
 });
 
 // 반경 목록 열림

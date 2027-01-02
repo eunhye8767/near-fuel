@@ -10,8 +10,6 @@ const meta = preview.meta({
   parameters: { layout: 'fullscreen' },
 });
 
-export const Loading = meta.story({ args: PAGES.Main.Loading });
-
 export const ApiError = meta.story({ args: PAGES.Main.ApiError });
 
 export const Searched = meta.story({ args: PAGES.Main.Searched });

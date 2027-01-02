@@ -16,7 +16,7 @@
 | title | ReactNode | 필수 | PageTitle |
 | target | 'gas', 'ev' | 필수 | 선택한 탭, gas 주유소, ev 충전소 |
 | onTargetChange | (target: 'gas' \| 'ev') => void | 필수 | 다른 탭 선택 시 실행 |
-| fetchedAt | Date | 필수 | 데이터를 받아온 시각, UpdateInfo에 전달 |
+| fetchedAt | Date | 없음 | 데이터를 받아온 시각, UpdateInfo에 전달, 값이 없으면 시각 출력 없음 |
 | filters | FilterChipItem[] | 필수 | 필터 목록 |
 | selectedFilters | string[] | 필수 | 선택한 필터 value 목록 |
 | onFilterChange | (value: string[]) => void | 필수 | 필터 클릭 시 바뀐 value 목록으로 실행 |

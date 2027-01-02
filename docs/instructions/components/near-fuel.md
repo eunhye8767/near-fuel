@@ -2,15 +2,14 @@
 
 ## 기준
 - 공통 기준: .claude/rules/component.md
-- 시안: V2GasRefreshWhite, V2GasRadius, V2GasBrand, V2GasEmpty, V2Ev, V2EvSelect, V2EvEmpty, V2Pc
-- 파일: src/components/near-fuel/NearFuel.tsx, NearFuel.module.scss, NearFuel.stories.tsx
+- 시안: V2GasRefreshWhite, V2GasRadius, V2GasBrand, V2GasEmpty, V2GasLoading, V2Ev, V2EvSelect, V2EvEmpty, V2Pc
+- 파일: src/components/near-fuel/NearFuel.tsx, NearFuel.module.scss, NearFuel.stories.tsx, stations.ts
 - 페이지: src/app/(projects)/near-fuel/page.tsx, 서버 컴포넌트, metadata 선언, NearFuel 출력
 - 데이터: src/data/mock-stations.json, src/data/mock-ev-stations.json, src/constants/brand.ts, src/constants/ev-type.ts, src/constants/list-panel.ts
 - 사용 컴포넌트: ListPanel, PageTitle, Empty, Map, CapsuleButton
 - layer: 화면 스타일이므로 layer 밖에 작성
-- 범위: 주유소, 전기 탭 전환, 반경과 필터에 따른 목록과 마커 변경, 빈 화면, 반경별 지도 확대 레벨, 마커와 카드 선택 연동, 바텀 시트 높이와 지도 연동, 현재 위치로 이동
-- 범위 제외: 새로고침, 로딩, 실제 위치, 주소 버튼의 검색 팝업, 이 위치에서 다시 찾기, 실제 데이터 요청, 지도 불러오기 실패 화면
-- 범위 제외 항목의 필수 콜백은 빈 함수 전달
+- 범위: 목록 조회, 처음 로딩, 새로고침, 1시간 단위 자동 갱신, 조회 시각 표시, 주유소, 전기 탭 전환, 반경과 필터에 따른 목록과 마커 변경, 빈 화면, 반경별 지도 확대 레벨, 마커와 카드 선택 연동, 바텀 시트 높이와 지도 연동, 현재 위치로 이동
+- 범위 제외: 실제 API 요청, 오류 화면, 실제 위치, 주소 버튼의 검색 팝업, 이 위치에서 다시 찾기, 지도 불러오기 실패 화면
 
 ## 구조
 ```
@@ -33,13 +32,15 @@ main.nearfuel
 | mock-stations.json | src/data | Mock 주유소 7개, 가격 오름차순 |
 | mock-ev-stations.json | src/data | Mock 충전소 7개, 거리 오름차순 |
 | LIST_PANEL_WIDTH | src/constants/list-panel.ts | 목록 패널 너비 420, Map의 panelWidth에 전달 |
-| TARGETS | NearFuel.tsx | 주유소, 충전소별 문구, 필터, 기본 마커 아이콘, 정렬한 목록 |
+| MOCK_STATIONS | stations.ts | 주유소, 충전소별 Mock 목록, 공통 항목으로 변환하고 정렬한 값 |
+| stationsQuery | stations.ts | target을 받아 탭별 조회 옵션 반환, queryOptions 사용 |
+| TARGETS | NearFuel.tsx | 주유소, 충전소별 문구, 필터, 기본 마커 아이콘 |
 
 - 주유소 항목: id, name, brand, price, distance, address, lat, lng
 - 충전소 항목: id, name, types, power, distance, address, lat, lng
 - types: EV_TYPES의 value 배열
 - power: 최대 출력 kW
-- 공통 항목: TARGETS에서 price와 power는 value, brand와 types는 filterValues 배열로 변환, 이후 처리는 주유소와 충전소가 같은 함수 사용
+- 공통 항목: MOCK_STATIONS에서 price와 power는 value, brand와 types는 filterValues 배열로 변환, 이후 처리는 주유소와 충전소가 같은 함수 사용
 - 목록과 마커: 표시 조건과 정렬을 적용한 같은 결과에서 생성, 같은 id 사용
 - 주유소 마커 아이콘: brand와 value가 같은 BRANDS 항목의 icon 또는 logo, 일치하는 항목이 없으면 icon gas-station-line
 - 충전소 마커 아이콘: types가 1개이면 value가 같은 EV_TYPES 항목의 icon, 그 외에는 ev-multi-line, 필터를 선택해도 유지
@@ -50,12 +51,30 @@ main.nearfuel
 | --- | --- |
 | 기준 위치, 내 위치 | lat 37.4852, lng 126.9014 |
 | 주소 버튼 글자 | 서울 구로구 구로동 |
-| fetchedAt | 2026-12-25T09:05:00+09:00 |
+
+## 조회
+- 위치: stations.ts의 stationsQuery, NearFuel에서 useQuery로 사용
+- queryKey: ['near-fuel', 'stations', target], 탭별로 조회 결과 구분
+- 결과: fetchedAt, stations
+- fetchedAt: 조회한 시각의 ISO 문자열, NearFuel에서 Date로 변환해 ListPanel에 전달
+- stations: 공통 항목으로 변환하고 정렬한 전체 목록
+- Mock 조회 함수: requestStations, 0.5초 후 조회 시각과 MOCK_STATIONS 반환
+- 실제 API 연결: requestStations만 교체, 같은 형식의 결과 반환
+
+| 옵션 | 값 |
+| --- | --- |
+| staleTime | 1시간 |
+| gcTime | 브라우저 1시간, 서버 Infinity |
+| refetchInterval | 1시간 |
+- 1시간: stations.ts의 상수 HOUR 하나로 작성
+- gcTime 서버 값: 렌더링마다 1시간 타이머가 생겨 메모리를 점유하지 않는 값, https://tanstack.com/query/latest/docs/framework/react/guides/ssr
+- 그 외 옵션: 기본값, 화면이 보이지 않는 동안 자동 갱신 중지, 다시 볼 때 조회한 지 1시간이 지났으면 갱신
 
 ## 상태
 | 이름 | 관리 | 처음 값 |
 | --- | --- | --- |
-| target, radius, selectedFilters, selectedId | useImmer 상태 하나 | 탭 'gas', 반경 '3', 필터 선택 없음, 선택한 항목 없음 |
+| target, radius, selectedFilters, selectedId, refreshing | useImmer 상태 하나 | 탭 'gas', 반경 '3', 필터 선택 없음, 선택한 항목 없음, 새로고침 중인 탭 없음 |
+| 목록, 조회 시각, 조회 진행 여부 | useQuery | 목록과 조회 시각 없음, 조회 중 |
 | panel | useState | height 0, dragging false |
 
 탭 전환
@@ -67,7 +86,8 @@ main.nearfuel
 | selectedId | 선택 없음으로 변경 |
 | 바텀 시트 높이 | 유지 |
 | 지도 위치, 확대 레벨 | 유지 |
-| 목록, 마커 | 선택한 탭의 결과로 함께 변경 |
+| 목록, 마커, 조회 시각 | 선택한 탭의 결과로 함께 변경, 조회 결과가 없으면 로딩 표시 |
+| refreshing | 탭별 값 유지 |
 
 ## 표시 조건
 | 구분 | 주유소 | 충전소 |
@@ -90,6 +110,29 @@ main.nearfuel
 | 1개 | 현재 {반경}km 안에\n{브랜드 이름} 주유소가 없습니다. | 현재 {반경}km 안에\n{충전 타입 이름} 충전소가 없습니다. |
 | 2개 이상 | 현재 {반경}km 안에\n선택한 브랜드의 주유소가 없습니다. | 현재 {반경}km 안에\n선택한 충전 타입의 충전소가 없습니다. |
 | 없음 | 현재 {반경}km 안에\n주유소가 없습니다. | 현재 {반경}km 안에\n충전소가 없습니다. |
+
+## 로딩, 새로고침
+| 시점 | 목록 | 마커 | 시각 |
+| --- | --- | --- | --- |
+| 탭의 데이터를 처음 불러오는 중 | 스켈레톤 | 표시 없음 | 표시 없음 |
+| 새로고침 클릭 후 불러오는 중 | 스켈레톤 | 표시 없음 | 이전 조회 시각 |
+| 1시간 단위 자동 갱신 중 | 이전 목록 유지 | 이전 마커 유지 | 이전 조회 시각 |
+| 불러오기 완료 | 새 목록 | 새 마커 | 새 조회 시각 |
+| 1시간 안에 불러온 탭으로 전환 | 스켈레톤 없이 목록 | 표시 | 해당 탭의 조회 시각 |
+
+- 로딩 여부: 선택한 탭의 조회 결과가 없거나, 선택한 탭이 새로고침 중이고 조회가 진행 중이면 true, ListPanel의 loading에 전달
+- 불러오기 완료 후 목록: Skeleton의 전환이 끝난 뒤 새 목록만 표시, skeleton.md 기준
+- 내 위치: 로딩과 관계없이 표시
+- 반경, 필터 변경: 조회 없음, 불러온 목록에서 표시 조건으로 계산
+- 빈 화면: 로딩 중 출력 없음
+
+새로고침
+- 대상: 선택한 탭의 목록만 조회
+- refreshing: 클릭한 탭의 값을 true로 변경, 조회가 끝나면 같은 탭의 값을 false로 변경
+- 불러오는 중 다시 클릭: refetch의 cancelRefetch false로 진행 중인 요청 결과 사용, https://tanstack.com/query/latest/docs/framework/react/reference/interfaces/RefetchOptions
+- 유지: 탭, 반경, 필터, 바텀 시트 높이, 지도 위치와 확대 레벨
+- 선택한 항목: 새 결과에 같은 id가 있으면 선택 유지, 없으면 선택 표시 없음, 자동 갱신도 같은 기준 적용
+- 선택 계산: 렌더링 중 현재 결과에 selectedId와 같은 id가 있을 때만 ListPanel과 Map에 전달
 
 ## 지도 확대 레벨
 | 반경 | 1023 이하, level | 1024 이상, pcLevel |
@@ -141,21 +184,25 @@ main.nearfuel
 ## 스토리
 - title "Pages/NearFuel", layout fullscreen
 - 화면 너비: Storybook viewport
+- QueryClient: 스토리를 표시할 때마다 새로 생성, 주유소와 전기 탭의 조회 결과를 미리 지정, fetchedAt 2026-12-25T09:05:00+09:00
+- Loading의 QueryClient: 주유소와 전기 탭의 끝나지 않는 조회를 미리 시작
 
 | 스토리 | 내용 |
 | --- | --- |
 | Default | 모바일 390×844 |
 | Pc | PC 1440×900 |
+| Loading | 모바일 390×844, 주유소 탭, 로딩 상태 유지 |
 | RadiusSelect | 모바일 390×844, 반경 목록 열림 |
 | BrandFilter | 모바일 390×844, S-OIL 선택, 주유소 2개 |
 | NoResult | 모바일 390×844, 반경 1km, 현대오일뱅크 선택, 빈 화면 |
 | Ev | 모바일 390×844, 전기 탭, 충전소 7개 |
 | EvTypeFilter | 모바일 390×844, 전기 탭, DC콤보 선택, 충전소 4개 |
 | EvNoResult | 모바일 390×844, 전기 탭, 반경 1km, AC완속 선택, 빈 화면 |
-- Default, Pc를 제외한 스토리: play 함수로 화면을 조작해 상태 표시
+- Default, Pc, Loading을 제외한 스토리: play 함수로 화면을 조작해 상태 표시
 
 ## 미정
 - PC 패널을 접었을 때 주소 버튼 위치와 panelWidth
 - 지도 불러오기 실패 화면
+- 목록 조회 실패 화면
 - 길찾기 출발지
 - 실제 데이터를 연결한 뒤 확대 레벨 표 값 재확인

@@ -5,7 +5,7 @@ import styles from './UpdateInfo.module.scss';
 interface UpdateInfoProps {
   target: 'gas' | 'ev';
   // 데이터 조회 시각
-  fetchedAt: Date;
+  fetchedAt?: Date;
 }
 
 // 주유소, 충전소별 정렬 기준, 출처
@@ -23,23 +23,25 @@ const TIME_FORMAT = new Intl.DateTimeFormat('ko-KR', {
 });
 
 export default function UpdateInfo({ target, fetchedAt }: UpdateInfoProps) {
-  // 유효하지 않은 날짜 예외 처리
-  if (Number.isNaN(fetchedAt.getTime())) return null;
-
   const { sort, source } = TARGETS[target];
+  // 유효한 조회 시각 여부
+  const isValidTime =
+    fetchedAt !== undefined && !Number.isNaN(fetchedAt.getTime());
 
   return (
     <div className={styles.updateinfo}>
       <h2 className={styles.sort}>{sort}</h2>
       <ul className={styles.meta} role="list">
-        <li>
-          <span className={styles.text}>
-            <time dateTime={fetchedAt.toISOString()}>
-              {TIME_FORMAT.format(fetchedAt)}
-            </time>{' '}
-            기준
-          </span>
-        </li>
+        {isValidTime && (
+          <li>
+            <span className={styles.text}>
+              <time dateTime={fetchedAt.toISOString()}>
+                {TIME_FORMAT.format(fetchedAt)}
+              </time>{' '}
+              기준
+            </span>
+          </li>
+        )}
         <li>
           <span className={styles.text}>출처 {source}</span>
         </li>

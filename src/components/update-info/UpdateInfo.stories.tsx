@@ -17,7 +17,10 @@ const meta = preview.meta({
   },
   // date 컨트롤 timestamp 값 Date 변환
   render: (args) => (
-    <UpdateInfo {...args} fetchedAt={new Date(args.fetchedAt)} />
+    <UpdateInfo
+      {...args}
+      fetchedAt={args.fetchedAt && new Date(args.fetchedAt)}
+    />
   ),
 });
 
