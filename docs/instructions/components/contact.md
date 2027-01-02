@@ -94,7 +94,7 @@ div role="status"
 | 성공 | 제안을 보냈습니다 | check-line |
 | 실패 | 보내지 못했습니다. 다시 시도해 주세요 | exclamation-line |
 
-- ContactToast 출력 위치: createPortal로 document.body에 출력, translate가 적용된 next-sections 안에서는 position fixed가 화면 기준으로 고정되지 않음
+- ContactToast 출력 위치: createPortal로 document.body에 출력, next-sections는 position sticky로 쌓임 맥락을 만들어 안에서는 z-index toast가 Gnb보다 위에 표시되지 않음
 - ContactToast 출력 시점: 마운트 후 항상 출력
 
 ## 스타일

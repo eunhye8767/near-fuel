@@ -22,7 +22,7 @@ import {
   easeOut,
   getActiveIndex,
   getDashWidth,
-  getEaseValues,
+  getLabelFadeHeight,
   getPinValues,
   getScreenValues,
   getScroll,
@@ -30,7 +30,6 @@ import {
   getStepValues,
   getTargetProgress,
   getTransitionScreenValues,
-  type EaseValues,
   type PinValues,
   type StepTransition,
 } from './motion';
@@ -130,9 +129,7 @@ export default function SideProject({ children }: SideProjectProps) {
   // 단계 클릭 처리 함수
   const selectStepRef = useRef<((index: number) => void) | null>(null);
   // 고정 계산에 쓰는 길이
-  const pinRef = useRef<PinValues>({ length: 0, ease: 0, top: 0, height: 0 });
-  // 감속 갱신 함수
-  const updateEaseRef = useRef<(() => void) | null>(null);
+  const pinRef = useRef<PinValues>({ length: 0, top: 0, height: 0 });
   // 다음 영역 포커스 requestAnimationFrame id
   const focusFrameRef = useRef(0);
   // 마지막 입력의 키보드 여부
@@ -156,45 +153,31 @@ export default function SideProject({ children }: SideProjectProps) {
     const previous = pinArea.previousElementSibling;
     // 1024 이상 고정 영역 사용 여부
     let isBodyPinned = false;
-    // 마지막으로 지정한 감속 값
-    let easeValues: EaseValues | null = null;
+    // 마지막으로 지정한 글자 가리기 높이 rem
+    let fadeHeight: number | null = null;
     // 마지막으로 확인한 SideProject 크기 px
     let size = { width: 0, height: 0 };
     // 마지막으로 보던 영역과 영역 안 위치, 고정 시작 전에는 px, 그 외에는 비율
     let view: { element: Element; position: number; isOffset: boolean } | null =
       null;
 
-    // 스크롤 위치에 맞춰 고정 영역, 다음 영역, label 이동
-    const updateEase = () => {
-      if (pinRef.current.ease === 0) return;
+    // 스크롤 위치에 맞춰 label 아래 글자 가리기 높이 변경
+    const updateLabelFade = () => {
+      if (isBodyPinned || pinRef.current.length === 0) return;
 
-      const { shift, labelShift, fadeHeight } = getEaseValues(
-        section,
-        pinRef.current,
+      const nextHeight = getLabelFadeHeight(section);
+
+      if (nextHeight === fadeHeight) return;
+
+      label.style.setProperty(
+        '--sideproject-label-fade-height',
+        `${nextHeight}rem`,
       );
-
-      if (shift !== easeValues?.shift) {
-        (isBodyPinned ? body : stage).style.translate = `0 ${shift}px`;
-        nextSections.style.translate = `0 ${shift}px`;
-      }
-      if (!isBodyPinned && labelShift !== easeValues?.labelShift) {
-        label.style.translate = `0 ${labelShift}px`;
-      }
-      if (!isBodyPinned && fadeHeight !== easeValues?.fadeHeight) {
-        label.style.setProperty(
-          '--sideproject-label-fade-height',
-          `${fadeHeight}rem`,
-        );
-      }
-
-      easeValues = { shift, labelShift, fadeHeight };
+      fadeHeight = nextHeight;
     };
-    // 지정한 감속 값 제거
-    const clearEase = () => {
-      easeValues = null;
-      [body, stage, label, nextSections].forEach(({ style }) => {
-        style.removeProperty('translate');
-      });
+    // 지정한 글자 가리기 높이 제거
+    const clearLabelFade = () => {
+      fadeHeight = null;
       label.style.removeProperty('--sideproject-label-fade-height');
     };
     // 남는 화면 높이만큼 고정 위치 이동, 앞 영역을 고정 영역 위에 고정
@@ -220,14 +203,13 @@ export default function SideProject({ children }: SideProjectProps) {
       previous.style.removeProperty('position');
       previous.style.removeProperty('top');
     };
-    // 화면 크기와 동작 줄이기 설정에 맞춰 감속 다시 적용
-    const resetEase = () => {
-      clearEase();
-      pinArea.classList.toggle(styles['is-eased'], !reducedMotion.matches);
+    // 화면 크기와 동작 줄이기 설정에 맞춰 고정 다시 적용
+    const resetPin = () => {
+      clearLabelFade();
       isBodyPinned = getComputedStyle(body).position === 'sticky';
       applyPinSpace();
       pinRef.current = getPinValues(section);
-      updateEase();
+      updateLabelFade();
     };
     // SideProject 크기 변경 여부
     const isResized = () => {
@@ -284,16 +266,14 @@ export default function SideProject({ children }: SideProjectProps) {
           top: position * length - moved,
           behavior: 'instant',
         });
-        updateEase();
         return;
       }
 
-      // 감속이 끝날 때까지 남은 거리 px
-      const scrollRest = length - moved + pinRef.current.ease;
+      // 고정이 풀릴 때까지 남은 거리 px
+      const scrollRest = length - moved;
 
       if (element !== section && scrollRest > 0) {
         window.scrollBy({ top: scrollRest, behavior: 'instant' });
-        updateEase();
       }
 
       const { top, height } = element.getBoundingClientRect();
@@ -303,32 +283,28 @@ export default function SideProject({ children }: SideProjectProps) {
         top: top + offset - window.innerHeight / 2,
         behavior: 'instant',
       });
-      updateEase();
     };
-    // SideProject와 앞뒤 영역 크기 변경 시 감속과 보던 위치 다시 적용
+    // SideProject와 앞뒤 영역 크기 변경 시 고정과 보던 위치 다시 적용
     const observer = new ResizeObserver(() => {
-      resetEase();
+      resetPin();
       restoreView();
     });
 
-    updateEaseRef.current = updateEase;
-    resetEase();
+    resetPin();
     [section, nextSections, previous].forEach((element) => {
       if (element) observer.observe(element);
     });
-    window.addEventListener('scroll', updateEase, { passive: true });
+    window.addEventListener('scroll', updateLabelFade, { passive: true });
     window.addEventListener('scroll', saveView, { passive: true });
-    reducedMotion.addEventListener('change', resetEase);
+    reducedMotion.addEventListener('change', resetPin);
 
     return () => {
-      updateEaseRef.current = null;
       observer.disconnect();
-      window.removeEventListener('scroll', updateEase);
+      window.removeEventListener('scroll', updateLabelFade);
       window.removeEventListener('scroll', saveView);
-      reducedMotion.removeEventListener('change', resetEase);
-      clearEase();
+      reducedMotion.removeEventListener('change', resetPin);
+      clearLabelFade();
       clearPinSpace();
-      pinArea.classList.remove(styles['is-eased']);
     };
   }, []);
 
@@ -600,7 +576,6 @@ export default function SideProject({ children }: SideProjectProps) {
       top: scrollRest + overflow + FOCUS_GAP,
       behavior: 'instant',
     });
-    updateEaseRef.current?.();
   };
   // 다음 영역의 화면 밖 요소에 키보드 포커스 시 해당 요소 위치로 스크롤
   const handleNextFocus = ({ target }: FocusEvent<HTMLDivElement>) => {
@@ -614,8 +589,6 @@ export default function SideProject({ children }: SideProjectProps) {
 
       if (!section) return;
 
-      updateEaseRef.current?.();
-
       const { top, right, bottom, left } = target.getBoundingClientRect();
       const isVisible =
         top >= 0 &&
@@ -626,12 +599,11 @@ export default function SideProject({ children }: SideProjectProps) {
       if (isVisible) return;
 
       const { length, moved } = getScroll(section, pinRef.current);
-      // 감속이 끝날 때까지 남은 거리 px
-      const scrollRest = length - moved + pinRef.current.ease;
+      // 고정이 풀릴 때까지 남은 거리 px
+      const scrollRest = length - moved;
 
       if (scrollRest > 0) {
         window.scrollBy({ top: scrollRest, behavior: 'instant' });
-        updateEaseRef.current?.();
       }
 
       target.scrollIntoView({

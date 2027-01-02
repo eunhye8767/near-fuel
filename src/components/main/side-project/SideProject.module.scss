@@ -32,9 +32,7 @@
 
 @mixin -pin($top: var(--sideproject-pin-top)) {
   position: sticky;
-  top: calc($top + var(--sideproject-ease-length));
-  margin-bottom: calc(var(--sideproject-ease-length) * 2 * -1);
-  will-change: var(--sideproject-will-change);
+  top: $top;
 }
 
 $-base: (
@@ -60,10 +58,6 @@ $-base: (
     ),
   'pin-bottom': calc(var(--sideproject-pin-top) + var(--sideproject-pin-height)),
   'next-overlap': 1px,
-  'will-change': (
-    'default': auto,
-    'eased': translate,
-  ),
   'align': (
     'default': center,
     'pc': left,
@@ -210,7 +204,7 @@ $-base: map.set(
   )
 );
 
-@each $name in 'scroll-length', 'ease-length', 'pin-height', 'pin-top' {
+@each $name in 'scroll-length', 'pin-height', 'pin-top' {
   @property --sideproject-#{$name} {
     syntax: '<length>';
     inherits: true;
@@ -269,24 +263,16 @@ $-base: map.set(
         'default'
       )};
     --sideproject-scroll-rest: 0px;
-    --sideproject-will-change: #{map.get($-base, 'will-change', 'default')};
     --sideproject-label-fade-height: #{fn.rem(16)};
 
     &::after {
       display: block;
-      height: calc(
-        var(--sideproject-scroll-length) + var(--sideproject-ease-length) * 2
-      );
+      height: var(--sideproject-scroll-length);
       content: '';
     }
 
     @media (prefers-reduced-motion: no-preference) {
       --sideproject-scroll-length: 310svh;
-
-      &.is-eased {
-        --sideproject-ease-length: 30svh;
-        --sideproject-will-change: #{map.get($-base, 'will-change', 'eased')};
-      }
     }
 
     @include mx.tablet {
@@ -423,11 +409,8 @@ $-base: map.set(
         position: sticky;
         top: 0;
         margin-bottom: calc(
-          map.get($-base, 'pin-bottom') - map.get($-base, 'label-area') - var(
-              --sideproject-ease-length
-            )
+          map.get($-base, 'pin-bottom') - map.get($-base, 'label-area')
         );
-        will-change: var(--sideproject-will-change);
 
         &::after {
           position: absolute;

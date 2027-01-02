@@ -26,22 +26,10 @@ const FADE_DISTANCE = 28;
 export type PinValues = {
   // 전체 스크롤 거리
   length: number;
-  // 감속 거리
-  ease: number;
   // 고정 위치
   top: number;
   // 고정 영역 높이
   height: number;
-};
-
-// 감속 값
-export type EaseValues = {
-  // 고정 영역과 다음 영역의 이동 거리 px
-  shift: number;
-  // label 이동 거리 px
-  labelShift: number;
-  // 글자 가리기 높이 rem
-  fadeHeight: number;
 };
 
 // 폰 화면 값
@@ -82,14 +70,13 @@ export function easeOut(ratio: number) {
 // 고정 계산에 쓰는 길이 조회
 export function getPinValues(section: HTMLElement): PinValues {
   const style = getComputedStyle(section);
-  const [length, ease, top, height] = [
+  const [length, top, height] = [
     '--sideproject-scroll-length',
-    '--sideproject-ease-length',
     '--sideproject-pin-top',
     '--sideproject-pin-height',
   ].map((name) => parseFloat(style.getPropertyValue(name)));
 
-  return { length, ease, top, height };
+  return { length, top, height };
 }
 
 // 고정 시작 기준 스크롤 거리와 전체 스크롤 거리 px
@@ -102,46 +89,13 @@ export function getScroll(
   return { length, moved: length - (bottom - top - height) };
 }
 
-// 고정이 풀린 뒤 페이지 끝까지 남는 스크롤 거리 px
-function getScrollRoom(section: HTMLElement, pinRest: number) {
-  const { bottom } = (section.parentElement ?? section).getBoundingClientRect();
-
-  return Math.max(bottom - window.innerHeight - pinRest, 0);
-}
-
-// 고정이 풀리는 구간의 이동 거리 px
-function getEndShift(passed: number, ease: number, scrollRoom: number) {
-  const endEase = Math.min(ease, scrollRoom);
-
-  if (passed <= endEase * -1) return 0;
-  if (passed < endEase) return ((passed + endEase) ** 2 / (endEase * 4)) * -1;
-
-  return Math.min(passed, ease) * -1;
-}
-
-// 스크롤 위치에 따른 감속 값
-export function getEaseValues(
-  section: HTMLElement,
-  pin: PinValues,
-): EaseValues {
-  const { ease } = pin;
-  const { length, moved } = getScroll(section, pin);
-  const startRatio = clampRatio((moved + ease) / (2 * ease));
-  const fadeRatio = clampRatio(
+// 스크롤 위치에 따른 글자 가리기 높이 rem
+export function getLabelFadeHeight(section: HTMLElement) {
+  const ratio = clampRatio(
     (section.getBoundingClientRect().top * -1) / FADE_DISTANCE,
   );
-  const labelShift = getEndShift(
-    moved - length,
-    ease,
-    getScrollRoom(section, length - moved),
-  );
 
-  return {
-    shift: ease * -1 * (1 - (1 - startRatio) ** 2) + labelShift,
-    labelShift,
-    fadeHeight:
-      FADE_HEIGHT.start + (FADE_HEIGHT.end - FADE_HEIGHT.start) * fadeRatio,
-  };
+  return FADE_HEIGHT.start + (FADE_HEIGHT.end - FADE_HEIGHT.start) * ratio;
 }
 
 // 스크롤 거리 비율에 따른 진행 목표값
