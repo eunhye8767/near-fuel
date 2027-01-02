@@ -54,7 +54,7 @@ div.listpanel
 ├ section.sheet id aria-label
 │ ├ div.location
 │ │ └ CircleButton, 현재 위치로 이동
-│ ├ button.handle, 모바일과 태블릿 전용
+│ ├ button.handle, 모바일 배치 전용
 │ └ Tab.tab, action은 새로고침 CircleButton.refresh, 제한 중이면 안에 RemainingTime 출력
 │   └ 패널 .tabpanel
 │     ├ UpdateInfo
@@ -65,7 +65,7 @@ div.listpanel
 │         └ ol.stations role="list"
 │           └ li, stations 수만큼 반복
 │             └ StationItem
-└ button.toggle, PC 전용
+└ button.toggle, PC 배치 전용
   └ SvgIcon.toggle-icon chevron-left-line
 ```
 - Tab: aria-label "찾을 곳"
@@ -93,10 +93,10 @@ main
 - div.map-area와 지도에 높이값 지정 없음
 
 ## 스타일
-모바일, 태블릿
+모바일 배치, 767 이하
 | 대상 | 값 |
 | --- | --- |
-| 좌우 여백 | --listpanel-padding-x, 화면 좌우 여백, 모바일 16, 태블릿 768 이상 24, PC 1024 이상 32 |
+| 좌우 여백 | --listpanel-padding-x, 화면 좌우 여백, 767 이하 16, 768 이상 32 |
 | 최상위 | 일반 배치, position 지정 없음 |
 | 타이틀 | 최소 높이 164, 세로 배치, 세로 가운데, 좌우 여백, 배경 gray 20 |
 | 시트 | position absolute, 왼쪽 0, 오른쪽 0, 아래 0, z-index panel 5, 세로 배치, 높이 --listpanel-height 기본 50%, 배경 white, 모서리 0 |
@@ -114,7 +114,7 @@ main
 | 여닫기 버튼 | 출력 숨김 |
 | 포커스 링 | 손잡이 2px blue 70, 간격 -6px로 안쪽 표시 |
 
-PC 1024 이상
+PC 배치, 768 이상
 | 대상 | 값 |
 | --- | --- |
 | 최상위 | position absolute, 위 0, 아래 0, z-index panel 5, 너비 420, 세로 배치, 오른쪽 테두리 1px --listpanel-toggle-border-color 기본 gray 30, left --listpanel-offset-x 기본 0, visibility --listpanel-visibility 기본 visible |
@@ -141,22 +141,24 @@ PC 1024 이상
 | PC 끌기 중, is-dragging | 최상위 | visibility visible, 전환 없음 |
 | 여닫기 버튼 마우스 hover, is-toggle-hover | 최상위 오른쪽 테두리, 여닫기 버튼 테두리 | gray 40 |
 | 여닫기 버튼 누르는 중, is-toggle-active | 최상위 오른쪽 테두리, 여닫기 버튼 테두리 | gray 50 |
-- 닫힘: 모바일과 태블릿 화면에는 적용 없음
+- 닫힘: 모바일 배치에는 적용 없음
 - 여닫기 전환: 최상위 left와 visibility, 여닫기 아이콘 transform, 0.3초 ease-out, 동작 줄이기 미설정일 때만 적용
 - 닫을 때는 이동이 끝난 뒤 숨김, 열 때는 이동 시작과 함께 표시
 
 touch-action
-| 대상 | 값 |
-| --- | --- |
-| 시트 | pinch-zoom |
-| FilterChip | pan-x pinch-zoom |
-| 스크롤 영역 | pan-y pinch-zoom |
-| 스크롤 영역, 최소 높이, is-min | pinch-zoom |
-| 스크롤 영역, 내용이 영역 안에 모두 들어감, is-fit | pinch-zoom |
-| 스크롤 영역, 로딩부터 스켈레톤 종료까지, is-loading | pinch-zoom |
-- PC 1024 이상은 여닫기 버튼을 제외하고 모두 auto
+| 대상 | 적용 배치 | 값 |
+| --- | --- | --- |
+| 시트 | 모바일, PC | pinch-zoom |
+| FilterChip | 모바일, PC | pan-x pinch-zoom |
+| 스크롤 영역 | 모바일, PC | pan-y pinch-zoom |
+| 스크롤 영역, 최소 높이, is-min | 모바일 | pinch-zoom |
+| 스크롤 영역, 내용이 영역 안에 모두 들어감, is-fit | 모바일, PC | pinch-zoom |
+| 스크롤 영역, 로딩부터 스켈레톤 종료까지, is-loading | 모바일, PC | pinch-zoom |
+- is-min: 화면 너비가 바뀌어도 유지되는 상태, PC 배치에서는 목록의 터치 스크롤을 막지 않음
 
 ## 시트 높이 변경
+- 대상: 손잡이가 표시되는 모바일 배치, PC 배치에서는 높이 변경과 끌기 없음
+
 높이
 | 이름 | 값 |
 | --- | --- |
@@ -189,7 +191,7 @@ touch-action
 - 마우스를 누르는 동안 글자 선택과 링크 끌기 방지
 
 ## PC 여닫기 끌기
-- 대상: PC 1024 이상의 여닫기 버튼, 버튼을 잡고 끌 때만 적용
+- 대상: PC 배치의 여닫기 버튼, 버튼을 잡고 끌 때만 적용
 - 열림에서 왼쪽으로 끌면 접힘, 닫힘에서 오른쪽으로 끌면 펼쳐짐
 - 끄는 중: 패널과 여닫기 버튼이 포인터를 따라 이동, 이동 범위는 패널 너비만큼 왼쪽부터 0까지
 - 놓을 때: 끌기 시작 위치에서 패널 너비의 1/10 이상 이동했으면 반대 상태로 변경, 미만이면 원래 상태로 복귀
@@ -222,7 +224,7 @@ touch-action
 - 래퍼: 너비 calc(100vw - 2rem), 높이 calc(100dvh - 2rem), position relative, 세로 배치, overflow hidden
 - 래퍼 안: ListPanel, 지도 자리 표시용 빈 영역, 배경 gray 10
 - 탭, 필터, 카드 선택과 Controls 연동, 필터는 선택 표시만 변경
-- 화면 너비: Storybook viewport, 모바일 390×844, PC 1440×900
+- 화면 너비: Storybook viewport, 모바일 390×844, 태블릿 768×1024, PC 1440×900
 
 | 스토리 | 내용 |
 | --- | --- |
@@ -231,4 +233,5 @@ touch-action
 | Loading | 너비 390, loading true |
 | NoResult | 너비 390, stations 0개, Empty icon location-radius, 제목 "현재 3km 안에\n현대오일뱅크 주유소가 없습니다.", 강조 "3km" |
 | RefreshDisabled | 너비 390, 주유소 7개, 새로고침 비활성, 스토리를 표시하는 시점부터 8분 남은 상태 |
+| Tablet | 너비 768, 주유소 7개 |
 | Pc | 너비 1440, 주유소 7개 |

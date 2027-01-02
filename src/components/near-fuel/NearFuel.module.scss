@@ -8,7 +8,6 @@
 $-base: (
   'padding-x': (
     'default': map.get(v.$screen-padding-x, 'mobile'),
-    'tablet': map.get(v.$screen-padding-x, 'tablet'),
     'pc': map.get(v.$screen-padding-x, 'pc'),
   ),
   'panel-width': (
@@ -41,10 +40,6 @@ $-base: (
   }
 
   @include mx.tablet {
-    --nearfuel-padding-x: #{map.get($-base, 'padding-x', 'tablet')};
-  }
-
-  @include mx.pc {
     --nearfuel-padding-x: #{map.get($-base, 'padding-x', 'pc')};
     --nearfuel-panel-width: #{map.get($-base, 'panel-width', 'pc')};
   }

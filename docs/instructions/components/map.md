@@ -15,14 +15,14 @@
 | --- | --- | --- | --- |
 | center | { lat; lng } | 필수 | 기준 위치 |
 | level | number | 5 | 확대 레벨 |
-| pcLevel | number | level 값 | PC 1024 이상에서 level 대신 사용하는 확대 레벨 |
+| pcLevel | number | level 값 | 1024 이상에서 level 대신 사용하는 확대 레벨 |
 | markers | MapItem[] | 필수 | 주유소, 충전소 마커 목록 |
 | selectedId | string | 없음 | 선택한 마커 id |
 | onSelect | (id: string) => void | 필수 | 마커 클릭 시 실행 |
 | myLocation | { lat; lng; heading? } | 없음 | 내 위치, 없으면 출력 없음 |
-| panelHeight | number | 0 | 바텀 시트 높이 px, 모바일과 태블릿에만 적용 |
+| panelHeight | number | 0 | 바텀 시트 높이 px, 767 이하에만 적용 |
 | panelDragging | boolean | false | 바텀 시트 드래그 여부 |
-| panelWidth | number | 0 | 왼쪽 패널 너비 px, PC 1024 이상에만 적용 |
+| panelWidth | number | 0 | 왼쪽 패널 너비 px, 768 이상에만 적용 |
 | getCovers | () => (HTMLElement \| null)[] | 없음 | 지도 위에 겹쳐 표시하는 요소 목록 반환 |
 | onMove | (center: { lat; lng }) => void | 없음 | 사용자 드래그 이동 후 실행 |
 | onError | () => void | 없음 | 카카오맵 불러오기 실패 시 실행 |
@@ -39,7 +39,7 @@
 - src: https://dapi.kakao.com/v2/maps/sdk.js, appkey는 process.env.NEXT_PUBLIC_KAKAO_MAP_KEY, autoload=false
 - onLoad와 onReady에서 kakao.maps.load 실행, 한 번 마운트된 동안 한 번만 실행
 - kakao.maps.load 콜백: SDK 불러오기 완료 state만 변경
-- 지도 생성: SDK 불러오기 완료 후 .canvas ResizeObserver의 첫 실행 다음 프레임에 requestAnimationFrame으로 생성, center, level, pcLevel, panelHeight, panelWidth, isPc는 생성 시점의 최신 값 사용
+- 지도 생성: SDK 불러오기 완료 후 .canvas ResizeObserver의 첫 실행 다음 프레임에 requestAnimationFrame으로 생성, center, level, pcLevel, panelHeight, panelWidth, isLeftPanel, isPcLevel은 생성 시점의 최신 값 사용
 - 생성 예약: 생성 전에 ResizeObserver가 다시 실행되어도 한 번만 예약, useEffect 정리 함수에서 취소
 - 크기 비교 기준: 지도를 생성하는 시점의 .canvas 크기
 - 지도 생성, .canvas 크기 변경 처리, 언마운트 시 .canvas 비우기: 같은 useEffect에서 처리
@@ -67,7 +67,7 @@ div.map
 | 대상 | 값 |
 | --- | --- |
 | .map | position relative, flex 1 1 0, 최소 높이 0, isolation isolate, overflow hidden, 배경 gray 10 |
-| .canvas | position absolute, 위 0, 오른쪽 0, 왼쪽 0, 아래 --map-panel-height 기본 0, PC 1024 이상 아래 0 |
+| .canvas | position absolute, 위 0, 오른쪽 0, 왼쪽 0, 아래 --map-panel-height 기본 0, 768 이상 아래 0 |
 | .overlay | position relative, 크기 0 |
 | .marker | position absolute, 너비 max-content, 가로 가운데와 MapMarker 아래 원 가운데를 좌표에 맞춤, 아래 값은 .symbol 크기 28의 절반 |
 | .location | position absolute, MyLocation 가운데를 좌표에 맞춤 |
@@ -75,17 +75,23 @@ div.map
 - global.scss의 img max-width 100%, height auto: 지도 타일과 카카오 로고 img의 표시 크기가 카카오맵이 지정한 크기와 같아 .canvas img 스타일 없음
 
 ## 지도 영역
-모바일, 태블릿
+모바일 배치, 767 이하
 - 바텀 시트 정지 상태: .canvas 아래를 바텀 시트 위에 맞춤, 로고는 카카오 기본 위치인 왼쪽 아래
 - panelDragging true: .canvas 전체 높이
 - panelHeight 변경: .canvas 전체 높이 표시, 마지막 변경 0.3초 후 바텀 시트 위에 맞춤, 0.3초는 ListPanel 높이 전환 시간
 - 바텀 시트 이동 중 지도 아래 빈 영역 표시 없음
 
-PC 1024 이상
+PC 배치, 768 이상
 - .canvas 항상 전체, 패널은 지도 위에 겹침
 - 패널 여닫기에 따른 지도 크기 변경 없음
-- 저작권 표시 위치: PC setCopyrightPosition BOTTOMRIGHT, 1024 미만 BOTTOMLEFT
-- 1024 확인: matchMedia, change 이벤트로 갱신
+- 저작권 표시 위치: setCopyrightPosition, 768 이상 BOTTOMRIGHT, 767 이하 BOTTOMLEFT
+
+화면 기준
+| 이름 | 기준 | 적용 |
+| --- | --- | --- |
+| isLeftPanel | 768 이상 | 보이는 영역, panelWidth와 panelHeight, 저작권 표시 위치, 바텀 시트 드래그 시 재정렬 종료 |
+| isPcLevel | 1024 이상 | level과 pcLevel 선택 |
+- 확인: matchMedia, change 이벤트로 갱신
 
 크기 변경
 - .canvas ResizeObserver에서 relayout 실행
@@ -95,7 +101,7 @@ PC 1024 이상
 - moveBy 가운데 px: .canvas의 clientWidth / 2, clientHeight / 2
 
 ## 지도 이동
-- 보이는 영역: .map에서 패널에 가려진 부분을 뺀 영역, 모바일과 태블릿은 아래 panelHeight, PC는 왼쪽 panelWidth
+- 보이는 영역: .map에서 패널에 가려진 부분을 뺀 영역, 767 이하는 아래 panelHeight, 768 이상은 왼쪽 panelWidth
 
 | 시점 | 동작 |
 | --- | --- |
@@ -104,7 +110,8 @@ PC 1024 이상
 | center lat, lng 변경과 moveToCenter | center를 보이는 영역 가운데로 이동 |
 | nextLevel을 전달한 moveToCenter | setLevel 실행 후 center를 보이는 영역 가운데에 애니메이션 없이 표시, 지도의 현재 레벨과 같으면 center 이동만 실행 |
 | level, pcLevel 변경 | 현재 화면의 확대 레벨로 변경, 보이는 영역 가운데 좌표를 anchor로 setLevel, 지도의 현재 레벨과 같으면 실행 안 함 |
-| 1024 기준 화면 변경 | 현재 화면의 확대 레벨로 변경하고 처음 표시와 같은 기준으로 애니메이션 없이 가운데 재정렬, .canvas 크기와 panelHeight가 바뀔 때마다 다시 실행, 마지막 isPc 또는 panelHeight 변경 0.3초 후나 지도, 바텀 시트 드래그 시 종료 |
+| 768 기준 화면 변경 | 처음 표시와 같은 기준으로 애니메이션 없이 가운데 재정렬, 확대 레벨 유지, .canvas 크기와 panelHeight가 바뀔 때마다 다시 실행, 마지막 isLeftPanel, isPcLevel, panelHeight 변경 0.3초 후나 지도, 바텀 시트 드래그 시 종료 |
+| 1024 기준 화면 변경 | 현재 화면의 확대 레벨로 변경한 뒤 768 기준 화면 변경과 같은 가운데 재정렬 |
 | selectedId 변경 | 말풍선과 원이 보이는 영역 안에 모두 있고 getCovers 요소와 겹치지 않으면 이동 없음, 벗어나거나 겹치면 마커 좌표를 보이는 영역 가로 가운데와 마커 세로 위치로 이동 |
 | 마커 키보드 포커스 | selectedId 변경과 같은 기준 |
 | 바텀 시트 높이 변경 | 이동 없음 |

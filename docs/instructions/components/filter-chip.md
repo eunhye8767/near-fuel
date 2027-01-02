@@ -59,7 +59,7 @@ div.filterchip role="group"
 | 대상 | 값 |
 | --- | --- |
 | 목록 | 가로 배치, 칩 간격 6, 가로 스크롤, 스크롤바 숨김, overscroll-behavior-x none |
-| 목록 좌우 여백 | 화면 좌우 여백, 모바일 16, 태블릿 768 이상 24, PC 1024 이상 32, scroll-padding-inline 같은 값 |
+| 목록 좌우 여백 | 화면 좌우 여백, 767 이하 16, 768 이상 32, scroll-padding-inline 같은 값 |
 | 칩 | 높이 40, 여백 왼쪽 8 오른쪽 14, 아이콘과 글자 간격 8, 세로 가운데, 줄어들지 않음, 테두리 1px gray 30, inset 테두리 0, 모서리 radius full, 배경 white |
 | 칩 전환 | 배경, 테두리, inset 테두리 0.2초 |
 | 아이콘 | 크기 20, 색 칩 글자색, 색 0.2초 전환 |

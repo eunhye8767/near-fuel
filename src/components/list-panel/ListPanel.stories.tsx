@@ -125,6 +125,11 @@ const meta = preview.meta({
           styles: { width: '390px', height: '844px' },
           type: 'mobile',
         },
+        tablet: {
+          name: '태블릿 768',
+          styles: { width: '768px', height: '1024px' },
+          type: 'tablet',
+        },
         pc: {
           name: 'PC 1440',
           styles: { width: '1440px', height: '900px' },
@@ -190,6 +195,11 @@ export const RefreshDisabled = meta.story({
       ...args,
       refreshLockedUntil: loaded.refreshLockedUntil,
     }),
+});
+
+// 태블릿 패널
+export const Tablet = meta.story({
+  globals: { viewport: { value: 'tablet', isRotated: false } },
 });
 
 // PC 패널

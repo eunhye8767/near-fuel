@@ -80,7 +80,10 @@ interface Area {
 }
 
 const SDK_URL = 'https://dapi.kakao.com/v2/maps/sdk.js';
-const PC_QUERY = `(min-width: ${BREAKPOINT.pc}px)`;
+// 왼쪽 패널 배치 기준
+const LEFT_PANEL_QUERY = `(min-width: ${BREAKPOINT.tablet}px)`;
+// pcLevel 적용 기준
+const PC_LEVEL_QUERY = `(min-width: ${BREAKPOINT.pc}px)`;
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 // ListPanel 높이 전환 시간 ms
 const PANEL_TRANSITION = 300;
@@ -91,12 +94,16 @@ const MARKER_BOTTOM = 14;
 // 지도 위 요소와 말풍선 사이 간격 px
 const COVER_GAP = 8;
 
-function subscribePc(onChange: () => void) {
-  const query = window.matchMedia(PC_QUERY);
+// 배치, 확대 레벨 기준 화면 변경 구독
+function subscribeScreen(onChange: () => void) {
+  const queries = [LEFT_PANEL_QUERY, PC_LEVEL_QUERY].map((query) =>
+    window.matchMedia(query),
+  );
 
-  query.addEventListener('change', onChange);
+  queries.forEach((query) => query.addEventListener('change', onChange));
 
-  return () => query.removeEventListener('change', onChange);
+  return () =>
+    queries.forEach((query) => query.removeEventListener('change', onChange));
 }
 
 function toLatLng({ lat, lng }: Coords) {
@@ -176,7 +183,7 @@ export default function Map({
   const isUserMovedRef = useRef(false);
   // 바텀 시트 높이 반영 여부
   const isPanelAppliedRef = useRef(false);
-  // 1024 기준 화면 변경 후 가운데 재정렬 진행 여부
+  // 768, 1024 기준 화면 변경 후 가운데 재정렬 진행 여부
   const isScreenChangedRef = useRef(false);
   // requestAnimationFrame id
   const focusFrameRef = useRef(0);
@@ -189,15 +196,22 @@ export default function Map({
   });
   // 바텀 시트 높이 변경 종료 여부
   const [isPanelSettled, setIsPanelSettled] = useState(true);
-  const isPc = useSyncExternalStore(
-    subscribePc,
-    () => window.matchMedia(PC_QUERY).matches,
+  // 왼쪽 패널 배치 여부
+  const isLeftPanel = useSyncExternalStore(
+    subscribeScreen,
+    () => window.matchMedia(LEFT_PANEL_QUERY).matches,
     () => false,
   );
-  const previousIsPcRef = useRef(isPc);
+  // pcLevel 적용 여부
+  const isPcLevel = useSyncExternalStore(
+    subscribeScreen,
+    () => window.matchMedia(PC_LEVEL_QUERY).matches,
+    () => false,
+  );
+  const previousScreenRef = useRef({ isLeftPanel, isPcLevel });
   // 화면 너비별 확대 레벨
   const getScreenLevel = (value: MapLevel) =>
-    isPc ? (value.pcLevel ?? value.level) : value.level;
+    isPcLevel ? (value.pcLevel ?? value.level) : value.level;
   const screenLevel = getScreenLevel({ level, pcLevel });
   // .canvas 아래 값
   const canvasBottom = isPanelSettled && !panelDragging ? panelHeight : 0;
@@ -214,10 +228,10 @@ export default function Map({
     const height = rootRef.current?.clientHeight ?? 0;
 
     return {
-      left: isPc ? Math.min(panelWidth, width) : 0,
+      left: isLeftPanel ? Math.min(panelWidth, width) : 0,
       top: 0,
       right: width,
-      bottom: isPc ? height : Math.max(height - panelHeight, 0),
+      bottom: isLeftPanel ? height : Math.max(height - panelHeight, 0),
     };
   };
 
@@ -434,20 +448,27 @@ export default function Map({
     map.setLevel(screenLevel, { anchor: getVisibleCenter(map) });
   });
 
-  // 1024 기준 화면 변경 확인
+  // 768, 1024 기준 화면 변경 확인
   const detectScreenChange = useEffectEvent(() => {
-    if (previousIsPcRef.current === isPc) return;
+    const previous = previousScreenRef.current;
 
-    previousIsPcRef.current = isPc;
+    if (
+      previous.isLeftPanel === isLeftPanel &&
+      previous.isPcLevel === isPcLevel
+    ) {
+      return;
+    }
+
+    previousScreenRef.current = { isLeftPanel, isPcLevel };
     isScreenChangedRef.current = map !== null;
   });
 
-  // 1024 기준 화면 변경 시 가운데 재정렬
+  // 768, 1024 기준 화면 변경 시 가운데 재정렬
   const applyScreen = useEffectEvent(() => {
     if (!map || !isScreenChangedRef.current) return;
 
     // 바텀 시트 드래그 시 재정렬 종료
-    if (!isPc && panelDragging) {
+    if (!isLeftPanel && panelDragging) {
       isScreenChangedRef.current = false;
       return;
     }
@@ -527,15 +548,15 @@ export default function Map({
 
   useEffect(() => {
     map?.setCopyrightPosition(
-      isPc
+      isLeftPanel
         ? kakao.maps.CopyrightPosition.BOTTOMRIGHT
         : kakao.maps.CopyrightPosition.BOTTOMLEFT,
     );
-  }, [map, isPc]);
+  }, [map, isLeftPanel]);
 
   useEffect(() => {
     applyLevel();
-  }, [map, screenLevel, isPc]);
+  }, [map, screenLevel, isPcLevel]);
 
   // .canvas 크기, 바텀 시트 높이 반영 종료까지 가운데 재정렬
   useEffect(() => {
@@ -547,7 +568,7 @@ export default function Map({
     }, PANEL_TRANSITION);
 
     return () => window.clearTimeout(timer);
-  }, [map, isPc, panelHeight]);
+  }, [map, isLeftPanel, isPcLevel, panelHeight]);
 
   useEffect(() => {
     applyCenter();

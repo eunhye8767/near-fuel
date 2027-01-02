@@ -22,7 +22,7 @@
     position: absolute;
     inset: 0 0 var(--map-panel-height);
 
-    @include mx.pc {
+    @include mx.tablet {
       --map-panel-height: 0;
     }
   }

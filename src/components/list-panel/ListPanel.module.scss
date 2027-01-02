@@ -62,10 +62,6 @@ $-base: (
       )};
 
     @include mx.tablet {
-      --listpanel-padding-x: #{map.get(v.$screen-padding-x, 'tablet')};
-    }
-
-    @include mx.pc {
       @include mx.flex($direction: column);
 
       --listpanel-padding-x: #{map.get(v.$screen-padding-x, 'pc')};
@@ -145,13 +141,12 @@ $-base: (
       --listpanel-handle-color: #{map.get($-base, 'handle-color', 'active')};
     }
 
-    @include mx.pc {
+    @include mx.tablet {
       position: static;
       z-index: auto;
       flex: 1 1 0;
       height: auto;
       min-height: 0;
-      touch-action: auto;
     }
   }
 
@@ -160,7 +155,7 @@ $-base: (
     right: var(--listpanel-padding-x);
     bottom: calc(100% + #{fn.rem(10)});
 
-    @include mx.pc {
+    @include mx.tablet {
       position: fixed;
       right: fn.rem(20);
       bottom: fn.rem(28);
@@ -193,7 +188,7 @@ $-base: (
       --listpanel-handle-color: #{map.get($-base, 'handle-color', 'active')};
     }
 
-    @include mx.pc {
+    @include mx.tablet {
       display: none;
     }
   }
@@ -206,7 +201,7 @@ $-base: (
     min-height: 0;
     padding-inline: var(--listpanel-padding-x);
 
-    @include mx.pc {
+    @include mx.tablet {
       padding-top: map.get($-base, 'handle-height');
     }
   }
@@ -234,10 +229,6 @@ $-base: (
 
   .chips {
     touch-action: pan-x pinch-zoom;
-
-    @include mx.pc {
-      touch-action: auto;
-    }
   }
 
   .scroll {
@@ -252,7 +243,9 @@ $-base: (
     touch-action: var(--listpanel-scroll-touch);
 
     &.is-min {
-      --listpanel-scroll-touch: #{map.get($-base, 'scroll-touch', 'locked')};
+      @include mx.mobile-max {
+        --listpanel-scroll-touch: #{map.get($-base, 'scroll-touch', 'locked')};
+      }
     }
 
     @each $state in ('fit', 'loading') {
@@ -264,10 +257,6 @@ $-base: (
           )};
         --listpanel-scroll-touch: #{map.get($-base, 'scroll-touch', 'locked')};
       }
-    }
-
-    @include mx.pc {
-      touch-action: auto;
     }
   }
 
@@ -292,7 +281,7 @@ $-base: (
   .toggle {
     display: none;
 
-    @include mx.pc {
+    @include mx.tablet {
       @include mx.flex(flex, row, center, center);
       @include mx.size(fn.rem(24), fn.rem(56));
       @include mx.focus-ring($offset: -3px);

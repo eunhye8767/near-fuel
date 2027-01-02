@@ -573,6 +573,7 @@ GET /api/address
 | 1km | 6 | 5 |
 | 2km | 7 | 6 |
 | 3km | 7 | 6 |
+- 기준: 배치 기준 768과 별도로 1024 적용, 768 이상 1023 이하는 PC 배치에서 level 사용
 - 위치: NearFuel.tsx의 MAP_LEVELS, 주유소와 충전소 공통, Map의 level과 pcLevel에 전달
 - 반경 변경: Map ref의 moveToCenter에 반경별 확대 레벨을 전달해 확대 레벨 변경 후 기준 위치를 보이는 영역 가운데에 표시, 확대 레벨이 같은 반경으로 바꿔도 실행
 - 기준 위치가 없을 때 반경 변경: 선택한 반경과 확대 레벨만 변경, isMoved 유지
@@ -583,12 +584,12 @@ GET /api/address
 - 선택: selectedId 하나를 ListPanel과 Map에 전달, 카드와 마커 중 어느 쪽을 눌러도 같은 id 선택
 - 선택한 항목을 다시 누르면 선택 해제, 해제 시 지도와 목록 이동 없음
 - 바텀 시트: onHeightChange 값을 Map의 panelHeight, panelDragging에 전달
-- PC: Map의 panelWidth에 LIST_PANEL_WIDTH 전달, 패널을 접어도 같은 값 유지
+- 왼쪽 패널: Map의 panelWidth에 LIST_PANEL_WIDTH 전달, 768 이상에서 적용, 패널을 접어도 같은 값 유지
 - 기준 위치 변경: 지도는 Map의 center 변경으로 이동, 좌표가 같으면 Map ref의 moveToCenter 실행
 - 현재 위치로 이동: 기준 위치를 최신 내 위치로, area를 my로 변경, search 유지
 - 내 위치가 없을 때 현재 위치로 이동: locating을 true로 변경하고 위치 다시 조회, 위치를 받으면 기준 위치를 내 위치로 변경
 - 검색하거나 지도에서 고른 위치가 있을 때 권한 차단, 조회 실패: 기준 위치와 목록 유지, 권한 차단이면 위치 권한 안내 팝업 표시
-- 마커를 가리는 요소: 주소 버튼 div.address, 현재 위치로 이동 버튼 div.location, PC 여닫기 버튼 button.toggle
+- 마커를 가리는 요소: 주소 버튼 div.address, 현재 위치로 이동 버튼 div.location, 여닫기 버튼 button.toggle
 - 마커를 가리는 요소 전달: div.address와 ListPanel ref의 getCovers 결과를 합쳐 Map의 getCovers에 전달
 
 ## 스타일
@@ -598,15 +599,23 @@ GET /api/address
 | map-area | position relative, mx.flex 세로 배치, 남은 높이 채움 |
 | address | position absolute, 위 12, 왼쪽 --nearfuel-address-left, 가로 이동 --nearfuel-address-offset-x, 너비 max-content, 최대 너비 100% - --nearfuel-panel-width - --nearfuel-padding-x * 2 |
 
-화면별 값
-| 변수 | 기본 | 360 미만 | 768 이상 | 1024 이상 |
-| --- | --- | --- | --- | --- |
-| --nearfuel-padding-x | v.$screen-padding-x mobile | 기본과 동일 | v.$screen-padding-x tablet | v.$screen-padding-x pc |
-| --nearfuel-panel-width | 0 | 기본과 동일 | 기본과 동일 | 목록 패널 너비 |
-| --nearfuel-address-left | 50% + --nearfuel-panel-width의 절반 | --nearfuel-padding-x | 기본과 동일 | 기본과 동일 |
-| --nearfuel-address-offset-x | -50% | 0 | 기본과 동일 | 기본과 동일 |
+화면 기준
+| 화면 너비 | 배치 | 좌우 여백 | 지도 확대 레벨 |
+| --- | --- | --- | --- |
+| 767 이하 | 모바일 배치, 바텀 시트 | 16 | level |
+| 768 이상 1023 이하 | PC 배치, 왼쪽 패널 420 | 32 | level |
+| 1024 이상 | PC 배치, 왼쪽 패널 420 | 32 | pcLevel |
+- 기기 종류와 화면 방향은 구분하지 않고 너비로만 구분
 
-- 화면 구분: mx.mobile-min, mx.tablet, mx.pc
+화면별 값
+| 변수 | 기본 | 360 미만 | 768 이상 |
+| --- | --- | --- | --- |
+| --nearfuel-padding-x | v.$screen-padding-x mobile | 기본과 동일 | v.$screen-padding-x pc |
+| --nearfuel-panel-width | 0 | 기본과 동일 | 목록 패널 너비 |
+| --nearfuel-address-left | 50% + --nearfuel-panel-width의 절반 | --nearfuel-padding-x | 기본과 동일 |
+| --nearfuel-address-offset-x | -50% | 0 | 기본과 동일 |
+
+- 화면 구분: mx.mobile-min, mx.tablet
 - 목록 패널 너비: v.$near-width list-panel과 src/constants/list-panel.ts의 LIST_PANEL_WIDTH
 - address 표시 순서: 마크업 순서로 지도 위에 표시, z-index 지정 없음
 - address 너비: 버튼 너비만 차지해 버튼 양옆의 지도 드래그 가능
@@ -643,6 +652,7 @@ GET /api/address
 | 스토리 | 내용 |
 | --- | --- |
 | Default | 모바일 390×844 |
+| Tablet | 태블릿 768×1024, 주유소 탭 |
 | Pc | PC 1440×900 |
 | Loading | 모바일 390×844, 주유소 탭, 로딩 상태 유지 |
 | LoadError | 모바일 390×844, 처음 조회 실패, 오류 화면과 다시 시도 버튼 |
@@ -660,7 +670,7 @@ GET /api/address
 | SearchedNoLocation | 모바일 390×844, 권한 차단, 안내 팝업의 주소 검색에서 "중동역 1호선" 선택, 거리 없음 |
 | MapMoved | 모바일 390×844, 지도를 드래그한 뒤 다시 찾기 버튼 표시 |
 | MapSearched | 모바일 390×844, 다시 찾기 클릭 후 화면, 타이틀 "이 주변", 내 위치 기준 거리 |
-- Default, Pc, Loading, LoadError, LocationDenied를 제외한 스토리: play 함수로 화면을 조작해 상태 표시
+- Default, Tablet, Pc, Loading, LoadError, LocationDenied를 제외한 스토리: play 함수로 화면을 조작해 상태 표시
 - LoadError: play 함수에서 다시 시도 버튼이 표시될 때까지 대기
 - RefreshError, LocationDenied, SearchOpen: play 함수에서 팝업의 열림 애니메이션 종료까지 대기
 - LoadError, RefreshError: beforeEach에서 fetch를 대체해 /api/gas-stations에 상태 코드 500 응답

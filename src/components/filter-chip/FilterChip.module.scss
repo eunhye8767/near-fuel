@@ -46,10 +46,6 @@ $-base: (
     scroll-padding-inline: var(--filterchip-list-padding-x);
 
     @include mx.tablet {
-      --filterchip-list-padding-x: #{map.get(v.$screen-padding-x, 'tablet')};
-    }
-
-    @include mx.pc {
       --filterchip-list-padding-x: #{map.get(v.$screen-padding-x, 'pc')};
     }
   }
