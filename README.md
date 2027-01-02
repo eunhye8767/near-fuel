@@ -72,7 +72,7 @@
 <summary><b>2.4. 기능</b></summary>
 
   - [x] 오피넷 데이터 연결
-  - [ ] 환경공단 데이터 연결
+  - [x] 환경공단 데이터 연결
   - [x] 카카오맵, 말풍선, 이 위치에서 다시 찾기
   - [x] 위치 검색, 더보기
 
@@ -216,12 +216,56 @@
 <details>
 <summary><b>6.2. 한국환경공단 요청, 응답</b></summary>
 
-  - 작성 예정
+  - 요청 주소: https://apis.data.go.kr/B552584/EvCharger/getChargerInfo
+  - 출처: 공공데이터포털 한국환경공단 전기자동차 충전소 정보, https://www.data.go.kr/data/15076352/openapi.do
+  - 호출 제한: 하루 1,000회
+
+  | 요청 값 | 값 | 내용 |
+  |---|---|---|
+  | serviceKey | `EV_API_KEY` | 인증 키 |
+  | zscode | 시군구 코드 | 일반구가 있는 시는 시 단위 코드만 사용, 예: 수원시 41110 |
+  | numOfRows | 2000 | 한 페이지의 충전기 수, 최소 10, 최대 9999 |
+  | pageNo | 1부터 | 페이지 번호 |
+  | dataType | JSON | 응답 형식 |
+
+  | 응답 항목 | 내용 |
+  |---|---|
+  | resultCode | 결과 코드, 정상은 00 |
+  | totalCount | 시군구의 전체 충전기 수 |
+  | items.item | 충전기 배열, 충전기가 없으면 빈 배열 |
+  | statId | 충전소 ID, 충전소 하나에 충전기 여러 대 |
+  | statNm | 충전소명 |
+  | chgerType | 충전기 타입 코드 |
+  | addr | 주소 |
+  | lat, lng | WGS84 좌표 |
+  | output | 충전 용량, kW 단위 |
+  | limitYn | 이용자 제한 여부 |
+  | delYn | 삭제 여부 |
+
+  - 이용 제한 제외: limitYn이 Y인 충전기는 목록에서 제외
 
   #### 6.2.1. 가격 미표시 사유
 
   - 사유: 한국환경공단 API에서 요금 정보 미제공
   - 대체: 가까운순 정렬, 최대 출력 표시
+
+  #### 6.2.2. 충전기 타입 코드
+
+  - 출처: 공공데이터포털 참고문서 OpenAPI 활용가이드 v1.25의 chgerType, https://www.data.go.kr/data/15076352/openapi.do
+
+  | chgerType | 이름 | 시안 칩 |
+  |---|---|---|
+  | 01 | DC차데모 | 차데모 |
+  | 02 | AC완속 | AC완속 |
+  | 03 | DC차데모+AC3상 | 차데모 |
+  | 04 | DC콤보 | DC콤보 |
+  | 05 | DC차데모+DC콤보 | DC콤보, 차데모 |
+  | 06 | DC차데모+AC3상+DC콤보 | DC콤보, 차데모 |
+  | 07 | AC3상 | 없음 |
+  | 08 | DC콤보(완속) | DC콤보 |
+  | 09 | NACS | NACS(테슬라) |
+  | 10 | DC콤보+NACS | DC콤보, NACS(테슬라) |
+  | 11 | DC콤보2(버스전용) | 없음 |
 
 </details>
 
@@ -239,7 +283,7 @@
   | `NEXT_PUBLIC_KAKAO_MAP_KEY` | 카카오 JavaScript 키, 지도 표시 | 브라우저, 등록 도메인만 허용 |
   | `KAKAO_REST_KEY` | 카카오 REST API 키, 위치 검색 | 서버 |
   | `OPINET_API_KEY` | 오피넷, 주유소 가격 | 서버 |
-  | `EV_API_KEY` | 한국환경공단, 전기 충전소 | 서버 |
+  | `EV_API_KEY` | 한국환경공단, 전기 충전소, Decoding 키 사용 | 서버 |
   | `RESEND_API_KEY` | Resend API 키, 제안 메일 전송, 사용량 조회, Full access 권한 | 서버 |
   | `CONTACT_TO_EMAIL` | 제안 메일을 받는 이메일 주소 | 서버 |
 
@@ -248,7 +292,7 @@
   NEXT_PUBLIC_KAKAO_MAP_KEY=카카오 JavaScript 키
   KAKAO_REST_KEY=카카오 REST API 키
   OPINET_API_KEY=오피넷 API 키
-  EV_API_KEY=한국환경공단 API 키
+  EV_API_KEY=한국환경공단 API Decoding 키
   RESEND_API_KEY=Resend API 키
   CONTACT_TO_EMAIL=받는 이메일 주소
   ```

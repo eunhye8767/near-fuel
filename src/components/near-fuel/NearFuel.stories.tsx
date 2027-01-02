@@ -10,6 +10,7 @@ import {
   type UserEventObject,
 } from 'storybook/test';
 import preview from '@sb-config/preview';
+import mockEvStations from '@/data/mock-ev-stations.json';
 import mockStations from '@/data/mock-stations.json';
 import type { Coords } from '@/hooks/useGeolocation';
 import { roundCoords } from '@/lib/coords';
@@ -17,13 +18,7 @@ import { getDistance } from '@/lib/distance';
 import { sortStations } from '@/lib/sort-stations';
 import NearFuel from './NearFuel';
 import { addressQuery, placesQuery, type Place } from './places';
-import {
-  MOCK_EV_STATIONS,
-  moveStations,
-  stationsQuery,
-  type Station,
-  type Target,
-} from './stations';
+import { stationsQuery, type Station, type Target } from './stations';
 
 interface ClientProviderProps {
   createClient: () => QueryClient;
@@ -41,10 +36,17 @@ const MOCK_STATIONS: Record<Target, Station[]> = {
       filterValues: [brand],
     })),
   ),
-  ev: MOCK_EV_STATIONS,
+  ev: sortStations(
+    'ev',
+    mockEvStations.map(({ types, power, ...station }) => ({
+      ...station,
+      value: power,
+      filterValues: types,
+    })),
+  ),
 };
 const FETCHED_AT = '2026-12-25T09:05:00+09:00';
-// 내 위치
+// 내 위치, Mock 목록 좌표의 기준 위치
 const LOCATION: Coords = { lat: 37.4852, lng: 126.9014 };
 const LOCATION_ADDRESS = '서울 구로구 구로동';
 const KEYWORD = '중동역';
@@ -136,20 +138,21 @@ function mockFetch(
   return () => spy.mockRestore();
 }
 
-// 드래그한 위치의 주소, 주유소 목록 응답
+// 드래그한 위치의 주소, 목록 응답
 function mockMovedResponses() {
   return mockFetch({
     '/api/address': () =>
       new Response(JSON.stringify({ address: MOVED_ADDRESS })),
-    '/api/gas-stations': (params) =>
-      new Response(
-        JSON.stringify(
-          createStations('gas', {
-            lat: Number(params.get('lat')),
-            lng: Number(params.get('lng')),
-          }),
-        ),
-      ),
+    '/api/gas-stations': (params) => createStationsResponse('gas', params),
+    '/api/ev-stations': (params) => createStationsResponse('ev', params),
+  });
+}
+
+// 현재 시각에 조회한 충전소 목록 응답
+function mockEvRefresh() {
+  return mockFetch({
+    '/api/ev-stations': (params) =>
+      createStationsResponse('ev', params, new Date().toISOString()),
   });
 }
 
@@ -160,12 +163,45 @@ function mockStationsError() {
   });
 }
 
+// Mock 목록 좌표를 조회 위치 주변으로 이동
+function moveStations(stations: Station[], position: Coords) {
+  const mockCenter = roundCoords(LOCATION);
+  const latOffset = position.lat - mockCenter.lat;
+  const lngOffset = position.lng - mockCenter.lng;
+
+  return stations.map((station) => ({
+    ...station,
+    lat: station.lat + latOffset,
+    lng: station.lng + lngOffset,
+  }));
+}
+
 // 조회 위치 주변으로 이동한 Mock 조회 결과
-function createStations(target: Target, center: Coords) {
+function createStations(
+  target: Target,
+  center: Coords,
+  fetchedAt = FETCHED_AT,
+) {
   return {
-    fetchedAt: FETCHED_AT,
+    fetchedAt,
     stations: moveStations(MOCK_STATIONS[target], roundCoords(center)),
   };
+}
+
+// 요청한 좌표의 Mock 목록 응답
+function createStationsResponse(
+  target: Target,
+  params: URLSearchParams,
+  fetchedAt?: string,
+) {
+  const center = {
+    lat: Number(params.get('lat')),
+    lng: Number(params.get('lng')),
+  };
+
+  return new Response(
+    JSON.stringify(createStations(target, center, fetchedAt)),
+  );
 }
 
 // 내 위치가 있으면 거리를 포함한 검색 결과
@@ -386,6 +422,7 @@ export const NoResult = meta.story({
 
 // 전기 탭, 충전소 7개
 export const Ev = meta.story({
+  beforeEach: mockEvRefresh,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('tab', { name: '전기' }));
   },
@@ -393,6 +430,7 @@ export const Ev = meta.story({
 
 // 전기 탭, DC콤보 선택, 충전소 4개
 export const EvTypeFilter = meta.story({
+  beforeEach: mockEvRefresh,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('tab', { name: '전기' }));
     await userEvent.click(
@@ -403,6 +441,7 @@ export const EvTypeFilter = meta.story({
 
 // 전기 탭, 반경 1km, AC완속 선택, 빈 화면
 export const EvNoResult = meta.story({
+  beforeEach: mockEvRefresh,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('tab', { name: '전기' }));
     await userEvent.click(canvas.getByRole('combobox', { name: /반경/ }));

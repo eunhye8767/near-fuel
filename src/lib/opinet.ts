@@ -3,7 +3,7 @@
 import 'server-only';
 import { cacheLife } from 'next/cache';
 import type { Station, StationsResult } from '@/components/near-fuel/stations';
-import { STATIONS_LIFE } from '@/constants/stations';
+import { STATIONS_CACHE_LIFE } from '@/constants/stations';
 import type { Coords } from '@/hooks/useGeolocation';
 import { METERS_PER_KM } from './distance';
 import { ApiError, getErrorType, requestKakaoLocal } from './kakao-local';
@@ -40,11 +40,6 @@ const KAKAO_CATEGORY = 'OL7';
 const KAKAO_GAS_NAME = '주유소';
 // 카카오 확인 요청 결과 개수
 const KAKAO_SIZE = 15;
-// 저장 시간 초, revalidate는 expire보다 1분 짧은 값
-const CACHE_LIFE = Object.freeze({
-  revalidate: STATIONS_LIFE - 60,
-  expire: STATIONS_LIFE,
-});
 // 상표 코드별 BRANDS value
 const BRAND_VALUES: Record<string, string> = Object.freeze({
   SKE: 'sk-energy',
@@ -123,7 +118,7 @@ export async function getGasStations(
   position: Coords,
 ): Promise<StationsResult> {
   'use cache: remote';
-  cacheLife(CACHE_LIFE);
+  cacheLife(STATIONS_CACHE_LIFE);
 
   try {
     const stations = await requestOpinet(position);

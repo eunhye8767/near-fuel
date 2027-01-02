@@ -40,12 +40,20 @@ function readDegree(value: string | null, max: number) {
   return Math.abs(degree) <= max ? degree : null;
 }
 
-// 요청 주소의 lat, lng 읽기
-export function readCoords(searchParams: URLSearchParams): Coords | null {
-  const lat = readDegree(searchParams.get('lat'), MAX_LAT);
-  const lng = readDegree(searchParams.get('lng'), MAX_LNG);
+// 글자로 된 위도, 경도를 좌표로 변환
+export function parseCoords(
+  latText: string | null,
+  lngText: string | null,
+): Coords | null {
+  const lat = readDegree(latText, MAX_LAT);
+  const lng = readDegree(lngText, MAX_LNG);
 
   return lat === null || lng === null ? null : { lat, lng };
+}
+
+// 요청 주소의 lat, lng 읽기
+export function readCoords(searchParams: URLSearchParams) {
+  return parseCoords(searchParams.get('lat'), searchParams.get('lng'));
 }
 
 // 로그에 출력할 오류 종류

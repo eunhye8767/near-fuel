@@ -11,9 +11,7 @@ import {
   type CoordsDocument,
 } from '@/lib/kakao-local';
 import { getGasStations } from '@/lib/opinet';
-
-// 주소 변환 동시 요청 수
-const ADDRESS_LIMIT = 10;
+import { requestAll } from '@/lib/request-all';
 
 // 지번 주소의 시도 이름을 적용한 도로명 주소, 없으면 지번 주소
 function getAddress(result?: CoordsDocument) {
@@ -39,18 +37,11 @@ async function addAddress(station: Station): Promise<Station> {
   }
 }
 
-// 주유소 목록 조회, 동시 요청 수만큼 나누어 주소 추가
+// 주유소 목록 조회, 주소 추가
 async function getResult(coords: Coords): Promise<StationsResult> {
   const { fetchedAt, stations } = await getGasStations(roundCoords(coords));
-  const results: Station[] = [];
 
-  for (let index = 0; index < stations.length; index += ADDRESS_LIMIT) {
-    const group = stations.slice(index, index + ADDRESS_LIMIT);
-
-    results.push(...(await Promise.all(group.map(addAddress))));
-  }
-
-  return { fetchedAt, stations: results };
+  return { fetchedAt, stations: await requestAll(stations, addAddress) };
 }
 
 export async function GET(request: NextRequest) {
