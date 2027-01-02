@@ -3,6 +3,22 @@
 import 'server-only';
 import type { Coords } from '@/hooks/useGeolocation';
 
+// 좌표의 주소 변환 결과
+export interface CoordsDocument {
+  // 지번 주소
+  address: {
+    address_name: string;
+    // 시도
+    region_1depth_name: string;
+    // 시군구
+    region_2depth_name: string;
+    // 읍면동
+    region_3depth_name: string;
+  } | null;
+  // 도로명 주소
+  road_address: { address_name: string } | null;
+}
+
 const API_URL = 'https://dapi.kakao.com/v2/local';
 // 요청 제한 시간 ms
 const TIMEOUT = 5000;
@@ -10,7 +26,7 @@ const MAX_LAT = 90;
 const MAX_LNG = 180;
 
 // name에 오류 종류 지정
-class KakaoLocalError extends Error {
+export class ApiError extends Error {
   constructor(type: string) {
     super(type);
     this.name = type;
@@ -44,7 +60,7 @@ export async function requestKakaoLocal<T>(
 ): Promise<T> {
   const apiKey = process.env.KAKAO_REST_KEY;
 
-  if (!apiKey) throw new KakaoLocalError('missing_env');
+  if (!apiKey) throw new ApiError('missing_env');
 
   const response = await fetch(
     `${API_URL}/${path}.json?${new URLSearchParams(params)}`,
@@ -55,7 +71,16 @@ export async function requestKakaoLocal<T>(
     },
   );
 
-  if (!response.ok) throw new KakaoLocalError(`http_${response.status}`);
+  if (!response.ok) throw new ApiError(`http_${response.status}`);
 
   return response.json();
+}
+
+// 좌표의 지번, 도로명 주소
+export async function convertCoords({ lat, lng }: Coords) {
+  const { documents } = await requestKakaoLocal<{
+    documents: CoordsDocument[];
+  }>('geo/coord2address', { x: String(lng), y: String(lat) });
+
+  return documents.at(0);
 }

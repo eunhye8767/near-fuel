@@ -13,7 +13,7 @@
 | target | 'gas', 'ev' | 필수 | gas 주유소, ev 충전소 |
 | name | string | 필수 | 주유소, 충전소 이름 |
 | distance | number | 없음 | 거리, km 단위, 내 위치를 모르면 전달하지 않음 |
-| address | string | 필수 | 주소 |
+| address | string | 없음 | 주소, 주소를 모르면 전달하지 않음 |
 | value | number | 필수 | gas는 가격, ev는 최대 출력 |
 | href | string | 필수 | 카카오맵 길찾기 주소 |
 | selected | boolean | false | 선택 상태 |
@@ -28,6 +28,8 @@
 | value, target gas | 천 단위 쉼표, 뒤에 원/ℓ | 1,650원/ℓ |
 | value, target ev | 천 단위 쉼표, 앞에 최대, 뒤에 kW | 최대 100kW |
 - distance가 undefined이면 span.distance 출력 없음, 0은 0.0km로 출력
+- address가 없으면 span.address 출력 없음
+- distance와 address가 모두 없으면 span.location 출력 없음
 
 ## 구조
 ```
@@ -107,3 +109,4 @@ div.stationitem aria-hidden="true"
 | Default | target gas, name "한빛주유소", distance 0.5, address "서울 구로구 디지털로 127", value 1650, href "https://map.kakao.com/", selected false, loading false |
 | Ellipsis | name "한빛에너지 직영 디지털대로 셀프주유소", address "서울특별시 구로구 디지털로34길 127 한빛빌딩" |
 | NoDistance | distance undefined |
+| NoAddress | address undefined |

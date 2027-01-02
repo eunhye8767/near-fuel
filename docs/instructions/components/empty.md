@@ -24,7 +24,7 @@ EmptyButton
 | label | string | 필수 | 버튼 글자 |
 | icon | string | 없음 | 파일명, 글자 앞 표시 |
 | motion | boolean | 없음 | motion 폴더 사용 |
-| onClick | () => void | 필수 | 클릭 시 실행 |
+| onClick | MouseEventHandler<HTMLButtonElement> | 필수 | 클릭 시 실행 |
 
 ## 구조
 ```

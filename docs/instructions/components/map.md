@@ -59,7 +59,7 @@ div.map
 - .canvas 안에 React children 출력 없음
 - MapOverlay: 요소 하나를 만들어 CustomOverlay content로 전달, children은 createPortal로 출력
 - MapOverlay: 좌표와 표시 순서 변경 시 setPosition, setZIndex 실행, 언마운트 시 setMap(null) 실행
-- CustomOverlay: clickable true
+- CustomOverlay: clickable false, 마커와 내 위치 위의 입력을 지도에 전달, https://apis.map.kakao.com/web/documentation/#CustomOverlay
 - JS Map 객체: 컴포넌트 이름과 겹쳐 globalThis.Map 사용
 - 최상위 인라인 style: 바텀 시트 높이 변경 종료 후 --map-panel-height에 px 값 출력
 
@@ -121,6 +121,21 @@ PC 1024 이상
 - 화면 밖 마커에 포커스되어도 .map, .canvas 스크롤 위치 0 유지
 - onMove: dragstart 후 첫 idle에서 실행, 보이는 영역 가운데 좌표 전달
 - 기준 위치 이동, 마커 위치로 이동, 확대 레벨 변경을 코드로 실행할 때 isDraggedRef를 false로 변경, onMove는 사용자 드래그 이동에서만 실행
+
+## 마커 위 지도 조작
+- 대상: 마커, 내 위치
+- 마우스 드래그, 한 손가락 이동, 두 손가락 확대와 축소, 마우스 휠: 빈 지도와 같은 동작
+- 마커에서 시작한 드래그: onMove 실행
+
+| 입력 | 마커 선택 |
+| --- | --- |
+| 움직이지 않고 누름 | onSelect 실행 |
+| 지도를 드래그한 뒤 놓음 | 실행 없음 |
+| Enter, Space | 드래그한 직후에도 onSelect 실행 |
+- 드래그 여부: isMarkerDraggedRef, 마커의 pointerdown에서 false, 지도의 dragstart에서 true로 변경
+- isDraggedRef: onMove 실행 여부에 사용하므로 드래그 뒤 선택 방지에 사용하지 않음
+- 선택 방지: div.marker의 onClickCapture에서 드래그한 뒤 발생한 click의 전달 중단
+- 키보드 구분: 키보드로 발생한 click은 event.detail이 0
 
 ## 표시 순서
 - 내 위치가 가장 아래, 남쪽 마커일수록 위, 선택 마커가 맨 위

@@ -137,6 +137,7 @@ const meta = preview.meta({
     fetchedAt: new Date('2026-12-25T09:05:00+09:00'),
     selectedFilters: [],
     loading: false,
+    refreshDisabled: false,
     empty: (
       <Empty
         icon="location-radius"
@@ -177,6 +178,9 @@ export const Loading = meta.story({ args: { loading: true } });
 export const NoResult = meta.story({
   args: { stations: [], selectedFilters: ['hyundai-oilbank'] },
 });
+
+// 새로고침 비활성
+export const RefreshDisabled = meta.story({ args: { refreshDisabled: true } });
 
 // PC 패널
 export const Pc = meta.story({

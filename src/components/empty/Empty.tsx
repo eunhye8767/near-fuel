@@ -1,5 +1,6 @@
 // src/components/empty/Empty.tsx
 
+import type { MouseEventHandler } from 'react';
 import SvgIcon from '@/components/icon/SvgIcon';
 import styles from './Empty.module.scss';
 
@@ -9,7 +10,7 @@ interface EmptyButton {
   icon?: string;
   // motion 폴더 사용
   motion?: boolean;
-  onClick: () => void;
+  onClick: MouseEventHandler<HTMLButtonElement>;
 }
 
 interface EmptyProps {

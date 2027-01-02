@@ -211,6 +211,12 @@ $-base: (
     }
   }
 
+  .refresh {
+    @include mx.disabled {
+      pointer-events: none;
+    }
+  }
+
   .tabpanel {
     @include mx.flex($direction: column);
 

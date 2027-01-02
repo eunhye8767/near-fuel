@@ -3,14 +3,14 @@
 ## 기준
 - 공통 기준: .claude/rules/component.md
 - 시안: V2GasRefreshWhite, V2GasRadius, V2GasBrand, V2GasEmpty, V2GasLoading, V2GasNoLocPopup, V2GasNoLocation, V2SrchMoved, V2SrchAfter, V2Ev, V2EvSelect, V2EvEmpty, V2Pc
-- 파일: src/components/near-fuel/NearFuel.tsx, NearFuel.module.scss, NearFuel.stories.tsx, stations.ts, places.ts, src/hooks/useGeolocation.ts
-- 서버 요청 파일: src/app/api/places/route.ts, src/app/api/address/route.ts, src/lib/kakao-local.ts, src/lib/distance.ts
+- 파일: src/components/near-fuel/NearFuel.tsx, NearFuel.module.scss, NearFuel.stories.tsx, stations.ts, places.ts, query.ts, src/hooks/useGeolocation.ts, src/hooks/useRefreshLock.ts
+- 서버 요청 파일: src/app/api/gas-stations/route.ts, src/app/api/places/route.ts, src/app/api/address/route.ts, src/lib/opinet.ts, src/lib/katec.ts, src/lib/kakao-local.ts, src/lib/distance.ts, src/lib/coords.ts, src/lib/sort-stations.ts
 - 페이지: src/app/(projects)/near-fuel/page.tsx, 서버 컴포넌트, metadata 선언, NearFuel 출력
-- 데이터: src/data/mock-stations.json, src/data/mock-ev-stations.json, src/constants/brand.ts, src/constants/ev-type.ts, src/constants/list-panel.ts
+- 데이터: src/data/mock-stations.json, src/data/mock-ev-stations.json, src/constants/brand.ts, src/constants/ev-type.ts, src/constants/list-panel.ts, src/constants/stations.ts
 - 사용 컴포넌트: ListPanel, PageTitle, Empty, Map, CapsuleButton, Alert, Search
 - layer: 화면 스타일이므로 layer 밖에 작성
-- 범위: 내 위치 조회, 기준 위치별 목록 조회, 처음 로딩, 새로고침, 1시간 단위 자동 갱신, 조회 시각 표시, 주유소, 전기 탭 전환, 반경과 필터에 따른 목록과 마커 변경, 빈 화면, 반경별 지도 확대 레벨, 마커와 카드 선택 연동, 바텀 시트 높이와 지도 연동, 현재 위치로 이동, 위치 권한 안내 팝업, 위치 없음 화면, 길찾기 출발지, 주소 검색, 기준 위치의 주소 변환, 검색한 위치로 기준 위치 변경, 이 위치에서 다시 찾기, 내 위치 기준 거리
-- 범위 제외: 오피넷과 한국환경공단 API 요청, 목록 조회 실패 화면, 기기 방향 센서, 지도 불러오기 실패 화면
+- 범위: 내 위치 조회, 기준 위치별 목록 조회, 오피넷 휘발유 가격 조회, 주유소 주소 표시, 목록 조회 실패 화면, 새로고침 실패 안내 팝업, 처음 로딩, 새로고침, 1시간 단위 자동 갱신, 조회 시각 표시, 주유소, 전기 탭 전환, 반경과 필터에 따른 목록과 마커 변경, 빈 화면, 반경별 지도 확대 레벨, 마커와 카드 선택 연동, 바텀 시트 높이와 지도 연동, 현재 위치로 이동, 위치 권한 안내 팝업, 위치 없음 화면, 길찾기 출발지, 주소 검색, 기준 위치의 주소 변환, 검색한 위치로 기준 위치 변경, 이 위치에서 다시 찾기, 내 위치 기준 거리
+- 범위 제외: 유종 선택, 한국환경공단 API 요청, 기기 방향 센서, 지도 불러오기 실패 화면
 
 ## 구조
 ```
@@ -21,7 +21,8 @@ main.nearfuel
 │ ├ Map
 │ └ div.address
 │   └ CapsuleButton variant address 또는 refresh
-├ Alert
+├ Alert 위치 권한 안내
+├ Alert 새로고침 실패 안내
 └ Search
 ```
 - ListPanel title: PageTitle, area는 상태의 area, target은 선택한 탭
@@ -32,24 +33,29 @@ main.nearfuel
 | --- | --- | --- |
 | BRANDS | src/constants/brand.ts | 상표 목록, FilterChipItem[], 시안 칩 순서 |
 | EV_TYPES | src/constants/ev-type.ts | 충전 타입 목록, FilterChipItem[], 시안 칩 순서 |
-| mock-stations.json | src/data | Mock 주유소 7개, 가격 오름차순 |
+| mock-stations.json | src/data | Mock 주유소 7개, 가격 오름차순, 스토리에서만 사용 |
 | mock-ev-stations.json | src/data | Mock 충전소 7개, 거리 오름차순 |
 | LIST_PANEL_WIDTH | src/constants/list-panel.ts | 목록 패널 너비 420, Map의 panelWidth에 전달 |
-| MOCK_STATIONS | stations.ts | 주유소, 충전소별 Mock 목록, 공통 항목으로 변환하고 정렬한 값 |
+| STATIONS_LIFE | src/constants/stations.ts | 10분, 초 단위, 서버의 주유소 목록 저장 시간과 화면의 새로고침 비활성 시간에 공통 사용 |
+| MOCK_EV_STATIONS | stations.ts | Mock 충전소 목록, 공통 항목으로 변환하고 정렬한 값 |
 | stationsQuery | stations.ts | target과 기준 위치를 받아 목록 조회 옵션 반환, queryOptions 사용 |
-| sortStations | stations.ts | 주유소, 충전소별 정렬, Mock 목록과 내 위치 기준 거리의 정렬에 공통 사용 |
+| sortStations | src/lib/sort-stations.ts | 주유소, 충전소별 정렬, 서버의 주유소 목록과 Mock 목록, 내 위치 기준 거리의 정렬에 공통 사용 |
+| roundCoords | src/lib/coords.ts | 위도와 경도를 소수점 셋째 자리로 반올림, 서버와 화면에서 공통 사용 |
+| requestJson | query.ts | 서버 요청, 목록 조회와 위치 검색, 주소 변환에 공통 사용 |
 | placesQuery | places.ts | 검색어와 검색 시점의 내 위치를 받아 위치 검색 옵션 반환, infiniteQueryOptions 사용 |
 | addressQuery | places.ts | 기준 위치를 받아 주소 변환 옵션 반환, queryOptions 사용 |
 | getDistance | src/lib/distance.ts | 두 좌표 사이 직선 거리 km, 서버와 NearFuel에서 공통 사용 |
 | TARGETS | NearFuel.tsx | 주유소, 충전소별 문구, 필터, 기본 마커 아이콘 |
 
-- 주유소 항목: id, name, brand, price, distance, address, lat, lng
-- 충전소 항목: id, name, types, power, distance, address, lat, lng
+- 공통 항목: id, name, value, filterValues, distance, address, lat, lng, 주유소와 충전소를 같은 함수로 처리
+- address: 선택 값, 주유소의 주소 변환 결과가 없으면 미전달
+- 주유소: GET /api/gas-stations 응답의 stations 사용
+- Mock 충전소 JSON 항목: id, name, types, power, distance, address, lat, lng
 - types: EV_TYPES의 value 배열
 - power: 최대 출력 kW
-- 공통 항목: MOCK_STATIONS에서 price와 power는 value, brand와 types는 filterValues 배열로 변환, 이후 처리는 주유소와 충전소가 같은 함수 사용
+- Mock 충전소 변환: power는 value, types는 filterValues로 변환
 - 목록과 마커: 표시 조건과 정렬을 적용한 같은 결과에서 생성, 같은 id 사용
-- 주유소 마커 아이콘: brand와 value가 같은 BRANDS 항목의 icon 또는 logo, 일치하는 항목이 없으면 icon gas-station-line
+- 주유소 마커 아이콘: filterValues의 상표와 value가 같은 BRANDS 항목의 icon 또는 logo, filterValues가 비어 있으면 icon gas-station-line
 - 충전소 마커 아이콘: types가 1개이면 value가 같은 EV_TYPES 항목의 icon, 그 외에는 ev-multi-line, 필터를 선택해도 유지
 - 길찾기 href: 내 위치가 있으면 https://map.kakao.com/link/from/내 위치,{lat},{lng}/to/{이름},{lat},{lng}, 없으면 https://map.kakao.com/link/to/{이름},{lat},{lng}
 - 길찾기 href의 이름: encodeURIComponent 적용, https://apis.map.kakao.com/web/guide/#routeurl
@@ -92,19 +98,22 @@ main.nearfuel
 - queryKey와 조회의 lat, lng: 기준 위치를 소수점 셋째 자리로 반올림, 약 100m 안의 위치 차이로 다시 조회하지 않는 값
 - 기준 위치가 없을 때: queryFn에 skipToken을 전달해 조회 실행 없음, https://tanstack.com/query/latest/docs/framework/react/guides/disabling-queries
 - 결과: fetchedAt, stations
-- fetchedAt: 조회한 시각의 ISO 문자열, NearFuel에서 Date로 변환해 ListPanel에 전달
+- fetchedAt: ISO 문자열, 주유소는 오피넷 응답을 받은 시각, 충전소는 조회한 시각, NearFuel에서 Date로 변환해 ListPanel에 전달
 - stations: 공통 항목으로 변환하고 정렬한 전체 목록
-- Mock 조회 함수: requestStations, 0.5초 후 조회 시각과 좌표를 이동한 MOCK_STATIONS 반환
+- 주유소 조회: requestStations에서 GET /api/gas-stations 요청, queryFn의 signal을 전달해 탭이나 기준 위치를 변경하면 진행 중인 요청 취소
+- 충전소 조회: requestMockStations, 0.5초 후 조회 시각과 좌표를 이동한 MOCK_EV_STATIONS 반환
 - Mock 좌표 이동: Mock 좌표의 기준 위치와 조회 기준 위치의 차이만큼 이동, 두 위치 모두 반올림한 값으로 계산, 거리와 주소는 JSON 값 유지
-- 실제 API 연결: requestStations만 교체, 같은 형식의 결과 반환
+- 한국환경공단 API 연결: requestStations의 충전소 조회만 교체, 같은 형식의 결과 반환
 
 | 옵션 | 값 |
 | --- | --- |
 | staleTime | 1시간 |
 | gcTime | 브라우저 1시간, 서버 Infinity |
 | refetchInterval | 1시간 |
-- 1시간: stations.ts의 상수 HOUR 하나로 작성, 위치 검색과 주소 변환에도 사용
-- gcTime: stations.ts의 getGcTime, 위치 검색과 주소 변환에도 사용
+| retry | 1 |
+- 1시간: query.ts의 상수 HOUR 하나로 작성, 위치 검색과 주소 변환에도 사용
+- gcTime: query.ts의 getGcTime, 위치 검색과 주소 변환에도 사용
+- retry: query.ts의 상수 RETRY, 위치 검색과 주소 변환에도 사용
 - gcTime 서버 값: 렌더링마다 1시간 타이머가 생겨 메모리를 점유하지 않는 값, https://tanstack.com/query/latest/docs/framework/react/guides/ssr
 - 그 외 옵션: 기본값, 화면이 보이지 않는 동안 자동 갱신 중지, 다시 볼 때 조회한 지 1시간이 지났으면 갱신
 
@@ -129,7 +138,7 @@ main.nearfuel
 | retry | 1 |
 
 ## 서버 요청
-공통, src/lib/kakao-local.ts
+카카오 로컬 API, src/lib/kakao-local.ts
 | 항목 | 값 |
 | --- | --- |
 | 사용 범위 | 서버 전용, server-only import |
@@ -139,7 +148,94 @@ main.nearfuel
 | 입력값 오류 | 400 |
 | 카카오 요청 실패, KAKAO_REST_KEY 없음 | 500, console.error에 오류 종류만 출력 |
 - lat, lng: 위도 -90에서 90, 경도 -180에서 180 사이의 숫자
+- convertCoords: 좌표의 도로명, 지번 주소 반환, GET /api/address와 GET /api/gas-stations에서 공통 사용
+- requestKakaoLocal: 위치 검색, 주소 변환, 오피넷 빈 배열 확인에서 공통 사용
+- readCoords, ApiError, getErrorType: GET /api/gas-stations와 오피넷 요청에서도 사용
 - 근거: https://developers.kakao.com/docs/latest/ko/local/dev-guide
+
+GET /api/gas-stations
+- 파라미터: lat, lng 필수, roundCoords로 반올림한 뒤 조회
+- 반환: fetchedAt, stations
+- 입력값 오류: 400
+- 오피넷 요청 실패, OPINET_API_KEY 없음: 500, console.error에 오류 종류만 출력
+- 주소: 주유소 좌표를 convertCoords로 변환, 도로명 주소, 없으면 지번 주소
+- 도로명 주소의 시도 이름: 첫 단어를 지번 주소의 address.region_1depth_name으로 변경, 예: 충청북도 청주시는 충북 청주시
+- 지번 주소의 시도 이름이 없으면 도로명 주소 그대로 사용
+- 주소 변환 동시 요청: 최대 10개
+- 주소 변환 실패, 결과 없음: 해당 주유소의 address만 미전달, 실패한 요청은 console.error에 오류 종류만 출력
+
+오피넷 요청, src/lib/opinet.ts
+| 항목 | 값 |
+| --- | --- |
+| 요청 주소 | https://www.opinet.co.kr/api/aroundAll.do |
+| code | OPINET_API_KEY |
+| out | json |
+| x, y | 조회 좌표를 KATEC로 변환한 값 |
+| radius | 3000 |
+| prodcd | B027, 휘발유 |
+| sort | 1, 가격순 |
+| 사용 범위 | 서버 전용, server-only import |
+| 제한 시간 | 5초 |
+| 호출 제한 | 하루 300회 |
+- code: 공식 문서의 이름은 certkey, 발급받은 키는 code로 보낼 때만 목록 반환
+- RESULT.OIL이 배열이 아닌 응답: 요청 실패로 처리
+- 잘못된 키의 응답: 빈 배열, 주유소가 없는 위치의 응답과 구분되지 않음
+- 빈 배열: 카카오 카테고리 검색으로 주변 주유소 유무 확인, 가격이 없는 주유소를 제외한 뒤의 개수로는 확인하지 않음
+- 가격이 없거나 0인 주유소: 목록에서 제외
+- 정렬: sortStations
+- 근거: https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=3
+
+| 결과 항목 | 오피넷 응답 |
+| --- | --- |
+| id | UNI_ID |
+| name | OS_NM |
+| value | PRICE |
+| filterValues | POLL_DIV_CD를 아래 표의 BRANDS value로 변환, 해당 없음이면 빈 배열 |
+| distance | DISTANCE를 km로 변환 |
+| lat, lng | GIS_X_COOR, GIS_Y_COOR를 WGS84로 변환 |
+
+| 상표 코드 | BRANDS value |
+| --- | --- |
+| SKE | sk-energy |
+| GSC | gs-caltex |
+| SOL | s-oil |
+| HDO | hyundai-oilbank |
+| RTE, RTO, RTX, NHO | altteul |
+| ETC | own-brand |
+| 그 외 | 해당 없음 |
+
+빈 배열 확인, search/category
+| 항목 | 값 |
+| --- | --- |
+| category_group_code | OL7, 주유소와 충전소 |
+| x, y | 조회 좌표 |
+| radius | 오피넷 조회 반경과 같은 상수 |
+| size | 15 |
+| 요청 횟수 | 1회 |
+
+| 확인 결과 | 처리 |
+| --- | --- |
+| category_name에 "주유소"가 포함된 항목 있음 | empty_response 오류로 요청 실패 처리 |
+| 포함된 항목 없음 | 빈 목록 반환 |
+| 확인 요청 실패 | 요청 실패로 처리 |
+- 카카오 응답 내용은 반환값에 포함하지 않음
+- 근거: https://developers.kakao.com/docs/latest/ko/local/dev-guide
+
+좌표 변환, src/lib/katec.ts
+- 사용 범위: 서버 전용, server-only import, proj4 사용
+- KATEC: +proj=tmerc +lat_0=38 +lon_0=128 +k=0.9999 +x_0=400000 +y_0=600000 +ellps=bessel +units=m +no_defs
+- towgs84: -115.80,474.99,674.11,1.16,-2.31,-1.63,6.43
+
+서버 저장, getGasStations
+| 항목 | 값 |
+| --- | --- |
+| 방식 | 'use cache: remote', cacheLife |
+| 저장 대상 | 오피넷 결과와 fetchedAt, 반올림한 좌표별 저장 |
+| revalidate | 9분, 새로고침 버튼이 활성화된 뒤 저장된 이전 목록을 받지 않도록 expire보다 짧은 값 |
+| expire | 10분, STATIONS_LIFE |
+- 저장하지 않는 대상: 실패 결과, 카카오 주소 변환 결과, 카카오 빈 배열 확인 응답
+- 저장 위치: next.config.ts에 cacheHandlers가 없으면 서버 메모리
+- 근거: https://nextjs.org/docs/app/api-reference/directives/use-cache-remote, https://nextjs.org/docs/app/api-reference/functions/cacheLife
 
 GET /api/places
 | 파라미터 | 조건 |
@@ -183,13 +279,12 @@ GET /api/address
 ## 상태
 | 이름 | 관리 | 처음 값 |
 | --- | --- | --- |
-| center, area, placeName, origin, search, locating, isMoved, target, radius, selectedFilters, selectedId, refreshing | useImmer 상태 하나 | 기준 위치 없음, area my, 선택한 검색 결과 이름 없음, 거리 계산용 내 위치 없음, 검색 없음, locating false, isMoved false, 탭 'gas', 반경 '3', 필터 선택 없음, 선택한 항목 없음, 새로고침 중인 탭 없음 |
+| center, area, placeName, origin, search, locating, isMoved, target, radius, selectedFilters, selectedId, refreshing, popup | useImmer 상태 하나 | 기준 위치 없음, area my, 선택한 검색 결과 이름 없음, 거리 계산용 내 위치 없음, 검색 없음, locating false, isMoved false, 탭 'gas', 반경 '3', 필터 선택 없음, 선택한 항목 없음, 새로고침 중인 탭 없음, 열린 팝업 없음 |
 | 내 위치, 위치 조회 상태 | useGeolocation | 내 위치 없음, loading |
-| 목록, 조회 시각, 조회 진행 여부 | useQuery | 목록과 조회 시각 없음, 기준 위치를 지정한 뒤 조회 시작 |
+| 목록, 조회 시각, 조회 진행 여부, 조회 실패 여부 | useQuery | 목록과 조회 시각 없음, 기준 위치를 지정한 뒤 조회 시작 |
 | 검색 결과, 다음 페이지 여부 | useInfiniteQuery | 결과 없음, 검색한 뒤 조회 시작 |
 | 기준 위치의 주소 | useQuery | 주소 없음, 기준 위치를 지정한 뒤 조회 시작 |
 | panel | useState | height 0, dragging false |
-| isAlertOpen, isSearchOpen | useState | false |
 
 | 이름 | 내용 |
 | --- | --- |
@@ -199,6 +294,7 @@ GET /api/address
 | search | 마지막 검색어와 검색 시점의 내 위치 |
 | locating | 내 위치가 없을 때 현재 위치로 이동을 요청한 상태 |
 | isMoved | 사용자가 지도를 이동해 다시 찾기 버튼을 표시하는 상태 |
+| popup | 열린 팝업 하나, location 위치 권한 안내, refresh 새로고침 실패 안내, search 주소 검색 |
 
 위치 값
 | 이름 | 내용 |
@@ -260,6 +356,31 @@ GET /api/address
 | button | label 주소 검색, icon search-status, motion true |
 - icon 없음
 
+목록 조회 실패 화면, Empty
+| 항목 | 값 |
+| --- | --- |
+| type | error |
+| title | {주유소 또는 충전소} 정보를 불러오지 못했습니다. |
+| message | 잠시 후 다시 시도해 주세요. |
+| button | label 다시 시도, icon refresh-line |
+- 표시 조건: 조회 결과가 없는 상태에서 조회 실패
+- 마커, 조회 시각: 표시 없음
+- 지도, 내 위치, 주소 버튼, 탭, 반경, 필터: 표시와 조작 유지
+- 다시 시도: 새로고침과 같은 조회 실행, 조회 중 스켈레톤 표시
+- 다시 시도 실패: 팝업 없이 같은 화면 표시
+
+새로고침 실패 안내 팝업, Alert
+| 항목 | 값 |
+| --- | --- |
+| title | 새 정보를 불러오지 못했습니다. |
+| description | 이전 목록을 표시합니다.\n잠시 후 다시 시도해 주세요. |
+| confirmLabel | 다시 시도 |
+| closeLabel | 기본값 |
+- 열림: 이전 목록이 있는 상태에서 사용자가 누른 새로고침이 실패했을 때
+- 열지 않는 조건: 1시간 단위 자동 갱신 실패, 새로고침 중 탭이나 기준 위치 변경, 다른 팝업이 열린 상태
+- 다시 시도: 팝업을 닫고 새로고침 실행
+- 이전 목록, 마커, 조회 시각: 유지
+
 위치 권한 안내 팝업, Alert
 | 항목 | 값 |
 | --- | --- |
@@ -268,7 +389,7 @@ GET /api/address
 | confirmLabel | 주소 검색 |
 | closeLabel | 기본값 |
 - 열림: 권한 차단 결과를 받을 때, 조회 실패에서는 열지 않음
-- 검색 팝업이 열린 동안 받은 권한 차단 결과: 안내 팝업을 열지 않음
+- 다른 팝업이 열린 동안 받은 권한 차단 결과: 안내 팝업을 열지 않음
 - 닫힘: 닫기, 주소 검색, 딤 클릭, Esc
 - 주소 검색: 안내 팝업을 닫고 검색 팝업 열기
 - 닫은 뒤 화면: 기준 위치가 없으면 위치 없음 화면, 있으면 기존 목록
@@ -311,7 +432,7 @@ GET /api/address
 | 필터 선택 없음 | 전체 | 전체 |
 | 정렬 | 최저가순, 가격이 같으면 가까운 순 | 가까운 순 |
 | 반경 판정 거리 | 조회 결과의 distance | 조회 결과의 distance |
-| 카드와 마커의 value | price | power |
+| 카드와 마커의 value | 휘발유 가격 | 최대 출력 |
 
 | 상태 | 카드에 표시하는 거리 | 가까운 순 기준 |
 | --- | --- | --- |
@@ -340,9 +461,11 @@ GET /api/address
 | 새로고침 클릭 후 불러오는 중 | 스켈레톤 | 표시 없음 | 이전 조회 시각 |
 | 1시간 단위 자동 갱신 중 | 이전 목록 유지 | 이전 마커 유지 | 이전 조회 시각 |
 | 불러오기 완료 | 새 목록 | 새 마커 | 새 조회 시각 |
+| 처음 조회 실패 | 목록 조회 실패 화면 | 표시 없음 | 표시 없음 |
+| 새로고침, 자동 갱신 실패 | 이전 목록 유지 | 이전 마커 유지 | 이전 조회 시각 |
 | 1시간 안에 불러온 탭, 기준 위치로 변경 | 스켈레톤 없이 목록 | 표시 | 해당 결과의 조회 시각 |
 
-- 로딩 여부: 선택한 탭의 조회 결과가 없거나, 선택한 탭이 새로고침 중이고 조회가 진행 중이면 true, 기준 위치 없이 권한 차단이나 조회 실패이면 false, ListPanel의 loading에 전달
+- 로딩 여부: 선택한 탭의 조회 결과가 없거나, 선택한 탭이 새로고침 중이고 조회가 진행 중이면 true, 기준 위치 없이 권한 차단이나 위치 조회 실패이거나 목록 조회 실패 화면이면 false, ListPanel의 loading에 전달
 - 불러오기 완료 후 목록: Skeleton의 전환이 끝난 뒤 새 목록만 표시, skeleton.md 기준
 - 내 위치: 목록 로딩과 관계없이 표시
 - 반경, 필터 변경: 조회 없음, 불러온 목록에서 표시 조건으로 계산
@@ -355,6 +478,22 @@ GET /api/address
 - 유지: 탭, 반경, 필터, 바텀 시트 높이, 지도 위치와 확대 레벨
 - 선택한 항목: 새 결과에 같은 id가 있으면 선택 유지, 없으면 선택 표시 없음, 자동 갱신도 같은 기준 적용
 - 선택 계산: 렌더링 중 현재 결과에 selectedId와 같은 id가 있을 때만 ListPanel과 Map에 전달
+
+새로고침 버튼 비활성, useRefreshLock
+| 상태 | 새로고침 버튼 |
+| --- | --- |
+| 주유소 탭, 목록 있음, fetchedAt부터 10분 미만 | 비활성 |
+| 주유소 탭, 목록 있음, fetchedAt부터 10분 이상 | 활성 |
+| 새로고침 실패로 이전 목록 표시 중 | 활성 |
+| 목록 없음, 처음 조회 실패, 기준 위치 없음 | 활성 |
+| 전기 탭 | 활성 |
+- 목록 있음: 조회 결과를 받은 상태, 주유소가 0개인 결과 포함
+- 전달: ListPanel의 refreshDisabled
+- 10분이 지난 시점: setTimeout으로 화면 조작 없이 활성화
+- 화면이 보이지 않던 동안 멈춘 타이머: visibilitychange에서 남은 시간을 다시 계산
+- fetchedAt 변경: 새 값으로 다시 계산, 새 목록을 표시하는 렌더링부터 비활성
+- 10분이 지난 목록으로 변경: 화면에 표시하기 전에 활성으로 변경
+- 비활성 이유를 알리는 문구 없음
 
 ## 지도 확대 레벨
 | 반경 | 1023 이하, level | 1024 이상, pcLevel |
@@ -408,6 +547,9 @@ GET /api/address
 - 주소 버튼 aria-label: 변환한 주소, "현재 위치", "선택한 위치", placeName이면 미전달로 CapsuleButton 기본값 "현재 기준 위치 {글자}, 위치 검색" 사용, "위치 확인 중"과 "위치를 설정해 주세요"이면 "{글자}, 위치 검색" 전달
 - 다시 찾기 버튼: 버튼 글자를 이름으로 사용, aria-label 없음
 - 주소 버튼과 다시 찾기 버튼이 바뀔 때: 사라지는 버튼에 포커스가 있었으면 새 버튼으로 스크롤 없이 포커스 이동, 포커스가 다른 곳에 있으면 이동 없음
+- 목록 조회 실패 화면: 낭독은 empty.md 기준, 다시 시도를 실행할 때 다시 시도 버튼에 포커스가 있었으면 선택한 탭으로 스크롤 없이 포커스 이동, 포커스가 다른 곳에 있으면 이동 없음
+- 새로고침 버튼 비활성: 포커스 이동은 list-panel.md 기준
+- 새로고침 실패 안내 팝업: 포커스 이동과 복귀는 alert.md 기준
 - 위치 권한 안내 팝업: 포커스 이동과 복귀는 alert.md 기준, 페이지를 열 때 표시된 팝업은 닫은 뒤 포커스를 복귀할 요소 없음
 - 주소 검색 팝업: 포커스 이동과 복귀는 search.md 기준, 팝업을 열 때 포커스가 있던 버튼이 닫은 뒤 화면에 없으면 표시 중인 주소 버튼 또는 다시 찾기 버튼으로 이동
 - Safari에서 마우스나 터치로 연 팝업: 버튼에 포커스가 생기지 않으므로 닫은 뒤 포커스 이동 없음, https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/button#clicking_and_focus
@@ -415,7 +557,9 @@ GET /api/address
 ## 스토리
 - title "Pages/NearFuel", layout fullscreen
 - 화면 너비: Storybook viewport
-- QueryClient: 스토리를 표시할 때마다 새로 생성, 내 위치와 선택할 검색 결과의 주유소, 전기 탭 조회 결과와 주소, 위치 검색 결과를 미리 지정, 실제 카카오 로컬 API 요청 없음, fetchedAt 2026-12-25T09:05:00+09:00
+- QueryClient: 스토리를 표시할 때마다 새로 생성, 내 위치와 선택할 검색 결과의 주유소, 전기 탭 조회 결과와 주소, 위치 검색 결과를 미리 지정, 실제 오피넷과 카카오 로컬 API 요청 없음, retryDelay 0, fetchedAt 2026-12-25T09:05:00+09:00
+- 주유소 Mock 목록: mock-stations.json의 price를 value, brand를 filterValues로 변환하고 sortStations로 정렬
+- LoadError의 QueryClient: 내 위치의 주유소 조회 결과만 제외
 - Loading의 QueryClient: 내 위치의 주소를 미리 지정, 주유소와 전기 탭의 끝나지 않는 조회를 미리 시작
 - 주소: 내 위치 서울 구로구 구로동, 선택한 검색 결과 경기 부천시 중동, 지도를 드래그한 위치 서울 구로구 가리봉동
 - 위치 검색: 검색어 "중동역", 결과 "중동역 1호선", "신중동역 7호선", 가상 주소
@@ -427,6 +571,8 @@ GET /api/address
 | Default | 모바일 390×844 |
 | Pc | PC 1440×900 |
 | Loading | 모바일 390×844, 주유소 탭, 로딩 상태 유지 |
+| LoadError | 모바일 390×844, 처음 조회 실패, 오류 화면과 다시 시도 버튼 |
+| RefreshError | 모바일 390×844, 새로고침 실패, 이전 목록과 안내 팝업 |
 | RadiusSelect | 모바일 390×844, 반경 목록 열림 |
 | BrandFilter | 모바일 390×844, S-OIL 선택, 주유소 2개 |
 | NoResult | 모바일 390×844, 반경 1km, 현대오일뱅크 선택, 빈 화면 |
@@ -440,13 +586,14 @@ GET /api/address
 | SearchedNoLocation | 모바일 390×844, 권한 차단, 안내 팝업의 주소 검색에서 "중동역 1호선" 선택, 거리 없음 |
 | MapMoved | 모바일 390×844, 지도를 드래그한 뒤 다시 찾기 버튼 표시 |
 | MapSearched | 모바일 390×844, 다시 찾기 클릭 후 화면, 타이틀 "이 주변", 내 위치 기준 거리 |
-- Default, Pc, Loading, LocationDenied를 제외한 스토리: play 함수로 화면을 조작해 상태 표시
-- LocationDenied, SearchOpen: play 함수에서 팝업의 열림 애니메이션 종료까지 대기
+- Default, Pc, Loading, LoadError, LocationDenied를 제외한 스토리: play 함수로 화면을 조작해 상태 표시
+- LoadError: play 함수에서 다시 시도 버튼이 표시될 때까지 대기
+- RefreshError, LocationDenied, SearchOpen: play 함수에서 팝업의 열림 애니메이션 종료까지 대기
+- LoadError, RefreshError: beforeEach에서 fetch를 대체해 /api/gas-stations에 상태 코드 500 응답
 - MapMoved, MapSearched: 카카오맵의 내 위치가 표시된 뒤 userEvent.pointer로 지도를 오른쪽으로 100px 드래그
-- MapSearched: beforeEach에서 fetch를 대체해 /api/address에 지정한 주소 응답, 목록은 requestStations의 Mock 결과, 조회 시각은 스토리를 실행한 시각
+- MapSearched: beforeEach에서 fetch를 대체해 /api/address에 지정한 주소, /api/gas-stations에 드래그한 위치로 좌표를 이동한 주유소 Mock 목록 응답
 
 ## 미정
 - PC 패널을 접었을 때 주소 버튼 위치와 panelWidth
 - 지도 불러오기 실패 화면
-- 목록 조회 실패 화면
 - 실제 데이터를 연결한 뒤 확대 레벨 표 값 재확인

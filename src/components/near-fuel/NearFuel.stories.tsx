@@ -10,15 +10,18 @@ import {
   type UserEventObject,
 } from 'storybook/test';
 import preview from '@sb-config/preview';
+import mockStations from '@/data/mock-stations.json';
 import type { Coords } from '@/hooks/useGeolocation';
+import { roundCoords } from '@/lib/coords';
 import { getDistance } from '@/lib/distance';
+import { sortStations } from '@/lib/sort-stations';
 import NearFuel from './NearFuel';
 import { addressQuery, placesQuery, type Place } from './places';
 import {
-  MOCK_STATIONS,
+  MOCK_EV_STATIONS,
   moveStations,
-  roundCoords,
   stationsQuery,
+  type Station,
   type Target,
 } from './stations';
 
@@ -28,6 +31,18 @@ interface ClientProviderProps {
 }
 
 const TARGETS: Target[] = ['gas', 'ev'];
+// 주유소, 충전소별 Mock 목록
+const MOCK_STATIONS: Record<Target, Station[]> = {
+  gas: sortStations(
+    'gas',
+    mockStations.map(({ brand, price, ...station }) => ({
+      ...station,
+      value: price,
+      filterValues: [brand],
+    })),
+  ),
+  ev: MOCK_EV_STATIONS,
+};
 const FETCHED_AT = '2026-12-25T09:05:00+09:00';
 // 내 위치
 const LOCATION: Coords = { lat: 37.4852, lng: 126.9014 };
@@ -104,16 +119,53 @@ function mockLocationDenied() {
   });
 }
 
-// 드래그한 위치의 주소 변환 요청 대체, 원래 값 복원 함수 반환
-function mockMovedAddress() {
+// 경로별 서버 요청 대체, 원래 값 복원 함수 반환
+function mockFetch(
+  responses: Record<string, (params: URLSearchParams) => Response>,
+) {
   const { fetch } = window;
-  const spy = spyOn(window, 'fetch').mockImplementation(async (input, init) =>
-    String(input).startsWith('/api/address')
-      ? new Response(JSON.stringify({ address: MOVED_ADDRESS }))
-      : fetch(input, init),
-  );
+  const spy = spyOn(window, 'fetch').mockImplementation(async (input, init) => {
+    const [path, search] = String(input).split('?');
+    const createResponse = responses[path];
+
+    return createResponse
+      ? createResponse(new URLSearchParams(search))
+      : fetch(input, init);
+  });
 
   return () => spy.mockRestore();
+}
+
+// 드래그한 위치의 주소, 주유소 목록 응답
+function mockMovedResponses() {
+  return mockFetch({
+    '/api/address': () =>
+      new Response(JSON.stringify({ address: MOVED_ADDRESS })),
+    '/api/gas-stations': (params) =>
+      new Response(
+        JSON.stringify(
+          createStations('gas', {
+            lat: Number(params.get('lat')),
+            lng: Number(params.get('lng')),
+          }),
+        ),
+      ),
+  });
+}
+
+// 주유소 목록 조회 실패 응답
+function mockStationsError() {
+  return mockFetch({
+    '/api/gas-stations': () => new Response(null, { status: 500 }),
+  });
+}
+
+// 조회 위치 주변으로 이동한 Mock 조회 결과
+function createStations(target: Target, center: Coords) {
+  return {
+    fetchedAt: FETCHED_AT,
+    stations: moveStations(MOCK_STATIONS[target], roundCoords(center)),
+  };
 }
 
 // 내 위치가 있으면 거리를 포함한 검색 결과
@@ -129,15 +181,15 @@ function createPlaces(location?: Coords) {
 // 조회 결과를 미리 지정한 QueryClient 생성
 function createLoadedClient() {
   const client = new QueryClient({
-    defaultOptions: { queries: { gcTime: Infinity } },
+    defaultOptions: { queries: { gcTime: Infinity, retryDelay: 0 } },
   });
 
   TARGETS.forEach((target) => {
     [LOCATION, PLACE].forEach((center) => {
-      client.setQueryData(stationsQuery(target, center).queryKey, {
-        fetchedAt: FETCHED_AT,
-        stations: moveStations(MOCK_STATIONS[target], roundCoords(center)),
-      });
+      client.setQueryData(
+        stationsQuery(target, center).queryKey,
+        createStations(target, center),
+      );
     });
   });
   client.setQueryData(addressQuery(LOCATION).queryKey, {
@@ -167,6 +219,15 @@ function createLoadingClient() {
       queryFn: () => new Promise<never>(() => {}),
     });
   });
+
+  return client;
+}
+
+// 주유소 목록이 없는 QueryClient 생성
+function createErrorClient() {
+  const client = createLoadedClient();
+
+  client.removeQueries({ queryKey: stationsQuery('gas', LOCATION).queryKey });
 
   return client;
 }
@@ -273,6 +334,33 @@ export const Loading = meta.story({
   ],
 });
 
+// 처음 조회 실패, 다시 시도 버튼
+export const LoadError = meta.story({
+  beforeEach: mockStationsError,
+  decorators: [
+    (Story) => (
+      <ClientProvider createClient={createErrorClient}>
+        <Story />
+      </ClientProvider>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    await canvas.findByRole('button', { name: '다시 시도' }, WAIT_OPTIONS);
+  },
+});
+
+// 새로고침 실패, 이전 목록과 안내 팝업
+export const RefreshError = meta.story({
+  beforeEach: mockStationsError,
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findAllByRole('link', { name: /길찾기/ }, WAIT_OPTIONS);
+    await userEvent.click(
+      canvas.getByRole('button', { name: '가격 새로고침' }),
+    );
+    await findOpenedDialog('새 정보를 불러오지 못했습니다.');
+  },
+});
+
 // 반경 목록 열림
 export const RadiusSelect = meta.story({
   play: async ({ canvas, userEvent }) => {
@@ -377,7 +465,7 @@ export const MapMoved = meta.story({
 
 // 드래그한 위치에서 다시 찾기, 내 위치 기준 거리
 export const MapSearched = meta.story({
-  beforeEach: mockMovedAddress,
+  beforeEach: mockMovedResponses,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await dragMap(userEvent));
     await canvas.findAllByRole('link', { name: /길찾기/ }, WAIT_OPTIONS);

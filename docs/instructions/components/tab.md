@@ -18,8 +18,11 @@
 | className | string | 없음 | 최상위 추가 클래스 |
 | panelClassName | string | 없음 | 패널 추가 클래스 |
 | children | ReactNode | 필수 | 선택한 탭의 패널 내용 |
+| ref | Ref<TabHandle> | 없음 | 선택한 탭으로 포커스 이동 |
 - items가 빈 배열이면 출력 없음
 - value와 일치하는 탭이 없으면 첫 탭을 선택한 탭으로 표시
+- TabHandle focus(): 선택한 탭으로 포커스 이동, preventScroll true로 스크롤 없음, Tab.tsx에서 export
+- ref: React 19 prop으로 전달, useImperativeHandle로 연결
 
 ## 구조
 ```

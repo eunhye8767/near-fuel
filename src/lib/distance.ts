@@ -2,6 +2,7 @@
 
 import type { Coords } from '@/hooks/useGeolocation';
 
+export const METERS_PER_KM = 1000;
 // 지구 평균 반지름 km
 const EARTH_RADIUS = 6371;
 

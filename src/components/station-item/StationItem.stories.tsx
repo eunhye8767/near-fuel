@@ -58,3 +58,6 @@ export const Ellipsis = meta.story({
 
 // 거리 정보 없음
 export const NoDistance = meta.story({ args: { distance: undefined } });
+
+// 주소 정보 없음
+export const NoAddress = meta.story({ args: { address: undefined } });

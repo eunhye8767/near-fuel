@@ -4,7 +4,7 @@ import type { NextRequest } from 'next/server';
 import type { Place, PlacesPage } from '@/components/near-fuel/places';
 import { MAX_QUERY_LENGTH } from '@/constants/search';
 import type { Coords } from '@/hooks/useGeolocation';
-import { getDistance } from '@/lib/distance';
+import { getDistance, METERS_PER_KM } from '@/lib/distance';
 import { getErrorType, readCoords, requestKakaoLocal } from '@/lib/kakao-local';
 
 interface SearchParams {
@@ -50,7 +50,6 @@ interface AddressDocument {
 const MAX_PAGE = 3;
 const KEYWORD_SIZE = 15;
 const ADDRESS_SIZE = 10;
-const METERS_PER_KM = 1000;
 // 검색어와 이름의 일치 순위
 const MATCH_RANK = Object.freeze({ start: 1, include: 2, none: 3 });
 

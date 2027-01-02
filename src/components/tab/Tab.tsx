@@ -4,10 +4,12 @@
 
 import {
   useId,
+  useImperativeHandle,
   useRef,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { useDirection } from '@/hooks/useDirection';
 import styles from './Tab.module.scss';
@@ -15,6 +17,11 @@ import styles from './Tab.module.scss';
 interface TabItem {
   value: string;
   label: string;
+}
+
+export interface TabHandle {
+  // 선택한 탭으로 스크롤 없이 포커스 이동
+  focus: () => void;
 }
 
 interface TabProps {
@@ -31,6 +38,7 @@ interface TabProps {
   panelClassName?: string;
   // 선택한 탭의 패널 내용
   children: ReactNode;
+  ref?: Ref<TabHandle>;
 }
 
 // 키별 이동할 탭 index
@@ -50,6 +58,7 @@ export default function Tab({
   className,
   panelClassName,
   children,
+  ref,
 }: TabProps) {
   const id = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -59,6 +68,10 @@ export default function Tab({
     0,
   );
   const direction = useDirection(selectedIndex);
+
+  useImperativeHandle(ref, () => ({
+    focus: () => tabRefs.current[selectedIndex]?.focus({ preventScroll: true }),
+  }));
 
   if (items.length === 0) return null;
 

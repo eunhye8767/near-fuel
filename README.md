@@ -71,7 +71,8 @@
 <details>
 <summary><b>2.4. 기능</b></summary>
 
-  - [ ] 오피넷, 환경공단 데이터 연결
+  - [x] 오피넷 데이터 연결
+  - [ ] 환경공단 데이터 연결
   - [x] 카카오맵, 말풍선, 이 위치에서 다시 찾기
   - [x] 위치 검색, 더보기
 
@@ -158,11 +159,43 @@
 <details>
 <summary><b>6.1. 오피넷 요청, 응답</b></summary>
 
-  - 작성 예정
+  - 요청 주소: https://www.opinet.co.kr/api/aroundAll.do
+  - 출처: 오피넷 반경 내 주유소 오픈 API, https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=3
+  - 호출 제한: 하루 300회
+
+  | 요청 값 | 값 | 내용 |
+  |---|---|---|
+  | code | `OPINET_API_KEY` | 인증 키, 공식 문서의 이름은 certkey, 발급받은 키는 code로 보낼 때만 목록 반환 |
+  | out | json | 응답 형식 |
+  | x, y | KATEC 좌표 | 기준 위치 |
+  | radius | 3000 | 반경, m 단위 |
+  | prodcd | B027 | 휘발유 |
+  | sort | 1 | 가격순 |
+
+  | 응답 항목 | 내용 |
+  |---|---|
+  | RESULT.OIL | 주유소 배열, 주유소가 없거나 키가 잘못되면 빈 배열 |
+  | UNI_ID | 주유소 코드 |
+  | OS_NM | 상호 |
+  | POLL_DIV_CD | 상표 코드 |
+  | PRICE | 가격, 원 단위 |
+  | DISTANCE | 기준 위치부터의 거리, m 단위 |
+  | GIS_X_COOR, GIS_Y_COOR | KATEC 좌표 |
+
+  - 좌표 변환: proj4로 KATEC와 WGS84 변환, 아래 값 사용
+
+  ```
+  +proj=tmerc +lat_0=38 +lon_0=128 +k=0.9999 +x_0=400000 +y_0=600000 +ellps=bessel +units=m +no_defs
+  +towgs84=-115.80,474.99,674.11,1.16,-2.31,-1.63,6.43
+  ```
 
   #### 6.1.1. 상표 코드
 
   - 출처: 오피넷 주유소 상세정보(ID) 오픈 API 반환값 POLL_DIV_CD, https://www.opinet.co.kr/user/custapi/openApiInfoDtl.do?apiId=1
+  - RTO 근거
+    - 오픈 API 문서의 상표 코드 목록에는 없음
+    - 오피넷 주유소 찾기의 상표 선택 목록에 있음, https://www.opinet.co.kr/searRgSelect.do
+    - 실제 응답의 RTO 주유소 8곳을 카카오맵에서 알뜰주유소로 확인
 
   | 오피넷 코드 | 상표 | 시안 칩 | 로고 필요 |
   |---|---|---|---|
@@ -172,6 +205,7 @@
   | SOL | S-OIL | S-OIL | 필요 |
   | RTE | 자영알뜰 | 알뜰 | 필요, 알뜰 로고 하나 |
   | RTX | 고속도로알뜰 | 알뜰 | 위와 같음 |
+  | RTO | 알뜰 | 알뜰 | 위와 같음 |
   | NHO | 농협알뜰 | 알뜰 | 위와 같음 |
   | ETC | 자가상표 | 자가상표 | 없음, 주유소 아이콘 |
   | E1G | E1 | 없음 | 미정 |
@@ -1627,6 +1661,7 @@
 <summary><b>9.3. 목록 갱신</b></summary>
 
   - 검색 위치 선택, 새로고침 버튼 선택 시 갱신
+  - 주유소 목록 조회 시각부터 10분 동안 새로고침 버튼 비활성
   - 1시간 단위 자동 갱신
   - 지도 이동 후 주소 대신 "이 위치에서 다시 찾기" 표시, 선택 시 주소 변경
   - 지도 이동 후 목록은 "이 위치에서 다시 찾기" 선택 시 갱신

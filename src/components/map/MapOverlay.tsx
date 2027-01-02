@@ -32,7 +32,7 @@ export default function MapOverlay({
         content: element,
         position: new kakao.maps.LatLng(lat, lng),
         zIndex,
-        clickable: true,
+        clickable: false,
       }),
     };
   });

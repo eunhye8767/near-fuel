@@ -12,6 +12,8 @@ import {
   useSyncExternalStore,
   type CSSProperties,
   type FocusEvent,
+  type MouseEvent,
+  type PointerEvent,
   type Ref,
   type UIEvent,
 } from 'react';
@@ -168,6 +170,8 @@ export default function Map({
   const previousIdRef = useRef(selectedId);
   // dragstart 이후 idle 대기 여부
   const isDraggedRef = useRef(false);
+  // 마커를 누른 뒤 지도 드래그 여부
+  const isMarkerDraggedRef = useRef(false);
   // 사용자 지도 이동 여부
   const isUserMovedRef = useRef(false);
   // 바텀 시트 높이 반영 여부
@@ -506,6 +510,7 @@ export default function Map({
 
     const handleDragStart = () => {
       isDraggedRef.current = true;
+      isMarkerDraggedRef.current = true;
       isUserMovedRef.current = true;
       isScreenChangedRef.current = false;
     };
@@ -583,6 +588,18 @@ export default function Map({
     focusFrameRef.current = requestAnimationFrame(() => revealMarker(id));
   };
 
+  // 마커 클릭 방지 초기화
+  const handleMarkerPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.isPrimary) isMarkerDraggedRef.current = false;
+  };
+
+  // 드래그 후 마커 클릭 방지, detail 0인 키보드 클릭 제외
+  const handleMarkerClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (isMarkerDraggedRef.current && event.detail !== 0) {
+      event.stopPropagation();
+    }
+  };
+
   // 남쪽 마커가 위에 오는 순서
   const zIndexes = new globalThis.Map(
     [...markers]
@@ -638,6 +655,8 @@ export default function Map({
               }}
               className={styles.marker}
               onFocus={(event) => handleMarkerFocus(event, id)}
+              onPointerDown={handleMarkerPointerDown}
+              onClickCapture={handleMarkerClick}
             >
               <MapMarker
                 {...marker}

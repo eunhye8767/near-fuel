@@ -7,6 +7,7 @@ import {
   useEffectEvent,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -24,7 +25,7 @@ import Skeleton from '@/components/skeleton/Skeleton';
 import StationItem, {
   type StationItemBaseProps,
 } from '@/components/station-item/StationItem';
-import Tab from '@/components/tab/Tab';
+import Tab, { type TabHandle } from '@/components/tab/Tab';
 import UpdateInfo from '@/components/update-info/UpdateInfo';
 import { usePanelDrag } from '@/hooks/usePanelDrag';
 import { useScrollFit } from '@/hooks/useScrollFit';
@@ -43,6 +44,8 @@ interface Station extends Pick<
 export interface ListPanelHandle {
   // 지도 위에 겹쳐 표시하는 현재 위치로 이동, PC 토글 버튼 요소 반환
   getCovers: () => (HTMLElement | null)[];
+  // 선택한 탭으로 스크롤 없이 포커스 이동
+  focusTab: () => void;
 }
 
 interface ListPanelProps {
@@ -65,6 +68,8 @@ interface ListPanelProps {
   // 결과 없음 화면
   empty: ReactNode;
   onRefresh: () => void;
+  // 새로고침 버튼 비활성화 여부
+  refreshDisabled?: boolean;
   onLocate: () => void;
   // 바텀 시트 높이 변경 콜백
   onHeightChange?: (height: number, isDragging: boolean) => void;
@@ -131,6 +136,7 @@ export default function ListPanel({
   loading = false,
   empty,
   onRefresh,
+  refreshDisabled = false,
   onLocate,
   onHeightChange,
   ref,
@@ -143,6 +149,9 @@ export default function ListPanel({
   const handleRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const tabRef = useRef<TabHandle>(null);
+  // 화면 반영 직전 새로고침 버튼 포커스 여부
+  const isRefreshFocusedRef = useRef(false);
   const cardRefs = useRef(new Map<string, HTMLLIElement>());
   // 목록에서 선택한 카드 id
   const pressedIdRef = useRef<string | null>(null);
@@ -189,7 +198,18 @@ export default function ListPanel({
 
   useImperativeHandle(ref, () => ({
     getCovers: () => [locationRef.current, toggleRef.current],
+    focusTab: () => tabRef.current?.focus(),
   }));
+
+  // 포커스된 새로고침 버튼 비활성화 시 선택한 탭으로 포커스 이동
+  useLayoutEffect(() => {
+    if (refreshDisabled && isRefreshFocusedRef.current) tabRef.current?.focus();
+  }, [refreshDisabled]);
+
+  // disabled 반영 전 실행되는 ref 정리 함수에서 포커스 확인
+  const connectRefreshButton = (element: HTMLElement | null) => () => {
+    isRefreshFocusedRef.current = document.activeElement === element;
+  };
 
   const revealSelected = useEffectEvent((id: string) => {
     const container = scrollRef.current;
@@ -319,16 +339,20 @@ export default function ListPanel({
           onClick={toggleHeight}
         />
         <Tab
+          ref={tabRef}
           items={TAB_ITEMS}
           value={target}
           onChange={(value) => onTargetChange(value as Target)}
           aria-label={TAB_LABEL}
           action={
             <CircleButton
+              ref={connectRefreshButton}
               bordered
               refresh
               icon="refresh-line"
               aria-label={labels.refresh}
+              disabled={refreshDisabled}
+              className={styles.refresh}
               onClick={onRefresh}
             />
           }

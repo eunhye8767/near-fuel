@@ -9,7 +9,7 @@ export interface StationItemBaseProps {
   name: string;
   // 거리 km
   distance?: number;
-  address: string;
+  address?: string;
   // gas 가격, ev 최대 출력
   value: number;
   // 카카오맵 길찾기 주소
@@ -83,16 +83,20 @@ export default function StationItem(props: StationItemProps) {
         onClick={onSelect}
       >
         <span className={styles.name}>{name}</span>
-        <span className={styles.location}>
-          {distance !== undefined && (
-            <span
-              className={styles.distance}
-            >{`${distance.toFixed(1)}km`}</span>
-          )}
-          <span className={styles.address}>
-            <span className={styles.text}>{address}</span>
+        {(distance !== undefined || address) && (
+          <span className={styles.location}>
+            {distance !== undefined && (
+              <span
+                className={styles.distance}
+              >{`${distance.toFixed(1)}km`}</span>
+            )}
+            {address && (
+              <span className={styles.address}>
+                <span className={styles.text}>{address}</span>
+              </span>
+            )}
           </span>
-        </span>
+        )}
         <span className={styles.value}>
           {`${prefix}${value.toLocaleString('ko-KR')}${suffix}`}
         </span>
