@@ -33,7 +33,7 @@ interface StationsResult {
 }
 
 // 1시간 ms
-const HOUR = 60 * 60 * 1000;
+export const HOUR = 60 * 60 * 1000;
 // Mock 응답 지연 시간 ms
 const MOCK_DELAY = 500;
 // Mock 목록 좌표의 기준 위치
@@ -43,26 +43,40 @@ const COORD_DIGITS = 3;
 
 // 주유소, 충전소별 Mock 목록
 export const MOCK_STATIONS: Record<Target, Station[]> = Object.freeze({
-  // 최저가순, 같은 가격은 가까운 순
-  gas: mockStations
-    .map(({ brand, price, ...station }) => ({
+  gas: sortStations(
+    'gas',
+    mockStations.map(({ brand, price, ...station }) => ({
       ...station,
       value: price,
       filterValues: [brand],
-    }))
-    .sort((a, b) => a.value - b.value || a.distance - b.distance),
-  // 가까운 순
-  ev: mockEvStations
-    .map(({ types, power, ...station }) => ({
+    })),
+  ),
+  ev: sortStations(
+    'ev',
+    mockEvStations.map(({ types, power, ...station }) => ({
       ...station,
       value: power,
       filterValues: types,
-    }))
-    .sort((a, b) => a.distance - b.distance),
+    })),
+  ),
 });
 
+// 주유소는 최저가순, 같은 가격은 가까운 순, 충전소는 가까운 순
+export function sortStations(target: Target, stations: Station[]) {
+  return [...stations].sort(
+    (a, b) =>
+      (target === 'gas' ? a.value - b.value : 0) || a.distance - b.distance,
+  );
+}
+
+// 조회 결과 보관 시간 ms
+export function getGcTime() {
+  // 서버 타이머 생성 방지
+  return environmentManager.isServer() ? Infinity : HOUR;
+}
+
 // 조회 좌표 반올림
-function roundCoords({ lat, lng }: Coords): Coords {
+export function roundCoords({ lat, lng }: Coords): Coords {
   return {
     lat: Number(lat.toFixed(COORD_DIGITS)),
     lng: Number(lng.toFixed(COORD_DIGITS)),
@@ -70,7 +84,7 @@ function roundCoords({ lat, lng }: Coords): Coords {
 }
 
 // Mock 목록 좌표를 조회 위치 주변으로 이동
-function moveStations(stations: Station[], position: Coords) {
+export function moveStations(stations: Station[], position: Coords) {
   const mockCenter = roundCoords(MOCK_CENTER);
   const latOffset = position.lat - mockCenter.lat;
   const lngOffset = position.lng - mockCenter.lng;
@@ -103,8 +117,7 @@ export function stationsQuery(target: Target, center?: Coords) {
     queryKey: ['near-fuel', 'stations', target, position],
     queryFn: position ? () => requestStations(target, position) : skipToken,
     staleTime: HOUR,
-    // 서버 타이머 생성 방지
-    gcTime: environmentManager.isServer() ? Infinity : HOUR,
+    gcTime: getGcTime(),
     refetchInterval: HOUR,
   });
 }

@@ -12,6 +12,4 @@ const meta = preview.meta({
 
 export const ApiError = meta.story({ args: PAGES.Main.ApiError });
 
-export const Searched = meta.story({ args: PAGES.Main.Searched });
-
 export const MapMoved = meta.story({ args: PAGES.Main.MapMoved });

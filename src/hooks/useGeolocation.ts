@@ -21,6 +21,7 @@ interface MyLocation extends Coords {
 
 // loading 조회 중, success 조회 완료, denied 권한 차단, failed 조회 실패
 export type LocationStatus = 'loading' | 'success' | 'denied' | 'failed';
+type LocationErrorStatus = Extract<LocationStatus, 'denied' | 'failed'>;
 
 interface LocationResult {
   status: LocationStatus;
@@ -43,8 +44,8 @@ function isSupported() {
 }
 
 export function useGeolocation(
-  // 권한 차단 결과 콜백
-  onDenied: () => void,
+  // 권한 차단, 조회 실패 결과 콜백
+  onError: (status: LocationErrorStatus) => void,
 ) {
   const [result, setResult] = useState<LocationResult>({ status: 'loading' });
   // 다시 조회 횟수
@@ -57,10 +58,11 @@ export function useGeolocation(
     // 위치 조회 완료 이후 오류 제외
     if (result.location) return;
 
-    const isDenied = error.code === error.PERMISSION_DENIED;
+    const errorStatus =
+      error.code === error.PERMISSION_DENIED ? 'denied' : 'failed';
 
-    setResult({ status: isDenied ? 'denied' : 'failed' });
-    if (isDenied) onDenied();
+    setResult({ status: errorStatus });
+    onError(errorStatus);
   });
 
   // 위치 조회 시작, 다시 조회 시 기존 watch 해제 후 재시작

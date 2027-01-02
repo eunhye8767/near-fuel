@@ -2,8 +2,12 @@
 
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { useRef, useState, type ComponentProps } from 'react';
+import {
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { useImmer } from 'use-immer';
 import Alert from '@/components/alert/Alert';
 import CapsuleButton from '@/components/button/CapsuleButton';
@@ -18,18 +22,25 @@ import Map, {
   type MapLevel,
 } from '@/components/map/Map';
 import PageTitle from '@/components/page-title/PageTitle';
+import Search from '@/components/search/Search';
 import { BRANDS } from '@/constants/brand';
 import { EV_TYPES } from '@/constants/ev-type';
 import { LIST_PANEL_WIDTH } from '@/constants/list-panel';
-import {
-  useGeolocation,
-  type Coords,
-  type LocationStatus,
-} from '@/hooks/useGeolocation';
+import { useGeolocation, type Coords } from '@/hooks/useGeolocation';
+import { getDistance } from '@/lib/distance';
 import styles from './NearFuel.module.scss';
-import { stationsQuery, type Station, type Target } from './stations';
+import { addressQuery, placesQuery, type PlaceSearch } from './places';
+import {
+  sortStations,
+  stationsQuery,
+  type Station,
+  type Target,
+} from './stations';
 
+type Area = ComponentProps<typeof PageTitle>['area'];
 type Radius = ComponentProps<typeof PageTitle>['radius'];
+// 카드에 표시할 거리를 반영한 주유소, 충전소
+type ResultStation = Omit<Station, 'distance'> & Partial<Station>;
 
 interface TargetInfo {
   // 장소 이름
@@ -44,6 +55,16 @@ interface TargetInfo {
 interface NearFuelState {
   // 기준 위치, 목록 조회와 지도 가운데 좌표
   center?: Coords;
+  // my 내 위치 기준, this 검색한 위치 기준
+  area: Area;
+  // 선택한 검색 결과 이름
+  placeName?: string;
+  // 거리 계산용 내 위치
+  origin?: Coords;
+  // 마지막 검색어와 검색 시점의 내 위치
+  search?: PlaceSearch;
+  // 내 위치 조회 전 현재 위치로 이동 요청 여부
+  locating: boolean;
   // 선택한 탭, gas 주유소, ev 충전소
   target: Target;
   // km 단위
@@ -58,13 +79,12 @@ interface NearFuelState {
 
 // 기준 위치 지정 전 지도 가운데 좌표, 서울시청
 const DEFAULT_CENTER: Coords = Object.freeze({ lat: 37.5665, lng: 126.978 });
-// 위치 조회 상태별 주소 버튼 글자
-const ADDRESS_LABELS: Record<LocationStatus, string> = Object.freeze({
-  loading: '위치 확인 중',
-  success: '현재 위치',
-  denied: '위치를 설정해 주세요',
-  failed: '위치를 설정해 주세요',
-});
+// 위치 조회, 주소 변환 중 주소 버튼 글자
+const ADDRESS_PENDING = '위치 확인 중';
+// 기준 위치가 없는 주소 버튼 글자
+const ADDRESS_NONE = '위치를 설정해 주세요';
+// 내 위치의 주소가 없는 주소 버튼 글자
+const ADDRESS_CURRENT = '현재 위치';
 // 주소 버튼 동작 이름
 const ADDRESS_ACTION = '위치 검색';
 const DIRECTIONS_URL = 'https://map.kakao.com/link';
@@ -77,16 +97,16 @@ const MAP_LEVELS: Record<Radius, MapLevel> = Object.freeze({
   '2': { level: 7, pcLevel: 6 },
   '3': { level: 7, pcLevel: 6 },
 });
-// 위치 없음 화면
-const NO_LOCATION: ComponentProps<typeof Empty> = Object.freeze({
+// 위치 없음 화면 문구
+const NO_LOCATION = Object.freeze({
   title: '현재 위치를 확인할 수 없습니다.',
   message: '위치 권한을 허용하거나\n주소를 검색해 주세요.',
-  button: {
-    label: '주소 검색',
-    icon: 'search-status',
-    motion: true,
-    onClick: () => {},
-  },
+});
+// 위치 없음 화면의 주소 검색 버튼
+const SEARCH_BUTTON = Object.freeze({
+  label: '주소 검색',
+  icon: 'search-status',
+  motion: true,
 });
 // 위치 권한 안내 팝업 문구
 const LOCATION_ALERT = Object.freeze({
@@ -97,12 +117,22 @@ const LOCATION_ALERT = Object.freeze({
 });
 const INITIAL_STATE: NearFuelState = {
   center: undefined,
+  area: 'my',
+  placeName: undefined,
+  origin: undefined,
+  search: undefined,
+  locating: false,
   target: 'gas',
   radius: '3',
   selectedFilters: [],
   selectedId: undefined,
   refreshing: { gas: false, ev: false },
 };
+// 내 위치, 검색한 위치 기준별 페이지 제목 앞 글자
+const AREA_NAMES: Record<Area, string> = Object.freeze({
+  my: '내 주변',
+  this: '이 주변',
+});
 // 주유소, 충전소별 문구, 필터, 기본 마커 아이콘
 const TARGETS: Record<Target, TargetInfo> = Object.freeze({
   gas: {
@@ -138,7 +168,7 @@ function getPlace(name: string, { lat, lng }: Coords) {
 }
 
 // 길찾기 주소, 내 위치가 있으면 출발지 포함
-function getDirectionsUrl(station: Station, location?: Coords) {
+function getDirectionsUrl(station: ResultStation, location?: Coords) {
   const destination = `to/${getPlace(station.name, station)}`;
 
   return location
@@ -147,7 +177,7 @@ function getDirectionsUrl(station: Station, location?: Coords) {
 }
 
 // 목록 카드 항목
-function getCard(station: Station, location?: Coords) {
+function getCard(station: ResultStation, location?: Coords) {
   const { id, name, value, distance, address } = station;
 
   return {
@@ -163,7 +193,7 @@ function getCard(station: Station, location?: Coords) {
 // 지도 마커 항목
 function getMarker(
   target: Target,
-  { id, name, value, filterValues, lat, lng }: Station,
+  { id, name, value, filterValues, lat, lng }: ResultStation,
 ): MapItem {
   return {
     ...getMarkerIcon(target, filterValues),
@@ -187,6 +217,50 @@ function getResults(
       (selectedFilters.length === 0 ||
         filterValues.some((value) => selectedFilters.includes(value))),
   );
+}
+
+// 카드에 표시할 거리 반영, 검색한 위치 기준이면 내 위치부터의 거리
+function applyDistance(
+  stations: Station[],
+  { target, area, origin }: NearFuelState,
+): ResultStation[] {
+  if (area === 'my') return stations;
+
+  if (!origin) {
+    return stations.map((station) => ({ ...station, distance: undefined }));
+  }
+
+  return sortStations(
+    target,
+    stations.map((station) => ({
+      ...station,
+      distance: getDistance(origin, station),
+    })),
+  );
+}
+
+// 좌표 일치 여부
+function isSameCoords(a?: Coords, b?: Coords) {
+  return a?.lat === b?.lat && a?.lng === b?.lng;
+}
+
+// 기준 위치와 함께 바뀌는 상태 변경
+function changeCenter(
+  draft: NearFuelState,
+  { lat, lng }: Coords,
+  location?: Coords,
+  placeName?: string,
+) {
+  const center = { lat, lng };
+
+  // 같은 좌표면 선택한 항목 유지
+  if (!isSameCoords(draft.center, center)) draft.selectedId = undefined;
+
+  draft.center = center;
+  draft.area = placeName === undefined ? 'my' : 'this';
+  draft.placeName = placeName;
+  draft.origin = location && { lat: location.lat, lng: location.lng };
+  draft.locating = false;
 }
 
 // 결과에서 빠진 항목 선택 해제
@@ -218,38 +292,80 @@ export default function NearFuel() {
   const listPanelRef = useRef<ListPanelHandle>(null);
   const mapRef = useRef<MapHandle>(null);
   const addressRef = useRef<HTMLDivElement>(null);
+  const addressButtonRef = useRef<HTMLElement>(null);
+  // 검색 팝업을 열 때 포커스된 요소
+  const searchOpenerRef = useRef<Element | null>(null);
+  const queryClient = useQueryClient();
   const [state, updateState] = useImmer(INITIAL_STATE);
   // 바텀 시트 상태
   const [panel, setPanel] = useState({ height: 0, dragging: false });
   // 위치 권한 안내 팝업 열림 여부
   const [isAlertOpen, setIsAlertOpen] = useState(false);
-  const { location, status, retry } = useGeolocation(() =>
-    setIsAlertOpen(true),
-  );
-  const { center, target, radius, selectedFilters, refreshing } = state;
+  // 주소 검색 팝업 열림 여부
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { location, status, retry } = useGeolocation((errorStatus) => {
+    updateState((draft) => {
+      draft.locating = false;
+    });
+
+    // 검색 팝업과 중복 열림 방지
+    if (errorStatus === 'denied' && !isSearchOpen) setIsAlertOpen(true);
+  });
+  const { center, area, placeName, origin, search, locating } = state;
+  const { target, radius, selectedFilters, refreshing } = state;
   const { data, isFetching, refetch } = useQuery(stationsQuery(target, center));
-  // 권한 차단, 조회 실패 여부
-  const isLocationFailed = status === 'denied' || status === 'failed';
+  const { data: addressData, isPending: isAddressPending } = useQuery(
+    addressQuery(center),
+  );
+  const placesResult = useInfiniteQuery(placesQuery(search));
+  const places = placesResult.data ?? [];
+  // 기준 위치 없이 권한 차단, 조회 실패 여부
+  const isLocationFailed =
+    !center && (status === 'denied' || status === 'failed');
   // 위치 조회, 목록 처음 조회, 새로고침 진행 여부
   const isLoading =
     !isLocationFailed && (!data || (refreshing[target] && isFetching));
   const { name, filters } = TARGETS[target];
   const radiusLabel = `${radius}km`;
-  const addressLabel = ADDRESS_LABELS[status];
+  // 주소 대신 표시할 위치 상태 글자
+  const addressStatus = isLocationFailed
+    ? ADDRESS_NONE
+    : isAddressPending && ADDRESS_PENDING;
   const stations = data?.stations ?? [];
-  const results = getResults(stations, state);
+  const results = applyDistance(getResults(stations, state), state);
   // 결과에 있는 선택한 항목 id
   const selectedId = results.find(({ id }) => id === state.selectedId)?.id;
 
-  const setCenter = ({ lat, lng }: Coords) => {
+  // 처음 조회한 내 위치, 현재 위치로 이동 요청 뒤 조회한 내 위치 반영
+  if (location && (!origin || locating)) {
     updateState((draft) => {
-      draft.center = { lat, lng };
-      draft.selectedId = undefined;
+      if (!draft.center || draft.locating) {
+        changeCenter(draft, location, location);
+      } else {
+        draft.origin = { lat: location.lat, lng: location.lng };
+      }
     });
-  };
+  }
 
-  // 처음 조회한 내 위치를 기준 위치로 지정
-  if (location && !center) setCenter(location);
+  // 검색 팝업을 연 버튼이 없으면 주소 버튼으로 포커스 이동
+  useEffect(() => {
+    const opener = searchOpenerRef.current;
+
+    if (isSearchOpen || !opener) return;
+
+    searchOpenerRef.current = null;
+
+    if (!opener.isConnected || opener.closest('[inert]')) {
+      addressButtonRef.current?.focus({ preventScroll: true });
+    }
+  }, [isSearchOpen]);
+
+  // 기준 위치 변경, 같은 좌표면 지도만 이동
+  const moveCenter = (coords: Coords, name?: string) => {
+    updateState((draft) => changeCenter(draft, coords, location, name));
+
+    if (isSameCoords(center, coords)) mapRef.current?.moveToCenter();
+  };
 
   const handleTargetChange = (value: Target) => {
     updateState((draft) => {
@@ -267,8 +383,8 @@ export default function NearFuel() {
       clearExcludedSelection(draft, stations);
     });
 
-    // 내 위치가 없으면 확대 레벨만 변경
-    if (location) mapRef.current?.moveToCenter(MAP_LEVELS[nextRadius]);
+    // 기준 위치가 없으면 확대 레벨만 변경
+    if (center) mapRef.current?.moveToCenter(MAP_LEVELS[nextRadius]);
   };
 
   const handleFilterChange = (value: string[]) => {
@@ -285,24 +401,57 @@ export default function NearFuel() {
     });
   };
 
-  // 기준 위치를 최신 내 위치로 변경, 같은 값이면 지도만 이동
+  // 기준 위치를 최신 내 위치로 변경, 내 위치가 없으면 위치 다시 조회
   const handleLocate = () => {
-    if (!location) {
-      retry();
+    if (location) {
+      moveCenter(location);
       return;
     }
 
-    if (center?.lat === location.lat && center.lng === location.lng) {
-      mapRef.current?.moveToCenter();
-      return;
-    }
-
-    setCenter(location);
+    updateState((draft) => {
+      draft.locating = true;
+    });
+    retry();
   };
 
-  // 선택한 탭의 목록 새로고침, 내 위치가 없으면 위치 다시 조회
+  const openSearch = () => {
+    searchOpenerRef.current = document.activeElement;
+    setIsSearchOpen(true);
+  };
+
+  // 안내 팝업을 닫고 검색 팝업 열기
+  const handleAlertConfirm = () => {
+    setIsAlertOpen(false);
+    openSearch();
+  };
+
+  const handleSearch = (keyword: string) => {
+    const nextSearch = { keyword, location };
+    const { queryKey } = placesQuery(nextSearch);
+
+    updateState((draft) => {
+      draft.search = nextSearch;
+    });
+
+    // 실패한 검색 다시 요청
+    if (queryClient.getQueryState(queryKey)?.status === 'error') {
+      queryClient.refetchQueries({ queryKey, exact: true });
+    }
+  };
+
+  const handleMore = () => {
+    if (!placesResult.isFetching) placesResult.fetchNextPage();
+  };
+
+  const handlePlaceSelect = (id: string) => {
+    const place = places.find((item) => item.id === id);
+
+    if (place) moveCenter(place, place.name);
+  };
+
+  // 선택한 탭의 목록 새로고침, 기준 위치가 없으면 위치 다시 조회
   const handleRefresh = async () => {
-    if (!location) {
+    if (!center) {
       retry();
       return;
     }
@@ -327,12 +476,14 @@ export default function NearFuel() {
 
   return (
     <main className={styles.nearfuel}>
-      <h1 className="sr-only">내 주변 {name}</h1>
+      <h1 className="sr-only">
+        {AREA_NAMES[area]} {name}
+      </h1>
       <ListPanel
         ref={listPanelRef}
         title={
           <PageTitle
-            area="my"
+            area={area}
             target={target}
             radius={radius}
             onRadiusChange={handleRadiusChange}
@@ -350,7 +501,10 @@ export default function NearFuel() {
         loading={isLoading}
         empty={
           isLocationFailed ? (
-            <Empty {...NO_LOCATION} />
+            <Empty
+              {...NO_LOCATION}
+              button={{ ...SEARCH_BUTTON, onClick: openSearch }}
+            />
           ) : (
             <Empty
               icon={EMPTY_ICON}
@@ -384,9 +538,18 @@ export default function NearFuel() {
         <div ref={addressRef} className={styles.address}>
           <CapsuleButton
             variant="address"
-            aria-label={`${addressLabel}, ${ADDRESS_ACTION}`}
+            ref={(element) => {
+              addressButtonRef.current = element;
+            }}
+            aria-label={
+              addressStatus ? `${addressStatus}, ${ADDRESS_ACTION}` : undefined
+            }
+            onClick={openSearch}
           >
-            {addressLabel}
+            {addressStatus ||
+              addressData?.address ||
+              placeName ||
+              ADDRESS_CURRENT}
           </CapsuleButton>
         </div>
       </div>
@@ -394,7 +557,21 @@ export default function NearFuel() {
         {...LOCATION_ALERT}
         open={isAlertOpen}
         onClose={() => setIsAlertOpen(false)}
-        onConfirm={() => setIsAlertOpen(false)}
+        onConfirm={handleAlertConfirm}
+      />
+      <Search
+        open={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        keyword={search?.keyword}
+        results={places}
+        loading={search !== undefined && placesResult.isPending}
+        hasMore={placesResult.hasNextPage}
+        loadingMore={placesResult.isFetchingNextPage}
+        error={placesResult.isError}
+        onSearch={handleSearch}
+        onMore={handleMore}
+        onLocate={handleLocate}
+        onSelect={handlePlaceSelect}
       />
     </main>
   );

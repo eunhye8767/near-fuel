@@ -12,7 +12,10 @@ $-base: (
   'padding': fn.rem(20),
   'icon-size': fn.rem(20),
   'row-padding': fn.rem(14) fn.rem(20),
-  'row-border': 1px solid map.get(color.$gray, '10'),
+  'row-border': (
+    'default': 1px solid map.get(color.$gray, '10'),
+    'divided': none,
+  ),
   'pointer-events': (
     'default': auto,
     'closing': none,
@@ -45,6 +48,7 @@ $-base: (
     @include mx.flex;
 
     --search-pointer-events: #{map.get($-base, 'pointer-events', 'default')};
+    --search-row-border: #{map.get($-base, 'row-border', 'default')};
     --search-bg-color: #{map.get($-base, 'bg-color', 'default')};
     --search-field-bg-color: #{map.get($-base, 'field-bg-color', 'default')};
     --search-field-border-color: #{map.get(
@@ -219,7 +223,29 @@ $-base: (
 
   .placeholder {
     padding: map.get($-base, 'row-padding');
-    border-bottom: map.get($-base, 'row-border');
+    border-bottom: map.get($-base, 'row-border', 'default');
+  }
+
+  .group {
+    padding-top: fn.rem(16);
+
+    & + & {
+      border-top: 1px solid map.get(color.$gray, '30');
+    }
+
+    &:nth-last-child(n + 2 of .group) li:last-child {
+      --search-row-border: #{map.get($-base, 'row-border', 'divided')};
+    }
+  }
+
+  .group-title {
+    @include typo.body('s', 700, map.get(color.$blue, '80'));
+
+    width: fit-content;
+    padding: fn.rem(2) fn.rem(8);
+    margin: 0 map.get($-base, 'padding');
+    background: map.get(color.$blue, '10');
+    border-radius: map.get(v.$radius, 'xs');
   }
 
   .result {
@@ -231,7 +257,7 @@ $-base: (
     padding: map.get($-base, 'row-padding');
     text-align: left;
     background: var(--search-bg-color);
-    border-bottom: map.get($-base, 'row-border');
+    border-bottom: var(--search-row-border);
 
     @include mx.hover-only {
       --search-bg-color: #{map.get($-base, 'bg-color', 'hover')};

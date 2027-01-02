@@ -19,6 +19,7 @@ import TextButton from '@/components/button/TextButton';
 import Empty from '@/components/empty/Empty';
 import SvgIcon from '@/components/icon/SvgIcon';
 import Skeleton from '@/components/skeleton/Skeleton';
+import { MAX_QUERY_LENGTH } from '@/constants/search';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { useScrollFit } from '@/hooks/useScrollFit';
@@ -27,6 +28,8 @@ import styles from './Search.module.scss';
 
 export interface SearchResult {
   id: string;
+  // address 주소, place 장소
+  type: 'address' | 'place';
   // 장소 이름, 주소
   name: string;
   // 도로명 주소
@@ -50,6 +53,8 @@ interface SearchProps {
   hasMore?: boolean;
   // 추가 결과 로딩 여부
   loadingMore?: boolean;
+  // 검색 요청 실패 여부
+  error?: boolean;
   // 앞뒤 공백을 제거한 검색어 전달
   onSearch: (keyword: string) => void;
   onMore: () => void;
@@ -64,10 +69,17 @@ const PLACEHOLDER = '동, 도로명, 건물명으로 검색';
 const BLANK_MESSAGE = '검색어를 입력해 주세요.';
 const LOCATE_LABEL = '현재 위치로 찾기';
 const RESULTS_LABEL = '검색 결과';
+// 출력 순서별 결과 묶음
+const GROUPS = [
+  { type: 'address', title: '주소' },
+  { type: 'place', title: '장소' },
+] as const;
 const MORE_LABEL = '더보기';
 const JIBUN_LABEL = '지번';
 const EMPTY_TITLE = '검색 결과가 없습니다.';
 const EMPTY_MESSAGE = '동, 도로명, 건물명을\n다시 확인해 주세요.';
+const ERROR_TITLE = '검색 결과를 불러오지 못했습니다.';
+const ERROR_MESSAGE = '잠시 후 다시 검색해 주세요.';
 // 터치 기기 미디어 쿼리
 const TOUCH_QUERY = '(hover: none) and (pointer: coarse)';
 const SKELETON_KEYS = [0, 1, 2];
@@ -96,6 +108,7 @@ export default function Search({
   loading = false,
   hasMore = false,
   loadingMore = false,
+  error = false,
   onSearch,
   onMore,
   onLocate,
@@ -129,6 +142,7 @@ export default function Search({
   const titleId = useId();
   const inputId = useId();
   const messageId = useId();
+  const groupId = useId();
   // 팝업 열림 시 스크롤 영역 재측정
   const isFit = useScrollFit(scrollRef, isMounted);
 
@@ -239,6 +253,11 @@ export default function Search({
 
   const closingClass = !isOpened && styles['is-closing'];
   const hasResults = results.length > 0;
+  // 결과가 있는 묶음
+  const groups = GROUPS.map((group) => ({
+    ...group,
+    items: results.filter(({ type }) => type === group.type),
+  })).filter(({ items }) => items.length > 0);
   const status =
     keyword && !loading && hasResults
       ? `${RESULTS_LABEL} ${results.length}개`
@@ -285,6 +304,7 @@ export default function Search({
                 type="search"
                 enterKeyHint="search"
                 autoComplete="off"
+                maxLength={MAX_QUERY_LENGTH}
                 placeholder={PLACEHOLDER}
                 value={value}
                 aria-invalid={isBlank || undefined}
@@ -347,46 +367,58 @@ export default function Search({
           >
             {hasResults ? (
               <>
-                <ul role="list" aria-label={RESULTS_LABEL}>
-                  {results.map(({ id, name, address, jibun, distance }) => (
-                    <li key={id}>
-                      <button
-                        ref={(element) => {
-                          if (element) resultRefs.current.set(id, element);
+                {groups.map(({ type, title, items }) => (
+                  <div key={type} className={styles.group}>
+                    <h3
+                      id={`${groupId}-${type}`}
+                      className={styles['group-title']}
+                    >
+                      {title}
+                    </h3>
+                    <ul role="list" aria-labelledby={`${groupId}-${type}`}>
+                      {items.map(({ id, name, address, jibun, distance }) => (
+                        <li key={id}>
+                          <button
+                            ref={(element) => {
+                              if (element) resultRefs.current.set(id, element);
 
-                          return () => {
-                            resultRefs.current.delete(id);
-                          };
-                        }}
-                        type="button"
-                        className={styles.result}
-                        onClick={() => handleSelect(id)}
-                      >
-                        <span className={styles.info}>
-                          <span className={styles.name}>
-                            {renderName(name, keyword)}
-                          </span>
-                          {address && (
-                            <span className={styles.address}>{address}</span>
-                          )}
-                          {jibun && (
-                            <span className={styles.jibun}>
-                              <span className={styles.badge}>
-                                {JIBUN_LABEL}
+                              return () => {
+                                resultRefs.current.delete(id);
+                              };
+                            }}
+                            type="button"
+                            className={styles.result}
+                            onClick={() => handleSelect(id)}
+                          >
+                            <span className={styles.info}>
+                              <span className={styles.name}>
+                                {renderName(name, keyword)}
                               </span>
-                              <span className={styles.text}>{jibun}</span>
+                              {address && (
+                                <span className={styles.address}>
+                                  {address}
+                                </span>
+                              )}
+                              {jibun && (
+                                <span className={styles.jibun}>
+                                  <span className={styles.badge}>
+                                    {JIBUN_LABEL}
+                                  </span>
+                                  <span className={styles.text}>{jibun}</span>
+                                </span>
+                              )}
                             </span>
-                          )}
-                        </span>
-                        {distance !== undefined && (
-                          <span className={styles.distance}>
-                            {`${distance.toFixed(1)}km`}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                            {distance !== undefined && (
+                              <span className={styles.distance}>
+                                {`${distance.toFixed(1)}km`}
+                              </span>
+                            )}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
                 {hasMore && (
                   <div className={styles.more}>
                     <MoreButton
@@ -401,13 +433,21 @@ export default function Search({
                 )}
               </>
             ) : (
-              keyword && (
+              (error || keyword) && (
                 <div className={styles.empty}>
-                  <Empty
-                    keyword={keyword}
-                    title={EMPTY_TITLE}
-                    message={EMPTY_MESSAGE}
-                  />
+                  {error ? (
+                    <Empty
+                      type="error"
+                      title={ERROR_TITLE}
+                      message={ERROR_MESSAGE}
+                    />
+                  ) : (
+                    <Empty
+                      keyword={keyword}
+                      title={EMPTY_TITLE}
+                      message={EMPTY_MESSAGE}
+                    />
+                  )}
                 </div>
               )
             )}

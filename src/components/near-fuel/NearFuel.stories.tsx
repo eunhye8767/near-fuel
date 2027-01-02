@@ -2,11 +2,25 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { screen, spyOn } from 'storybook/test';
+import {
+  screen,
+  spyOn,
+  waitForElementToBeRemoved,
+  within,
+  type UserEventObject,
+} from 'storybook/test';
 import preview from '@sb-config/preview';
 import type { Coords } from '@/hooks/useGeolocation';
+import { getDistance } from '@/lib/distance';
 import NearFuel from './NearFuel';
-import { MOCK_STATIONS, stationsQuery, type Target } from './stations';
+import { addressQuery, placesQuery, type Place } from './places';
+import {
+  MOCK_STATIONS,
+  moveStations,
+  roundCoords,
+  stationsQuery,
+  type Target,
+} from './stations';
 
 interface ClientProviderProps {
   createClient: () => QueryClient;
@@ -17,6 +31,31 @@ const TARGETS: Target[] = ['gas', 'ev'];
 const FETCHED_AT = '2026-12-25T09:05:00+09:00';
 // 내 위치
 const LOCATION: Coords = { lat: 37.4852, lng: 126.9014 };
+const LOCATION_ADDRESS = '서울 구로구 구로동';
+const KEYWORD = '중동역';
+// 선택할 검색 결과
+const PLACE: Place = {
+  id: 'jungdong',
+  type: 'place',
+  name: '중동역 1호선',
+  address: '경기 부천시 한빛로 100',
+  jibun: '경기 부천시 중동 100-1',
+  lat: 37.4866,
+  lng: 126.7643,
+};
+const PLACE_ADDRESS = '경기 부천시 중동';
+const PLACES: Place[] = [
+  PLACE,
+  {
+    id: 'sinjungdong',
+    type: 'place',
+    name: '신중동역 7호선',
+    address: '경기 부천시 한빛로 200',
+    jibun: '경기 부천시 중동 200-1',
+    lat: 37.5031,
+    lng: 126.7759,
+  },
+];
 
 // 브라우저 위치 조회 대체, 원래 값 복원 함수 반환
 function mockWatchPosition(watchPosition: Geolocation['watchPosition']) {
@@ -59,6 +98,16 @@ function mockLocationDenied() {
   });
 }
 
+// 내 위치가 있으면 거리를 포함한 검색 결과
+function createPlaces(location?: Coords) {
+  return location
+    ? PLACES.map((place) => ({
+        ...place,
+        distance: getDistance(location, place),
+      }))
+    : PLACES;
+}
+
 // 조회 결과를 미리 지정한 QueryClient 생성
 function createLoadedClient() {
   const client = new QueryClient({
@@ -66,9 +115,21 @@ function createLoadedClient() {
   });
 
   TARGETS.forEach((target) => {
-    client.setQueryData(stationsQuery(target, LOCATION).queryKey, {
-      fetchedAt: FETCHED_AT,
-      stations: MOCK_STATIONS[target],
+    [LOCATION, PLACE].forEach((center) => {
+      client.setQueryData(stationsQuery(target, center).queryKey, {
+        fetchedAt: FETCHED_AT,
+        stations: moveStations(MOCK_STATIONS[target], roundCoords(center)),
+      });
+    });
+  });
+  client.setQueryData(addressQuery(LOCATION).queryKey, {
+    address: LOCATION_ADDRESS,
+  });
+  client.setQueryData(addressQuery(PLACE).queryKey, { address: PLACE_ADDRESS });
+  [LOCATION, undefined].forEach((location) => {
+    client.setQueryData(placesQuery({ keyword: KEYWORD, location }).queryKey, {
+      pages: [{ places: createPlaces(location), hasMore: false }],
+      pageParams: [1],
     });
   });
 
@@ -79,6 +140,9 @@ function createLoadedClient() {
 function createLoadingClient() {
   const client = new QueryClient();
 
+  client.setQueryData(addressQuery(LOCATION).queryKey, {
+    address: LOCATION_ADDRESS,
+  });
   TARGETS.forEach((target) => {
     client.query({
       ...stationsQuery(target, LOCATION),
@@ -87,6 +151,30 @@ function createLoadingClient() {
   });
 
   return client;
+}
+
+// 팝업 열림 애니메이션 종료 대기
+async function findOpenedDialog(name: string) {
+  const dialog = await screen.findByRole('dialog', { name });
+  const animations = [dialog.parentElement, dialog].flatMap(
+    (element) => element?.getAnimations() ?? [],
+  );
+
+  await Promise.all(animations.map(({ finished }) => finished));
+
+  return dialog;
+}
+
+// 검색 팝업에서 검색 후 결과 선택
+async function selectPlace(userEvent: UserEventObject) {
+  const dialog = await findOpenedDialog('주소 검색');
+  const { getByRole, findByRole } = within(dialog);
+
+  await userEvent.type(getByRole('searchbox'), `${KEYWORD}{Enter}`);
+  await userEvent.click(
+    await findByRole('button', { name: new RegExp(`^${PLACE.name}`) }),
+  );
+  await waitForElementToBeRemoved(dialog);
 }
 
 // 스토리별 QueryClient 생성
@@ -197,12 +285,46 @@ export const EvNoResult = meta.story({
 });
 
 // 위치 권한 차단, 안내 팝업 열림
-export const LocationDenied = meta.story({ beforeEach: mockLocationDenied });
+export const LocationDenied = meta.story({
+  beforeEach: mockLocationDenied,
+  play: async () => {
+    await findOpenedDialog('위치 권한이 꺼져 있습니다.');
+  },
+});
 
 // 위치 권한 차단, 안내 팝업을 닫은 뒤 위치 없음 화면
 export const NoLocation = meta.story({
   beforeEach: mockLocationDenied,
   play: async ({ userEvent }) => {
     await userEvent.click(await screen.findByRole('button', { name: '닫기' }));
+  },
+});
+
+// 주소 버튼 클릭, 검색 팝업 열림
+export const SearchOpen = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /위치 검색/ }));
+    await findOpenedDialog('주소 검색');
+  },
+});
+
+// 검색 결과 선택, 내 위치 기준 거리
+export const Searched = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /위치 검색/ }));
+    await selectPlace(userEvent);
+  },
+});
+
+// 위치 권한 차단, 안내 팝업에서 검색 결과 선택, 거리 없음
+export const SearchedNoLocation = meta.story({
+  beforeEach: mockLocationDenied,
+  play: async ({ userEvent }) => {
+    const dialog = await findOpenedDialog('위치 권한이 꺼져 있습니다.');
+
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: '주소 검색' }),
+    );
+    await selectPlace(userEvent);
   },
 });

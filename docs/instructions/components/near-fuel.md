@@ -2,14 +2,15 @@
 
 ## 기준
 - 공통 기준: .claude/rules/component.md
-- 시안: V2GasRefreshWhite, V2GasRadius, V2GasBrand, V2GasEmpty, V2GasLoading, V2GasNoLocPopup, V2GasNoLocation, V2Ev, V2EvSelect, V2EvEmpty, V2Pc
-- 파일: src/components/near-fuel/NearFuel.tsx, NearFuel.module.scss, NearFuel.stories.tsx, stations.ts, src/hooks/useGeolocation.ts
+- 시안: V2GasRefreshWhite, V2GasRadius, V2GasBrand, V2GasEmpty, V2GasLoading, V2GasNoLocPopup, V2GasNoLocation, V2SrchAfter, V2Ev, V2EvSelect, V2EvEmpty, V2Pc
+- 파일: src/components/near-fuel/NearFuel.tsx, NearFuel.module.scss, NearFuel.stories.tsx, stations.ts, places.ts, src/hooks/useGeolocation.ts
+- 서버 요청 파일: src/app/api/places/route.ts, src/app/api/address/route.ts, src/lib/kakao-local.ts, src/lib/distance.ts
 - 페이지: src/app/(projects)/near-fuel/page.tsx, 서버 컴포넌트, metadata 선언, NearFuel 출력
 - 데이터: src/data/mock-stations.json, src/data/mock-ev-stations.json, src/constants/brand.ts, src/constants/ev-type.ts, src/constants/list-panel.ts
-- 사용 컴포넌트: ListPanel, PageTitle, Empty, Map, CapsuleButton, Alert
+- 사용 컴포넌트: ListPanel, PageTitle, Empty, Map, CapsuleButton, Alert, Search
 - layer: 화면 스타일이므로 layer 밖에 작성
-- 범위: 내 위치 조회, 기준 위치별 목록 조회, 처음 로딩, 새로고침, 1시간 단위 자동 갱신, 조회 시각 표시, 주유소, 전기 탭 전환, 반경과 필터에 따른 목록과 마커 변경, 빈 화면, 반경별 지도 확대 레벨, 마커와 카드 선택 연동, 바텀 시트 높이와 지도 연동, 현재 위치로 이동, 위치 권한 안내 팝업, 위치 없음 화면, 길찾기 출발지
-- 범위 제외: 실제 API 요청, 목록 조회 오류 화면, 주소 글자 변환, 주소 검색 팝업, 이 위치에서 다시 찾기, 기기 방향 센서, 지도 불러오기 실패 화면
+- 범위: 내 위치 조회, 기준 위치별 목록 조회, 처음 로딩, 새로고침, 1시간 단위 자동 갱신, 조회 시각 표시, 주유소, 전기 탭 전환, 반경과 필터에 따른 목록과 마커 변경, 빈 화면, 반경별 지도 확대 레벨, 마커와 카드 선택 연동, 바텀 시트 높이와 지도 연동, 현재 위치로 이동, 위치 권한 안내 팝업, 위치 없음 화면, 길찾기 출발지, 주소 검색, 기준 위치의 주소 변환, 검색한 위치로 기준 위치 변경, 내 위치 기준 거리
+- 범위 제외: 오피넷과 한국환경공단 API 요청, 목록 조회 실패 화면, 이 위치에서 다시 찾기, 지도 이동 후 주소 변경, 기기 방향 센서, 지도 불러오기 실패 화면
 
 ## 구조
 ```
@@ -20,9 +21,10 @@ main.nearfuel
 │ ├ Map
 │ └ div.address
 │   └ CapsuleButton variant address
-└ Alert
+├ Alert
+└ Search
 ```
-- ListPanel title: PageTitle area "my", target은 선택한 탭
+- ListPanel title: PageTitle, area는 상태의 area, target은 선택한 탭
 - ListPanel 위치: main 바로 아래, useSheetDrag가 부모 요소 높이를 기준으로 사용
 
 ## 데이터
@@ -35,6 +37,10 @@ main.nearfuel
 | LIST_PANEL_WIDTH | src/constants/list-panel.ts | 목록 패널 너비 420, Map의 panelWidth에 전달 |
 | MOCK_STATIONS | stations.ts | 주유소, 충전소별 Mock 목록, 공통 항목으로 변환하고 정렬한 값 |
 | stationsQuery | stations.ts | target과 기준 위치를 받아 목록 조회 옵션 반환, queryOptions 사용 |
+| sortStations | stations.ts | 주유소, 충전소별 정렬, Mock 목록과 내 위치 기준 거리의 정렬에 공통 사용 |
+| placesQuery | places.ts | 검색어와 검색 시점의 내 위치를 받아 위치 검색 옵션 반환, infiniteQueryOptions 사용 |
+| addressQuery | places.ts | 기준 위치를 받아 주소 변환 옵션 반환, queryOptions 사용 |
+| getDistance | src/lib/distance.ts | 두 좌표 사이 직선 거리 km, 서버와 NearFuel에서 공통 사용 |
 | TARGETS | NearFuel.tsx | 주유소, 충전소별 문구, 필터, 기본 마커 아이콘 |
 
 - 주유소 항목: id, name, brand, price, distance, address, lat, lng
@@ -54,7 +60,7 @@ main.nearfuel
 | 기준 위치가 없을 때 지도 center | 서울시청, lat 37.5665, lng 126.978 |
 | Mock 좌표의 기준 위치 | lat 37.4852, lng 126.9014 |
 | 길찾기 출발지 이름 | 내 위치 |
-| 주소 버튼 글자 | 위치 조회 상태별 화면 표 기준 |
+| 주소 버튼 글자 | 기준 위치별 화면, 주소 버튼 표 기준 |
 
 ## 조회
 내 위치, useGeolocation
@@ -64,7 +70,7 @@ main.nearfuel
 | enableHighAccuracy | true |
 | timeout | 10초 |
 | maximumAge | 1분 |
-| 인자 | onDenied, 권한 차단 결과를 받을 때마다 실행 |
+| 인자 | onError, 권한 차단이나 조회 실패 결과를 받을 때마다 status 값을 전달해 실행 |
 | 반환 | location 내 위치, status 위치 조회 상태, retry 다시 조회 함수 |
 
 | status | 조건 |
@@ -74,7 +80,7 @@ main.nearfuel
 | denied | 오류 코드 PERMISSION_DENIED |
 | failed | 그 외 오류 코드, Geolocation API 미지원 |
 - heading: coords.heading이 유효한 숫자일 때만 location에 포함
-- 위치를 조회한 뒤 발생한 오류: 마지막 내 위치와 상태 유지, onDenied 실행 없음
+- 위치를 조회한 뒤 발생한 오류: 마지막 내 위치와 상태 유지, onError 실행 없음
 - 조회 실패 뒤 위치를 받으면 success로 변경
 - 다시 조회: 기존 watch 해제 후 새로 시작, 결과를 받을 때까지 이전 상태 유지
 - 근거: https://www.w3.org/TR/geolocation/, https://developer.mozilla.org/docs/Web/API/Geolocation/watchPosition
@@ -96,37 +102,132 @@ main.nearfuel
 | staleTime | 1시간 |
 | gcTime | 브라우저 1시간, 서버 Infinity |
 | refetchInterval | 1시간 |
-- 1시간: stations.ts의 상수 HOUR 하나로 작성
+- 1시간: stations.ts의 상수 HOUR 하나로 작성, 위치 검색과 주소 변환에도 사용
+- gcTime: stations.ts의 getGcTime, 위치 검색과 주소 변환에도 사용
 - gcTime 서버 값: 렌더링마다 1시간 타이머가 생겨 메모리를 점유하지 않는 값, https://tanstack.com/query/latest/docs/framework/react/guides/ssr
 - 그 외 옵션: 기본값, 화면이 보이지 않는 동안 자동 갱신 중지, 다시 볼 때 조회한 지 1시간이 지났으면 갱신
+
+위치 검색, placesQuery
+- 위치: places.ts, NearFuel에서 useInfiniteQuery로 사용
+- queryKey: ['near-fuel', 'places', 검색어, { lat, lng }], lat과 lng는 검색 시점의 내 위치를 roundCoords로 반올림한 값, 내 위치가 없으면 undefined
+- 검색 전: queryFn에 skipToken을 전달해 조회 실행 없음
+- 다음 페이지: 마지막 페이지의 hasMore가 true이면 page에 1을 더해 요청
+- 결과: 모든 페이지의 places를 목록 하나로 변환, 같은 id는 먼저 나온 항목만 사용
+
+주소 변환, addressQuery
+- 위치: places.ts, NearFuel에서 useQuery로 사용
+- queryKey: ['near-fuel', 'address', { lat, lng }], lat과 lng는 기준 위치를 roundCoords로 반올림한 값
+- 기준 위치가 없을 때: queryFn에 skipToken을 전달해 조회 실행 없음
+- 결과: address, 변환할 주소가 없으면 빈 글자
+
+위치 검색, 주소 변환 옵션
+| 옵션 | 값 |
+| --- | --- |
+| staleTime | 1시간 |
+| gcTime | 목록 조회와 같은 값 |
+| retry | 1 |
+
+## 서버 요청
+공통, src/lib/kakao-local.ts
+| 항목 | 값 |
+| --- | --- |
+| 사용 범위 | 서버 전용, server-only import |
+| 인증 | Authorization 헤더, KakaoAK와 KAKAO_REST_KEY |
+| 제한 시간 | 5초 |
+| 캐시 | no-store, 카카오 응답 저장 없음 |
+| 입력값 오류 | 400 |
+| 카카오 요청 실패, KAKAO_REST_KEY 없음 | 500, console.error에 오류 종류만 출력 |
+- lat, lng: 위도 -90에서 90, 경도 -180에서 180 사이의 숫자
+- 근거: https://developers.kakao.com/docs/latest/ko/local/dev-guide
+
+GET /api/places
+| 파라미터 | 조건 |
+| --- | --- |
+| query | 필수, 앞뒤 공백 제거 후 1자 이상 100자 이하 |
+| page | 1 이상 3 이하 정수, 기본값 1 |
+| lat, lng | 선택, 둘 다 있거나 둘 다 없음 |
+- 키워드 검색: size 15, lat과 lng 유무와 관계없이 정확도순으로 요청, lat과 lng가 있으면 distance를 받기 위해 x, y 전달
+- 주소 검색: size 10, page 1에서만 키워드 검색과 동시에 요청
+- 둘 중 하나라도 실패하면 전체 실패로 처리
+- page 1 순서: 주소 결과 다음에 키워드 결과
+- 주소 결과 순서: lat과 lng가 있으면 가까운 순, 없으면 카카오 응답 순서
+- 키워드 결과 순서: lat과 lng가 있으면 요청한 page의 결과 안에서 아래 일치 순위로 정렬, 없으면 카카오 응답 순서
+- page 2 이상: 키워드 결과만 반환
+- hasMore: 키워드 검색의 meta.is_end가 false이고 page가 3보다 작을 때 true
+
+| 일치 순위 | 조건 | 같은 순위 안의 순서 |
+| --- | --- | --- |
+| 1 | 이름이 검색어로 시작 | 가까운 순 |
+| 2 | 이름 중간이나 끝에 검색어 포함 | 가까운 순 |
+| 3 | 그 외 | 가까운 순 |
+- 이름과 검색어 비교: 공백 제거, 대소문자 구분 없음
+
+| 결과 항목 | 키워드 결과 | 주소 결과 |
+| --- | --- | --- |
+| id | 카카오 id | 좌표와 주소를 연결한 값 |
+| type | place | address |
+| name | place_name | address_name |
+| address | road_address_name | road_address의 address_name |
+| jibun | address_name | address의 address_name |
+| distance | distance를 km로 변환 | getDistance로 계산 |
+| lat, lng | y, x를 숫자로 변환 | y, x를 숫자로 변환 |
+- 빈 값과 name과 같은 address, jibun: 미전달
+- lat과 lng가 없는 요청: distance 미전달
+
+GET /api/address
+- 파라미터: lat, lng 필수
+- address: 시도, 시군구, 읍면동 이름을 공백으로 연결한 글자, 예: 서울 구로구 구로동, 빈 값은 제외
+- 결과가 없으면 address를 빈 글자로 응답
 
 ## 상태
 | 이름 | 관리 | 처음 값 |
 | --- | --- | --- |
-| center, target, radius, selectedFilters, selectedId, refreshing | useImmer 상태 하나 | 기준 위치 없음, 탭 'gas', 반경 '3', 필터 선택 없음, 선택한 항목 없음, 새로고침 중인 탭 없음 |
+| center, area, placeName, origin, search, locating, target, radius, selectedFilters, selectedId, refreshing | useImmer 상태 하나 | 기준 위치 없음, area my, 선택한 검색 결과 이름 없음, 거리 계산용 내 위치 없음, 검색 없음, locating false, 탭 'gas', 반경 '3', 필터 선택 없음, 선택한 항목 없음, 새로고침 중인 탭 없음 |
 | 내 위치, 위치 조회 상태 | useGeolocation | 내 위치 없음, loading |
 | 목록, 조회 시각, 조회 진행 여부 | useQuery | 목록과 조회 시각 없음, 기준 위치를 지정한 뒤 조회 시작 |
+| 검색 결과, 다음 페이지 여부 | useInfiniteQuery | 결과 없음, 검색한 뒤 조회 시작 |
+| 기준 위치의 주소 | useQuery | 주소 없음, 기준 위치를 지정한 뒤 조회 시작 |
 | panel | useState | height 0, dragging false |
-| isAlertOpen | useState | false |
+| isAlertOpen, isSearchOpen | useState | false |
+
+| 이름 | 내용 |
+| --- | --- |
+| area | my 내 위치 기준, this 검색한 위치 기준 |
+| placeName | 선택한 검색 결과 이름, area가 this일 때만 지정 |
+| origin | 목록의 거리 계산에 사용하는 내 위치 |
+| search | 마지막 검색어와 검색 시점의 내 위치 |
+| locating | 내 위치가 없을 때 현재 위치로 이동을 요청한 상태 |
 
 위치 값
 | 이름 | 내용 |
 | --- | --- |
 | 내 위치 | 브라우저에서 조회한 최신 위치, 지도의 내 위치 표시와 길찾기 출발지에 사용 |
-| 기준 위치, center | 목록 조회와 지도 center에 사용, 처음 조회한 내 위치로 지정, 현재 위치로 이동 클릭 시 최신 내 위치로 변경 |
-- 내 위치 변경: 지도의 내 위치 표시와 길찾기 출발지만 변경, 기준 위치와 목록 유지
-- 기준 위치 변경: 선택한 항목 해제
+| 기준 위치, center | 목록 조회, 주소 변환, 지도 center에 사용, 처음 조회한 내 위치로 지정, 현재 위치로 이동 클릭 시 최신 내 위치로, 검색 결과 선택 시 결과 좌표로 변경 |
+| 거리 계산용 내 위치, origin | 처음 조회한 내 위치로 지정, 기준 위치를 바꿀 때 최신 내 위치로 변경 |
+- 내 위치 변경: 지도의 내 위치 표시와 길찾기 출발지만 변경, 기준 위치, 목록, 거리 유지
+- 처음 조회한 내 위치를 기준 위치로 지정: 기준 위치가 없을 때만 실행, 먼저 검색한 위치 유지
+- 기준 위치 변경: center, area, placeName, origin, selectedId를 함께 변경, 좌표가 바뀔 때만 선택한 항목 해제
+- locating 해제: 위치를 받은 뒤, 권한 차단과 조회 실패 결과를 받은 뒤, 검색 결과를 선택한 뒤
 - 지도 center: 반올림하지 않은 기준 위치
 
-위치 조회 상태별 화면
-| 상태 | 목록 | 마커 | 내 위치 | 지도 center | 주소 버튼 글자 |
+기준 위치별 화면
+| 기준 위치 | 위치 조회 상태 | 목록 | 마커 | 지도 center | 주소 버튼 글자 |
 | --- | --- | --- | --- | --- | --- |
-| 조회 중, loading | 스켈레톤 | 없음 | 없음 | 서울시청 | 위치 확인 중 |
-| 조회 완료, success | 로딩과 표시 조건 기준 | 로딩과 표시 조건 기준 | 표시 | 기준 위치 | 현재 위치 |
-| 권한 차단, denied | 위치 없음 화면 | 없음 | 없음 | 서울시청 | 위치를 설정해 주세요 |
-| 조회 실패, failed | 위치 없음 화면 | 없음 | 없음 | 서울시청 | 위치를 설정해 주세요 |
-- 조회 시각: 조회 완료에서만 표시
+| 없음 | loading | 스켈레톤 | 없음 | 서울시청 | 위치 확인 중 |
+| 없음 | denied, failed | 위치 없음 화면 | 없음 | 서울시청 | 위치를 설정해 주세요 |
+| 있음 | 모든 상태 | 로딩과 표시 조건 기준 | 로딩과 표시 조건 기준 | 기준 위치 | 주소 버튼 표 기준 |
+- 내 위치 표시: 위치를 조회한 뒤 표시, 기준 위치와 관계없음
+- 조회 시각: 기준 위치의 조회 결과가 있을 때만 표시
 - 타이틀, 탭, 필터, 반경: 모든 상태에서 출력과 조작 가능
+- 타이틀: area my는 "내 주변", this는 "이 주변"
+
+주소 버튼, 기준 위치가 있을 때
+| 주소 변환 상태 | area my | area this |
+| --- | --- | --- |
+| 변환 중 | 위치 확인 중 | 위치 확인 중 |
+| 변환 완료 | 변환한 주소 | 변환한 주소 |
+| 변환 실패, 결과 없음 | 현재 위치 | placeName |
+- 긴 글자: CapsuleButton의 한 줄 처리 기준 적용, 화면 가로 넘침 없음
 
 위치 없음 화면, Empty
 | 항목 | 값 |
@@ -144,7 +245,28 @@ main.nearfuel
 | confirmLabel | 주소 검색 |
 | closeLabel | 기본값 |
 - 열림: 권한 차단 결과를 받을 때, 조회 실패에서는 열지 않음
-- 닫힘: 닫기, 주소 검색, 딤 클릭, Esc, 닫은 뒤 위치 없음 화면 표시
+- 검색 팝업이 열린 동안 받은 권한 차단 결과: 안내 팝업을 열지 않음
+- 닫힘: 닫기, 주소 검색, 딤 클릭, Esc
+- 주소 검색: 안내 팝업을 닫고 검색 팝업 열기
+- 닫은 뒤 화면: 기준 위치가 없으면 위치 없음 화면, 있으면 기존 목록
+
+주소 검색 팝업, Search
+| prop | 값 |
+| --- | --- |
+| keyword | search의 검색어 |
+| results | 불러온 모든 페이지의 검색 결과 |
+| loading | 검색 후 첫 페이지를 불러오는 중이면 true |
+| hasMore | hasNextPage |
+| loadingMore | isFetchingNextPage |
+| error | isError |
+- 열기: 주소 버튼, 위치 없음 화면의 주소 검색, 위치 권한 안내 팝업의 주소 검색
+- onSearch: 검색어와 현재 내 위치를 search에 저장해 조회 시작
+- 같은 검색어 다시 검색: 이전 요청이 실패한 상태이면 다시 요청, 성공한 결과가 있으면 기존 결과 사용
+- onMore: 조회 중이 아닐 때만 다음 페이지 요청, 실패한 뒤 다시 누르면 같은 페이지 요청
+- onLocate: 현재 위치로 이동과 같은 동작
+- onSelect: 기준 위치를 결과 좌표로, area를 this로, placeName을 결과 이름으로 변경
+- 다시 열기: 마지막 검색어와 결과 표시, 현재 위치로 이동을 실행한 뒤에도 유지
+- 검색 후 유지: 탭, 반경, 필터, 바텀 시트 높이
 
 탭 전환
 | 대상 | 전환 시 |
@@ -165,7 +287,14 @@ main.nearfuel
 | 필터 | 선택한 브랜드 중 하나에 해당 | types에 선택한 충전 타입이 하나 이상 포함 |
 | 필터 선택 없음 | 전체 | 전체 |
 | 정렬 | 최저가순, 가격이 같으면 가까운 순 | 가까운 순 |
+| 반경 판정 거리 | 조회 결과의 distance | 조회 결과의 distance |
 | 카드와 마커의 value | price | power |
+
+| 상태 | 카드에 표시하는 거리 | 가까운 순 기준 |
+| --- | --- | --- |
+| area my | 조회 결과의 distance | 조회 결과의 distance |
+| area this, origin 있음 | origin에서 해당 항목까지의 직선 거리 | 카드에 표시하는 거리 |
+| area this, origin 없음 | 출력 없음 | 조회 결과의 distance |
 
 - 반경이나 필터를 바꿔 선택한 항목이 결과에서 빠지면 선택 해제, 결과에 남아 있으면 선택 유지
 - 반경이나 필터를 바꿔도 바텀 시트 높이 유지
@@ -183,21 +312,21 @@ main.nearfuel
 ## 로딩, 새로고침
 | 시점 | 목록 | 마커 | 시각 |
 | --- | --- | --- | --- |
-| 위치 조회 중 | 스켈레톤 | 표시 없음 | 표시 없음 |
+| 기준 위치 없이 위치 조회 중 | 스켈레톤 | 표시 없음 | 표시 없음 |
 | 탭과 기준 위치의 데이터를 처음 불러오는 중 | 스켈레톤 | 표시 없음 | 표시 없음 |
 | 새로고침 클릭 후 불러오는 중 | 스켈레톤 | 표시 없음 | 이전 조회 시각 |
 | 1시간 단위 자동 갱신 중 | 이전 목록 유지 | 이전 마커 유지 | 이전 조회 시각 |
 | 불러오기 완료 | 새 목록 | 새 마커 | 새 조회 시각 |
 | 1시간 안에 불러온 탭, 기준 위치로 변경 | 스켈레톤 없이 목록 | 표시 | 해당 결과의 조회 시각 |
 
-- 로딩 여부: 선택한 탭의 조회 결과가 없거나, 선택한 탭이 새로고침 중이고 조회가 진행 중이면 true, 권한 차단과 조회 실패에서는 false, ListPanel의 loading에 전달
+- 로딩 여부: 선택한 탭의 조회 결과가 없거나, 선택한 탭이 새로고침 중이고 조회가 진행 중이면 true, 기준 위치 없이 권한 차단이나 조회 실패이면 false, ListPanel의 loading에 전달
 - 불러오기 완료 후 목록: Skeleton의 전환이 끝난 뒤 새 목록만 표시, skeleton.md 기준
 - 내 위치: 목록 로딩과 관계없이 표시
 - 반경, 필터 변경: 조회 없음, 불러온 목록에서 표시 조건으로 계산
 - 빈 화면: 로딩 중 출력 없음
 
 새로고침
-- 대상: 선택한 탭의 목록만 조회, 내 위치가 없으면 목록 대신 위치 다시 조회
+- 대상: 선택한 탭의 목록만 조회, 기준 위치가 없으면 목록 대신 위치 다시 조회
 - refreshing: 클릭한 탭의 값을 true로 변경, 조회가 끝나면 같은 탭의 값을 false로 변경
 - 불러오는 중 다시 클릭: refetch의 cancelRefetch false로 진행 중인 요청 결과 사용, https://tanstack.com/query/latest/docs/framework/react/reference/interfaces/RefetchOptions
 - 유지: 탭, 반경, 필터, 바텀 시트 높이, 지도 위치와 확대 레벨
@@ -212,7 +341,7 @@ main.nearfuel
 | 3km | 7 | 6 |
 - 위치: NearFuel.tsx의 MAP_LEVELS, 주유소와 충전소 공통, Map의 level과 pcLevel에 전달
 - 반경 변경: Map ref의 moveToCenter에 반경별 확대 레벨을 전달해 확대 레벨 변경 후 기준 위치를 보이는 영역 가운데에 표시, 확대 레벨이 같은 반경으로 바꿔도 실행
-- 내 위치가 없을 때 반경 변경: 선택한 반경과 확대 레벨만 변경
+- 기준 위치가 없을 때 반경 변경: 선택한 반경과 확대 레벨만 변경
 - 탭 전환, 필터 변경: 지도 위치와 확대 레벨 유지
 
 ## 동작
@@ -221,9 +350,10 @@ main.nearfuel
 - 선택한 항목을 다시 누르면 선택 해제, 해제 시 지도와 목록 이동 없음
 - 바텀 시트: onHeightChange 값을 Map의 panelHeight, panelDragging에 전달
 - PC: Map의 panelWidth에 LIST_PANEL_WIDTH 전달, 패널을 접어도 같은 값 유지
-- 현재 위치로 이동: 기준 위치를 최신 내 위치로 변경, 지도는 Map의 center 변경으로 이동
-- 기준 위치와 최신 내 위치가 같을 때 현재 위치로 이동: Map ref의 moveToCenter 실행
-- 내 위치가 없을 때 현재 위치로 이동: 위치 다시 조회
+- 기준 위치 변경: 지도는 Map의 center 변경으로 이동, 좌표가 같으면 Map ref의 moveToCenter 실행
+- 현재 위치로 이동: 기준 위치를 최신 내 위치로, area를 my로 변경, search 유지
+- 내 위치가 없을 때 현재 위치로 이동: locating을 true로 변경하고 위치 다시 조회, 위치를 받으면 기준 위치를 내 위치로 변경
+- 검색한 위치가 있을 때 권한 차단, 조회 실패: 검색한 위치와 목록 유지, 권한 차단이면 위치 권한 안내 팝업 표시
 - 마커를 가리는 요소: 주소 버튼 div.address, 현재 위치로 이동 버튼 div.location, PC 여닫기 버튼 button.toggle
 - 마커를 가리는 요소 전달: div.address와 ListPanel ref의 getCovers 결과를 합쳐 Map의 getCovers에 전달
 
@@ -249,19 +379,23 @@ main.nearfuel
 
 ## 접근성
 - main: 페이지에 하나만 출력
-- h1: 화면에 표시하지 않는 페이지 제목, gas "내 주변 주유소", ev "내 주변 충전소"
+- h1: 화면에 표시하지 않는 페이지 제목, area my는 "내 주변 주유소"와 "내 주변 충전소", this는 "이 주변 주유소"와 "이 주변 충전소"
 - Tab 순서: 반경, 목록 패널, 지도 마커, 주소 버튼
 - 카드와 마커의 선택 상태: 같은 id의 aria-pressed를 함께 변경
-- 주소 버튼: CapsuleButton address의 aria-label에 "{주소 버튼 글자}, 위치 검색" 전달, 글자는 위치 조회 상태별 화면 표 기준
+- 주소 버튼 aria-label: 변환한 주소, "현재 위치", placeName이면 미전달로 CapsuleButton 기본값 "현재 기준 위치 {글자}, 위치 검색" 사용, "위치 확인 중"과 "위치를 설정해 주세요"이면 "{글자}, 위치 검색" 전달
 - 위치 권한 안내 팝업: 포커스 이동과 복귀는 alert.md 기준, 페이지를 열 때 표시된 팝업은 닫은 뒤 포커스를 복귀할 요소 없음
+- 주소 검색 팝업: 포커스 이동과 복귀는 search.md 기준, 팝업을 열 때 포커스가 있던 버튼이 닫은 뒤 화면에 없으면 주소 버튼으로 이동
+- Safari에서 마우스나 터치로 연 팝업: 버튼에 포커스가 생기지 않으므로 닫은 뒤 포커스 이동 없음, https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/button#clicking_and_focus
 
 ## 스토리
 - title "Pages/NearFuel", layout fullscreen
 - 화면 너비: Storybook viewport
-- QueryClient: 스토리를 표시할 때마다 새로 생성, 내 위치의 주유소와 전기 탭 조회 결과를 미리 지정, fetchedAt 2026-12-25T09:05:00+09:00
-- Loading의 QueryClient: 주유소와 전기 탭의 끝나지 않는 조회를 미리 시작
+- QueryClient: 스토리를 표시할 때마다 새로 생성, 내 위치와 선택할 검색 결과의 주유소, 전기 탭 조회 결과와 주소, 위치 검색 결과를 미리 지정, 실제 카카오 로컬 API 요청 없음, fetchedAt 2026-12-25T09:05:00+09:00
+- Loading의 QueryClient: 내 위치의 주소를 미리 지정, 주유소와 전기 탭의 끝나지 않는 조회를 미리 시작
+- 주소: 내 위치 서울 구로구 구로동, 선택한 검색 결과 경기 부천시 중동
+- 위치 검색: 검색어 "중동역", 결과 "중동역 1호선", "신중동역 7호선", 가상 주소
 - 위치 조회: beforeEach에서 navigator.geolocation의 watchPosition을 대체해 실제 권한 요청 없음, 스토리가 끝나면 원래 값으로 복원
-- 내 위치: lat 37.4852, lng 126.9014, LocationDenied와 NoLocation은 권한 차단
+- 내 위치: lat 37.4852, lng 126.9014, LocationDenied, NoLocation, SearchedNoLocation은 권한 차단
 
 | 스토리 | 내용 |
 | --- | --- |
@@ -276,12 +410,14 @@ main.nearfuel
 | EvNoResult | 모바일 390×844, 전기 탭, 반경 1km, AC완속 선택, 빈 화면 |
 | LocationDenied | 모바일 390×844, 권한 차단, 팝업 열림 |
 | NoLocation | 모바일 390×844, 권한 차단, 팝업을 닫은 뒤 위치 없음 화면 |
+| SearchOpen | 모바일 390×844, 주소 버튼 클릭, 검색 팝업 열림 |
+| Searched | 모바일 390×844, "중동역 1호선" 선택, 타이틀 "이 주변", 내 위치 기준 거리 |
+| SearchedNoLocation | 모바일 390×844, 권한 차단, 안내 팝업의 주소 검색에서 "중동역 1호선" 선택, 거리 없음 |
 - Default, Pc, Loading, LocationDenied를 제외한 스토리: play 함수로 화면을 조작해 상태 표시
+- LocationDenied, SearchOpen: play 함수에서 팝업의 열림 애니메이션 종료까지 대기
 
 ## 미정
 - PC 패널을 접었을 때 주소 버튼 위치와 panelWidth
 - 지도 불러오기 실패 화면
 - 목록 조회 실패 화면
-- 주소 버튼 글자 "현재 위치"와 aria-label "현재 위치, 위치 검색", 주소 검색 작업에서 변경
-- 위치 없음 화면과 위치 권한 안내 팝업의 주소 검색 버튼 동작, 주소 검색 작업에서 변경
 - 실제 데이터를 연결한 뒤 확대 레벨 표 값 재확인
