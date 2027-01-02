@@ -213,6 +213,7 @@ section.hero
 - 다시 보이기 시작할 때: 현재 스크롤 위치로 --hero-scroll-y 지정
 - 코드 창 진행 목표값: (window.scrollY - editor-area 위쪽의 문서 기준 위치) / editor-sticky 높이, 시작 위치는 0 이상, 결과는 0부터 editor-area 높이 / editor-sticky 높이 - 1까지로 제한
 - 진행값 따라가기: passive scroll 이벤트와 requestAnimationFrame으로 프레임마다 (목표값 - 현재값) * (1 - Math.exp(-경과 시간 ms / 140))만큼 이동, 경과 시간은 최대 50ms
+- 진행값 지연 제한: 이동한 뒤 목표값과의 차이를 최대 0.25로 제한, 빠르게 스크롤해도 About 사진이 코드 창에 닿기 전에 회전 종료
 - 따라가기 종료: 목표값과의 차이가 0.0005보다 작으면 목표값으로 맞추고 반복 종료
 - 목표값으로 바로 변경: 처음 표시할 때, editor-sticky 크기 변경, prefers-reduced-motion 설정 변경, 목표값과의 차이가 1.5보다 클 때
 - editor-sticky 크기 확인: ResizeObserver 사용, 처음 표시할 때의 진행값은 ResizeObserver의 첫 실행으로 지정

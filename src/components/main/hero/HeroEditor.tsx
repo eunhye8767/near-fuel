@@ -26,6 +26,8 @@ const FOLLOW_DURATION = 140;
 const MAX_ELAPSED = 50;
 // 진행값을 목표값으로 맞추는 최소 차이
 const MIN_GAP = 0.0005;
+// 목표값과 진행값의 최대 차이
+const MAX_GAP = 0.25;
 // 목표값으로 바로 변경하는 차이 기준
 const JUMP_GAP = 1.5;
 // 글자 크기 대비 줄 위아래 여백 비율
@@ -113,6 +115,7 @@ export default function HeroEditor() {
 
       previousTime = time;
       progress += gap * (1 - Math.exp(-elapsed / FOLLOW_DURATION));
+      progress = clamp(progress, target - MAX_GAP, target + MAX_GAP);
 
       if (Math.abs(gap) > JUMP_GAP || Math.abs(target - progress) < MIN_GAP) {
         progress = target;
