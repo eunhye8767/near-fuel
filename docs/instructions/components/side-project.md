@@ -93,7 +93,7 @@ div.pin-area
 | description, spec-term, spec-text | S-Core Dream 크기 fn.fluid 14~18, 줄 높이 fn.fluid 24~30, 자간 -0.02em, 색 $text white, 정렬 --sideproject-align, 굵기 spec-term 600, 그 외 500 |
 | steps | grid, 열 --sideproject-steps-columns, 위 여백 --sideproject-steps-margin-top |
 | step | 현재 단계 is-active에서 --sideproject-step-font-weight를 300에서 500으로 변경 |
-| step-button | display block, 너비 100%, S-Core Dream 크기 fn.fluid 16~24 최대 너비 1280, 굵기 --sideproject-step-font-weight, 줄 높이 글자 크기 * 1.4, 자간 -0.02em, 색 color-mix로 $main blue-light에 $text white를 도착 비율만큼 혼합, position relative, 위 안쪽 여백 점 영역 32 + 간격 10, 정렬 --sideproject-align, mx.focus-ring $text white, 위 스크롤 여백 mx.gnb-scroll-margin으로 v.$gnb top + v.$gnb height + 8 |
+| step-button | display block, 너비 100%, S-Core Dream 크기 fn.fluid 16~24 최대 너비 1280, 굵기 --sideproject-step-font-weight, 줄 높이 글자 크기 * 1.4, 자간 -0.02em, 색 --sideproject-step-text-color, 색 transition 0.3초, position relative, 위 안쪽 여백 점 영역 32 + 간격 10, 정렬 --sideproject-align, mx.focus-ring $text white, 위 스크롤 여백 mx.gnb-scroll-margin으로 v.$gnb top + v.$gnb height + 8 |
 | 점 | step-button의 ::after, position absolute, 크기 24, 위 4, 왼쪽 --sideproject-dot-left - 12, 모서리 radius full, scale (2 + 도착 - 넘어감) / 3, 배경 radial-gradient |
 | 선 | 마지막 단계를 제외한 step-button의 ::before, position absolute, 위 15, 왼쪽 --sideproject-dot-left, 너비 100%, 두께 2, 배경 색 4와 투명 4를 반복하는 repeating-linear-gradient 두 겹, 위 $main green 너비 --sideproject-line-count * 8, 아래 $text white 너비 100% |
 | specs | grid, 간격 12, 위 여백 --sideproject-specs-margin-top |
@@ -121,7 +121,9 @@ div.pin-area
 | 현재 단계 | 테두리 6 $main green, 안쪽 $main blue, 크기 24 | $text white, 굵기 500 |
 | 지난 단계 | $main green 점 16 | $text white, 굵기 300 |
 
-- 점 안쪽 반지름: 12.5 - (도착 + 넘어감) * 6.5, 안쪽 색은 $text white에 $main blue를 도착 비율만큼 혼합, 반지름 앞뒤 0.4px은 두 색의 경계 구간
+- 글자 색: --sideproject-step-text-color 기본값 $text white, 현재 단계 뒤의 단계는 $main blue-light
+- 점 배경: -dot-fill 함수로 만든 radial-gradient 두 겹, 위는 $main blue 반지름 6 * (도착 - 넘어감), 아래는 $text white 반지름 12.5 * (1 - 도착)과 나머지 $main green
+- 점 색 전환: 두 색을 섞지 않고 반지름으로 변경, 반지름 앞뒤 0.4px은 두 색의 경계 구간
 - 점 테두리: border는 두께가 정수 px로만 바뀌어 전환 중 모양이 어긋나므로 radial-gradient로 작성
 
 | CSS 변수 | 기본값 | 값 |
@@ -300,7 +302,7 @@ div.pin-area
 - 선택되지 않은 단계의 명도 대비 3.61:1은 사용자가 확정한 값, 검토에서 위반 항목으로 분류하지 않음
 
 ## W3C CSS 검사
-- @property, color-mix 안의 calc(): W3C 명세 문법이지만 검사기가 지원하지 않아 오류로 출력, 검토에서 위반 항목으로 분류하지 않음
+- @property: W3C 명세 문법이지만 검사기가 지원하지 않아 오류로 출력, 검토에서 위반 항목으로 분류하지 않음
 
 ## 스토리
 - title "Components/SideProject", layout fullscreen

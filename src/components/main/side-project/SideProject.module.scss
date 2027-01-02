@@ -18,8 +18,14 @@
     0 0 / #{$width} 100% no-repeat;
 }
 
-@function -dot-stop($arrive, $leave, $blur) {
-  @return calc((fn.rem(25) - ($arrive + $leave) * fn.rem(13)) / 2 + $blur);
+@function -dot-fill(
+  $color,
+  $rest,
+  $size,
+  $ratio,
+  $radius: calc(($size / 2 + 0.4px) * $ratio)
+) {
+  @return radial-gradient(circle, $color calc($radius - 0.8px), $rest $radius);
 }
 
 @function -gnb-next($gap) {
@@ -86,6 +92,10 @@ $-base: (
   'step-font-weight': (
     'default': 300,
     'active': 500,
+  ),
+  'step-text-color': (
+    'default': map.get(color.$text, 'white'),
+    'next': map.get(color.$main, 'blue-light'),
   ),
   'link-bg-color': (
     'default': map.get(color.$main, 'green'),
@@ -248,6 +258,11 @@ $-base: map.set(
     --sideproject-step-font-weight: #{map.get(
         $-base,
         'step-font-weight',
+        'default'
+      )};
+    --sideproject-step-text-color: #{map.get(
+        $-base,
+        'step-text-color',
         'default'
       )};
     --sideproject-step-height: #{map.get($-base, 'step-height', 'default')};
@@ -522,6 +537,14 @@ $-base: map.set(
           'active'
         )};
     }
+
+    .step.is-active ~ & {
+      --sideproject-step-text-color: #{map.get(
+          $-base,
+          'step-text-color',
+          'next'
+        )};
+    }
   }
 
   .step-button {
@@ -530,12 +553,7 @@ $-base: map.set(
       var(--sideproject-step-font-weight),
       map.get($-base, 'step-leading'),
       map.get($-base, 'tracking'),
-      color-mix(
-        in srgb,
-        map.get(color.$text, 'white')
-          calc(var(--sideproject-step-arrive) * 100%),
-        map.get(color.$main, 'blue-light')
-      ),
+      var(--sideproject-step-text-color),
       fonts.$family-s-core-dream
     );
     @include mx.focus-ring(map.get($-base, 'color'));
@@ -546,6 +564,7 @@ $-base: map.set(
     width: 100%;
     padding-top: map.get($-base, 'step-padding');
     text-align: var(--sideproject-align);
+    transition: color map.get($-base, 'duration');
 
     .step:not(:last-child) &::before {
       position: absolute;
@@ -571,24 +590,19 @@ $-base: map.set(
       top: fn.rem(4);
       left: calc(var(--sideproject-dot-left) - fn.rem(12));
       content: '';
-      background: radial-gradient(
-        circle,
-        color-mix(
-            in srgb,
-            map.get(color.$main, 'blue')
-              calc(var(--sideproject-step-arrive) * 100%),
-            map.get(color.$text, 'white')
-          ) -dot-stop(
-            var(--sideproject-step-arrive),
-            var(--sideproject-step-leave),
-            0.4px * -1
-          ),
-        map.get(color.$main, 'green') -dot-stop(
-            var(--sideproject-step-arrive),
-            var(--sideproject-step-leave),
-            0.4px
-          )
-      );
+      background:
+        -dot-fill(
+          map.get(color.$main, 'blue'),
+          transparent,
+          fn.rem(12),
+          calc(var(--sideproject-step-arrive) - var(--sideproject-step-leave))
+        ),
+        -dot-fill(
+            map.get(color.$text, 'white'),
+            map.get(color.$main, 'green'),
+            fn.rem(25),
+            calc(1 - var(--sideproject-step-arrive))
+          );
       border-radius: map.get(v.$radius, 'full');
       scale: calc(
         (2 + var(--sideproject-step-arrive) - var(--sideproject-step-leave)) / 3
