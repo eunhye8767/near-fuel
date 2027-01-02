@@ -1,16 +1,26 @@
 // src/components/main/about/About.stories.module.scss
 
 @use 'sass:map';
-@use 'sass:math';
+@use 'abstracts/mixins' as mx;
 @use 'abstracts/variables' as v;
 @use 'base/color' as color;
 
 .container {
+  --about-layer-height: #{map.get(v.$main-height, 'editor-layer', 'default')};
+
   background: map.get(color.$main, 'gray-90');
 
   @media (prefers-reduced-motion: no-preference) {
     padding-top: calc(
-      50svh + map.get(v.$main-width, 'photo') * math.div(4, 3) * 0.5
+      var(--about-layer-height) / 2 + map.get(v.$main-width, 'photo') * 2 / 3
     );
+  }
+
+  @include mx.tablet {
+    --about-layer-height: #{map.get(v.$main-height, 'editor-layer', 'tablet')};
+  }
+
+  @include mx.pc {
+    --about-layer-height: #{map.get(v.$main-height, 'editor-layer', 'pc')};
   }
 }

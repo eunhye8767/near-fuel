@@ -27,9 +27,9 @@ const MAX_ELAPSED = 50;
 // 진행값을 목표값으로 맞추는 최소 차이
 const MIN_GAP = 0.0005;
 // 목표값과 진행값의 최대 차이
-const MAX_GAP = 0.25;
+const MAX_GAP = 0.15;
 // 목표값으로 바로 변경하는 차이 기준
-const JUMP_GAP = 1.5;
+const JUMP_GAP = 1;
 // 글자 크기 대비 줄 위아래 여백 비율
 const LINE_INSET_RATIO = 0.33;
 // 글자 크기 대비 문구가 벌어지는 구간 비율
@@ -41,22 +41,22 @@ function clamp(value: number, min: number, max: number) {
 }
 
 export default function HeroEditor() {
-  // 코드 창 스크롤 영역
-  const areaRef = useRef<HTMLDivElement>(null);
   // 코드 창 고정 영역
-  const stickyRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  // 문구 스크롤 영역
+  const phraseRef = useRef<HTMLDivElement>(null);
   // 코드 창
   const editorRef = useRef<HTMLDivElement>(null);
   // 문구 줄 목록
   const lineRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
-    const area = areaRef.current;
-    const sticky = stickyRef.current;
+    const layer = layerRef.current;
+    const phrase = phraseRef.current;
     const editor = editorRef.current;
     const lines = lineRefs.current.filter((line) => line !== null);
 
-    if (!area || !sticky || !editor) return;
+    if (!layer || !phrase || !editor) return;
 
     // 동작 줄이기 설정
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,39 +69,41 @@ export default function HeroEditor() {
 
     // 스크롤 위치 기준 진행 목표값
     const getTarget = () => {
-      const start = Math.max(
-        area.getBoundingClientRect().top + window.scrollY,
-        0,
-      );
+      const scrollY = Math.max(window.scrollY, 0);
+      // 문구 스크롤 영역이 화면 맨 위에 닿는 스크롤 위치
+      const start = phrase.getBoundingClientRect().top + window.scrollY;
 
-      return clamp(
-        (window.scrollY - start) / sticky.offsetHeight,
-        0,
-        area.offsetHeight / sticky.offsetHeight - 1,
-      );
+      if (scrollY < start) return scrollY / start;
+
+      return 1 + clamp((scrollY - start) / phrase.offsetHeight, 0, 1);
     };
-    // 코드 창과 겹친 정도에 따른 줄의 벌어짐 비율
+    // 코드 창과의 거리에 따른 줄의 벌어짐 비율
     const getSpread = (line: HTMLSpanElement) => {
       const word = line.firstElementChild;
 
       if (!word || reducedMotion.matches) return 0;
 
-      const stickyRect = sticky.getBoundingClientRect();
+      const layerRect = layer.getBoundingClientRect();
       const lineRect = line.getBoundingClientRect();
-      const center = stickyRect.top + stickyRect.height / 2;
+      const center = layerRect.top + layerRect.height / 2;
       const halfHeight = editor.offsetHeight / 2;
       const fontSize = parseFloat(getComputedStyle(word).fontSize);
       const inset = fontSize * LINE_INSET_RATIO;
       const range = fontSize * SPREAD_RANGE_RATIO;
-      const enter = (center + halfHeight - lineRect.top - inset) / range;
-      const leave = (lineRect.bottom - inset - (center - halfHeight)) / range;
-      const ratio = clamp(Math.min(enter, leave), 0, 1);
+      // 코드 창 하단이나 상단에서 떨어진 거리 px
+      const distance = Math.max(
+        lineRect.top + inset - (center + halfHeight),
+        center - halfHeight - (lineRect.bottom - inset),
+      );
+      const ratio = clamp(1 - distance / range, 0, 1);
 
       return ratio * ratio * (3 - 2 * ratio);
     };
     // 진행값과 줄별 벌어짐을 CSS 변수로 지정
     const applyProgress = () => {
-      area.style.setProperty('--hero-editor-progress', `${progress}`);
+      [layer, phrase].forEach(({ style }) => {
+        style.setProperty('--hero-editor-progress', `${progress}`);
+      });
       lines.map(getSpread).forEach((spread, index) => {
         lines[index].style.setProperty('--hero-line-spread', `${spread}`);
       });
@@ -142,7 +144,7 @@ export default function HeroEditor() {
     // 고정 영역 크기 변경 시 진행값 변경
     const observer = new ResizeObserver(resetProgress);
 
-    observer.observe(sticky);
+    observer.observe(layer);
     window.addEventListener('scroll', scheduleFollow, { passive: true });
     reducedMotion.addEventListener('change', resetProgress);
 
@@ -155,8 +157,9 @@ export default function HeroEditor() {
   }, []);
 
   return (
-    <div ref={areaRef} className={styles['editor-area']}>
-      <div ref={stickyRef} className={styles['editor-sticky']}>
+    <>
+      <div className={styles['phrase-background']} />
+      <div ref={layerRef} className={styles['editor-layer']}>
         <div ref={editorRef} className={styles.editor}>
           <Image
             className={styles['editor-image']}
@@ -166,6 +169,8 @@ export default function HeroEditor() {
             preload
           />
         </div>
+      </div>
+      <div ref={phraseRef} className={styles['phrase-layer']}>
         <p className={styles.phrase}>
           {PHRASE_LINES.map((line, lineIndex) => (
             <Fragment key={line[0].text}>
@@ -193,6 +198,6 @@ export default function HeroEditor() {
           ))}
         </p>
       </div>
-    </div>
+    </>
   );
 }

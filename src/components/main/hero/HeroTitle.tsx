@@ -13,46 +13,30 @@ export default function HeroTitle() {
   const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
-    const title = titleRef.current;
+    // 제목 영역
+    const visual = titleRef.current?.parentElement;
 
-    if (!title) return;
+    if (!visual) return;
 
-    // 화면 표시 여부
-    let isVisible = false;
     // 예약된 requestAnimationFrame id
     let frame = 0;
 
-    // 스크롤 위치를 --hero-scroll-y로 지정
-    const updateScrollY = () => {
+    // 스크롤 위치에 따른 재생 상태 전환
+    const updatePlaying = () => {
       frame = 0;
-      title.style.setProperty(
-        '--hero-scroll-y',
-        `${Math.max(window.scrollY, 0)}px`,
-      );
+      setIsPlaying(window.scrollY < visual.offsetHeight);
     };
-    // 화면 표시 중 다음 프레임 스크롤 위치 지정 예약
+    // 다음 프레임 재생 상태 갱신 예약
     const scheduleUpdate = () => {
-      if (!isVisible || frame) return;
+      if (frame) return;
 
-      frame = window.requestAnimationFrame(updateScrollY);
+      frame = window.requestAnimationFrame(updatePlaying);
     };
-    // 화면 표시 여부에 따른 재생 상태 전환
-    const observer = new IntersectionObserver((entries) => {
-      // 가장 최근 교차 상태
-      const entry = entries.at(-1);
 
-      if (!entry) return;
-
-      isVisible = entry.isIntersecting;
-      setIsPlaying(isVisible);
-      scheduleUpdate();
-    });
-
-    observer.observe(title);
+    scheduleUpdate();
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
 
     return () => {
-      observer.disconnect();
       window.removeEventListener('scroll', scheduleUpdate);
       window.cancelAnimationFrame(frame);
     };

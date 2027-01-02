@@ -1,5 +1,7 @@
 // src/styles/abstracts/_variables.scss
 
+@use 'sass:map';
+@use 'sass:math';
 @use './functions' as fn;
 
 // ---- radius ----
@@ -30,6 +32,17 @@ $main-width: (
   'page': fn.rem(1600),
   'content': fn.rem(1096),
   'photo': min(50vw, fn.rem(320)),
+);
+
+// ---- main-height ----
+$main-height: (
+  'editor-layer': (
+    'default': calc(
+        map.get($main-width, 'photo') * math.div(4, 3) + fn.rem(160)
+      ),
+    'tablet': fn.rem(668),
+    'pc': fn.rem(800),
+  ),
 );
 
 // ---- gnb ----

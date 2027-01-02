@@ -86,7 +86,7 @@ section.about About.tsx
 ## 스타일
 | 대상 | 값 |
 | --- | --- |
-| about | position relative, 위 안쪽 여백 사진 높이의 절반, 위 여백 50svh * -1 - 사진 높이의 절반은 prefers-reduced-motion: no-preference에서만 적용 |
+| about | position relative, 위 안쪽 여백 사진 높이의 절반, 위 여백 v.$main-height editor-layer / 2 * -1 - 사진 높이의 절반은 prefers-reduced-motion: no-preference에서만 적용 |
 | content | 배경 $surface white, 위 안쪽 여백 사진 높이의 절반 |
 | heading | 글자 크기 mx.fluid 100~386, 최대 너비 1280, position relative |
 | name | S-Core Dream 크기 160em 900, 줄 높이 1.2, 자간 0, 색 $main green-light, position absolute, 위 사진 높이 + fn.em(50, 160), 좌우 0, mx.flex 가로 배치, 가로 가운데, 줄바꿈 없음 |
@@ -122,7 +122,8 @@ section.about About.tsx
 - name 가로 가운데: 글자 폭이 화면 너비보다 넓으면 justify-content center로 좌우에 같은 폭만큼 넘침
 - 사진 너비: v.$main-width photo, Hero의 작아진 코드 창과 같은 값 사용
 - 사진 높이: $-base photo-height, photo-width * 4 / 3으로 계산, 절반은 photo-overlap, photo-width * 4 / 3 * 0.5로 계산
-- 코드 창과 겹치는 기준: Hero의 editor-sticky 고정이 풀리는 위치에서 사진과 작아진 코드 창의 위치와 크기가 같음, 그 전까지 사진이 코드 창을 덮으며 위로 이동
+- --about-layer-height: v.$main-height editor-layer, 기본, mx.tablet, mx.pc 값을 about에 선언, Hero의 --hero-layer-height와 같은 값
+- 코드 창과 겹치는 기준: Hero의 editor-layer 고정이 풀리는 위치에서 사진과 작아진 코드 창의 위치와 크기가 같음, 그 전까지 사진이 코드 창을 덮으며 위로 이동
 - 멈춘 사진 위 절반의 배경: page의 container 배경 사용
 - body 최대 폭: box-sizing border-box에서 내용 폭 1096 유지를 위해 좌우 여백 합산
 - resume 아래 선: 이력서, 경력기술서 두 span의 border-bottom, 구분 점 아래까지 이어지고 아이콘 제외
@@ -154,11 +155,12 @@ section.about About.tsx
 - 1024 이상 첫 번째 열: intro와 info에 같은 값을 사용해 소개 글과 SKILLS의 왼쪽 선이 같은 위치, 최소 너비 360은 1024~1080에서 CONTACT 링크와 SKILLS 사이 간격 유지용
 - 정렬 변수: --about-intro-align은 greeting, description-text의 text-align과 profile의 justify-items, --about-info-align은 subtitle, link의 text-align과 contact의 justify-items에 사용
 
-사진과 이름 이동: prefers-reduced-motion: no-preference에서만 적용, translate 속성 사용, transition 없음
+사진, 이름, 글씨 이동: prefers-reduced-motion: no-preference에서만 적용, translate 속성 사용, transition 없음
 
 | 대상 | 세로 이동 |
 | --- | --- |
 | photo | --about-photo-wait * (120 + 사진 높이의 절반) |
+| title | photo와 같은 값, 사진과 About me 글씨의 간격 유지 |
 | name | --about-photo-wait * (120 + 사진 높이의 절반 - fn.em(242, 160)) |
 
 - --about-photo-wait: 남은 거리 비율, about에 0 선언, AboutHeading.tsx에서 heading에 지정
@@ -192,7 +194,7 @@ section.about About.tsx
 - 사진 로드: 지연 로드, sizes는 src/constants/image-width.ts의 IMAGE_WIDTH.photo로 계산
 - 스크롤 진행값 t: (화면 가운데 * 2 - 배경 경계선) / 화면 가운데, 0~1로 제한
 - 배경 경계선: content 배경의 윗선, heading의 화면 위치 + 사진 offsetHeight / 2로 계산
-- 화면 가운데: section의 margin-top 계산값 * -1 - 사진 offsetHeight / 2, 50svh와 같은 값, 주소창이 접힐 때 바뀌는 window.innerHeight는 사용하지 않음
+- 화면 가운데: section의 margin-top 계산값 * -1 - 사진 offsetHeight / 2, v.$main-height editor-layer / 2와 같은 값, 주소창이 접힐 때 바뀌는 window.innerHeight는 사용하지 않음
 - 남은 거리 비율: 1 - t * t * (3 - 2 * t), --about-photo-wait에 지정, state 미사용
 - 글씨 시작: t가 0.95 이상이고 h2가 화면에 1px 이상 보이면 h2에 is-writing 추가, 글씨가 전체 표시될 때까지 유지
 - 글씨 전체 표시: me-writing 마지막 path의 animationend 또는 동작 줄이기 설정 시 h2에서 is-writing을 삭제하고 is-written 추가, 이후 설정을 바꿔도 애니메이션 없이 전체 표시 유지
@@ -306,7 +308,7 @@ section.about About.tsx
 ## 스토리
 - title "Components/About", layout fullscreen
 - meta의 decorators로 About.stories.module.scss의 container 안에 출력, container 배경 $main gray-90, 메인 페이지 container 배경과 같은 값
-- container 위 안쪽 여백: 50svh + 사진 높이의 절반, prefers-reduced-motion: no-preference에서만 적용, 사진 윗선이 화면 맨 위에 위치
+- container 위 안쪽 여백: v.$main-height editor-layer / 2 + 사진 높이의 절반, prefers-reduced-motion: no-preference에서만 적용, 사진 윗선이 화면 맨 위에 위치
 
 | 스토리 | 내용 |
 | --- | --- |
