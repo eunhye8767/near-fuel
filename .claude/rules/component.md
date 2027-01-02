@@ -121,6 +121,7 @@
 ## 색
 - 시안 색상 코드는 src/styles/base/_color.scss의 같은 값 토큰으로 변환, 직접 쓴 색상 코드 금지, 사용자가 확정한 BoxButton primary 비활성 색은 예외
 - 지도 위에 표시하는 요소의 배경은 hover, active 상태에서도 불투명 색 사용
+- CSS color-mix() 사용 금지, 색은 _color.scss에 헥사코드로 작성된 토큰 사용
 
 ## 그림자
 - 효과용 box-shadow 금지, 테두리 대체용 inset만 허용
