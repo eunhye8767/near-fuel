@@ -233,7 +233,8 @@ $-base: map.merge(
     @include mx.scrollbar(
       fn.rem(6),
       map.get(color.$main, 'gray-50'),
-      transparent
+      transparent,
+      $overscroll: auto
     );
     @include mx.gnb-scroll-margin;
 
