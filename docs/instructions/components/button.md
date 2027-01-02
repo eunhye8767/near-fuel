@@ -122,7 +122,7 @@ ButtonBase 출력
 - 비활성 버튼: button disabled 속성 출력, 클릭과 hover, active 반응 없음
 - 비활성 링크: role="link", aria-disabled="true", href 없음, pointer-events none
 - CircleButton: 글자 없는 버튼으로 aria-label 필수
-- CapsuleButton address: aria-label "현재 기준 위치 {children}, 위치 검색" 출력, 전달한 aria-label 대신 사용
+- CapsuleButton address: 전달한 aria-label 출력, 전달한 값이 없으면 "현재 기준 위치 {children}, 위치 검색" 출력
 - 아이콘 회전: CapsuleButton refresh와 CircleButton refresh가 true일 때 클릭 시 왼쪽 아이콘만 0도에서 360도까지 1회 회전, 0.8초, cubic-bezier(0.22, 1, 0.36, 1)
 - 회전 중 다시 클릭: 아이콘 key 변경으로 처음부터 다시 회전
 - 회전과 함께 onClick 실행

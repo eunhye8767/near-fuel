@@ -71,7 +71,7 @@ div.listpanel
 - stations 0개: ol 대신 div.empty 안에 empty 출력
 - FilterChip과 .scroll: key={target}, 탭 변경 시 스크롤 위치 초기화
 - 최상위 인라인 style: 높이 변경 후 --listpanel-height에 px 값 출력, 끄는 중 --listpanel-offset-x에 px 값 출력
-- 상태 클래스: 최상위 is-closed, 끄는 중이면 최상위 is-dragging, 여닫기 버튼 마우스 hover이면 최상위 is-toggle-hover, 여닫기 버튼 누르는 중이면 최상위 is-toggle-active, .sheet is-dragging, .scroll is-min, 내용이 스크롤 영역 안에 모두 들어가면 .scroll is-fit, loading이 true이면 .scroll is-loading
+- 상태 클래스: 최상위 is-closed, 끄는 중이면 최상위 is-dragging, 여닫기 버튼 마우스 hover이면 최상위 is-toggle-hover, 여닫기 버튼 누르는 중이면 최상위 is-toggle-active, .sheet is-dragging, .scroll is-min, 내용이 스크롤 영역 안에 모두 들어가면 .scroll is-fit, loading이 true가 된 시점부터 Skeleton의 onEnd까지 .scroll is-loading
 - id: useId로 생성
 
 ## 사용하는 화면의 구조
@@ -126,7 +126,7 @@ PC 1024 이상
 | 상태 | 대상 | 값 |
 | --- | --- | --- |
 | 내용이 영역 안에 모두 들어감, is-fit | 스크롤 영역 | 세로 스크롤 hidden, touch-action pinch-zoom |
-| 로딩 중, is-loading | 스크롤 영역 | 세로 스크롤 hidden, touch-action pinch-zoom |
+| 로딩부터 스켈레톤 종료까지, is-loading | 스크롤 영역 | 세로 스크롤 hidden, touch-action pinch-zoom |
 | 손잡이 hover, 손잡이 active | 손잡이 막대 | gray 40 |
 | 끌기 중, is-dragging | 손잡이 막대 | gray 40, 탭과 필터를 잡고 끌 때 포함 |
 | PC 닫힘, is-closed | 최상위 | left -420, visibility hidden |
@@ -147,7 +147,7 @@ touch-action
 | 스크롤 영역 | pan-y pinch-zoom |
 | 스크롤 영역, 최소 높이, is-min | pinch-zoom |
 | 스크롤 영역, 내용이 영역 안에 모두 들어감, is-fit | pinch-zoom |
-| 스크롤 영역, 로딩 중, is-loading | pinch-zoom |
+| 스크롤 영역, 로딩부터 스켈레톤 종료까지, is-loading | pinch-zoom |
 - PC 1024 이상은 여닫기 버튼을 제외하고 모두 auto
 
 ## 시트 높이 변경
@@ -197,7 +197,8 @@ touch-action
 - 최소로 변경 시: 목록 스크롤 위치 0
 - 최소에서 목록 안 요소에 키보드 포커스: 처음 높이로 변경, 브라우저 기본 포커스 스크롤 다음 프레임에 포커스된 요소가 있는 카드의 위쪽을 스크롤 영역 위쪽에 애니메이션 없이 맞춤, 카드 밖 요소이면 이동 없음
 - 스크롤 영역의 scrollHeight가 clientHeight보다 크지 않으면 is-fit, 처음 표시와 스크롤 영역, Skeleton 내용 요소의 크기 변경과 교체 시 다시 측정
-- loading true: 목록 스크롤만 막음
+- 로딩 중 스크롤 잠금: loading이 true가 된 시점부터 Skeleton의 onEnd까지 목록 스크롤만 막음, 처음부터 loading false이면 잠금 없음
+- 탭 변경 시 스크롤 잠금: 선택한 탭의 loading 값으로 다시 지정
 - 목록 밖에서 selectedId 변경: 해당 카드가 보이도록 목록만 스크롤, 전부 보이면 이동 없음, 최소 높이에서는 실행 안 함
 - 목록의 카드를 직접 눌러 선택: 스크롤 없음
 - PC 닫힘: 타이틀과 목록은 Tab 키 이동과 낭독 제외

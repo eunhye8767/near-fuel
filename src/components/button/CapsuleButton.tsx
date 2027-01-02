@@ -26,6 +26,7 @@ interface CapsuleButtonProps extends ButtonBaseProps {
 export default function CapsuleButton({
   variant = 'address',
   onClick,
+  'aria-label': ariaLabel,
   className,
   children,
   ...props
@@ -45,7 +46,7 @@ export default function CapsuleButton({
     <ButtonBase
       {...props}
       aria-label={
-        'label' in config ? config.label(children) : props['aria-label']
+        ariaLabel ?? ('label' in config ? config.label(children) : undefined)
       }
       onClick={handleClick}
       data-variant={variant !== 'address' ? variant : undefined}

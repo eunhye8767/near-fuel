@@ -155,6 +155,10 @@ export default function ListPanel({
   const [isToggleHover, setIsToggleHover] = useState(false);
   // PC 토글 버튼 active 여부
   const [isToggleActive, setIsToggleActive] = useState(false);
+  // 로딩, 스켈레톤 전환 중 목록 스크롤 잠금 여부
+  const [isListLocked, setIsListLocked] = useState(loading);
+  // 이전 선택 탭
+  const [previousTarget, setPreviousTarget] = useState(target);
   // 탭 변경 시 스크롤 영역 재측정
   const isFit = useScrollFit(scrollRef, target);
   const { height, isMin, isDragging, toggleHeight, isMinSheet } = useSheetDrag({
@@ -164,7 +168,7 @@ export default function ListPanel({
     handleRef,
     scrollRef,
     ignoreRef: locationRef,
-    isScrollLocked: isFit || loading,
+    isScrollLocked: isFit || isListLocked,
     onHeightChange,
   });
   const { offset } = usePanelDrag({
@@ -174,6 +178,14 @@ export default function ListPanel({
     onClosedChange: setIsClosed,
   });
   const labels = TARGET_LABELS[target];
+
+  // 탭 변경 시 잠금 초기화
+  if (target !== previousTarget) {
+    setPreviousTarget(target);
+    setIsListLocked(loading);
+  }
+
+  if (loading && !isListLocked) setIsListLocked(true);
 
   useImperativeHandle(ref, () => ({
     getCovers: () => [locationRef.current, toggleRef.current],
@@ -341,7 +353,7 @@ export default function ListPanel({
               styles.scroll,
               isMin && styles['is-min'],
               isFit && styles['is-fit'],
-              loading && styles['is-loading'],
+              isListLocked && styles['is-loading'],
             ]
               .filter(Boolean)
               .join(' ')}
@@ -359,6 +371,7 @@ export default function ListPanel({
                 </ol>
               }
               className={styles.skeleton}
+              onEnd={() => setIsListLocked(false)}
             >
               {stations.length === 0 ? (
                 <div className={styles.empty}>{empty}</div>

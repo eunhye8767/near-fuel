@@ -20,15 +20,6 @@ export const PAGES = {
       detail: '메인 > 주유소 탭',
       note: '이 위치에서 다시 찾기\n전기 탭 동일',
     },
-    LocationPrompt: {
-      name: '안내',
-      detail: '메인 > 위치 권한',
-    },
-    NoLocation: {
-      name: '권한 없음',
-      detail: '메인 > 위치 권한',
-      note: '안내 닫은 뒤 화면',
-    },
   },
   Search: {
     Default: {

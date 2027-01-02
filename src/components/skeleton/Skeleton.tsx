@@ -3,6 +3,9 @@
 'use client';
 
 import {
+  useEffect,
+  useEffectEvent,
+  useRef,
   useState,
   useSyncExternalStore,
   type AnimationEvent,
@@ -16,6 +19,8 @@ interface SkeletonProps {
   fallback: ReactNode;
   children: ReactNode;
   className?: string;
+  // 스켈레톤 종료 콜백
+  onEnd?: () => void;
 }
 
 // loading 로딩 중, leaving 전환 중, done 완료
@@ -38,8 +43,10 @@ export default function Skeleton({
   fallback,
   children,
   className,
+  onEnd,
 }: SkeletonProps) {
   const [phase, setPhase] = useState<Phase>(loading ? 'loading' : 'done');
+  const previousPhaseRef = useRef(phase);
   const isReducedMotion = useSyncExternalStore(
     subscribeMotion,
     () => window.matchMedia(REDUCED_MOTION).matches,
@@ -49,6 +56,17 @@ export default function Skeleton({
   if (loading && phase !== 'loading') setPhase('loading');
   // 동작 줄이기 설정 시 전환 생략
   if (!loading && phase === 'loading' && isReducedMotion) setPhase('done');
+
+  const handleEnd = useEffectEvent(() => onEnd?.());
+
+  // 스켈레톤 종료 후 콜백 실행
+  useEffect(() => {
+    if (previousPhaseRef.current === phase) return;
+
+    previousPhaseRef.current = phase;
+
+    if (phase === 'done') handleEnd();
+  }, [phase]);
 
   // 애니메이션 1회 반복 후 전환 시작
   const handleAnimationIteration = (event: AnimationEvent<HTMLDivElement>) => {

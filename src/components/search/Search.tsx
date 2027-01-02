@@ -115,6 +115,8 @@ export default function Search({
   const [value, setValue] = useState('');
   // 빈 검색어 안내 표시 여부
   const [isBlank, setIsBlank] = useState(false);
+  // 로딩, 스켈레톤 전환 중 목록 스크롤 잠금 여부
+  const [isListLocked, setIsListLocked] = useState(loading);
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -130,7 +132,13 @@ export default function Search({
   // 팝업 열림 시 스크롤 영역 재측정
   const isFit = useScrollFit(scrollRef, isMounted);
 
-  if (isOpened && !isMounted) setIsMounted(true);
+  if (isOpened && !isMounted) {
+    setIsMounted(true);
+    // 팝업 열림 시 잠금 초기화
+    setIsListLocked(loading);
+  }
+
+  if (loading && !isListLocked) setIsListLocked(true);
 
   // 팝업 열림 시 입력값 초기화
   if (isOpened !== wasOpened) {
@@ -314,7 +322,7 @@ export default function Search({
           className={[
             styles.scroll,
             isFit && styles['is-fit'],
-            loading && styles['is-loading'],
+            isListLocked && styles['is-loading'],
           ]
             .filter(Boolean)
             .join(' ')}
@@ -335,6 +343,7 @@ export default function Search({
               </ul>
             }
             className={styles.skeleton}
+            onEnd={() => setIsListLocked(false)}
           >
             {hasResults ? (
               <>

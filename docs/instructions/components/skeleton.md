@@ -34,6 +34,7 @@
 | fallback | ReactNode | 필수 | 스켈레톤으로 표시할 내용, 안에 전역 .skeleton 사용 |
 | children | ReactNode | 필수 | 데이터 도착 후 표시할 내용 |
 | className | string | 없음 | 최상위 추가 클래스 |
+| onEnd | () => void | 없음 | 스켈레톤 종료 단계로 바뀐 뒤 실행 |
 
 ```tsx
 <Skeleton
@@ -82,6 +83,7 @@ div.skeleton aria-busy
 - loading true에서 false: 빛의 animationiteration 이벤트에서 스켈레톤 해제 중, 해제 애니메이션의 animationend 이벤트에서 스켈레톤 종료로 변경
 - loading false에서 true: 단계와 관계없이 스켈레톤 노출로 변경
 - 동작 줄이기: 빛 정지, loading이 false가 되면 스켈레톤 종료로 변경
+- onEnd: 스켈레톤 종료 단계로 바뀔 때마다 한 번 실행, 동작 줄이기로 해제 단계를 생략한 경우 포함, 처음부터 loading false이면 실행 없음
 - fallback에 전역 .skeleton이 없으면 animationiteration 이벤트가 없어 스켈레톤 노출 단계 유지
 - aria-busy: 스켈레톤 노출 단계에서 true
 - .fallback: aria-hidden="true"로 낭독 제외, 포커스되는 요소 사용 금지

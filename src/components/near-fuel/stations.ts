@@ -1,9 +1,14 @@
 // src/components/near-fuel/stations.ts
 
-import { environmentManager, queryOptions } from '@tanstack/react-query';
+import {
+  environmentManager,
+  queryOptions,
+  skipToken,
+} from '@tanstack/react-query';
 import type { StationItemBaseProps } from '@/components/station-item/StationItem';
 import mockEvStations from '@/data/mock-ev-stations.json';
 import mockStations from '@/data/mock-stations.json';
+import type { Coords } from '@/hooks/useGeolocation';
 
 export type Target = StationItemBaseProps['target'];
 
@@ -31,6 +36,10 @@ interface StationsResult {
 const HOUR = 60 * 60 * 1000;
 // Mock 응답 지연 시간 ms
 const MOCK_DELAY = 500;
+// Mock 목록 좌표의 기준 위치
+const MOCK_CENTER: Coords = Object.freeze({ lat: 37.4852, lng: 126.9014 });
+// 조회 좌표의 소수점 자릿수, 약 100m 단위
+const COORD_DIGITS = 3;
 
 // 주유소, 충전소별 Mock 목록
 export const MOCK_STATIONS: Record<Target, Station[]> = Object.freeze({
@@ -52,21 +61,47 @@ export const MOCK_STATIONS: Record<Target, Station[]> = Object.freeze({
     .sort((a, b) => a.distance - b.distance),
 });
 
+// 조회 좌표 반올림
+function roundCoords({ lat, lng }: Coords): Coords {
+  return {
+    lat: Number(lat.toFixed(COORD_DIGITS)),
+    lng: Number(lng.toFixed(COORD_DIGITS)),
+  };
+}
+
+// Mock 목록 좌표를 조회 위치 주변으로 이동
+function moveStations(stations: Station[], position: Coords) {
+  const mockCenter = roundCoords(MOCK_CENTER);
+  const latOffset = position.lat - mockCenter.lat;
+  const lngOffset = position.lng - mockCenter.lng;
+
+  return stations.map((station) => ({
+    ...station,
+    lat: station.lat + latOffset,
+    lng: station.lng + lngOffset,
+  }));
+}
+
 // 주유소, 충전소 목록 Mock 조회 요청
-async function requestStations(target: Target): Promise<StationsResult> {
+async function requestStations(
+  target: Target,
+  position: Coords,
+): Promise<StationsResult> {
   await new Promise((resolve) => setTimeout(resolve, MOCK_DELAY));
 
   return {
     fetchedAt: new Date().toISOString(),
-    stations: MOCK_STATIONS[target],
+    stations: moveStations(MOCK_STATIONS[target], position),
   };
 }
 
-// 주유소, 충전소 목록 조회 옵션
-export function stationsQuery(target: Target) {
+// 주유소, 충전소 목록 조회 옵션, 기준 위치가 없으면 조회 제외
+export function stationsQuery(target: Target, center?: Coords) {
+  const position = center && roundCoords(center);
+
   return queryOptions({
-    queryKey: ['near-fuel', 'stations', target],
-    queryFn: () => requestStations(target),
+    queryKey: ['near-fuel', 'stations', target, position],
+    queryFn: position ? () => requestStations(target, position) : skipToken,
     staleTime: HOUR,
     // 서버 타이머 생성 방지
     gcTime: environmentManager.isServer() ? Infinity : HOUR,

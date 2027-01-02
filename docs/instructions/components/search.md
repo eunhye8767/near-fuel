@@ -79,7 +79,7 @@ div.dim
 - div.more: hasMore가 true일 때만 출력
 - p.message: 빈 검색어 안내를 표시할 때만 출력
 - Skeleton fallback: ul 안에 li.placeholder 3개, 각 li 안에 span.info와 span.name, span.address, span.text에 전역 skeleton 클래스
-- 상태 클래스: 닫힘 중이면 .dim과 .search is-closing, 내용이 스크롤 영역 안에 모두 들어가면 .scroll is-fit, loading이 true이면 .scroll is-loading
+- 상태 클래스: 닫힘 중이면 .dim과 .search is-closing, 내용이 스크롤 영역 안에 모두 들어가면 .scroll is-fit, loading이 true가 된 시점부터 Skeleton의 onEnd까지 .scroll is-loading
 - id: useId로 생성
 
 ## 스타일
@@ -121,7 +121,7 @@ div.dim
 | 상태 | 대상 | 값 |
 | --- | --- | --- |
 | 내용이 영역 안에 모두 들어감, is-fit | 스크롤 영역 | 세로 스크롤 hidden, touch-action pinch-zoom |
-| 로딩 중, is-loading | 스크롤 영역 | 세로 스크롤 hidden, touch-action pinch-zoom |
+| 로딩부터 스켈레톤 종료까지, is-loading | 스크롤 영역 | 세로 스크롤 hidden, touch-action pinch-zoom, 팝업을 다시 열면 loading 값으로 다시 지정 |
 | hover | 결과 줄 | 배경 gray 90 투명도 2%, StationItem 선택 버튼 hover와 같은 값 |
 | active | 결과 줄 | 배경 gray 90 투명도 4%, StationItem 선택 버튼 active와 같은 값 |
 | 입력칸 안에 포커스, :focus-within | 입력칸 | 배경 surface white, 테두리 색 blue 70, 크기와 글자 위치 변화 없음 |
