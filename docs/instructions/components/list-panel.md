@@ -29,6 +29,7 @@
 | refreshLockedUntil | number | 없음 | 새로고침 제한 종료 시각 ms, 값이 있으면 새로고침 버튼 비활성화와 남은 시간 표시 |
 | onLocate | () => void | 필수 | 현재 위치로 이동 클릭 시 실행 |
 | onHeightChange | (height: number, isDragging: boolean) => void | 없음 | 시트 높이 px, 처음 표시와 높이 변경 시 실행, 손잡이가 화면에 출력되지 않으면 실행 안 함 |
+| onClosedChange | (isClosed: boolean) => void | 없음 | PC 패널의 닫힘 상태가 바뀔 때 실행, 닫힘이면 true |
 | ref | Ref<ListPanelHandle> | 없음 | 지도 위에 겹쳐 표시하는 버튼 요소 조회, 선택한 탭으로 포커스 이동 |
 
 - ListPanelHandle: ListPanel.tsx에서 export
@@ -142,7 +143,7 @@ PC 배치, 768 이상
 | 여닫기 버튼 마우스 hover, is-toggle-hover | 최상위 오른쪽 테두리, 여닫기 버튼 테두리 | gray 40 |
 | 여닫기 버튼 누르는 중, is-toggle-active | 최상위 오른쪽 테두리, 여닫기 버튼 테두리 | gray 50 |
 - 닫힘: 모바일 배치에는 적용 없음
-- 여닫기 전환: 최상위 left와 visibility, 여닫기 아이콘 transform, 0.3초 ease-out, 동작 줄이기 미설정일 때만 적용
+- 여닫기 전환: 최상위 left와 visibility, 여닫기 아이콘 transform, v.$near-duration list-panel 0.3초 ease-out, 동작 줄이기 미설정일 때만 적용
 - 닫을 때는 이동이 끝난 뒤 숨김, 열 때는 이동 시작과 함께 표시
 
 touch-action
@@ -197,6 +198,7 @@ touch-action
 - 놓을 때: 끌기 시작 위치에서 패널 너비의 1/10 이상 이동했으면 반대 상태로 변경, 미만이면 원래 상태로 복귀
 - 놓은 뒤 이동: 여닫기 전환 0.3초 ease-out 사용, 동작 줄이기 설정 시 전환 없음
 - 클릭, Enter, Space: 열림과 닫힘 전환
+- onClosedChange: 클릭과 끌기 모두 changeClosed에서 닫힘 상태 저장과 함께 실행, 끄는 중과 원래 상태로 복귀할 때는 실행 안 함
 
 ## 동작과 접근성
 - 손잡이, 여닫기 버튼: button type="button", aria-label "목록 패널", aria-expanded, aria-controls는 시트 id

@@ -369,6 +369,14 @@ export const Pc = meta.story({
   globals: { viewport: { value: 'pc', isRotated: false } },
 });
 
+// PC 패널 닫힘, 화면 가운데 주소 버튼
+export const PcClosed = meta.story({
+  globals: { viewport: { value: 'pc', isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: '목록 패널' }));
+  },
+});
+
 // 주유소 탭, 목록 로딩 중
 export const Loading = meta.story({
   decorators: [

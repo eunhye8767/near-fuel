@@ -74,6 +74,8 @@ interface ListPanelProps {
   onLocate: () => void;
   // 바텀 시트 높이 변경 콜백
   onHeightChange?: (height: number, isDragging: boolean) => void;
+  // PC 패널 닫힘 상태 변경 콜백
+  onClosedChange?: (isClosed: boolean) => void;
   ref?: Ref<ListPanelHandle>;
 }
 
@@ -140,6 +142,7 @@ export default function ListPanel({
   refreshLockedUntil,
   onLocate,
   onHeightChange,
+  onClosedChange,
   ref,
 }: ListPanelProps) {
   const sheetId = useId();
@@ -183,11 +186,16 @@ export default function ListPanel({
     isScrollLocked: isFit || isListLocked,
     onHeightChange,
   });
+  // 클릭, 드래그로 바뀐 닫힘 상태 저장과 전달
+  const changeClosed = (nextClosed: boolean) => {
+    setIsClosed(nextClosed);
+    onClosedChange?.(nextClosed);
+  };
   const { offset } = usePanelDrag({
     panelRef: rootRef,
     handleRef: toggleRef,
     isClosed,
-    onClosedChange: setIsClosed,
+    onClosedChange: changeClosed,
   });
   const labels = TARGET_LABELS[target];
   // 새로고침 제한 여부
@@ -282,7 +290,7 @@ export default function ListPanel({
   };
 
   const handleToggleClick = () => {
-    setIsClosed(!isClosed);
+    changeClosed(!isClosed);
   };
 
   const handleTogglePointerEnter = (event: PointerEvent<HTMLButtonElement>) => {

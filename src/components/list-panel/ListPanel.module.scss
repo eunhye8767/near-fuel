@@ -10,7 +10,7 @@ $-base: (
   'width': map.get(v.$near-width, 'list-panel'),
   'gap': fn.rem(12),
   'handle-height': fn.rem(26),
-  'duration': 0.3s,
+  'duration': map.get(v.$near-duration, 'list-panel'),
   'offset-x': (
     'default': 0,
   ),

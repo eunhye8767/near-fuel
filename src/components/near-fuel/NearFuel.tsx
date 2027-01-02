@@ -339,6 +339,8 @@ export default function NearFuel() {
   const [state, updateState] = useImmer(INITIAL_STATE);
   // 바텀 시트 상태
   const [panel, setPanel] = useState({ height: 0, dragging: false });
+  // PC 패널 닫힘 여부
+  const [isPanelClosed, setIsPanelClosed] = useState(false);
   const { location, status, retry } = useGeolocation((errorStatus) => {
     updateState((draft) => {
       draft.locating = false;
@@ -613,7 +615,11 @@ export default function NearFuel() {
   ];
 
   return (
-    <main className={styles.nearfuel}>
+    <main
+      className={[styles.nearfuel, isPanelClosed && styles['is-panel-closed']]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <h1 className="sr-only">
         {AREA_NAMES[area]} {name}
       </h1>
@@ -642,6 +648,7 @@ export default function NearFuel() {
         refreshLockedUntil={refreshLockedUntil}
         onLocate={handleLocate}
         onHeightChange={(height, dragging) => setPanel({ height, dragging })}
+        onClosedChange={setIsPanelClosed}
       />
       <div className={styles['map-area']}>
         <Map
@@ -658,7 +665,8 @@ export default function NearFuel() {
           myLocation={location}
           panelHeight={panel.height}
           panelDragging={panel.dragging}
-          panelWidth={LIST_PANEL_WIDTH}
+          panelWidth={isPanelClosed ? 0 : LIST_PANEL_WIDTH}
+          moved={isMoved}
           getCovers={getCovers}
           onMove={handleMapMove}
         />

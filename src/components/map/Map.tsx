@@ -64,6 +64,8 @@ interface MapProps extends Partial<MapLevel> {
   panelDragging?: boolean;
   // 왼쪽 패널 너비 px
   panelWidth?: number;
+  // 사용자가 기준 위치에서 지도를 옮긴 상태 여부
+  moved?: boolean;
   // 지도 위에 겹쳐 표시하는 요소 목록 반환
   getCovers?: () => (HTMLElement | null)[];
   // 사용자 드래그 이동 후 보이는 영역 가운데 좌표 전달
@@ -161,6 +163,7 @@ export default function Map({
   panelHeight = 0,
   panelDragging = false,
   panelWidth = 0,
+  moved = false,
   getCovers,
   onMove,
   onError,
@@ -175,6 +178,7 @@ export default function Map({
   // 마지막으로 보이는 영역 가운데에 맞춘 기준 위치
   const appliedCenterRef = useRef<Coords | null>(null);
   const previousIdRef = useRef(selectedId);
+  const previousWidthRef = useRef(panelWidth);
   // dragstart 이후 idle 대기 여부
   const isDraggedRef = useRef(false);
   // 마커를 누른 뒤 지도 드래그 여부
@@ -431,6 +435,23 @@ export default function Map({
     if (!isUserMovedRef.current) moveToInitialPosition(map);
   });
 
+  // 왼쪽 패널을 펼칠 때 패널에 가려진 기준 위치 이동
+  const revealCenter = useEffectEvent(() => {
+    const isOpened = panelWidth > previousWidthRef.current;
+
+    previousWidthRef.current = panelWidth;
+
+    if (!map || !isOpened || moved || isDraggedRef.current) return;
+
+    const { x, y } = map
+      .getProjection()
+      .containerPointFromCoords(toLatLng(center));
+    const { left, top, bottom } = getVisibleArea();
+    const isHidden = x >= 0 && x < left && y >= top && y <= bottom;
+
+    if (isHidden) moveToVisibleCenter(map, center, isSmoothMove());
+  });
+
   // 선택 변경 시 마커 위치로 이동
   const revealSelected = useEffectEvent(() => {
     if (previousIdRef.current === selectedId) return;
@@ -577,6 +598,10 @@ export default function Map({
   useEffect(() => {
     applyFirstPanel();
   }, [map, panelHeight]);
+
+  useEffect(() => {
+    revealCenter();
+  }, [panelWidth]);
 
   useEffect(() => {
     revealSelected();

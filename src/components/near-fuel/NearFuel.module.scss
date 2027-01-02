@@ -42,6 +42,10 @@ $-base: (
   @include mx.tablet {
     --nearfuel-padding-x: #{map.get($-base, 'padding-x', 'pc')};
     --nearfuel-panel-width: #{map.get($-base, 'panel-width', 'pc')};
+
+    &.is-panel-closed {
+      --nearfuel-panel-width: #{map.get($-base, 'panel-width', 'default')};
+    }
   }
 }
 
@@ -61,4 +65,12 @@ $-base: (
     100% - var(--nearfuel-panel-width) - var(--nearfuel-padding-x) * 2
   );
   transform: translateX(var(--nearfuel-address-offset-x));
+
+  @include mx.tablet {
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        left map.get(v.$near-duration, 'list-panel') ease-out,
+        max-width map.get(v.$near-duration, 'list-panel') ease-out;
+    }
+  }
 }

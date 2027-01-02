@@ -35,7 +35,7 @@ main.nearfuel
 | EV_TYPES | src/constants/ev-type.ts | 충전 타입 목록, FilterChipItem[], 시안 칩 순서 |
 | mock-stations.json | src/data | Mock 주유소 7개, 가격 오름차순, 스토리에서만 사용 |
 | mock-ev-stations.json | src/data | Mock 충전소 7개, 거리 오름차순, 스토리에서만 사용 |
-| LIST_PANEL_WIDTH | src/constants/list-panel.ts | 목록 패널 너비 420, Map의 panelWidth에 전달 |
+| LIST_PANEL_WIDTH | src/constants/list-panel.ts | 목록 패널 너비 420, 패널이 펼침 상태일 때 Map의 panelWidth에 전달 |
 | STATIONS_LIFE | src/constants/stations.ts | 10분, 초 단위, 서버의 주유소, 충전소 목록 저장 시간, 주유소와 전기 탭의 새로고침 제한 시간, 남은 시간 원의 전체 시간에 공통 사용 |
 | STATIONS_CACHE_LIFE | src/constants/stations.ts | 서버의 cacheLife 값, 오피넷과 한국환경공단 결과 저장에 공통 사용 |
 | stationsQuery | stations.ts | target과 기준 위치를 받아 목록 조회 옵션 반환, queryOptions 사용 |
@@ -356,6 +356,7 @@ GET /api/address
 | 검색 결과, 다음 페이지 여부 | useInfiniteQuery | 결과 없음, 검색한 뒤 조회 시작 |
 | 기준 위치의 주소 | useQuery | 주소 없음, 기준 위치를 지정한 뒤 조회 시작 |
 | panel | useState | height 0, dragging false |
+| isPanelClosed | useState | false |
 
 | 이름 | 내용 |
 | --- | --- |
@@ -366,6 +367,7 @@ GET /api/address
 | locating | 내 위치가 없을 때 현재 위치로 이동을 요청한 상태 |
 | isMoved | 사용자가 지도를 이동해 다시 찾기 버튼을 표시하는 상태 |
 | popup | 열린 팝업 하나, location 위치 권한 안내, refresh 새로고침 실패 안내, search 주소 검색 |
+| isPanelClosed | 목록 패널을 접은 상태, ListPanel의 onClosedChange로 받은 값, 768 이상에서만 변경 |
 
 위치 값
 | 이름 | 내용 |
@@ -584,7 +586,7 @@ GET /api/address
 - 선택: selectedId 하나를 ListPanel과 Map에 전달, 카드와 마커 중 어느 쪽을 눌러도 같은 id 선택
 - 선택한 항목을 다시 누르면 선택 해제, 해제 시 지도와 목록 이동 없음
 - 바텀 시트: onHeightChange 값을 Map의 panelHeight, panelDragging에 전달
-- 왼쪽 패널: Map의 panelWidth에 LIST_PANEL_WIDTH 전달, 768 이상에서 적용, 패널을 접어도 같은 값 유지
+- 왼쪽 패널: 접힘 상태 기준으로 Map의 panelWidth에 전달, 768 이상에서 적용
 - 기준 위치 변경: 지도는 Map의 center 변경으로 이동, 좌표가 같으면 Map ref의 moveToCenter 실행
 - 현재 위치로 이동: 기준 위치를 최신 내 위치로, area를 my로 변경, search 유지
 - 내 위치가 없을 때 현재 위치로 이동: locating을 true로 변경하고 위치 다시 조회, 위치를 받으면 기준 위치를 내 위치로 변경
@@ -592,12 +594,24 @@ GET /api/address
 - 마커를 가리는 요소: 주소 버튼 div.address, 현재 위치로 이동 버튼 div.location, 여닫기 버튼 button.toggle
 - 마커를 가리는 요소 전달: div.address와 ListPanel ref의 getCovers 결과를 합쳐 Map의 getCovers에 전달
 
+접힘 상태, 768 이상
+| 항목 | 펼침 | 접힘 |
+| --- | --- | --- |
+| Map의 panelWidth | LIST_PANEL_WIDTH | 0 |
+| main 클래스 | 없음 | is-panel-closed |
+| 주소 버튼, 다시 찾기 버튼 위치 | 패널을 뺀 영역의 가로 가운데 | 화면 가로 가운데 |
+| 다시 찾기, 현재 위치로 이동, 반경 변경, 주소 검색, 마커와 카드 선택의 기준 영역 | 패널을 뺀 영역 | 지도 전체 |
+- 여닫기 버튼을 끄는 중: 버튼 위치와 panelWidth 유지, 놓은 뒤 접힘 상태가 바뀌면 변경
+- 접을 때: 지도 이동 없음
+- 펼칠 때: map.md의 펼칠 때 기준 적용, Map의 moved에 isMoved 전달
+- 767 이하: 접힘 상태를 유지하고 화면에는 적용하지 않음, 768 이상으로 돌아오면 다시 적용
+
 ## 스타일
 | 대상 | 값 |
 | --- | --- |
 | nearfuel | position relative, mx.flex 세로 배치, mx.viewport-height(min-height) |
 | map-area | position relative, mx.flex 세로 배치, 남은 높이 채움 |
-| address | position absolute, 위 12, 왼쪽 --nearfuel-address-left, 가로 이동 --nearfuel-address-offset-x, 너비 max-content, 최대 너비 100% - --nearfuel-panel-width - --nearfuel-padding-x * 2 |
+| address | position absolute, 위 12, 왼쪽 --nearfuel-address-left, 가로 이동 --nearfuel-address-offset-x, 너비 max-content, 최대 너비 100% - --nearfuel-panel-width - --nearfuel-padding-x * 2, 768 이상 left, max-width 전환 |
 
 화면 기준
 | 화면 너비 | 배치 | 좌우 여백 | 지도 확대 레벨 |
@@ -608,15 +622,16 @@ GET /api/address
 - 기기 종류와 화면 방향은 구분하지 않고 너비로만 구분
 
 화면별 값
-| 변수 | 기본 | 360 미만 | 768 이상 |
-| --- | --- | --- | --- |
-| --nearfuel-padding-x | v.$screen-padding-x mobile | 기본과 동일 | v.$screen-padding-x pc |
-| --nearfuel-panel-width | 0 | 기본과 동일 | 목록 패널 너비 |
-| --nearfuel-address-left | 50% + --nearfuel-panel-width의 절반 | --nearfuel-padding-x | 기본과 동일 |
-| --nearfuel-address-offset-x | -50% | 0 | 기본과 동일 |
+| 변수 | 기본 | 360 미만 | 768 이상, 펼침 | 768 이상, 접힘 |
+| --- | --- | --- | --- | --- |
+| --nearfuel-padding-x | v.$screen-padding-x mobile | 기본과 동일 | v.$screen-padding-x pc | 펼침과 동일 |
+| --nearfuel-panel-width | 0 | 기본과 동일 | 목록 패널 너비 | 기본과 동일 |
+| --nearfuel-address-left | 50% + --nearfuel-panel-width의 절반 | --nearfuel-padding-x | 기본과 동일 | 기본과 동일 |
+| --nearfuel-address-offset-x | -50% | 0 | 기본과 동일 | 기본과 동일 |
 
 - 화면 구분: mx.mobile-min, mx.tablet
 - 목록 패널 너비: v.$near-width list-panel과 src/constants/list-panel.ts의 LIST_PANEL_WIDTH
+- address left, max-width 전환: v.$near-duration list-panel 0.3초 ease-out, 패널 여닫기 전환과 같은 변수, 768 이상이고 동작 줄이기 미설정일 때만 적용
 - address 표시 순서: 마크업 순서로 지도 위에 표시, z-index 지정 없음
 - address 너비: 버튼 너비만 차지해 버튼 양옆의 지도 드래그 가능
 
@@ -654,6 +669,7 @@ GET /api/address
 | Default | 모바일 390×844 |
 | Tablet | 태블릿 768×1024, 주유소 탭 |
 | Pc | PC 1440×900 |
+| PcClosed | PC 1440×900, 패널을 접은 상태, 주소 버튼은 화면 가운데 |
 | Loading | 모바일 390×844, 주유소 탭, 로딩 상태 유지 |
 | LoadError | 모바일 390×844, 처음 조회 실패, 오류 화면과 다시 시도 버튼 |
 | RefreshError | 모바일 390×844, 새로고침 실패, 이전 목록과 안내 팝업 |
@@ -679,6 +695,5 @@ GET /api/address
 - MapSearched: beforeEach에서 fetch를 대체해 /api/address에 지정한 주소, /api/gas-stations와 /api/ev-stations에 드래그한 위치로 좌표를 이동한 Mock 목록 응답
 
 ## 미정
-- PC 패널을 접었을 때 주소 버튼 위치와 panelWidth
 - 지도 불러오기 실패 화면
 - 실제 데이터를 연결한 뒤 확대 레벨 표 값 재확인

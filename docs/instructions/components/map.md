@@ -22,7 +22,8 @@
 | myLocation | { lat; lng; heading? } | 없음 | 내 위치, 없으면 출력 없음 |
 | panelHeight | number | 0 | 바텀 시트 높이 px, 767 이하에만 적용 |
 | panelDragging | boolean | false | 바텀 시트 드래그 여부 |
-| panelWidth | number | 0 | 왼쪽 패널 너비 px, 768 이상에만 적용 |
+| panelWidth | number | 0 | 지도를 가리는 왼쪽 패널 너비 px, 접힘이면 0, 768 이상에만 적용 |
+| moved | boolean | false | 사용자가 기준 위치에서 지도를 옮긴 상태 여부, true이면 패널을 펼칠 때 지도 이동 없음 |
 | getCovers | () => (HTMLElement \| null)[] | 없음 | 지도 위에 겹쳐 표시하는 요소 목록 반환 |
 | onMove | (center: { lat; lng }) => void | 없음 | 사용자 드래그 이동 후 실행 |
 | onError | () => void | 없음 | 카카오맵 불러오기 실패 시 실행 |
@@ -115,6 +116,10 @@ PC 배치, 768 이상
 | selectedId 변경 | 말풍선과 원이 보이는 영역 안에 모두 있고 getCovers 요소와 겹치지 않으면 이동 없음, 벗어나거나 겹치면 마커 좌표를 보이는 영역 가로 가운데와 마커 세로 위치로 이동 |
 | 마커 키보드 포커스 | selectedId 변경과 같은 기준 |
 | 바텀 시트 높이 변경 | 이동 없음 |
+| panelWidth 감소, 패널을 접을 때 | 이동 없음, 이후 이동은 변경된 보이는 영역 기준 |
+| panelWidth 증가, 패널을 펼칠 때 | center가 펼친 패널에 가려지고 moved가 false이면 center를 변경된 보이는 영역 가운데로 이동, 그 외 이동 없음 |
+- center가 패널에 가려짐: center 좌표의 화면 위치가 panelWidth 안에 있고 지도 높이를 벗어나지 않은 상태, containerPointFromCoords로 계산
+- 드래그 후 idle 전에 패널을 펼칠 때: isDraggedRef가 true이므로 moved와 같은 기준 적용
 - getCovers 요소 위치: 마커가 보이는지 확인할 때와 마커로 이동할 때 getBoundingClientRect로 계산, null인 요소와 너비나 높이가 0인 요소는 제외
 - 마커 세로 위치: 보이는 영역 세로 가운데, 아래 기준 요소가 있으면 기준 요소 아래쪽 + 간격 8 + 58과 비교해 큰 값, 보이는 영역 아래쪽 - 14를 넘지 않음
 - 마커 세로 위치의 기준 요소: getCovers 요소 중 가로 범위가 보이는 영역 가로 가운데를 포함하고 아래쪽이 보이는 영역 세로 가운데보다 위에 있는 요소, 여러 개면 아래쪽 값이 가장 큰 요소
@@ -161,7 +166,6 @@ PC 배치, 768 이상
 
 ## 미정
 - 카카오맵 불러오기 실패 화면
-- PC 패널 여닫기에 따른 panelWidth 전달
 
 ## 스토리
 - title "Components/Map", layout centered, 실제 카카오맵 사용

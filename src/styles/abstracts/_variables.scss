@@ -36,6 +36,9 @@ $main-width: (
 $near-width: (
   'list-panel': fn.rem(420),
 );
+$near-duration: (
+  'list-panel': 0.3s,
+);
 
 // ---- gnb ----
 $gnb: (
