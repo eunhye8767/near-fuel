@@ -15,7 +15,7 @@ export interface ScrollValues {
   maxScrollLeft: number;
   // 카드별 정렬 위치 px
   positions: number[];
-  // 카드별 전체 표시 여부
+  // 카드별 전체 표시 여부, 1023 이하는 현재 카드만 해당
   visibility: boolean[];
 }
 
@@ -39,14 +39,21 @@ export function getScrollValues(
       scrollLeft + (isPc ? left : left + (width - clientWidth) / 2),
   );
 
+  const positions = offsets.map((offset) =>
+    Math.min(Math.max(offset, 0), maxScrollLeft),
+  );
+  const currentIndex = getCurrentIndex(
+    { maxScrollLeft, positions },
+    scrollLeft,
+  );
+
   return {
     scrollLeft,
     maxScrollLeft,
-    positions: offsets.map((offset) =>
-      Math.min(Math.max(offset, 0), maxScrollLeft),
-    ),
+    positions,
     visibility: rects.map(
-      ({ left, width }) =>
+      ({ left, width }, index) =>
+        (isPc || index === currentIndex) &&
         left >= POSITION_TOLERANCE * -1 &&
         left + width <= clientWidth + POSITION_TOLERANCE,
     ),
@@ -55,7 +62,10 @@ export function getScrollValues(
 
 // 스크롤 위치에 해당하는 카드 순서
 export function getCurrentIndex(
-  { maxScrollLeft, positions }: ScrollValues,
+  {
+    maxScrollLeft,
+    positions,
+  }: Pick<ScrollValues, 'maxScrollLeft' | 'positions'>,
   scrollLeft: number,
 ) {
   // 스크롤 끝의 마지막 카드

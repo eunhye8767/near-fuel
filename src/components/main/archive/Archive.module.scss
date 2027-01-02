@@ -56,7 +56,7 @@ $-base: (
     'moving': none,
   ),
   'item-width': (
-    'default': 80vw,
+    'default': min(80vw, max(fn.rem(272), (100svh - fn.rem(208)) * 376 / 287)),
     'pc': fn.rem(380),
   ),
   'item-snap-align': (

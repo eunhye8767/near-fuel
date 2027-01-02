@@ -45,8 +45,8 @@ section#archive.archive aria-labelledby 제목
 - 설명과 화면 대응 표기: span 사이 공백 출력, 접근성 이름 예: "플랫폼 소개 페이지 반응형"
 - tab-count: 시안의 sup 대신 span 사용, 위 첨자 위치는 vertical-align super, 사용자 확정
 - 모든 button: type="button"
-- 이전 작업 버튼 aria-disabled="true": 첫 카드 전체가 list 안에 보일 때만 출력
-- 다음 작업 버튼 aria-disabled="true": 마지막 카드 전체가 list 안에 보일 때만 출력
+- 이전 작업 버튼 aria-disabled="true": 1024 이상은 첫 카드 전체가 list 안에 보일 때, 1023 이하는 첫 카드가 현재 카드이고 전체가 list 안에 보일 때만 출력
+- 다음 작업 버튼 aria-disabled="true": 1024 이상은 마지막 카드 전체가 list 안에 보일 때, 1023 이하는 마지막 카드가 현재 카드이고 전체가 list 안에 보일 때만 출력
 
 | archive.json 키 | 내용 |
 | --- | --- |
@@ -120,8 +120,8 @@ section#archive.archive aria-labelledby 제목
 | 첫 tab, 마지막 tab | 왼쪽, 오른쪽 여백 auto | 767 이하와 동일 | 여백 없음 |
 | tab-count | mx.sr-only | 표시 | 표시 |
 | list 위 여백 | mx.fluid 20~32 | 767 이하와 동일 | 0 |
-| list 좌우 여백 | (100% - 80vw) / 2 | 767 이하와 동일 | 왼쪽 0, 오른쪽 120 |
-| item 너비 | 80vw | 767 이하와 동일 | 380 |
+| list 좌우 여백 | (100% - item 너비) / 2 | 767 이하와 동일 | 왼쪽 0, 오른쪽 120 |
+| item 너비 | min(80vw, max(272, (100svh - 208) * 376 / 287)) | 767 이하와 동일 | 380 |
 | item scroll-snap-align | center | center | start |
 | is-active가 아닌 item | opacity --archive-item-opacity 0.4, opacity transition 0.3초 | 767 이하와 동일 | 투명도 변화 없음 |
 | controls | 위 여백 mx.fluid 20~28 | 767 이하와 동일 | align-self end로 왼쪽 열의 맨 아래, 왼쪽 여백 11 * -1 |
@@ -130,6 +130,7 @@ section#archive.archive aria-labelledby 제목
 - list 오른쪽 끝: body 오른쪽 여백 없이 모든 화면에서 page container 오른쪽 끝까지 확장
 - 1023 이하 tabs 가운데 정렬: 첫 tab과 마지막 tab의 바깥 여백 auto, 탭 전체 너비가 화면보다 넓으면 여백이 0이 되어 첫 tab부터 표시
 - 1024 이상 controls 왼쪽 여백: 화살표 버튼 48 안의 아이콘 28에서 선 시작 위치를 title 왼쪽에 맞춤
+- 1023 이하 item 너비: 화면이 낮으면 이미지와 글이 함께 보이도록 너비 축소, 최소 272, 376 / 287은 thumbnail의 이미지 비율
 - 1023 이하 list 좌우 여백: $-base item-width default 값으로 계산, 카드가 가운데에 멈춤
 - 0.4 투명도 카드 명도 대비: 사용자가 확정한 값
 
