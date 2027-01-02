@@ -375,6 +375,7 @@
   const nextConfig: NextConfig = {
     cacheComponents: true,
     partialPrefetching: true,
+    poweredByHeader: false,
     // SCSS @use 경로 기준, breakpoint 전달
     sassOptions: SASS_OPTIONS,
     // 폴더별 svg 변환 방식
@@ -437,6 +438,7 @@
   |------|------|
   | `cacheComponents` | `use cache`를 지정한 데이터만 캐시 |
   | `partialPrefetching` | 링크 이동 전 정적 영역만 프리페치 |
+  | `poweredByHeader` | 응답 헤더의 x-powered-by 출력 안 함 |
   | `formatDetection` | iOS에서 전화번호, 날짜, 주소, 이메일, URL 자동 링크 방지 |
 
 </details>
@@ -946,6 +948,7 @@
    const nextConfig: NextConfig = {
      cacheComponents: true,
      partialPrefetching: true,
+     poweredByHeader: false,
      // SCSS @use 경로 기준, breakpoint 전달
      sassOptions: SASS_OPTIONS,
      // 폴더별 svg 변환 방식

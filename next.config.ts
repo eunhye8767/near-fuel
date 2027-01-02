@@ -48,6 +48,7 @@ function svgrRule(currentColor: boolean): TurbopackRule {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  poweredByHeader: false,
   // SCSS @use 경로 기준, breakpoint 전달
   sassOptions: SASS_OPTIONS,
   // 폴더별 svg 변환 방식
