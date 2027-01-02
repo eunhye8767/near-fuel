@@ -42,6 +42,8 @@ export interface MapLevel {
 export interface MapHandle {
   // 확대 레벨 변경 후 기준 위치를 보이는 영역 가운데로 이동
   moveToCenter: (nextLevel?: MapLevel) => void;
+  // 호출 시점의 보이는 영역 가운데 좌표 반환
+  getCenter: () => Coords | undefined;
 }
 
 interface MapProps extends Partial<MapLevel> {
@@ -97,6 +99,10 @@ function subscribePc(onChange: () => void) {
 
 function toLatLng({ lat, lng }: Coords) {
   return new kakao.maps.LatLng(lat, lng);
+}
+
+function toCoords(latLng: kakao.maps.LatLng): Coords {
+  return { lat: latLng.getLat(), lng: latLng.getLng() };
 }
 
 // 동작 줄이기 미설정 여부
@@ -351,6 +357,7 @@ export default function Map({
       // 확대 레벨 변경 시 애니메이션 없이 이동
       moveToVisibleCenter(map, center, !isLevelChanged && isSmoothMove());
     },
+    getCenter: () => (map ? toCoords(getVisibleCenter(map)) : undefined),
   }));
 
   // SDK 불러오기 결과 처리
@@ -384,10 +391,8 @@ export default function Map({
   const handleIdle = useEffectEvent(() => {
     if (!map || !isDraggedRef.current) return;
 
-    const coords = getVisibleCenter(map);
-
     isDraggedRef.current = false;
-    onMove?.({ lat: coords.getLat(), lng: coords.getLng() });
+    onMove?.(toCoords(getVisibleCenter(map)));
   });
 
   // 기준 위치 값 변경 시 이동

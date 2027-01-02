@@ -2,15 +2,15 @@
 
 ## 기준
 - 공통 기준: .claude/rules/component.md
-- 시안: V2GasRefreshWhite, V2GasRadius, V2GasBrand, V2GasEmpty, V2GasLoading, V2GasNoLocPopup, V2GasNoLocation, V2SrchAfter, V2Ev, V2EvSelect, V2EvEmpty, V2Pc
+- 시안: V2GasRefreshWhite, V2GasRadius, V2GasBrand, V2GasEmpty, V2GasLoading, V2GasNoLocPopup, V2GasNoLocation, V2SrchMoved, V2SrchAfter, V2Ev, V2EvSelect, V2EvEmpty, V2Pc
 - 파일: src/components/near-fuel/NearFuel.tsx, NearFuel.module.scss, NearFuel.stories.tsx, stations.ts, places.ts, src/hooks/useGeolocation.ts
 - 서버 요청 파일: src/app/api/places/route.ts, src/app/api/address/route.ts, src/lib/kakao-local.ts, src/lib/distance.ts
 - 페이지: src/app/(projects)/near-fuel/page.tsx, 서버 컴포넌트, metadata 선언, NearFuel 출력
 - 데이터: src/data/mock-stations.json, src/data/mock-ev-stations.json, src/constants/brand.ts, src/constants/ev-type.ts, src/constants/list-panel.ts
 - 사용 컴포넌트: ListPanel, PageTitle, Empty, Map, CapsuleButton, Alert, Search
 - layer: 화면 스타일이므로 layer 밖에 작성
-- 범위: 내 위치 조회, 기준 위치별 목록 조회, 처음 로딩, 새로고침, 1시간 단위 자동 갱신, 조회 시각 표시, 주유소, 전기 탭 전환, 반경과 필터에 따른 목록과 마커 변경, 빈 화면, 반경별 지도 확대 레벨, 마커와 카드 선택 연동, 바텀 시트 높이와 지도 연동, 현재 위치로 이동, 위치 권한 안내 팝업, 위치 없음 화면, 길찾기 출발지, 주소 검색, 기준 위치의 주소 변환, 검색한 위치로 기준 위치 변경, 내 위치 기준 거리
-- 범위 제외: 오피넷과 한국환경공단 API 요청, 목록 조회 실패 화면, 이 위치에서 다시 찾기, 지도 이동 후 주소 변경, 기기 방향 센서, 지도 불러오기 실패 화면
+- 범위: 내 위치 조회, 기준 위치별 목록 조회, 처음 로딩, 새로고침, 1시간 단위 자동 갱신, 조회 시각 표시, 주유소, 전기 탭 전환, 반경과 필터에 따른 목록과 마커 변경, 빈 화면, 반경별 지도 확대 레벨, 마커와 카드 선택 연동, 바텀 시트 높이와 지도 연동, 현재 위치로 이동, 위치 권한 안내 팝업, 위치 없음 화면, 길찾기 출발지, 주소 검색, 기준 위치의 주소 변환, 검색한 위치로 기준 위치 변경, 이 위치에서 다시 찾기, 내 위치 기준 거리
+- 범위 제외: 오피넷과 한국환경공단 API 요청, 목록 조회 실패 화면, 기기 방향 센서, 지도 불러오기 실패 화면
 
 ## 구조
 ```
@@ -20,7 +20,7 @@ main.nearfuel
 ├ div.map-area
 │ ├ Map
 │ └ div.address
-│   └ CapsuleButton variant address
+│   └ CapsuleButton variant address 또는 refresh
 ├ Alert
 └ Search
 ```
@@ -61,6 +61,7 @@ main.nearfuel
 | Mock 좌표의 기준 위치 | lat 37.4852, lng 126.9014 |
 | 길찾기 출발지 이름 | 내 위치 |
 | 주소 버튼 글자 | 기준 위치별 화면, 주소 버튼 표 기준 |
+| 다시 찾기 버튼 글자 | 이 위치에서 다시 찾기 |
 
 ## 조회
 내 위치, useGeolocation
@@ -182,7 +183,7 @@ GET /api/address
 ## 상태
 | 이름 | 관리 | 처음 값 |
 | --- | --- | --- |
-| center, area, placeName, origin, search, locating, target, radius, selectedFilters, selectedId, refreshing | useImmer 상태 하나 | 기준 위치 없음, area my, 선택한 검색 결과 이름 없음, 거리 계산용 내 위치 없음, 검색 없음, locating false, 탭 'gas', 반경 '3', 필터 선택 없음, 선택한 항목 없음, 새로고침 중인 탭 없음 |
+| center, area, placeName, origin, search, locating, isMoved, target, radius, selectedFilters, selectedId, refreshing | useImmer 상태 하나 | 기준 위치 없음, area my, 선택한 검색 결과 이름 없음, 거리 계산용 내 위치 없음, 검색 없음, locating false, isMoved false, 탭 'gas', 반경 '3', 필터 선택 없음, 선택한 항목 없음, 새로고침 중인 탭 없음 |
 | 내 위치, 위치 조회 상태 | useGeolocation | 내 위치 없음, loading |
 | 목록, 조회 시각, 조회 진행 여부 | useQuery | 목록과 조회 시각 없음, 기준 위치를 지정한 뒤 조회 시작 |
 | 검색 결과, 다음 페이지 여부 | useInfiniteQuery | 결과 없음, 검색한 뒤 조회 시작 |
@@ -192,22 +193,23 @@ GET /api/address
 
 | 이름 | 내용 |
 | --- | --- |
-| area | my 내 위치 기준, this 검색한 위치 기준 |
-| placeName | 선택한 검색 결과 이름, area가 this일 때만 지정 |
+| area | my 내 위치 기준, this 검색하거나 지도에서 고른 위치 기준 |
+| placeName | 선택한 검색 결과 이름, 검색 결과로 기준 위치를 변경할 때만 지정 |
 | origin | 목록의 거리 계산에 사용하는 내 위치 |
 | search | 마지막 검색어와 검색 시점의 내 위치 |
 | locating | 내 위치가 없을 때 현재 위치로 이동을 요청한 상태 |
+| isMoved | 사용자가 지도를 이동해 다시 찾기 버튼을 표시하는 상태 |
 
 위치 값
 | 이름 | 내용 |
 | --- | --- |
 | 내 위치 | 브라우저에서 조회한 최신 위치, 지도의 내 위치 표시와 길찾기 출발지에 사용 |
-| 기준 위치, center | 목록 조회, 주소 변환, 지도 center에 사용, 처음 조회한 내 위치로 지정, 현재 위치로 이동 클릭 시 최신 내 위치로, 검색 결과 선택 시 결과 좌표로 변경 |
+| 기준 위치, center | 목록 조회, 주소 변환, 지도 center에 사용, 처음 조회한 내 위치로 지정, 현재 위치로 이동 클릭 시 최신 내 위치로, 검색 결과 선택 시 결과 좌표로, 다시 찾기 클릭 시 지도의 보이는 영역 가운데 좌표로 변경 |
 | 거리 계산용 내 위치, origin | 처음 조회한 내 위치로 지정, 기준 위치를 바꿀 때 최신 내 위치로 변경 |
 - 내 위치 변경: 지도의 내 위치 표시와 길찾기 출발지만 변경, 기준 위치, 목록, 거리 유지
-- 처음 조회한 내 위치를 기준 위치로 지정: 기준 위치가 없을 때만 실행, 먼저 검색한 위치 유지
-- 기준 위치 변경: center, area, placeName, origin, selectedId를 함께 변경, 좌표가 바뀔 때만 선택한 항목 해제
-- locating 해제: 위치를 받은 뒤, 권한 차단과 조회 실패 결과를 받은 뒤, 검색 결과를 선택한 뒤
+- 처음 조회한 내 위치를 기준 위치로 지정: 기준 위치가 없을 때만 실행, 먼저 검색하거나 지도에서 고른 위치 유지
+- 기준 위치 변경: center, area, placeName, origin, selectedId, locating, isMoved를 함께 변경, 좌표가 바뀔 때만 선택한 항목 해제
+- locating 해제: 위치를 받은 뒤, 권한 차단과 조회 실패 결과를 받은 뒤, 기준 위치를 변경한 뒤
 - 지도 center: 반올림하지 않은 기준 위치
 
 기준 위치별 화면
@@ -222,12 +224,33 @@ GET /api/address
 - 타이틀: area my는 "내 주변", this는 "이 주변"
 
 주소 버튼, 기준 위치가 있을 때
-| 주소 변환 상태 | area my | area this |
-| --- | --- | --- |
-| 변환 중 | 위치 확인 중 | 위치 확인 중 |
-| 변환 완료 | 변환한 주소 | 변환한 주소 |
-| 변환 실패, 결과 없음 | 현재 위치 | placeName |
+| 주소 변환 상태 | area my | area this, placeName 있음 | area this, placeName 없음 |
+| --- | --- | --- | --- |
+| 변환 중 | 위치 확인 중 | 위치 확인 중 | 위치 확인 중 |
+| 변환 완료 | 변환한 주소 | 변환한 주소 | 변환한 주소 |
+| 변환 실패, 결과 없음 | 현재 위치 | placeName | 선택한 위치 |
 - 긴 글자: CapsuleButton의 한 줄 처리 기준 적용, 화면 가로 넘침 없음
+
+다시 찾기 버튼
+- 위치: div.address 안, isMoved가 true이면 주소 버튼 대신 표시
+- 표시 기준: Map의 onMove로 받은 좌표와 기준 위치를 roundCoords로 반올림해 비교, 다르면 true, 같으면 false, 기준 위치가 없으면 항상 true
+- 목록 로딩과 위치 조회 중에도 표시
+- key: 주소 버튼 address, 다시 찾기 버튼 refresh, 아이콘 회전 상태가 다른 버튼에 남지 않도록 구분
+
+| 구분 | 시점 |
+| --- | --- |
+| isMoved를 false로 변경 | 기준 위치 변경, 현재 위치로 이동이나 같은 좌표의 검색 결과 선택으로 moveToCenter 실행, 반경 변경으로 moveToCenter 실행, 기준 위치와 반올림한 좌표가 같은 상태에서 다시 찾기 클릭 |
+| isMoved 유지 | 탭 전환, 필터 변경, 새로고침, 마커와 카드 선택, 바텀 시트 높이 변경, 검색 팝업 열기와 닫기 |
+
+다시 찾기 클릭
+| 항목 | 값 |
+| --- | --- |
+| 좌표 | 클릭 시점에 Map ref의 getCenter로 받은 값 |
+| 기준 위치 | 해당 좌표로 변경, area this, placeName 없음, origin은 최신 내 위치 |
+| 유지 | 탭, 반경, 필터, 바텀 시트 높이, 지도 확대 레벨 |
+- 반올림한 좌표가 기준 위치와 같을 때: 기준 위치와 area 변경 없이 isMoved만 false로 변경
+- 위치 조회 중 클릭: 나중에 받은 내 위치는 origin에만 지정
+- 권한 차단, 조회 실패에서 클릭: 위치 없음 화면 대신 목록 표시, 거리와 길찾기 출발지 없음
 
 위치 없음 화면, Empty
 | 항목 | 값 |
@@ -341,7 +364,7 @@ GET /api/address
 | 3km | 7 | 6 |
 - 위치: NearFuel.tsx의 MAP_LEVELS, 주유소와 충전소 공통, Map의 level과 pcLevel에 전달
 - 반경 변경: Map ref의 moveToCenter에 반경별 확대 레벨을 전달해 확대 레벨 변경 후 기준 위치를 보이는 영역 가운데에 표시, 확대 레벨이 같은 반경으로 바꿔도 실행
-- 기준 위치가 없을 때 반경 변경: 선택한 반경과 확대 레벨만 변경
+- 기준 위치가 없을 때 반경 변경: 선택한 반경과 확대 레벨만 변경, isMoved 유지
 - 탭 전환, 필터 변경: 지도 위치와 확대 레벨 유지
 
 ## 동작
@@ -353,7 +376,7 @@ GET /api/address
 - 기준 위치 변경: 지도는 Map의 center 변경으로 이동, 좌표가 같으면 Map ref의 moveToCenter 실행
 - 현재 위치로 이동: 기준 위치를 최신 내 위치로, area를 my로 변경, search 유지
 - 내 위치가 없을 때 현재 위치로 이동: locating을 true로 변경하고 위치 다시 조회, 위치를 받으면 기준 위치를 내 위치로 변경
-- 검색한 위치가 있을 때 권한 차단, 조회 실패: 검색한 위치와 목록 유지, 권한 차단이면 위치 권한 안내 팝업 표시
+- 검색하거나 지도에서 고른 위치가 있을 때 권한 차단, 조회 실패: 기준 위치와 목록 유지, 권한 차단이면 위치 권한 안내 팝업 표시
 - 마커를 가리는 요소: 주소 버튼 div.address, 현재 위치로 이동 버튼 div.location, PC 여닫기 버튼 button.toggle
 - 마커를 가리는 요소 전달: div.address와 ListPanel ref의 getCovers 결과를 합쳐 Map의 getCovers에 전달
 
@@ -380,11 +403,13 @@ GET /api/address
 ## 접근성
 - main: 페이지에 하나만 출력
 - h1: 화면에 표시하지 않는 페이지 제목, area my는 "내 주변 주유소"와 "내 주변 충전소", this는 "이 주변 주유소"와 "이 주변 충전소"
-- Tab 순서: 반경, 목록 패널, 지도 마커, 주소 버튼
+- Tab 순서: 반경, 목록 패널, 지도 마커, 주소 버튼 또는 다시 찾기 버튼
 - 카드와 마커의 선택 상태: 같은 id의 aria-pressed를 함께 변경
-- 주소 버튼 aria-label: 변환한 주소, "현재 위치", placeName이면 미전달로 CapsuleButton 기본값 "현재 기준 위치 {글자}, 위치 검색" 사용, "위치 확인 중"과 "위치를 설정해 주세요"이면 "{글자}, 위치 검색" 전달
+- 주소 버튼 aria-label: 변환한 주소, "현재 위치", "선택한 위치", placeName이면 미전달로 CapsuleButton 기본값 "현재 기준 위치 {글자}, 위치 검색" 사용, "위치 확인 중"과 "위치를 설정해 주세요"이면 "{글자}, 위치 검색" 전달
+- 다시 찾기 버튼: 버튼 글자를 이름으로 사용, aria-label 없음
+- 주소 버튼과 다시 찾기 버튼이 바뀔 때: 사라지는 버튼에 포커스가 있었으면 새 버튼으로 스크롤 없이 포커스 이동, 포커스가 다른 곳에 있으면 이동 없음
 - 위치 권한 안내 팝업: 포커스 이동과 복귀는 alert.md 기준, 페이지를 열 때 표시된 팝업은 닫은 뒤 포커스를 복귀할 요소 없음
-- 주소 검색 팝업: 포커스 이동과 복귀는 search.md 기준, 팝업을 열 때 포커스가 있던 버튼이 닫은 뒤 화면에 없으면 주소 버튼으로 이동
+- 주소 검색 팝업: 포커스 이동과 복귀는 search.md 기준, 팝업을 열 때 포커스가 있던 버튼이 닫은 뒤 화면에 없으면 표시 중인 주소 버튼 또는 다시 찾기 버튼으로 이동
 - Safari에서 마우스나 터치로 연 팝업: 버튼에 포커스가 생기지 않으므로 닫은 뒤 포커스 이동 없음, https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/button#clicking_and_focus
 
 ## 스토리
@@ -392,7 +417,7 @@ GET /api/address
 - 화면 너비: Storybook viewport
 - QueryClient: 스토리를 표시할 때마다 새로 생성, 내 위치와 선택할 검색 결과의 주유소, 전기 탭 조회 결과와 주소, 위치 검색 결과를 미리 지정, 실제 카카오 로컬 API 요청 없음, fetchedAt 2026-12-25T09:05:00+09:00
 - Loading의 QueryClient: 내 위치의 주소를 미리 지정, 주유소와 전기 탭의 끝나지 않는 조회를 미리 시작
-- 주소: 내 위치 서울 구로구 구로동, 선택한 검색 결과 경기 부천시 중동
+- 주소: 내 위치 서울 구로구 구로동, 선택한 검색 결과 경기 부천시 중동, 지도를 드래그한 위치 서울 구로구 가리봉동
 - 위치 검색: 검색어 "중동역", 결과 "중동역 1호선", "신중동역 7호선", 가상 주소
 - 위치 조회: beforeEach에서 navigator.geolocation의 watchPosition을 대체해 실제 권한 요청 없음, 스토리가 끝나면 원래 값으로 복원
 - 내 위치: lat 37.4852, lng 126.9014, LocationDenied, NoLocation, SearchedNoLocation은 권한 차단
@@ -413,8 +438,12 @@ GET /api/address
 | SearchOpen | 모바일 390×844, 주소 버튼 클릭, 검색 팝업 열림 |
 | Searched | 모바일 390×844, "중동역 1호선" 선택, 타이틀 "이 주변", 내 위치 기준 거리 |
 | SearchedNoLocation | 모바일 390×844, 권한 차단, 안내 팝업의 주소 검색에서 "중동역 1호선" 선택, 거리 없음 |
+| MapMoved | 모바일 390×844, 지도를 드래그한 뒤 다시 찾기 버튼 표시 |
+| MapSearched | 모바일 390×844, 다시 찾기 클릭 후 화면, 타이틀 "이 주변", 내 위치 기준 거리 |
 - Default, Pc, Loading, LocationDenied를 제외한 스토리: play 함수로 화면을 조작해 상태 표시
 - LocationDenied, SearchOpen: play 함수에서 팝업의 열림 애니메이션 종료까지 대기
+- MapMoved, MapSearched: 카카오맵의 내 위치가 표시된 뒤 userEvent.pointer로 지도를 오른쪽으로 100px 드래그
+- MapSearched: beforeEach에서 fetch를 대체해 /api/address에 지정한 주소 응답, 목록은 requestStations의 Mock 결과, 조회 시각은 스토리를 실행한 시각
 
 ## 미정
 - PC 패널을 접었을 때 주소 버튼 위치와 panelWidth

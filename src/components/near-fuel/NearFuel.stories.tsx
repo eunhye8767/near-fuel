@@ -44,6 +44,12 @@ const PLACE: Place = {
   lng: 126.7643,
 };
 const PLACE_ADDRESS = '경기 부천시 중동';
+// 지도를 드래그한 위치의 주소
+const MOVED_ADDRESS = '서울 구로구 가리봉동';
+// 지도 가로 드래그 거리 px
+const DRAG_DISTANCE = 100;
+// 지도 표시, 목록 로딩 대기 ms
+const WAIT_OPTIONS = Object.freeze({ timeout: 10000 });
 const PLACES: Place[] = [
   PLACE,
   {
@@ -96,6 +102,18 @@ function mockLocationDenied() {
 
     return 0;
   });
+}
+
+// 드래그한 위치의 주소 변환 요청 대체, 원래 값 복원 함수 반환
+function mockMovedAddress() {
+  const { fetch } = window;
+  const spy = spyOn(window, 'fetch').mockImplementation(async (input, init) =>
+    String(input).startsWith('/api/address')
+      ? new Response(JSON.stringify({ address: MOVED_ADDRESS }))
+      : fetch(input, init),
+  );
+
+  return () => spy.mockRestore();
 }
 
 // 내 위치가 있으면 거리를 포함한 검색 결과
@@ -175,6 +193,27 @@ async function selectPlace(userEvent: UserEventObject) {
     await findByRole('button', { name: new RegExp(`^${PLACE.name}`) }),
   );
   await waitForElementToBeRemoved(dialog);
+}
+
+// 지도 표시 후 주소 버튼 왼쪽의 지도 드래그, 다시 찾기 버튼 반환
+async function dragMap(userEvent: UserEventObject) {
+  await screen.findByRole('img', { name: '내 위치' }, WAIT_OPTIONS);
+
+  const { left, top, height } = screen
+    .getByRole('button', { name: /위치 검색/ })
+    .getBoundingClientRect();
+  const start = { clientX: left / 2, clientY: top + height / 2 };
+  const end = { ...start, clientX: start.clientX + DRAG_DISTANCE };
+  const target =
+    document.elementFromPoint(start.clientX, start.clientY) ?? document.body;
+
+  await userEvent.pointer([
+    { keys: '[MouseLeft>]', target, coords: start },
+    { target, coords: end },
+    { keys: '[/MouseLeft]', target, coords: end },
+  ]);
+
+  return screen.findByRole('button', { name: '이 위치에서 다시 찾기' });
 }
 
 // 스토리별 QueryClient 생성
@@ -326,5 +365,21 @@ export const SearchedNoLocation = meta.story({
       within(dialog).getByRole('button', { name: '주소 검색' }),
     );
     await selectPlace(userEvent);
+  },
+});
+
+// 지도 드래그, 다시 찾기 버튼 표시
+export const MapMoved = meta.story({
+  play: async ({ userEvent }) => {
+    await dragMap(userEvent);
+  },
+});
+
+// 드래그한 위치에서 다시 찾기, 내 위치 기준 거리
+export const MapSearched = meta.story({
+  beforeEach: mockMovedAddress,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await dragMap(userEvent));
+    await canvas.findAllByRole('link', { name: /길찾기/ }, WAIT_OPTIONS);
   },
 });

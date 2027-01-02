@@ -31,6 +31,7 @@ import { getDistance } from '@/lib/distance';
 import styles from './NearFuel.module.scss';
 import { addressQuery, placesQuery, type PlaceSearch } from './places';
 import {
+  roundCoords,
   sortStations,
   stationsQuery,
   type Station,
@@ -55,7 +56,7 @@ interface TargetInfo {
 interface NearFuelState {
   // 기준 위치, 목록 조회와 지도 가운데 좌표
   center?: Coords;
-  // my 내 위치 기준, this 검색한 위치 기준
+  // my 내 위치 기준, this 검색하거나 지도에서 고른 위치 기준
   area: Area;
   // 선택한 검색 결과 이름
   placeName?: string;
@@ -65,6 +66,8 @@ interface NearFuelState {
   search?: PlaceSearch;
   // 내 위치 조회 전 현재 위치로 이동 요청 여부
   locating: boolean;
+  // 지도 이동 후 다시 찾기 버튼 표시 여부
+  isMoved: boolean;
   // 선택한 탭, gas 주유소, ev 충전소
   target: Target;
   // km 단위
@@ -83,10 +86,15 @@ const DEFAULT_CENTER: Coords = Object.freeze({ lat: 37.5665, lng: 126.978 });
 const ADDRESS_PENDING = '위치 확인 중';
 // 기준 위치가 없는 주소 버튼 글자
 const ADDRESS_NONE = '위치를 설정해 주세요';
-// 내 위치의 주소가 없는 주소 버튼 글자
-const ADDRESS_CURRENT = '현재 위치';
+// 기준 위치의 주소와 검색 결과 이름이 없는 주소 버튼 글자
+const ADDRESS_FALLBACKS: Record<Area, string> = Object.freeze({
+  my: '현재 위치',
+  this: '선택한 위치',
+});
 // 주소 버튼 동작 이름
 const ADDRESS_ACTION = '위치 검색';
+// 지도 이동 후 다시 찾기 버튼 글자
+const MOVED_LABEL = '이 위치에서 다시 찾기';
 const DIRECTIONS_URL = 'https://map.kakao.com/link';
 // 길찾기 출발지 이름
 const ORIGIN_NAME = '내 위치';
@@ -122,13 +130,14 @@ const INITIAL_STATE: NearFuelState = {
   origin: undefined,
   search: undefined,
   locating: false,
+  isMoved: false,
   target: 'gas',
   radius: '3',
   selectedFilters: [],
   selectedId: undefined,
   refreshing: { gas: false, ev: false },
 };
-// 내 위치, 검색한 위치 기준별 페이지 제목 앞 글자
+// 기준 위치별 페이지 제목 앞 글자
 const AREA_NAMES: Record<Area, string> = Object.freeze({
   my: '내 주변',
   this: '이 주변',
@@ -219,7 +228,7 @@ function getResults(
   );
 }
 
-// 카드에 표시할 거리 반영, 검색한 위치 기준이면 내 위치부터의 거리
+// 카드에 표시할 거리 반영, 내 위치 기준이 아니면 내 위치부터의 거리
 function applyDistance(
   stations: Station[],
   { target, area, origin }: NearFuelState,
@@ -244,10 +253,16 @@ function isSameCoords(a?: Coords, b?: Coords) {
   return a?.lat === b?.lat && a?.lng === b?.lng;
 }
 
+// 기준 위치와 조회 좌표 일치 여부
+function isSamePosition(coords: Coords, center?: Coords) {
+  return isSameCoords(roundCoords(coords), center && roundCoords(center));
+}
+
 // 기준 위치와 함께 바뀌는 상태 변경
 function changeCenter(
   draft: NearFuelState,
   { lat, lng }: Coords,
+  area: Area,
   location?: Coords,
   placeName?: string,
 ) {
@@ -257,10 +272,11 @@ function changeCenter(
   if (!isSameCoords(draft.center, center)) draft.selectedId = undefined;
 
   draft.center = center;
-  draft.area = placeName === undefined ? 'my' : 'this';
+  draft.area = area;
   draft.placeName = placeName;
   draft.origin = location && { lat: location.lat, lng: location.lng };
   draft.locating = false;
+  draft.isMoved = false;
 }
 
 // 결과에서 빠진 항목 선택 해제
@@ -292,7 +308,10 @@ export default function NearFuel() {
   const listPanelRef = useRef<ListPanelHandle>(null);
   const mapRef = useRef<MapHandle>(null);
   const addressRef = useRef<HTMLDivElement>(null);
+  // 표시 중인 주소 버튼 또는 다시 찾기 버튼
   const addressButtonRef = useRef<HTMLElement>(null);
+  // 주소 버튼과 다시 찾기 버튼 중 포커스가 있던 버튼
+  const focusedButtonRef = useRef<HTMLElement>(null);
   // 검색 팝업을 열 때 포커스된 요소
   const searchOpenerRef = useRef<Element | null>(null);
   const queryClient = useQueryClient();
@@ -311,7 +330,7 @@ export default function NearFuel() {
     // 검색 팝업과 중복 열림 방지
     if (errorStatus === 'denied' && !isSearchOpen) setIsAlertOpen(true);
   });
-  const { center, area, placeName, origin, search, locating } = state;
+  const { center, area, placeName, origin, search, locating, isMoved } = state;
   const { target, radius, selectedFilters, refreshing } = state;
   const { data, isFetching, refetch } = useQuery(stationsQuery(target, center));
   const { data: addressData, isPending: isAddressPending } = useQuery(
@@ -340,14 +359,14 @@ export default function NearFuel() {
   if (location && (!origin || locating)) {
     updateState((draft) => {
       if (!draft.center || draft.locating) {
-        changeCenter(draft, location, location);
+        changeCenter(draft, location, 'my', location);
       } else {
         draft.origin = { lat: location.lat, lng: location.lng };
       }
     });
   }
 
-  // 검색 팝업을 연 버튼이 없으면 주소 버튼으로 포커스 이동
+  // 검색 팝업을 연 버튼이 없으면 표시 중인 버튼으로 포커스 이동
   useEffect(() => {
     const opener = searchOpenerRef.current;
 
@@ -360,11 +379,50 @@ export default function NearFuel() {
     }
   }, [isSearchOpen]);
 
+  // 표시 중인 버튼 연결, 바뀌기 전 버튼에 포커스가 있었으면 새 버튼으로 포커스 이동
+  const connectAddressButton = (element: HTMLElement | null) => {
+    const focused = focusedButtonRef.current;
+
+    addressButtonRef.current = element;
+
+    if (focused && focused !== element) element?.focus({ preventScroll: true });
+
+    return () => {
+      focusedButtonRef.current =
+        document.activeElement === element ? element : null;
+    };
+  };
+
   // 기준 위치 변경, 같은 좌표면 지도만 이동
-  const moveCenter = (coords: Coords, name?: string) => {
-    updateState((draft) => changeCenter(draft, coords, location, name));
+  const moveCenter = (coords: Coords, nextArea: Area, name?: string) => {
+    updateState((draft) =>
+      changeCenter(draft, coords, nextArea, location, name),
+    );
 
     if (isSameCoords(center, coords)) mapRef.current?.moveToCenter();
+  };
+
+  // 사용자가 이동한 지도 가운데와 기준 위치 비교
+  const handleMapMove = (coords: Coords) => {
+    updateState((draft) => {
+      draft.isMoved = !isSamePosition(coords, draft.center);
+    });
+  };
+
+  // 기준 위치를 지도 가운데로 변경, 조회 좌표가 같으면 버튼만 숨김
+  const handleMovedSearch = () => {
+    const coords = mapRef.current?.getCenter();
+
+    if (!coords) return;
+
+    if (!isSamePosition(coords, center)) {
+      moveCenter(coords, 'this');
+      return;
+    }
+
+    updateState((draft) => {
+      draft.isMoved = false;
+    });
   };
 
   const handleTargetChange = (value: Target) => {
@@ -380,6 +438,7 @@ export default function NearFuel() {
 
     updateState((draft) => {
       draft.radius = nextRadius;
+      if (draft.center) draft.isMoved = false;
       clearExcludedSelection(draft, stations);
     });
 
@@ -404,7 +463,7 @@ export default function NearFuel() {
   // 기준 위치를 최신 내 위치로 변경, 내 위치가 없으면 위치 다시 조회
   const handleLocate = () => {
     if (location) {
-      moveCenter(location);
+      moveCenter(location, 'my');
       return;
     }
 
@@ -446,7 +505,7 @@ export default function NearFuel() {
   const handlePlaceSelect = (id: string) => {
     const place = places.find((item) => item.id === id);
 
-    if (place) moveCenter(place, place.name);
+    if (place) moveCenter(place, 'this', place.name);
   };
 
   // 선택한 탭의 목록 새로고침, 기준 위치가 없으면 위치 다시 조회
@@ -534,23 +593,36 @@ export default function NearFuel() {
           panelDragging={panel.dragging}
           panelWidth={LIST_PANEL_WIDTH}
           getCovers={getCovers}
+          onMove={handleMapMove}
         />
         <div ref={addressRef} className={styles.address}>
-          <CapsuleButton
-            variant="address"
-            ref={(element) => {
-              addressButtonRef.current = element;
-            }}
-            aria-label={
-              addressStatus ? `${addressStatus}, ${ADDRESS_ACTION}` : undefined
-            }
-            onClick={openSearch}
-          >
-            {addressStatus ||
-              addressData?.address ||
-              placeName ||
-              ADDRESS_CURRENT}
-          </CapsuleButton>
+          {isMoved ? (
+            <CapsuleButton
+              key="refresh"
+              variant="refresh"
+              ref={connectAddressButton}
+              onClick={handleMovedSearch}
+            >
+              {MOVED_LABEL}
+            </CapsuleButton>
+          ) : (
+            <CapsuleButton
+              key="address"
+              variant="address"
+              ref={connectAddressButton}
+              aria-label={
+                addressStatus
+                  ? `${addressStatus}, ${ADDRESS_ACTION}`
+                  : undefined
+              }
+              onClick={openSearch}
+            >
+              {addressStatus ||
+                addressData?.address ||
+                placeName ||
+                ADDRESS_FALLBACKS[area]}
+            </CapsuleButton>
+          )}
         </div>
       </div>
       <Alert

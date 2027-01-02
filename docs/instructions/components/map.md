@@ -29,8 +29,9 @@
 | ref | Ref<MapHandle> | 없음 | 지도 제어 |
 
 - MapItem: MapMarker.tsx에서 export한 MapMarkerItem과 id, lat, lng, Map.tsx에서 export
-- MapHandle: moveToCenter(nextLevel?), center를 보이는 영역 가운데로 이동, center가 같은 값이어도 다시 이동
+- MapHandle moveToCenter(nextLevel?): center를 보이는 영역 가운데로 이동, center가 같은 값이어도 다시 이동
 - nextLevel: { level; pcLevel? }, 전달하면 현재 화면에 맞는 확대 레벨로 변경한 뒤 이동
+- MapHandle getCenter(): 호출 시점의 보이는 영역 가운데 좌표 { lat; lng } 반환, 지도를 불러오기 전이면 undefined 반환
 - ref: React 19 prop으로 전달, useImperativeHandle로 연결
 
 ## 카카오맵 불러오기
