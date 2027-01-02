@@ -4,7 +4,7 @@
 - 공통 기준: .claude/rules/component.md
 - 시안: V2GasRefreshWhite, V2GasSheetMin, V2GasEmpty, V2GasLoading, V2Ev, V2Pc
 - 파일: src/components/list-panel/ListPanel.tsx, ListPanel.module.scss, ListPanel.stories.tsx, ListPanel.stories.module.scss
-- 사용 컴포넌트: Tab, CircleButton, UpdateInfo, FilterChip, StationItem, Skeleton, SvgIcon
+- 사용 컴포넌트: Tab, CircleButton, RemainingTime, UpdateInfo, FilterChip, StationItem, Skeleton, SvgIcon
 - 훅: useSheetDrag, usePanelDrag, useScrollFit
 - layer: components
 - 데이터 요청과 필터 결과 계산: 사용하는 화면에서 작성
@@ -26,7 +26,7 @@
 | loading | boolean | false | 스켈레톤 노출 |
 | empty | ReactNode | 필수 | stations가 0개일 때 표시할 Empty |
 | onRefresh | () => void | 필수 | 새로고침 클릭 시 실행 |
-| refreshDisabled | boolean | false | 새로고침 버튼 비활성화 |
+| refreshLockedUntil | number | 없음 | 새로고침 제한 종료 시각 ms, 값이 있으면 새로고침 버튼 비활성화와 남은 시간 표시 |
 | onLocate | () => void | 필수 | 현재 위치로 이동 클릭 시 실행 |
 | onHeightChange | (height: number, isDragging: boolean) => void | 없음 | 시트 높이 px, 처음 표시와 높이 변경 시 실행, 손잡이가 화면에 출력되지 않으면 실행 안 함 |
 | ref | Ref<ListPanelHandle> | 없음 | 지도 위에 겹쳐 표시하는 버튼 요소 조회, 선택한 탭으로 포커스 이동 |
@@ -44,6 +44,7 @@ target별 문구
 | section aria-label | 주유소 목록 | 충전소 목록 |
 | 탭 글자 | 주유소 | 전기 |
 | 새로고침 aria-label | 가격 새로고침 | 충전소 새로고침 |
+| 제한 중 새로고침 aria-label | 가격 새로고침, {분}분 후 가능 | 충전소 새로고침, {분}분 후 가능 |
 | 필터 aria-label | 브랜드 필터 | 충전기 타입 |
 
 ## 구조
@@ -54,7 +55,7 @@ div.listpanel
 │ ├ div.location
 │ │ └ CircleButton, 현재 위치로 이동
 │ ├ button.handle, 모바일과 태블릿 전용
-│ └ Tab.tab, action은 새로고침 CircleButton.refresh
+│ └ Tab.tab, action은 새로고침 CircleButton.refresh, 제한 중이면 안에 RemainingTime 출력
 │   └ 패널 .tabpanel
 │     ├ UpdateInfo
 │     ├ div.filter
@@ -68,7 +69,8 @@ div.listpanel
   └ SvgIcon.toggle-icon chevron-left-line
 ```
 - Tab: aria-label "찾을 곳"
-- 새로고침: CircleButton bordered refresh, icon refresh-line, disabled는 refreshDisabled
+- 새로고침: CircleButton bordered refresh, icon refresh-line, refreshLockedUntil이 있으면 disabled와 children RemainingTime 전달
+- RemainingTime: until은 refreshLockedUntil, onMinutesChange로 받은 분을 aria-label에 사용
 - 현재 위치로 이동: CircleButton, icon my-location-line, aria-label "현재 위치로 이동", 로딩, 빈 화면, 최소 높이, PC 닫힘에서도 출력, 항상 클릭 가능
 - Skeleton fallback: ol.stations 안에 StationItem loading 3장
 - stations 0개: ol 대신 div.empty 안에 empty 출력
@@ -130,7 +132,7 @@ PC 1024 이상
 | --- | --- | --- |
 | 내용이 영역 안에 모두 들어감, is-fit | 스크롤 영역 | 세로 스크롤 hidden, touch-action pinch-zoom |
 | 로딩부터 스켈레톤 종료까지, is-loading | 스크롤 영역 | 세로 스크롤 hidden, touch-action pinch-zoom |
-| 새로고침 비활성, disabled | 새로고침 버튼 | pointer-events none, 버튼 위의 입력을 부모 요소가 받음 |
+| 새로고침 비활성, disabled | 새로고침 버튼 | 테두리 transparent, 남은 시간 원을 테두리 위치에 표시, pointer-events none, 버튼 위의 입력을 부모 요소가 받음 |
 | 손잡이 hover, 손잡이 active | 손잡이 막대 | gray 40 |
 | 끌기 중, is-dragging | 손잡이 막대 | gray 40, 탭과 필터를 잡고 끌 때 포함 |
 | PC 닫힘, is-closed | 최상위 | left -420, visibility hidden |
@@ -198,8 +200,9 @@ touch-action
 - 손잡이, 여닫기 버튼: button type="button", aria-label "목록 패널", aria-expanded, aria-controls는 시트 id
 - 손잡이 aria-expanded: 최소보다 높으면 true
 - 여닫기 버튼 aria-expanded: 열림이면 true, 기본 열림
-- 새로고침 버튼 비활성: refreshDisabled가 true로 바뀔 때 새로고침 버튼에 포커스가 있었으면 선택한 탭으로 스크롤 없이 포커스 이동, 포커스가 다른 곳에 있으면 이동 없음
+- 새로고침 버튼 비활성: refreshLockedUntil이 없다가 전달될 때 새로고침 버튼에 포커스가 있었으면 선택한 탭으로 스크롤 없이 포커스 이동, 포커스가 다른 곳에 있으면 이동 없음
 - 새로고침 버튼 포커스 확인: Chromium은 disabled를 반영할 때 포커스를 해제하므로 반영 전에 실행되는 ref 정리 함수에서 확인
+- 새로고침 aria-label의 남은 시간: 분이 바뀔 때만 변경, 1초 갱신에서 ListPanel을 다시 렌더링하지 않음, aria-live 없음
 - 손잡이 클릭, Enter, Space: 최소이면 처음 높이로, 최소보다 높으면 최소로 변경
 - 최소로 변경 시: 목록 스크롤 위치 0
 - 최소에서 목록 안 요소에 키보드 포커스: 처음 높이로 변경, 브라우저 기본 포커스 스크롤 다음 프레임에 포커스된 요소가 있는 카드의 위쪽을 스크롤 영역 위쪽에 애니메이션 없이 맞춤, 카드 밖 요소이면 이동 없음
@@ -227,5 +230,5 @@ touch-action
 | Ev | 너비 390, 충전소 7개, 필터는 충전 타입 |
 | Loading | 너비 390, loading true |
 | NoResult | 너비 390, stations 0개, Empty icon location-radius, 제목 "현재 3km 안에\n현대오일뱅크 주유소가 없습니다.", 강조 "3km" |
-| RefreshDisabled | 너비 390, 주유소 7개, 새로고침 비활성 |
+| RefreshDisabled | 너비 390, 주유소 7개, 새로고침 비활성, 스토리를 표시하는 시점부터 8분 남은 상태 |
 | Pc | 너비 1440, 주유소 7개 |

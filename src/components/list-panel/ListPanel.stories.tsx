@@ -13,6 +13,8 @@ type ListPanelProps = ComponentProps<typeof ListPanel>;
 type Radius = ComponentProps<typeof PageTitle>['radius'];
 
 const HREF = 'https://map.kakao.com/';
+// 새로고침 제한의 남은 시간 ms
+const LOCK_TIME = 8 * 60 * 1000;
 
 // 탭별 필터와 목록
 const TARGETS: Record<
@@ -113,7 +115,9 @@ const meta = preview.meta({
   component: ListPanel,
   parameters: {
     layout: 'centered',
-    controls: { exclude: ['title', 'filters', 'stations', 'empty'] },
+    controls: {
+      exclude: ['title', 'filters', 'stations', 'empty', 'refreshLockedUntil'],
+    },
     viewport: {
       options: {
         mobile: {
@@ -137,7 +141,6 @@ const meta = preview.meta({
     fetchedAt: new Date('2026-12-25T09:05:00+09:00'),
     selectedFilters: [],
     loading: false,
-    refreshDisabled: false,
     empty: (
       <Empty
         icon="location-radius"
@@ -179,8 +182,15 @@ export const NoResult = meta.story({
   args: { stations: [], selectedFilters: ['hyundai-oilbank'] },
 });
 
-// 새로고침 비활성
-export const RefreshDisabled = meta.story({ args: { refreshDisabled: true } });
+// 새로고침 비활성, 8분 남은 상태
+export const RefreshDisabled = meta.story({
+  loaders: [() => ({ refreshLockedUntil: Date.now() + LOCK_TIME })],
+  render: (args, { loaded }) =>
+    ListPanelExample({
+      ...args,
+      refreshLockedUntil: loaded.refreshLockedUntil,
+    }),
+});
 
 // PC 패널
 export const Pc = meta.story({

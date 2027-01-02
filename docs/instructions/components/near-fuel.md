@@ -9,7 +9,7 @@
 - 데이터: src/data/mock-stations.json, src/data/mock-ev-stations.json, src/constants/brand.ts, src/constants/ev-type.ts, src/constants/list-panel.ts, src/constants/stations.ts
 - 사용 컴포넌트: ListPanel, PageTitle, Empty, Map, CapsuleButton, Alert, Search
 - layer: 화면 스타일이므로 layer 밖에 작성
-- 범위: 내 위치 조회, 기준 위치별 목록 조회, 오피넷 휘발유 가격 조회, 주유소 주소 표시, 목록 조회 실패 화면, 새로고침 실패 안내 팝업, 처음 로딩, 새로고침, 1시간 단위 자동 갱신, 조회 시각 표시, 주유소, 전기 탭 전환, 반경과 필터에 따른 목록과 마커 변경, 빈 화면, 반경별 지도 확대 레벨, 마커와 카드 선택 연동, 바텀 시트 높이와 지도 연동, 현재 위치로 이동, 위치 권한 안내 팝업, 위치 없음 화면, 길찾기 출발지, 주소 검색, 기준 위치의 주소 변환, 검색한 위치로 기준 위치 변경, 이 위치에서 다시 찾기, 내 위치 기준 거리
+- 범위: 내 위치 조회, 기준 위치별 목록 조회, 오피넷 휘발유 가격 조회, 주유소 주소 표시, 목록 조회 실패 화면, 새로고침 실패 안내 팝업, 처음 로딩, 새로고침, 새로고침 제한과 남은 시간 표시, 1시간 단위 자동 갱신, 조회 시각 표시, 주유소, 전기 탭 전환, 반경과 필터에 따른 목록과 마커 변경, 빈 화면, 반경별 지도 확대 레벨, 마커와 카드 선택 연동, 바텀 시트 높이와 지도 연동, 현재 위치로 이동, 위치 권한 안내 팝업, 위치 없음 화면, 길찾기 출발지, 주소 검색, 기준 위치의 주소 변환, 검색한 위치로 기준 위치 변경, 이 위치에서 다시 찾기, 내 위치 기준 거리
 - 범위 제외: 유종 선택, 한국환경공단 API 요청, 기기 방향 센서, 지도 불러오기 실패 화면
 
 ## 구조
@@ -36,7 +36,7 @@ main.nearfuel
 | mock-stations.json | src/data | Mock 주유소 7개, 가격 오름차순, 스토리에서만 사용 |
 | mock-ev-stations.json | src/data | Mock 충전소 7개, 거리 오름차순 |
 | LIST_PANEL_WIDTH | src/constants/list-panel.ts | 목록 패널 너비 420, Map의 panelWidth에 전달 |
-| STATIONS_LIFE | src/constants/stations.ts | 10분, 초 단위, 서버의 주유소 목록 저장 시간과 화면의 새로고침 비활성 시간에 공통 사용 |
+| STATIONS_LIFE | src/constants/stations.ts | 10분, 초 단위, 서버의 주유소 목록 저장 시간, 주유소와 전기 탭의 새로고침 제한 시간, 남은 시간 원의 전체 시간에 공통 사용 |
 | MOCK_EV_STATIONS | stations.ts | Mock 충전소 목록, 공통 항목으로 변환하고 정렬한 값 |
 | stationsQuery | stations.ts | target과 기준 위치를 받아 목록 조회 옵션 반환, queryOptions 사용 |
 | sortStations | src/lib/sort-stations.ts | 주유소, 충전소별 정렬, 서버의 주유소 목록과 Mock 목록, 내 위치 기준 거리의 정렬에 공통 사용 |
@@ -479,21 +479,22 @@ GET /api/address
 - 선택한 항목: 새 결과에 같은 id가 있으면 선택 유지, 없으면 선택 표시 없음, 자동 갱신도 같은 기준 적용
 - 선택 계산: 렌더링 중 현재 결과에 selectedId와 같은 id가 있을 때만 ListPanel과 Map에 전달
 
-새로고침 버튼 비활성, useRefreshLock
+새로고침 제한, useRefreshLock
 | 상태 | 새로고침 버튼 |
 | --- | --- |
-| 주유소 탭, 목록 있음, fetchedAt부터 10분 미만 | 비활성 |
-| 주유소 탭, 목록 있음, fetchedAt부터 10분 이상 | 활성 |
-| 새로고침 실패로 이전 목록 표시 중 | 활성 |
-| 목록 없음, 처음 조회 실패, 기준 위치 없음 | 활성 |
-| 전기 탭 | 활성 |
-- 목록 있음: 조회 결과를 받은 상태, 주유소가 0개인 결과 포함
-- 전달: ListPanel의 refreshDisabled
+| 목록 있음, fetchedAt부터 10분 미만 | 비활성, 남은 시간 |
+| 목록 있음, fetchedAt부터 10분 이상 | 활성, 아이콘 |
+| 새로고침 실패로 이전 목록 표시 중 | 활성, 아이콘 |
+| 목록 없음, 처음 조회 실패, 기준 위치 없음 | 활성, 아이콘 |
+- 대상: 주유소, 전기 탭 공통, 선택한 탭의 fetchedAt으로 계산, 탭을 바꾸면 선택한 탭의 남은 시간 표시
+- 목록 있음: 조회 결과를 받은 상태, 목록이 0개인 결과 포함
+- 반환: 제한 중이면 제한 종료 시각 ms, 아니면 undefined, ListPanel의 refreshLockedUntil에 전달
 - 10분이 지난 시점: setTimeout으로 화면 조작 없이 활성화
 - 화면이 보이지 않던 동안 멈춘 타이머: visibilitychange에서 남은 시간을 다시 계산
-- fetchedAt 변경: 새 값으로 다시 계산, 새 목록을 표시하는 렌더링부터 비활성
+- fetchedAt 변경: 새 값으로 다시 계산, 새 목록을 화면에 표시하기 전에 비활성으로 변경
 - 10분이 지난 목록으로 변경: 화면에 표시하기 전에 활성으로 변경
-- 비활성 이유를 알리는 문구 없음
+- 남은 시간 표시: remaining-time.md 기준, 1초 갱신은 RemainingTime에서만 실행, NearFuel과 Map은 다시 렌더링하지 않음
+- 제한 종료: 버튼 활성화와 함께 아이콘으로 변경
 
 ## 지도 확대 레벨
 | 반경 | 1023 이하, level | 1024 이상, pcLevel |
@@ -548,7 +549,7 @@ GET /api/address
 - 다시 찾기 버튼: 버튼 글자를 이름으로 사용, aria-label 없음
 - 주소 버튼과 다시 찾기 버튼이 바뀔 때: 사라지는 버튼에 포커스가 있었으면 새 버튼으로 스크롤 없이 포커스 이동, 포커스가 다른 곳에 있으면 이동 없음
 - 목록 조회 실패 화면: 낭독은 empty.md 기준, 다시 시도를 실행할 때 다시 시도 버튼에 포커스가 있었으면 선택한 탭으로 스크롤 없이 포커스 이동, 포커스가 다른 곳에 있으면 이동 없음
-- 새로고침 버튼 비활성: 포커스 이동은 list-panel.md 기준
+- 새로고침 제한: 포커스 이동과 aria-label은 list-panel.md 기준
 - 새로고침 실패 안내 팝업: 포커스 이동과 복귀는 alert.md 기준
 - 위치 권한 안내 팝업: 포커스 이동과 복귀는 alert.md 기준, 페이지를 열 때 표시된 팝업은 닫은 뒤 포커스를 복귀할 요소 없음
 - 주소 검색 팝업: 포커스 이동과 복귀는 search.md 기준, 팝업을 열 때 포커스가 있던 버튼이 닫은 뒤 화면에 없으면 표시 중인 주소 버튼 또는 다시 찾기 버튼으로 이동

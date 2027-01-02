@@ -78,6 +78,7 @@
 | Archive | archive | Contact | contact |
 | Footer | footer | ContactToast | contacttoast |
 | not-found 화면 | notfound | NearFuel | nearfuel |
+| RemainingTime | remainingtime | | |
 
 | 종류 | 예시 |
 |---|---|
@@ -139,7 +140,7 @@
 | layer | 순서 | 대상 |
 |---|---|---|
 | reset | 1 | global.scss의 리셋과 전역 기본 스타일 |
-| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo, Skeleton, MapMarker, MyLocation |
+| ui | 2 | 다른 컴포넌트가 가져다 쓰는 작은 컴포넌트: 버튼, SvgIcon, Tab, FilterChip, Select, UpdateInfo, RemainingTime, Skeleton, MapMarker, MyLocation |
 | components | 3 | ui를 조합하는 컴포넌트: About, Alert, Archive, Contact, ContactToast, Empty, Footer, Gnb, Hero, ListPanel, Map, PageTitle, Search, SideProject, StationItem |
 | layer 밖 | 최우선 | 화면 스타일, 스토리 전용 클래스 |
 

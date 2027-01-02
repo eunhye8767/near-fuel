@@ -44,6 +44,7 @@ ButtonBase, 6종 공통
 | CircleButton | icon | string | 필수 | icon 폴더 파일명 |
 | CircleButton | bordered | boolean | false | 테두리 표시 |
 | CircleButton | refresh | boolean | false | 클릭 시 아이콘 1회 회전 |
+| CircleButton | children | ReactNode | 없음 | 아이콘 대신 표시할 내용, 값이 없으면 아이콘 출력 |
 | TileButton | children | ReactNode | 필수 | 글자 |
 | MoreButton | aria-expanded | boolean | 없음 | 펼침 상태, 다음 결과를 추가하는 더보기는 미전달 |
 | MoreButton | aria-controls | string | 없음 | 펼침 영역 id |
@@ -65,7 +66,7 @@ ButtonBase 출력
 | BoxButton | span.text |
 | TextButton | SvgIcon.icon my-location-line, span.text |
 | CapsuleButton | SvgIcon.icon 왼쪽 아이콘, span.text, address는 SvgIcon.icon chevron-down-line 추가 |
-| CircleButton | SvgIcon.icon icon |
+| CircleButton | SvgIcon.icon icon, children이 있으면 children |
 | TileButton | SvgIcon.icon send-line, span.text |
 | MoreButton | span.text |
 - 아이콘: SvgIcon, aria-hidden="true", noShrink
@@ -121,11 +122,12 @@ ButtonBase 출력
 ## 동작과 접근성
 - 비활성 버튼: button disabled 속성 출력, 클릭과 hover, active 반응 없음
 - 비활성 링크: role="link", aria-disabled="true", href 없음, pointer-events none
-- CircleButton: 글자 없는 버튼으로 aria-label 필수
+- CircleButton: 글자 없는 버튼으로 aria-label 필수, children의 글자는 aria-label에 포함
 - CapsuleButton address: 전달한 aria-label 출력, 전달한 값이 없으면 "현재 기준 위치 {children}, 위치 검색" 출력
 - 아이콘 회전: CapsuleButton refresh와 CircleButton refresh가 true일 때 클릭 시 왼쪽 아이콘만 0도에서 360도까지 1회 회전, 0.8초, cubic-bezier(0.22, 1, 0.36, 1)
 - 회전 중 다시 클릭: 아이콘 key 변경으로 처음부터 다시 회전
 - 회전과 함께 onClick 실행
+- CircleButton children 표시: 아이콘 회전 상태 초기화, 아이콘을 다시 표시할 때 회전 없음
 - MoreButton: aria-expanded로 펼침 상태 전달, aria-controls로 펼침 영역 연결
 - 동작 줄이기: 아이콘 회전과 MoreButton 누름 크기 변화 없음
 

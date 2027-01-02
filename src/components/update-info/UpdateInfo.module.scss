@@ -44,4 +44,10 @@ $-base: (
   .text {
     @include typo.body('s', $color: map.get($-base, 'text-color'));
   }
+
+  .cycle {
+    @include mx.mobile-min {
+      display: none;
+    }
+  }
 }

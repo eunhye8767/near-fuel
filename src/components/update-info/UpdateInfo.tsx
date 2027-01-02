@@ -14,6 +14,9 @@ const TARGETS = Object.freeze({
   ev: { sort: '가까운순', source: '한국환경공단' },
 });
 
+// 자동 갱신 주기
+const CYCLE_TEXT = '(1시간마다)';
+
 // 서울 기준 2자리 시, 분
 const TIME_FORMAT = new Intl.DateTimeFormat('ko-KR', {
   hour: '2-digit',
@@ -38,7 +41,7 @@ export default function UpdateInfo({ target, fetchedAt }: UpdateInfoProps) {
               <time dateTime={fetchedAt.toISOString()}>
                 {TIME_FORMAT.format(fetchedAt)}
               </time>{' '}
-              기준
+              기준<span className={styles.cycle}> {CYCLE_TEXT}</span>
             </span>
           </li>
         )}

@@ -213,6 +213,8 @@ $-base: (
 
   .refresh {
     @include mx.disabled {
+      --button-border-color: transparent;
+
       pointer-events: none;
     }
   }

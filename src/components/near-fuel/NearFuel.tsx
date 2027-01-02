@@ -354,10 +354,8 @@ export default function NearFuel() {
   const { data, isFetching, isLoadingError, refetch } = useQuery(
     stationsQuery(target, center),
   );
-  // 주유소 탭의 새로고침 제한 여부
-  const isRefreshLocked = useRefreshLock(
-    target === 'gas' ? data?.fetchedAt : undefined,
-  );
+  // 선택한 탭의 새로고침 제한 종료 시각 ms
+  const refreshLockedUntil = useRefreshLock(data?.fetchedAt);
   const { data: addressData, isPending: isAddressPending } = useQuery(
     addressQuery(center),
   );
@@ -641,7 +639,7 @@ export default function NearFuel() {
         loading={isLoading}
         empty={renderEmpty()}
         onRefresh={handleRefresh}
-        refreshDisabled={isRefreshLocked}
+        refreshLockedUntil={refreshLockedUntil}
         onLocate={handleLocate}
         onHeightChange={(height, dragging) => setPanel({ height, dragging })}
       />

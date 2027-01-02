@@ -11,7 +11,7 @@
 | --- | --- | --- | --- |
 | target | 'gas', 'ev' | 필수 | gas 주유소, ev 충전소 |
 | fetchedAt | Date | 없음 | 데이터를 받아온 시각 |
-- fetchedAt이 없거나 유효하지 않은 Date이면 시각 항목만 출력 없음, 정렬 문구와 출처는 출력
+- fetchedAt이 없거나 유효하지 않은 Date이면 시각과 갱신 주기를 함께 출력 없음, 정렬 문구와 출처는 출력
 - 시각 유무에 따른 높이 변화 없음
 
 target별 문구
@@ -28,11 +28,13 @@ div.updateinfo
   ├ li, 시각 항목, fetchedAt이 유효할 때만 출력
   │ └ span.text
   │   ├ time, HH:mm
-  │   └ 기준
+  │   ├ 기준
+  │   └ span.cycle, (1시간마다)
   └ li
     └ span.text, 출처 {출처}
 ```
-- time: dateTime은 fetchedAt의 ISO 문자열
+- time: 시각만 포함, dateTime은 fetchedAt의 ISO 문자열
+- 갱신 주기: 주유소와 충전소 공통, 새로고침 제한 여부와 관계없이 같은 글자
 - 시각 표시: Intl.DateTimeFormat ko-KR, 2자리 시와 분, hourCycle h23, timeZone Asia/Seoul
 - 문구에 가운뎃점 글자 없음
 
@@ -46,6 +48,7 @@ div.updateinfo
 | 첫 항목 앞 점 | 첫 li ::before, 크기 5, 오른쪽 여백 6, blue 70, 모서리 radius full, 줄어들지 않음 |
 | 항목 사이 구분 점 | 두 번째 li부터 ::before, mx.separator-dot, 크기 2, 좌우 여백 4, gray 60, 모서리 radius full, 줄어들지 않음 |
 | 항목 글자 | body s 14 400, 줄 높이 1.5, gray 60 |
+| 갱신 주기 | 항목 글자와 같은 값, 360 미만 출력 숨김, mx.mobile-min |
 
 ## 동작과 접근성
 - 정렬 문구: h2
@@ -59,4 +62,4 @@ div.updateinfo
 
 | 스토리 | 내용 |
 | --- | --- |
-| Default | 주유소, target gas, fetchedAt 2026-12-25T09:05:00+09:00 |
+| Default | 주유소, target gas, fetchedAt 2026-12-25T09:05:00+09:00, 갱신 주기 포함 |

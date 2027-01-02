@@ -21,6 +21,7 @@ import FilterChip, {
   type FilterChipItem,
 } from '@/components/filter-chip/FilterChip';
 import SvgIcon from '@/components/icon/SvgIcon';
+import RemainingTime from '@/components/remaining-time/RemainingTime';
 import Skeleton from '@/components/skeleton/Skeleton';
 import StationItem, {
   type StationItemBaseProps,
@@ -68,8 +69,8 @@ interface ListPanelProps {
   // 결과 없음 화면
   empty: ReactNode;
   onRefresh: () => void;
-  // 새로고침 버튼 비활성화 여부
-  refreshDisabled?: boolean;
+  // 새로고침 제한 종료 시각 ms
+  refreshLockedUntil?: number;
   onLocate: () => void;
   // 바텀 시트 높이 변경 콜백
   onHeightChange?: (height: number, isDragging: boolean) => void;
@@ -136,7 +137,7 @@ export default function ListPanel({
   loading = false,
   empty,
   onRefresh,
-  refreshDisabled = false,
+  refreshLockedUntil,
   onLocate,
   onHeightChange,
   ref,
@@ -166,6 +167,8 @@ export default function ListPanel({
   const [isToggleActive, setIsToggleActive] = useState(false);
   // 로딩, 스켈레톤 전환 중 목록 스크롤 잠금 여부
   const [isListLocked, setIsListLocked] = useState(loading);
+  // 새로고침 제한의 분 단위 남은 시간
+  const [lockMinutes, setLockMinutes] = useState(0);
   // 이전 선택 탭
   const [previousTarget, setPreviousTarget] = useState(target);
   // 탭 변경 시 스크롤 영역 재측정
@@ -187,6 +190,8 @@ export default function ListPanel({
     onClosedChange: setIsClosed,
   });
   const labels = TARGET_LABELS[target];
+  // 새로고침 제한 여부
+  const isRefreshLocked = refreshLockedUntil !== undefined;
 
   // 탭 변경 시 잠금 초기화
   if (target !== previousTarget) {
@@ -203,8 +208,8 @@ export default function ListPanel({
 
   // 포커스된 새로고침 버튼 비활성화 시 선택한 탭으로 포커스 이동
   useLayoutEffect(() => {
-    if (refreshDisabled && isRefreshFocusedRef.current) tabRef.current?.focus();
-  }, [refreshDisabled]);
+    if (isRefreshLocked && isRefreshFocusedRef.current) tabRef.current?.focus();
+  }, [isRefreshLocked]);
 
   // disabled 반영 전 실행되는 ref 정리 함수에서 포커스 확인
   const connectRefreshButton = (element: HTMLElement | null) => () => {
@@ -350,11 +355,22 @@ export default function ListPanel({
               bordered
               refresh
               icon="refresh-line"
-              aria-label={labels.refresh}
-              disabled={refreshDisabled}
+              aria-label={
+                isRefreshLocked
+                  ? `${labels.refresh}, ${lockMinutes}분 후 가능`
+                  : labels.refresh
+              }
+              disabled={isRefreshLocked}
               className={styles.refresh}
               onClick={onRefresh}
-            />
+            >
+              {isRefreshLocked && (
+                <RemainingTime
+                  until={refreshLockedUntil}
+                  onMinutesChange={setLockMinutes}
+                />
+              )}
+            </CircleButton>
           }
           className={styles.tab}
           panelClassName={styles.tabpanel}

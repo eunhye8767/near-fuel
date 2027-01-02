@@ -1,0 +1,42 @@
+// src/components/remaining-time/RemainingTime.module.scss
+
+@use 'sass:map';
+@use 'abstracts/functions' as fn;
+@use 'abstracts/mixins' as mx;
+@use 'base/color' as color;
+@use 'base/typography' as typo;
+
+@layer ui {
+  .remainingtime {
+    @include mx.flex(flex, row, center, center);
+    @include mx.size(fn.rem(48));
+
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .gauge {
+    @include mx.size(100%);
+
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+
+  @each $name,
+    $color
+      in (
+        'track': map.get(color.$gray, '30'),
+        'progress': map.get(color.$blue, '70')
+      )
+  {
+    .#{$name} {
+      fill: none;
+      stroke: $color;
+    }
+  }
+
+  .text {
+    @include typo.body('s', 500, map.get(color.$gray, '70'));
+  }
+}
