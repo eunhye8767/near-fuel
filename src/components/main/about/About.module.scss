@@ -340,9 +340,11 @@ $-base: map.merge(
   }
 
   .resume {
-    @include mx.flex(flex, row, center);
+    @include mx.fluid(gap, 8, 12);
     @include mx.fluid(margin-top, 24, 35);
-    @include mx.focus-ring;
+
+    display: grid;
+    justify-items: var(--about-intro-align);
 
     @media (prefers-reduced-motion: no-preference) {
       pointer-events: var(--about-step-pointer-events);
@@ -363,6 +365,11 @@ $-base: map.merge(
           translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
       }
     }
+  }
+
+  .resume-link {
+    @include mx.flex(flex, row, center);
+    @include mx.focus-ring;
 
     @include mx.hover-only {
       --about-resume-color: #{map.get($-base, 'resume-color', 'hover')};

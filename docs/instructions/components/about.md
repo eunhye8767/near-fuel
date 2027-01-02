@@ -28,11 +28,11 @@ section.about About.tsx
     │ ├ div.profile
     │ │ ├ p.sr-only 원래 문장, greeting 효과 중에만 출력
     │ │ ├ p.greeting 안녕하세요. / b.greeting-name 이은혜 입니다.
-    │ │ └ a.resume
-    │ │   ├ span.resume-text 이력서
-    │ │   ├ span.resume-text 경력기술서
-    │ │   ├ SvgIcon.resume-icon external-link-line
-    │ │   └ span.sr-only 새 창 열림
+    │ │ └ div.resume
+    │ │   └ a.resume-link, 2번 반복
+    │ │     ├ span.resume-text, labels 개수만큼 반복
+    │ │     ├ SvgIcon.resume-icon external-link-line
+    │ │     └ span.sr-only 새 창 열림
     │ ├ div.sr-only 원래 문장, description 효과 중에만 출력
     │ └ div.description
     │   └ p.description-text, 3번 반복
@@ -62,9 +62,16 @@ section.about About.tsx
 - 등장 상태 클래스: greeting, description, resume, info-group에 표시를 시작하면 is-shown, 효과가 진행되는 동안 is-playing 추가
 - 표시 순서: 이름 위에 사진, 사진 위에 글씨, 마크업 순서로 처리
 - write-about.svg, write-me.svg: src/assets/images/motion에서 직접 import해 컴포넌트로 출력, SvgIcon은 정사각형으로 출력되어 사용하지 않음
-- 문구와 링크: src/data/about.json의 resume, descriptions, contacts, skills, tools, 시안과 동일한 문구
+- 문구와 링크: src/data/about.json의 documents, descriptions, contacts, skills, tools, 시안과 동일한 문구
 - 목록 제목과 열 개수: AboutInfo.tsx의 LISTS 상수 배열, 항목은 about.json의 skills, tools
-- resume 주소: 시안의 이력서 링크와 동일
+
+| documents labels | 링크 |
+| --- | --- |
+| 이력서, 경력기술서 | 시안의 이력서 링크와 동일 |
+| 포트폴리오 기획서 | /files/portfolio-plan.pdf, 파일 위치 public/files |
+
+- documents는 모두 새 창으로 열림
+- 기획서 교체: 같은 이름의 파일로 교체, 코드 변경 없음
 
 | contacts term | 표시 | 링크 | 새 창 |
 | --- | --- | --- | --- |
@@ -100,7 +107,8 @@ section.about About.tsx
 | profile | grid, 행 정렬 start, 항목 정렬 --about-intro-align |
 | greeting | S-Core Dream 크기 fn.fluid 28~44 400, 줄 높이 1.4, 자간 -0.01em, 색 $main gray-100, 정렬 --about-intro-align |
 | greeting-name | 굵기 600 |
-| resume | mx.flex 가로 배치, 세로 가운데, 위 여백 mx.fluid 24~35, mx.focus-ring |
+| resume | grid, 간격 mx.fluid 8~12, 위 여백 mx.fluid 24~35, 항목 정렬 --about-intro-align |
+| resume-link | mx.flex 가로 배치, 세로 가운데, mx.focus-ring |
 | resume-text, term, link, item | S-Core Dream 크기 fn.fluid 14~18, 줄 높이 fn.fluid 24~28, 자간 -0.02em, 색 resume-text는 --about-resume-color, 그 외 $main gray-100 |
 | resume-text | mx.flex 가로 배치, 세로 가운데, 굵기 600, 아래 테두리 1px --about-resume-color, 글자색과 테두리 색 transition 0.3초 |
 | resume 구분 점 | resume-text에 mx.separator-dot, 크기 4, 색 --about-resume-color, 좌우 여백 6, 배경색 transition 0.3초 |
@@ -126,19 +134,19 @@ section.about About.tsx
 - 코드 창과 겹치는 기준: Hero의 editor-layer 고정이 풀리는 위치에서 사진과 작아진 코드 창의 위치와 크기가 같음, 그 전까지 사진이 코드 창을 덮으며 위로 이동
 - 멈춘 사진 위 절반의 배경: page의 container 배경 사용
 - body 최대 폭: box-sizing border-box에서 내용 폭 1096 유지를 위해 좌우 여백 합산
-- resume 아래 선: 이력서, 경력기술서 두 span의 border-bottom, 구분 점 아래까지 이어지고 아이콘 제외
-- resume 너비: profile의 justify-items로 내용 크기
+- resume-link 아래 선: resume-text의 border-bottom, 구분 점 아래까지 이어지고 아이콘 제외
+- resume-link 너비: resume의 justify-items로 내용 크기
 - resume 기준선: 1024 이상에서 이력서 글자의 기준선을 셋째 소개 문단 첫 줄 글자의 기준선에 맞춤, profile의 align-content start로 grid 행이 intro 행 높이만큼 늘어나지 않게 적용
 - CONTACT 링크: display block으로 클릭 영역 높이를 줄 높이와 동일하게 적용
 - 링크 마우스 오버: mx.hover-only 사용, 색 전환 0.3초 ease, transition은 속성이 바뀌는 요소에 선언, 바뀌는 색은 CSS 변수로 선언하고 마우스 오버 규칙에서 변수만 변경
-- resume 마우스 오버: 글자, 구분 점, 아래 선, 화살표 아이콘의 색을 --about-resume-color로 $main gray-100에서 $main blue로 변경
+- resume-link 마우스 오버: 글자, 구분 점, 아래 선, 화살표 아이콘의 색을 --about-resume-color로 $main gray-100에서 $main blue로 변경
 - resume 아이콘 이동: 색 변경과 동시에 @keyframes resume-icon-move로 제자리와 오른쪽 위 3px 사이를 왕복 이동, 한 방향 0.5초, ease, alternate, infinite, 마우스 오버 중 계속 반복
 - resume 아이콘 정지: 마우스가 벗어나면 정지하고 제자리로 이동, prefers-reduced-motion: reduce에서는 아이콘 이동 없이 색만 변경
-- resume animation 위치: resume의 마우스 오버 규칙 안 resume-icon 자식 선택자에 작성
+- resume animation 위치: resume-link의 마우스 오버 규칙 안 resume-icon 자식 선택자에 작성
 - 아이콘 반복 이동: 사용자가 확정한 동작, WCAG 2.2.2의 5초 제한과 관계없이 마우스 오버 중 계속 반복, 검토에서 위반 항목으로 분류하지 않음
 - link 마우스 오버: 평소 밑줄 색 투명, 마우스 오버에서 --about-link-decoration-color로 text-decoration-color만 $main gray-100으로 변경, 글자색 변경 없음
 - z-index: 작성하지 않고 마크업 순서로 표시
-- CSS 변수 기본값: about에 선언, 화면 규칙, list의 data-columns 규칙, is-shown 규칙, resume과 link의 마우스 오버 규칙에서 변수만 변경
+- CSS 변수 기본값: about에 선언, 화면 규칙, list의 data-columns 규칙, is-shown 규칙, resume-link와 link의 마우스 오버 규칙에서 변수만 변경
 
 화면별 배치
 | 대상 | 767 이하 | 768~1023 | 1024 이상 |
@@ -153,7 +161,7 @@ section.about About.tsx
 
 - 화면 구분: mx.mobile-max, mx.tablet, mx.tablet-max, mx.pc
 - 1024 이상 첫 번째 열: intro와 info에 같은 값을 사용해 소개 글과 SKILLS의 왼쪽 선이 같은 위치, 최소 너비 360은 1024~1080에서 CONTACT 링크와 SKILLS 사이 간격 유지용
-- 정렬 변수: --about-intro-align은 greeting, description-text의 text-align과 profile의 justify-items, --about-info-align은 subtitle, link의 text-align과 contact의 justify-items에 사용
+- 정렬 변수: --about-intro-align은 greeting, description-text의 text-align과 profile, resume의 justify-items, --about-info-align은 subtitle, link의 text-align과 contact의 justify-items에 사용
 
 사진, 이름, 글씨 이동: prefers-reduced-motion: no-preference에서만 적용, translate 속성 사용, transition 없음
 
@@ -167,7 +175,7 @@ section.about About.tsx
 - 시작 위치: 사진 윗선은 content 배경 윗선의 120 아래, 이름 아랫선은 사진 아랫선과 같음
 - 이동 거리 계산: About.module.scss의 -move 함수 사용
 
-소개 글, 이력서 링크, CONTACT, SKILLS, TOOLS 등장: prefers-reduced-motion: no-preference에서만 적용
+소개 글, 문서 링크, CONTACT, SKILLS, TOOLS 등장: prefers-reduced-motion: no-preference에서만 적용
 
 | 대상 | 표시 전 | is-shown | is-playing의 전환 |
 | --- | --- | --- | --- |
@@ -190,7 +198,7 @@ section.about About.tsx
 - 767 이하 CONTACT 항목 이름: dt에 mx.sr-only, 접근성 트리에 유지
 - SKILLS, TOOLS 목록: ul에 role="list" 지정
 - 새 창 링크: target="_blank", rel="noopener", 링크 안 sr-only "새 창 열림"
-- span 사이 공백: 이력서 링크 접근성 이름 "이력서 경력기술서 새 창 열림" 유지
+- span 사이 공백: 첫 번째 resume-link 접근성 이름 "이력서 경력기술서 새 창 열림" 유지
 - 사진 로드: 지연 로드, sizes는 src/constants/image-width.ts의 IMAGE_WIDTH.photo로 계산
 - 스크롤 진행값 t: (화면 가운데 * 2 - 배경 경계선) / 화면 가운데, 0~1로 제한
 - 배경 경계선: content 배경의 윗선, heading의 화면 위치 + 사진 offsetHeight / 2로 계산
@@ -213,7 +221,7 @@ section.about About.tsx
 - 화면 위로 완전히 지나간 단계: 효과 없이 표시하고 다음 단계 확인
 - 소개 글 확인 시점: 처음 표시할 때, 글씨 완료, 단계 시작과 완료, passive scroll 이벤트, resize 이벤트, requestAnimationFrame으로 프레임마다 한 번 확인
 - 소개 글 실행 횟수: 처음 한 번, 표시된 뒤 계속 표시
-- 표시 전 이력서 링크에 포커스: 모든 단계를 효과 없이 표시
+- 표시 전 resume-link에 포커스: 모든 단계를 효과 없이 표시
 - 글자 효과 중 낭독: 원래 문장을 sr-only로 출력하고 보이는 글자에 aria-hidden="true" 적용, 끝나면 둘 다 삭제
 - 소개 글 등장 완료: 모든 단계가 표시되고 진행 중인 효과가 없을 때 onFinished 한 번 실행, 효과 없이 모두 표시된 경우 포함
 - 묶음 등장 순서: CONTACT, SKILLS, TOOLS 순서 고정

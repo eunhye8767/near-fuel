@@ -415,8 +415,8 @@ export default function AboutIntro({ isWritten, onFinished }: AboutIntroProps) {
     if (!shownSteps.includes('resume')) setMotion(FINISHED_MOTION);
   };
 
-  // 이력서 링크 등장 완료
-  const handleTransitionEnd = (event: TransitionEvent<HTMLAnchorElement>) => {
+  // 문서 링크 등장 완료
+  const handleTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
     if (
       event.target === event.currentTarget &&
       event.propertyName === 'opacity'
@@ -438,29 +438,36 @@ export default function AboutIntro({ isWritten, onFinished }: AboutIntroProps) {
         >
           {GREETING}
         </p>
-        <a
+        <div
           ref={(node) => {
             elementsRef.current.resume = node;
           }}
           className={getClassName('resume')}
-          href={about.resume.href}
-          target="_blank"
-          rel="noopener"
-          onFocus={handleFocus}
           onTransitionEnd={handleTransitionEnd}
         >
-          {about.resume.labels.map((label, index) => (
-            <span key={label} className={styles['resume-text']}>
-              {index > 0 && ' '}
-              {label}
-            </span>
+          {about.documents.map(({ href, labels }) => (
+            <a
+              key={href}
+              className={styles['resume-link']}
+              href={href}
+              target="_blank"
+              rel="noopener"
+              onFocus={handleFocus}
+            >
+              {labels.map((label, index) => (
+                <span key={label} className={styles['resume-text']}>
+                  {index > 0 && ' '}
+                  {label}
+                </span>
+              ))}
+              <SvgIcon
+                name="external-link-line"
+                className={styles['resume-icon']}
+              />
+              <span className="sr-only"> 새 창 열림</span>
+            </a>
           ))}
-          <SvgIcon
-            name="external-link-line"
-            className={styles['resume-icon']}
-          />
-          <span className="sr-only"> 새 창 열림</span>
-        </a>
+        </div>
       </div>
       {playingStep === 'description' && (
         <div className="sr-only">

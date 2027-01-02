@@ -42,7 +42,7 @@ div.pin-area
 │     │   └ Image.frame src/assets/images/main/phone-frame.png alt="" draggable={false}
 │     └ div.links
 │       ├ a.link target="_blank" rel="noopener"
-│       │ ├ span.link-text 스토리북
+│       │ ├ span.link-text 기획/시안, 스토리북
 │       │ └ span.sr-only 새 창 열림
 │       └ a.link data-variant="secondary"
 │         └ span.link-text 웹사이트
@@ -70,9 +70,11 @@ div.pin-area
 
 | links text | href | variant |
 | --- | --- | --- |
+| 기획/시안 | /files/near-fuel-plan.pdf, 파일 위치 public/files, 새 창 | 없음 |
 | 스토리북 | https://near-fuel-storybook.vercel.app, 새 창 | 없음 |
 | 웹사이트 | 빈 문자열, 주유소 페이지 완성 후 /near-fuel | secondary |
 
+- 기획/시안 교체: 주유소 기획서 완료 후 near-fuel-plan.pdf를 같은 이름의 파일로 교체, 코드 변경 없음
 - href: 빈 문자열이면 href 없이 출력, side-project.json에 주소를 넣으면 href 출력
 - variant: 값이 있을 때만 data-variant 출력
 
@@ -104,12 +106,12 @@ div.pin-area
 | screen | position absolute, inset 0, 너비와 높이 100%, translate --sideproject-screen-shift * 100% 0, filter brightness(1 - --sideproject-screen-dim * 0.3) |
 | frame | position relative |
 | links | position relative, mx.flex 가로 배치, 간격 12, 최대 너비 100%, 배치 영역 --sideproject-links-grid-area |
-| link | mx.flex 가로 세로 가운데, 너비 mx.fluid 140~180, min-width 0, 높이 mx.fluid 48~56, 좌우 안쪽 여백 16, 배경 --sideproject-link-bg-color, 모서리 radius full, 배경색 transition 0.3초, mx.focus-ring $text white |
+| link | mx.flex 가로 세로 가운데, 너비 mx.fluid 140~180, min-width 0, 높이 mx.fluid 48~56, 좌우 안쪽 여백 8, 배경 --sideproject-link-bg-color, 모서리 radius full, 배경색 transition 0.3초, mx.focus-ring $text white |
 | link-text | S-Core Dream 크기 fn.fluid 16~18 600, 자간 -0.02em, 색 --sideproject-link-text-color, mx.ellipsis-single |
 
 | 버튼 | 평소 | 마우스 오버 | 누름 |
 | --- | --- | --- | --- |
-| 스토리북 | 배경 $main green, 글자 $main gray-100 | 배경 $main green-bright | 배경 $main green-dark |
+| 기획/시안, 스토리북 | 배경 $main green, 글자 $main gray-100 | 배경 $main green-bright | 배경 $main green-dark |
 | 웹사이트 | 배경 $main gray-100, 글자 $text white | 배경 $main gray-80 | 배경 $gray 100 |
 
 - 마우스 오버: mx.hover-only 사용, 바뀌는 값은 CSS 변수로 선언하고 마우스 오버, 누름, data-variant 규칙에서 변수만 변경

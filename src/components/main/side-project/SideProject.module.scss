@@ -732,7 +732,7 @@ $-base: map.set(
     @include mx.focus-ring(map.get($-base, 'color'));
 
     min-width: 0;
-    padding-inline: fn.rem(16);
+    padding-inline: fn.rem(8);
     background: var(--sideproject-link-bg-color);
     border-radius: map.get(v.$radius, 'full');
     transition: background-color map.get($-base, 'duration');

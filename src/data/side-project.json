@@ -11,6 +11,11 @@
   ],
   "links": [
     {
+      "text": "기획/시안",
+      "href": "/files/near-fuel-plan.pdf",
+      "newWindow": true
+    },
+    {
       "text": "스토리북",
       "href": "https://near-fuel-storybook.vercel.app",
       "newWindow": true

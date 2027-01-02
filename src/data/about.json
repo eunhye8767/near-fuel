@@ -1,8 +1,14 @@
 {
-  "resume": {
-    "href": "https://docs.google.com/document/d/1JRIAwuP6a_TA6dZBqxGneOy-9t4AAEVf/edit?usp=sharing&ouid=117698115659901945537&rtpof=true&sd=true",
-    "labels": ["이력서", "경력기술서"]
-  },
+  "documents": [
+    {
+      "href": "https://docs.google.com/document/d/1JRIAwuP6a_TA6dZBqxGneOy-9t4AAEVf/edit?usp=sharing&ouid=117698115659901945537&rtpof=true&sd=true",
+      "labels": ["이력서", "경력기술서"]
+    },
+    {
+      "href": "/files/portfolio-plan.pdf",
+      "labels": ["포트폴리오 기획서"]
+    }
+  ],
   "descriptions": [
     "React(Next.js, TypeScript)와 Vue 3부터 JSP, EJS·Nunjucks까지 다양한 개발 환경에서 커머스, 교육, 공공 분야 프로젝트를 수행해 왔습니다.",
     "반복되는 UI는 재사용 가능한 공통 컴포넌트로 설계하고, 상태에 따라 동작하는 UI 로직과 인터랙션까지 구현합니다.",
