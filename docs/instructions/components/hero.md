@@ -55,7 +55,7 @@ section.hero
 | brace | 너비 183em, 높이 194em, position absolute, 위 115em, 왼쪽 calc(50% + 189em), 색 $main lime |
 | tag | 너비 220em, 높이 134em, position absolute, 위 276em, 왼쪽 calc(50% - 433em), 색 $main lime |
 | editor-area | 위 여백 시작 코드 창 높이의 75% * -1 + --hero-area-shift |
-| editor | 너비 90vw 최대 1280, 높이 너비 * 3 / 4에서 시작해 진행값에 따라 변경, position relative, overflow hidden, 가로 가운데, 테두리 1px $main editor-border, 모서리 radius l, 배경 $main editor-background |
+| editor | 너비 90vw 최대 1280, 높이 너비 * 3 / 4에서 시작해 진행값에 따라 변경, overflow hidden, 가로 가운데, 테두리 1px $main editor-border, 모서리 radius l, 배경 $main editor-background |
 | editor-image | 너비와 높이 100%, object-fit cover, object-position 0 50% |
 | 조절 상자 | design 기준 위 -31em, 오른쪽 -13em, 아래 -1em, 왼쪽 -10em |
 | 조절 상자 선 | $main sky 3em, 상자 바깥에서 8em 안쪽 |
@@ -153,8 +153,11 @@ section.hero
 | 대상 | 값 |
 | --- | --- |
 | editor-area | 높이 1023 이하 490svh, mx.pc 460svh, --hero-area-shift 시작 코드 창 높이 / 2 - 50svh |
-| editor-sticky | position sticky, top 0, 높이 100svh, 코드 창 가로 세로 가운데, perspective 1200px |
+| editor-sticky | position sticky, top 0, 높이 100svh, perspective 1200px |
+| editor | position absolute, 위 50%, 왼쪽 50%, translate -50% -50%로 가로 세로 가운데 |
 | phrase | position absolute, inset 0 |
+
+- editor 위치: 크기가 바뀌어도 배치 위치가 변하지 않아 스크롤 중 레이아웃 이동으로 집계되지 않음
 
 코드 창 크기: 시작 + (끝 - 시작) * 범위(0, 1)
 

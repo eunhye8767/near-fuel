@@ -366,8 +366,6 @@ $-base: map.merge(
 
   .editor-sticky {
     @media (prefers-reduced-motion: no-preference) {
-      @include mx.flex(flex, row, center);
-
       position: sticky;
       top: 0;
       height: 100svh;
@@ -384,7 +382,6 @@ $-base: map.merge(
         )
     );
 
-    position: relative;
     margin-inline: auto;
     overflow: hidden;
     background: map.get(color.$main, 'editor-background');
@@ -392,9 +389,13 @@ $-base: map.merge(
     border-radius: map.get(v.$radius, 'l');
 
     @media (prefers-reduced-motion: no-preference) {
+      position: absolute;
+      top: 50%;
+      left: 50%;
       transform: rotateY(calc(var(--hero-rotate) * 22deg))
         rotateX(calc(var(--hero-rotate) * var(--hero-rotate) * 6deg))
         rotateZ(calc(var(--hero-rotate) * 7deg));
+      translate: 50% * -1 50% * -1;
 
       @include mx.tablet-max {
         &::after {
